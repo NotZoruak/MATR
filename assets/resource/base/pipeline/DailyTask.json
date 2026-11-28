@@ -2297,7 +2297,8 @@
       "param": {
         "roi": [66, 58, 11, 13],
         "lower": [23, 95, 15],
-        "upper": [40, 155, 30]
+        "upper": [40, 155, 30],
+        "count": 143
       }
     },
     "next": ["DT_ReturnHomeIsHome", "DT_ReturnHomeHub"]
