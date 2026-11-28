@@ -444,7 +444,7 @@
         "target": [1067, 558, 120, 79]
       }
     },
-    "timeout": 5000,
+    "timeout": 10000,
     "next": ["U_IsResourcePoint", "U_IsBattleStarted", "U_CheckHomeBrightness", "U_IsMarching"],
     "on_error": ["U_DetectWhereAmI"],
     "focus": {

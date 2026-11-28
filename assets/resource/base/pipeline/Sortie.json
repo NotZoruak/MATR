@@ -730,8 +730,15 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "timeout": 5000,
-    "next": ["S_IsResourcePoint", "S_IsBattleStarted", "S_CheckHomeBrightness", "S_IsMarching"],
+    "timeout": 10000,
+    "next": [
+      "S_IsResourcePoint",
+      "S_IsKebiishi1",
+      "S_IsKebiishi2",
+      "S_IsBattleStarted",
+      "S_CheckHomeBrightness",
+      "S_IsMarching"
+    ],
     "on_error": ["S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
