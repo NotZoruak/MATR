@@ -88,21 +88,22 @@
         "any_of": [
           {
             "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [112, 594, 196, 30],
+                "expected": "获得",
+                "only_rec": true
+              }
+            }
+          },
+          {
+            "recognition": {
               "type": "TemplateMatch",
               "param": {
                 "roi": [1125, 577, 33, 26],
                 "template": "Common/资源点.png",
                 "green_mask": true,
                 "threshold": [0.97]
-              }
-            }
-          },
-          {
-            "recognition": {
-              "type": "OCR",
-              "param": {
-                "roi": [112, 594, 196, 30],
-                "expected": "获得"
               }
             }
           }
@@ -729,13 +730,26 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["S_DetectWhereAmI"],
+    "timeout": 5000,
+    "next": ["S_IsResourcePoint", "S_IsBattleStarted", "S_CheckHomeBrightness", "S_IsMarching"],
+    "on_error": ["S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 点击行军",
         "display": "file"
       }
     }
+  },
+  "S_IsBattleStarted": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [539, 3, 87, 6],
+        "lower": [172, 21, 21],
+        "upper": [178, 27, 27]
+      }
+    },
+    "next": ["S_DetectWhereAmI"]
   },
   "S_Boss_E4_R1": {
     "enabled": false,

@@ -33,6 +33,8 @@ public class ResourcePointLogAction : IMaaCustomAction
 
         // OCR node 命中时优先保留其原始结果，避免弹窗转场导致二次截图错过文字。
         var text = ReadRecognitionText(args);
+        if (ContainsExpected(text, expected))
+            LoggerHelper.Info($"[资源点] 复用入口 OCR 结果: {text}");
         if (!ContainsExpected(text, expected))
             text = ReadText(context, roi);
 
@@ -180,6 +182,8 @@ public class ResourcePointLogAction : IMaaCustomAction
         {
             Name = "ResourcePointOCR",
             Recognition = "OCR",
+            // 奖励文字区域固定，直接识别裁剪区域，避免文字检测把奖励行漏掉。
+            OnlyRec = true,
             Roi = roi
         };
         var detail = context.RunRecognition(taskModel, image);
