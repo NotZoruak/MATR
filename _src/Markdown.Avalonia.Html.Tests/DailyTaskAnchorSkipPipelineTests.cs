@@ -11,7 +11,7 @@ public class DailyTaskAnchorSkipPipelineTests
     private static readonly string PipelinePath = FindPipelinePath();
 
     [Fact]
-    public void 本次运行跳过使用六个路由锚点且不再引用旧动作()
+    public void 本次运行跳过使用七个路由锚点且不再引用旧动作()
     {
         var pipeline = JsonNode.Parse(File.ReadAllText(PipelinePath))!.AsObject();
         var entry = pipeline["DailyTask"]!.AsObject();
@@ -20,6 +20,7 @@ public class DailyTaskAnchorSkipPipelineTests
 
         AssertRoute(entry, candidates, "SyncLogistics", "DT_StepSyncLogistics");
         AssertRoute(entry, candidates, "Mix", "DT_StepMix");
+        AssertRoute(entry, candidates, "Disassemble", "DT_StepDisassemble");
         AssertRoute(entry, candidates, "Forge", "DT_StepForge");
         AssertRoute(entry, candidates, "Drill", "DT_StepDrill");
         AssertRoute(entry, candidates, "Reward", "DT_StepReward");
@@ -27,11 +28,12 @@ public class DailyTaskAnchorSkipPipelineTests
 
         Assert.Contains("DT_StepLoginReward", candidates);
         Assert.Contains("DT_StepWarmGift", candidates);
-        Assert.Contains("DT_StepDisassemble", candidates);
+        Assert.DoesNotContain("DT_StepDisassemble", candidates);
 
         AssertSilentSkipRoute(pipeline, "DT_SyncLogisticsSkipCurrentRun", "SyncLogistics");
         AssertSilentSkipRoute(pipeline, "DT_MixSkipCurrentRun", "Mix");
         AssertSilentSkipRoute(pipeline, "DT_ForgeSkipCurrentRun", "Forge");
+        AssertSilentSkipRoute(pipeline, "DT_ForgeSkipCurrentRun", "Disassemble");
         AssertSilentSkipRoute(pipeline, "DT_DrillSkipCurrentRun", "Drill");
         AssertSilentSkipRoute(pipeline, "DT_RewardSkipCurrentRun", "Reward");
         AssertSilentSkipRoute(pipeline, "DT_MailSkipCurrentRun", "Mail");

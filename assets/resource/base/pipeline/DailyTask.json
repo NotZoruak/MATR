@@ -3,6 +3,7 @@
     "anchor": {
       "DT_RouteSyncLogistics": "DT_StepSyncLogistics",
       "DT_RouteMix": "DT_StepMix",
+      "DT_RouteDisassemble": "DT_StepDisassemble",
       "DT_RouteForge": "DT_StepForge",
       "DT_RouteDrill": "DT_StepDrill",
       "DT_RouteReward": "DT_StepReward",
@@ -16,7 +17,7 @@
       "DT_StepLoginReward",
       "DT_StepWarmGift",
       "[Anchor]DT_RouteMix",
-      "DT_StepDisassemble",
+      "[Anchor]DT_RouteDisassemble",
       "[Anchor]DT_RouteForge",
       "[Anchor]DT_RouteDrill",
       "[Anchor]DT_RouteReward",
@@ -903,7 +904,10 @@
     }
   },
   "DT_ForgeSkipCurrentRun": {
-    "anchor": {"DT_RouteForge": ""},
+    "anchor": {
+      "DT_RouteForge": "",
+      "DT_RouteDisassemble": ""
+    },
     "next": ["DT_ReturnHomeHub"]
   },
   "DT_ForgeClaimCompletedHub": {

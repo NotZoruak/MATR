@@ -460,6 +460,16 @@ public sealed class MaaProcessorManager
         MigrateScopedKeysToFiles(instancesDir);
 
         // 第三步：将 config.json 中无前缀的 plain instance-scoped keys 迁移到 default 实例文件
+        try
+        {
+            MFAAvalonia.Services.SwordAllowListService.MigrateLegacyLists(
+                Path.Combine(configDir, ConfigurationManager.Current.FileName + ".json"),
+                instancesDir, AppPaths.BackupDirectory);
+        }
+        catch (Exception exception)
+        {
+            LoggerHelper.Error("[许可名单] 迁移失败，保留旧名单，下次启动继续迁移", exception);
+        }
         MigratePlainKeysToDefaultInstance(instancesDir);
 
         // 第四步：将剩余的 mfa_*.json 迁移为多实例（直接写入独立文件）
@@ -672,6 +682,9 @@ public sealed class MaaProcessorManager
 
         foreach (var key in ConfigurationKeys.InstanceScopedKeys)
         {
+            // 旧共享名单保留来源，供尚未完成迁移的实例继续读取。
+            if (key == ConfigurationKeys.AllowListSwords) continue;
+
             // 只迁移实例文件中还没有的 key
             if (existingData.ContainsKey(key)) continue;
 
@@ -687,11 +700,8 @@ public sealed class MaaProcessorManager
 
         LoggerHelper.Info($"[迁移] 将 {keysToRemove.Count} 个 plain keys 从 config.json 迁移到 default 实例文件...");
 
-        JsonHelper.SaveJson(
-            instanceFilePath,
-            existingData,
-            new MaaInterfaceSelectAdvancedConverter(false),
-            new MaaInterfaceSelectOptionConverter(false));
+        // 实例配置原子写入并传播失败，写入成功后才清理全局来源。
+        new InstanceConfiguration("default").SetValues(existingData);
 
         // 从 config.json 中移除已迁移的 plain keys
         foreach (var key in keysToRemove)
