@@ -17,14 +17,6 @@ namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 /// </summary>
 public partial class AllowListUserControlModel : ViewModelBase
 {
-    /// <summary>首次初始化写入的默认名单，之后不覆盖用户修改。</summary>
-    private static readonly string[] DefaultSwords =
-    [
-        "加州清光", "歌仙兼定", "陆奥守吉行", "山姥切国广", "蜂须贺虎彻",
-        "前田藤四郎", "秋田藤四郎", "乱藤四郎", "五虎退", "药研藤四郎", "爱染国俊", "小夜左文字",
-        "笑面青江", "鲶尾藤四郎", "骨喰藤四郎", "堀川国广",
-    ];
-
     private readonly List<SwordCatalogEntry> _catalog;
     private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
 
@@ -45,14 +37,10 @@ public partial class AllowListUserControlModel : ViewModelBase
     /// <summary>搜索框获得焦点时显示当前搜索结果。</summary>
     public void ActivateSearch() => RefreshCandidates();
 
-    /// <summary>读取许可名单；首次初始化时写入默认名单。</summary>
+    /// <summary>读取许可名单；缺失或为空时写入统一默认名单。</summary>
     private void LoadAllowList()
     {
-        if (!ConfigurationManager.CurrentInstance.TryGetValue(ConfigurationKeys.AllowListSwords, out List<string>? saved))
-        {
-            saved = DefaultSwords.Where(name => _catalog.Any(entry => entry.BaseName == name)).ToList();
-            ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.AllowListSwords, saved);
-        }
+        var saved = SwordAllowListService.GetOrInitialize(ConfigurationManager.CurrentInstance);
 
         foreach (var name in saved ?? [])
         {

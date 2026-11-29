@@ -62,11 +62,23 @@ public sealed class InstanceConfiguration
         if (!Directory.Exists(InstancesDir))
             Directory.CreateDirectory(InstancesDir);
 
-        JsonHelper.SaveJson(
-            GetConfigFilePath(),
-            _config,
-            new MaaInterfaceSelectAdvancedConverter(false),
-            new MaaInterfaceSelectOptionConverter(false));
+        var path = GetConfigFilePath();
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            var json = JsonConvert.SerializeObject(_config, Formatting.Indented,
+                new MaaInterfaceSelectAdvancedConverter(false),
+                new MaaInterfaceSelectOptionConverter(false));
+            File.WriteAllText(temporary, json);
+            if (!JToken.DeepEquals(JToken.Parse(json), JToken.Parse(File.ReadAllText(temporary))))
+                throw new IOException("实例配置写入校验失败");
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
     }
 
     private MFAConfiguration GlobalConfig => ConfigurationManager.Current;
@@ -96,8 +108,20 @@ public sealed class InstanceConfiguration
     public void SetValue(string key, object? value)
     {
         if (value == null || _isDeleted) return;
+        var existed = _config.TryGetValue(key, out var previous);
         _config[key] = value;
-        SaveInstanceConfig();
+        try
+        {
+            SaveInstanceConfig();
+        }
+        catch
+        {
+            if (existed)
+                _config[key] = previous!;
+            else
+                _config.Remove(key);
+            throw;
+        }
     }
 
     public void RemoveValue(string key)
@@ -138,8 +162,9 @@ public sealed class InstanceConfiguration
             }
         }
 
-        // 回退：从全局 config.json 的无前缀 key 读取（最早版本兼容）
-        if ((_instanceId == "default" || !IsLegacyInstanceSetting(key)) && GlobalConfig.ContainsKey(key))
+        // 回退：从全局 config.json 的无前缀 key 读取（最早版本兼容）。
+        // 保留旧来源，并在实例读取时将设置复制到实例配置文件。
+        if (GlobalConfig.ContainsKey(key))
         {
             var value = GlobalConfig.GetValue<T>(key, defaultValue);
             PersistFallbackValue(key, value);
@@ -185,7 +210,7 @@ public sealed class InstanceConfiguration
             }
         }
 
-        if ((_instanceId == "default" || !IsLegacyInstanceSetting(key)) && GlobalConfig.ContainsKey(key))
+        if (GlobalConfig.ContainsKey(key))
         {
             var value = GlobalConfig.GetValue<T>(key, defaultValue, options);
             PersistFallbackValue(key, value);
@@ -234,7 +259,7 @@ public sealed class InstanceConfiguration
             }
         }
 
-        if ((_instanceId == "default" || !IsLegacyInstanceSetting(key)) && GlobalConfig.ContainsKey(key))
+        if (GlobalConfig.ContainsKey(key))
         {
             var value = GlobalConfig.GetValue<T>(key, defaultValue, noValue, valueConverters);
             PersistFallbackValue(key, value);
@@ -283,7 +308,7 @@ public sealed class InstanceConfiguration
             }
         }
 
-        if ((_instanceId == "default" || !IsLegacyInstanceSetting(key)) && GlobalConfig.ContainsKey(key))
+        if (GlobalConfig.ContainsKey(key))
         {
             var value = GlobalConfig.GetValue<T>(key, defaultValue, noValue, valueConverters);
             PersistFallbackValue(key, value);
@@ -329,8 +354,7 @@ public sealed class InstanceConfiguration
             }
         }
 
-        if ((_instanceId == "default" || !IsLegacyInstanceSetting(key))
-            && GlobalConfig.TryGetValue(key, out output, valueConverters))
+        if (GlobalConfig.TryGetValue(key, out output, valueConverters))
         {
             PersistFallbackValue(key, output);
             return true;
@@ -339,12 +363,6 @@ public sealed class InstanceConfiguration
         output = default!;
         return false;
     }
-
-    /// <summary>判断该设置的旧版无实例归属值是否只应迁移到默认实例。</summary>
-    private static bool IsLegacyInstanceSetting(string key) =>
-        key == ConfigurationKeys.AllowListSwords
-        || key == ConfigurationKeys.SwordDropNotificationEnabled
-        || key == ConfigurationKeys.SwordDropNotificationSwords;
 
     /// <summary>
     /// 从实例配置文件中快速读取指定 key 的字符串值（不创建完整实例）

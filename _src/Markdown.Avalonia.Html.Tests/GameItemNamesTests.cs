@@ -1,7 +1,7 @@
-using MFAAvalonia.Services;
 using Xunit;
 using MATR.GameLogReader;
 using MATR.GameLogReaderSdk;
+using GameItemNames = MFAAvalonia.Services.GameItemNames;
 
 namespace Markdown.Avalonia.Html.Tests;
 

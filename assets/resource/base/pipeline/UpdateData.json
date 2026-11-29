@@ -53,7 +53,8 @@
       "param": {
         "roi": [66, 58, 11, 13],
         "lower": [23, 95, 15],
-        "upper": [40, 155, 30]
+        "upper": [40, 155, 30],
+        "count": 143
       }
     },
     "next": ["UD_IsHome1", "UD_DetectWhereAmI"]
@@ -81,7 +82,8 @@
       "param": {
         "roi": [66, 58, 11, 13],
         "lower": [23, 95, 15],
-        "upper": [40, 155, 30]
+        "upper": [40, 155, 30],
+        "count": 143
       }
     },
     "next": ["UD_IsHome2", "UD_DetectWhereAmI"]
@@ -236,7 +238,8 @@
       "param": {
         "roi": [66, 58, 11, 13],
         "lower": [23, 95, 15],
-        "upper": [40, 155, 30]
+        "upper": [40, 155, 30],
+        "count": 143
       }
     },
     "next": ["UD_SB_IsHome", "UD_SwordBookDetectWhereAmI"]

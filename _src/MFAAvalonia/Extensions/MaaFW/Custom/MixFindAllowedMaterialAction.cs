@@ -4,6 +4,7 @@ using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Configuration;
 using MFAAvalonia.Helper;
+using MFAAvalonia.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,12 +31,9 @@ public class MixFindAllowedMaterialAction : IMaaCustomAction
     {
         try
         {
-            if (!ConfigurationManager.CurrentInstance.TryGetValue(ConfigurationKeys.AllowListSwords, out List<string>? allowList)
-                || allowList is not { Count: > 0 })
-            {
-                LoggerHelper.Warning("[日课 合成] 刀解/合成许可名单为空");
-                return false;
-            }
+            var configuration = ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceConfiguration
+                ?? ConfigurationManager.CurrentInstance;
+            var allowList = SwordAllowListService.GetOrInitialize(configuration);
 
             for (var swipeCount = 0; swipeCount <= MaxSwipes; swipeCount++)
             {
