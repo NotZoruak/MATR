@@ -25,6 +25,7 @@ public partial class DutyRecordsView : UserControl
     private sealed record Row(GameOverviewDutyRecord Record, string Name, Settlement First, Settlement Second);
     public sealed record DutySummary(int RecordCount, int DateCount, int NoGrowthCount, IReadOnlyDictionary<string, long> Gains);
     private static readonly JObject SwordCatalog = HeldSwordTableData.LoadCatalog();
+    private static readonly string[] DutyTypeOrder = ["耕作", "饲马", "切磋"];
     private readonly string _directory;
     private readonly List<GameOverviewDutyRecord> _records = [];
     private string _account = "";
@@ -111,11 +112,18 @@ public partial class DutyRecordsView : UserControl
         var rows = _records.Select(BuildRow)
             .Where(MatchesFilters)
             .OrderByDescending(x => x.Record.Time, StringComparer.Ordinal)
+            .ThenBy(x => GetDutyTypeOrder(x.Record.DutyType))
             .ThenBy(x => x.Name, StringComparer.CurrentCulture).ToArray();
         var grid = CreateGrid();
         grid.ItemsSource = rows;
         GroupsPanel.Children.Add(grid);
         EmptyText.IsVisible = rows.Length == 0;
+    }
+
+    private static int GetDutyTypeOrder(string dutyType)
+    {
+        var index = Array.IndexOf(DutyTypeOrder, dutyType);
+        return index >= 0 ? index : DutyTypeOrder.Length;
     }
 
     private static DataGrid CreateGrid()
@@ -185,7 +193,7 @@ public partial class DutyRecordsView : UserControl
         {
             "饲马" => new[] { ("def", "防御"), ("mobile", "机动") },
             "耕作" => new[] { ("hp", "生存"), ("scout", "侦察") },
-            "手合" or "切磋" => new[] { ("atk", "打击"), ("back", "冲力") },
+            "切磋" => new[] { ("atk", "打击"), ("back", "冲力") },
             _ => new[] { GrowthAttribute(record.UpType), ("", "未知属性") }
         };
         return new Row(record, name,
