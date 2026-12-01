@@ -361,7 +361,7 @@ public partial class ExtensionOverviewView : UserControl
     private void ToggleNavigation(object? sender, RoutedEventArgs e)
     {
         _navigationExpanded = !_navigationExpanded;
-        NavigationPane.Width = _navigationExpanded ? 174 : 58;
+        NavigationPane.Width = _navigationExpanded ? 154 : 58;
         NavigationHeading.IsVisible = SyncButtonLabel.IsVisible = SyncDetails.IsVisible = SyncDivider.IsVisible = _navigationExpanded;
         foreach (var label in _navigationLabels) label.IsVisible = _navigationExpanded;
         NavigationToggleIcon.RenderTransform = new RotateTransform(_navigationExpanded ? 0 : 180);

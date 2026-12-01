@@ -104,7 +104,7 @@
         </Style>
     </UserControl.Styles>
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12,0,0">
-        <Border x:Name="NavigationPane" Width="174" Classes="overview-section" Padding="8">
+        <Border x:Name="NavigationPane" Width="154" Classes="overview-section" Padding="8">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="16">
                     <Button x:Name="NavigationToggle" Click="ToggleNavigation" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" ToolTip.Tip="收起功能导航" AutomationProperties.Name="收起功能导航" Padding="9,8">
