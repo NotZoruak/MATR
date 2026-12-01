@@ -437,10 +437,10 @@ public partial class WorkRecordsViewModel : ViewModelBase
     {
         ShowNameDialog("保存工作记录", name =>
         {
-            var uniqueName = SavedWorkRecordService.CreateUniqueName(name, SavedRecords.Select(record => record.DisplayName));
+            var displayName = name.Trim();
             var saved = SelectedLogRecords.Count == 1
-                ? SavedWorkRecordService.Save(SelectedLogRecords[0], uniqueName)
-                : SavedWorkRecordService.Merge(SelectedLogRecords, uniqueName);
+                ? SavedWorkRecordService.Save(SelectedLogRecords[0], displayName)
+                : SavedWorkRecordService.Merge(SelectedLogRecords, displayName);
             SavedRecords.Add(saved);
             PersistSavedRecords();
             NotifySavedStateChanged();
@@ -452,9 +452,9 @@ public partial class WorkRecordsViewModel : ViewModelBase
     {
         ShowNameDialog("合并保存记录", name =>
         {
-            var uniqueName = SavedWorkRecordService.CreateUniqueName(name, SavedRecords.Select(record => record.DisplayName));
+            var displayName = name.Trim();
             var merged = SavedWorkRecordService.Merge(
-                SelectedSavedRecords, uniqueName);
+                SelectedSavedRecords, displayName);
             foreach (var record in SelectedSavedRecords.ToList())
                 SavedRecords.Remove(record);
             SavedRecords.Add(merged);
@@ -470,10 +470,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
         var record = SelectedSavedRecords[0];
         ShowNameDialog("重命名工作记录", name =>
         {
-            var existingNames = SavedRecords
-                .Where(item => !ReferenceEquals(item, record))
-                .Select(item => item.DisplayName);
-            record.DisplayName = SavedWorkRecordService.CreateUniqueName(name, existingNames);
+            record.DisplayName = name.Trim();
 
             var index = SavedRecords.IndexOf(record);
             if (index >= 0)

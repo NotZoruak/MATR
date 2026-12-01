@@ -124,20 +124,6 @@ public static class SavedWorkRecordService
     public static SavedWorkRecord Save(WorkRecord source, string displayName) =>
         SavedWorkRecord.FromWorkRecord(source, displayName);
 
-    /// <summary>从已有名称中生成不重复的显示名称。</summary>
-    public static string CreateUniqueName(string requestedName, IEnumerable<string> existingNames)
-    {
-        var baseName = requestedName.Trim();
-        var names = existingNames.ToHashSet(StringComparer.Ordinal);
-        if (!names.Contains(baseName))
-            return baseName;
-
-        var number = 1;
-        while (names.Contains($"{baseName}（{number}）"))
-            number++;
-        return $"{baseName}（{number}）";
-    }
-
     private static string MergeStatus(IEnumerable<WorkRecord> records)
     {
         var statuses = records.Select(record => record.Status).ToHashSet(StringComparer.Ordinal);
