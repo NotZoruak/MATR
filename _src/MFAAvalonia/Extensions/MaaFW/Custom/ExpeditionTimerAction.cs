@@ -45,8 +45,8 @@ public class ExpeditionTimerAction : IMaaCustomAction
                     }
                     else
                     {
-                        intervalSeconds = 0;
-                        LoggerHelper.Info("[后勤计时] 未识别到有效完成时间，立即触发后续检查");
+                        intervalSeconds = 10;
+                        LoggerHelper.Info("[后勤计时] 未识别到有效完成时间，10秒后复查");
                     }
                 }
                 catch (Exception ex)

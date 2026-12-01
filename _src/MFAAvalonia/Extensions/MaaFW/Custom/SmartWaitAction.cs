@@ -39,8 +39,8 @@ public class SmartWaitAction : IMaaCustomAction
             }
             else
             {
-                waitSeconds = 0;
-                startMsg = "[后勤计时] 未识别到有效完成时间，立即触发后续检查";
+                waitSeconds = 10;
+                startMsg = "[后勤计时] 未识别到有效完成时间，10秒后复查";
             }
 
             Log(context, startMsg);
