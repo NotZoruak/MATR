@@ -160,9 +160,12 @@ public class SwordDropLogAction : IMaaCustomAction
         var startTime = DateTime.UtcNow;
         var lastClickAt = startTime;
         var absentSamples = 0;
-        var ownWaitWindow = !SmartWaitTracker.IsInWaitWindow();
+        var waitTracker = MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState.Wait;
+        if (waitTracker == null)
+            LoggerHelper.Warning("[等待窗口] 无法定位执行实例，跳过等待窗口登记");
+        var ownWaitWindow = waitTracker != null && !waitTracker.IsInWaitWindow();
         if (ownWaitWindow)
-            SmartWaitTracker.BeginWait(DateTime.Now.AddMilliseconds(timeout));
+            waitTracker!.BeginWait(DateTime.Now.AddMilliseconds(timeout));
 
         try
         {
@@ -198,7 +201,7 @@ public class SwordDropLogAction : IMaaCustomAction
         finally
         {
             if (ownWaitWindow)
-                SmartWaitTracker.Clear();
+                waitTracker!.Clear();
         }
     }
 

@@ -61,9 +61,12 @@ public class ResourcePointLogAction : IMaaCustomAction
         var closed = false;
         var startTime = System.DateTime.UtcNow;
         // 等待期间登记智能等待窗口，避免卡死重启监控把这段正常等待判成模拟器无响应
-        var ownWaitWindow = !SmartWaitTracker.IsInWaitWindow();
+        var waitTracker = MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState.Wait;
+        if (waitTracker == null)
+            LoggerHelper.Warning("[等待窗口] 无法定位执行实例，跳过等待窗口登记");
+        var ownWaitWindow = waitTracker != null && !waitTracker.IsInWaitWindow();
         if (ownWaitWindow)
-            SmartWaitTracker.BeginWait(System.DateTime.Now.AddMilliseconds(timeout));
+            waitTracker!.BeginWait(System.DateTime.Now.AddMilliseconds(timeout));
         try
         {
             while ((System.DateTime.UtcNow - startTime).TotalMilliseconds < timeout)
@@ -89,7 +92,7 @@ public class ResourcePointLogAction : IMaaCustomAction
         finally
         {
             if (ownWaitWindow)
-                SmartWaitTracker.Clear();
+                waitTracker!.Clear();
         }
 
         if (bestParts == 0)

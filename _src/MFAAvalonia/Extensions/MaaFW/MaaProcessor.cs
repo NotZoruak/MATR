@@ -79,6 +79,13 @@ public class MaaProcessor
     public static MaaGlobal Global { get; } = new();
     public string InstanceId { get; }
     public InstanceConfiguration InstanceConfiguration { get; }
+
+    private Custom.LogisticsRuntimeState _logisticsState = new();
+    public Custom.LogisticsRuntimeState LogisticsState => Volatile.Read(ref _logisticsState);
+
+    // 每次运行替换对象；旧动作的迟到写入与清理不会触及新运行。
+    private void ResetLogisticsState()
+        => Interlocked.Exchange(ref _logisticsState, new Custom.LogisticsRuntimeState());
     public MaaFWConfiguration Config { get; } = new();
     public TaskQueueViewModel? ViewModel => MaaProcessorManager.Instance.GetViewModel(InstanceId);
 
@@ -604,6 +611,7 @@ public class MaaProcessor
     public void Dispose()
     {
         _isClosed = true;
+        ResetLogisticsState();
         DisposeAuxRecognitionTasker();
         DetachScreenshotTasker(requireStopped: true);
         _detachedScreenshotCleanupCancellationTokenSource?.Cancel();
@@ -3711,6 +3719,7 @@ public class MaaProcessor
         }
 
         Interlocked.Increment(ref _taskRunGeneration);
+        ResetLogisticsState();
 
         DispatcherHelper.PostOnMainThread(() =>
         {
@@ -3722,6 +3731,7 @@ public class MaaProcessor
 
     private void EndTaskRun()
     {
+        ResetLogisticsState();
         Interlocked.Exchange(ref _isTaskRunActive, 0);
         DispatcherHelper.PostOnMainThread(() =>
         {
@@ -5374,7 +5384,7 @@ public class MaaProcessor
                         option?.Index == 0 && ViewModel?.CurrentController == MaaControllerTypes.Adb
                         && !PlatformControllerFactory.CanInitializeWithoutDevice
                         && !TaskQueueContinuationPolicy.SpecialActionNames.Contains(task),
-                        _isWaitingForModal || Custom.SmartWaitTracker.IsInWaitWindow() || IsGameRecoveryRunning);
+                        _isWaitingForModal || LogisticsState.Wait.IsInWaitWindow() || IsGameRecoveryRunning);
                     if (reason != null) break;
                 }
                 if (reason == null)
@@ -5628,6 +5638,7 @@ public class MaaProcessor
 
     private void CancelOperations(bool killAgent = false)
     {
+        ResetLogisticsState();
         SetWaitingForModal(false);
         _emulatorCancellationTokenSource?.SafeCancel();
         CancellationTokenSource.SafeCancel();

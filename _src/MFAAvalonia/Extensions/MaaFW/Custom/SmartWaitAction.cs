@@ -21,9 +21,12 @@ public class SmartWaitAction : IMaaCustomAction
         {
             ActionParamHelper.ThrowIfStopping(context);
 
+            var state = MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState;
+            if (state == null)
+                LoggerHelper.Warning("[后勤计时] 无法定位执行实例，跳过计时状态读写");
             var json = ActionParamHelper.Parse(args.ActionParam);
             int intervalSeconds = (int?)json["interval"] ?? 600;
-            int remainingSeconds = ExpeditionReturnTracker.GetRemainingSeconds();
+            int remainingSeconds = (state?.Returns.GetRemainingSeconds() ?? -1);
 
             int waitSeconds;
             string startMsg;
@@ -48,7 +51,7 @@ public class SmartWaitAction : IMaaCustomAction
             if (waitSeconds > 0)
             {
                 // 记录等待窗口，供 MATR 层无响应检测排除合法静默；try/finally 保证停止、异常也清除窗口
-                SmartWaitTracker.BeginWait(DateTime.Now.AddSeconds(waitSeconds));
+                state?.Wait.BeginWait(DateTime.Now.AddSeconds(waitSeconds));
                 try
                 {
                     // 分段 sleep 以响应停止信号
@@ -63,7 +66,7 @@ public class SmartWaitAction : IMaaCustomAction
                 }
                 finally
                 {
-                    SmartWaitTracker.Clear();
+                    state?.Wait.Clear();
                 }
             }
 

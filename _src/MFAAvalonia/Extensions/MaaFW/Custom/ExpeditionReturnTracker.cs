@@ -5,35 +5,49 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom;
 /// <summary>
 /// 后勤完成时间追踪器：记录最早远征归队或内番完成时间，供 SmartWaitAction 计算等待时长。
 /// </summary>
-public static class ExpeditionReturnTracker
+public sealed class ExpeditionReturnTracker
 {
-    private static DateTime? _earliestReturn;
+    private readonly object _stateLock = new();
+
+    private DateTime? _earliestReturn;
 
     /// <summary>设置最早后勤完成时间</summary>
-    public static void SetEarliestReturn(DateTime time)
+    public void SetEarliestReturn(DateTime time)
     {
-        _earliestReturn = time;
+        lock (_stateLock)
+        {
+            _earliestReturn = time;
+        }
     }
 
     /// <summary>重置追踪器（任务启动或没有进行中的远征和内番时清零）</summary>
-    public static void Reset()
+    public void Reset()
     {
-        _earliestReturn = null;
+        lock (_stateLock)
+        {
+            _earliestReturn = null;
+        }
     }
 
     /// <summary>获取最早目标的剩余秒数；无目标返回 -1，已过期返回 0。</summary>
-    public static int GetRemainingSeconds()
+    public int GetRemainingSeconds()
     {
-        if (_earliestReturn == null)
-            return -1;
+        lock (_stateLock)
+        {
+            if (_earliestReturn == null)
+                return -1;
 
-        var remaining = (_earliestReturn.Value - DateTime.Now).TotalSeconds;
-        return remaining > 0 ? (int)Math.Ceiling(remaining) : 0;
+            var remaining = (_earliestReturn.Value - DateTime.Now).TotalSeconds;
+            return remaining > 0 ? (int)Math.Ceiling(remaining) : 0;
+        }
     }
 
     /// <summary>是否有远征正在执行</summary>
-    public static bool HasActiveExpedition()
+    public bool HasActiveExpedition()
     {
-        return _earliestReturn != null && DateTime.Now < _earliestReturn.Value;
+        lock (_stateLock)
+        {
+            return _earliestReturn != null && DateTime.Now < _earliestReturn.Value;
+        }
     }
 }
