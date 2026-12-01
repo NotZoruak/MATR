@@ -39,8 +39,8 @@ public class SmartWaitAction : IMaaCustomAction
             }
             else
             {
-                waitSeconds = intervalSeconds;
-                startMsg = $"[后勤计时] 无进行中的远征或内番，间隔 {FormatSeconds(waitSeconds)}";
+                waitSeconds = 0;
+                startMsg = "[后勤计时] 未识别到有效完成时间，立即触发后续检查";
             }
 
             Log(context, startMsg);

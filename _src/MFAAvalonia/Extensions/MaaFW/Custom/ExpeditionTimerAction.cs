@@ -43,6 +43,11 @@ public class ExpeditionTimerAction : IMaaCustomAction
                             LoggerHelper.Info($"[后勤计时] 最早目标完成 {earliest.Value}s, 实际等待 {intervalSeconds}s");
                         }
                     }
+                    else
+                    {
+                        intervalSeconds = 0;
+                        LoggerHelper.Info("[后勤计时] 未识别到有效完成时间，立即触发后续检查");
+                    }
                 }
                 catch (Exception ex)
                 {
