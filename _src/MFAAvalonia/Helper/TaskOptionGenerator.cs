@@ -106,7 +106,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     }
 
     /// <summary>
-    /// 将连续复选框按自然宽度流式排列，保留选项顺序及下拉框各自的布局规则。
+    /// 将连续复选框按等宽自适应列排列，保留选项顺序及下拉框各自的布局规则。
     /// </summary>
     private void AddOptionsWithCheckboxGrid(
         StackPanel panel,
@@ -121,9 +121,22 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             if (checkboxBatch.Count == 0)
                 return;
 
-            var wrapPanel = new WrapPanel
+            var columnWidth = checkboxBatch.Max(item =>
             {
-                Orientation = Orientation.Horizontal,
+                var definition = item.Definition;
+                var accessoryWidth = HasSubOptions(definition) && !definition.InlineSubOptions
+                    ? 24
+                    : string.IsNullOrWhiteSpace(GetTooltipText(definition.Description, definition.Document)) ? 0 : 24;
+                // 标签按每字十四个逻辑像素预留，另外计入复选框、图标及列间距。
+                return 40 + definition.DisplayName.Length * 14
+                    + accessoryWidth + (definition.HasIcon ? 24 : 0)
+                    + (inlineSubOptions ? 2 : 4);
+            });
+
+            var checkboxGrid = new UniformGrid
+            {
+                Rows = 0,
+                Columns = 1,
                 Margin = new Thickness(10, 4, 10, 4),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
@@ -133,11 +146,36 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 var control = CreateCheckboxControl(option, definition, dragItem);
                 control.HorizontalAlignment = HorizontalAlignment.Left;
                 control.Margin = new Thickness(control.Margin.Left, control.Margin.Top,
-                    control.Margin.Right + 12, control.Margin.Bottom);
-                wrapPanel.Children.Add(control);
+                    control.Margin.Right + (inlineSubOptions ? 2 : 4), control.Margin.Bottom);
+                checkboxGrid.Children.Add(control);
             }
 
-            panel.Children.Add(wrapPanel);
+            void UpdateColumns()
+            {
+                if (checkboxGrid.Bounds.Width <= 0)
+                    return;
+
+                var columns = ResponsiveColumnCalculator.CalculateColumnCount(
+                    checkboxGrid.Bounds.Width,
+                    columnWidth,
+                    checkboxGrid.Children.Count);
+                if (checkboxGrid.Columns != columns)
+                    checkboxGrid.Columns = columns;
+            }
+
+            checkboxGrid.SizeChanged += (_, _) => UpdateColumns();
+            checkboxGrid.LayoutUpdated += InitializeColumns;
+
+            void InitializeColumns(object? sender, EventArgs args)
+            {
+                if (checkboxGrid.Bounds.Width <= 0)
+                    return;
+
+                checkboxGrid.LayoutUpdated -= InitializeColumns;
+                UpdateColumns();
+            }
+
+            panel.Children.Add(checkboxGrid);
             checkboxBatch.Clear();
         }
 

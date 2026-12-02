@@ -20,7 +20,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 {
     public const string NEW_SEPARATOR = "<|||>";
     public const string OLD_SEPARATOR = ":";
-    private static readonly string[] DefaultTaskQueueEntries =
+    public static readonly string[] DefaultTaskQueueEntries =
     [
         "Expedition",
         "WakeHome",
