@@ -20,6 +20,16 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 {
     public const string NEW_SEPARATOR = "<|||>";
     public const string OLD_SEPARATOR = ":";
+    private static readonly string[] DefaultTaskQueueEntries =
+    [
+        "Expedition",
+        "WakeHome",
+        "DailyTask",
+        "Sortie",
+        "Activity",
+        "Disassemble",
+        "NewMix",
+    ];
 
 
     /// <summary>
@@ -59,7 +69,29 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         else
         {
             var items = instanceConfig.GetValue(ConfigurationKeys.TaskItems, new List<MaaInterface.MaaInterfaceTask>()) ?? new List<MaaInterface.MaaInterfaceTask>();
-            drags = items.Select(interfaceItem => new DragItemViewModel(interfaceItem) { OwnerViewModel = taskQueueViewModel }).ToList();
+            if (items.Count == 0 && currentTasks.Count == 0)
+            {
+                var defaultEntries = DefaultTaskQueueEntries.ToHashSet(StringComparer.Ordinal);
+                drags = DefaultTaskQueueEntries
+                    .Select(entry => tasks.LastOrDefault(task => task.Entry == entry)?.Clone())
+                    .Where(task => task != null)
+                    .Select(task =>
+                    {
+                        task!.Check = false;
+                        task.Option?.ForEach(option => SetDefaultOptionValue(maaInterface, option));
+                        return new DragItemViewModel(task) { OwnerViewModel = taskQueueViewModel };
+                    })
+                    .ToList();
+
+                currentTasks = tasks
+                    .Where(task => !defaultEntries.Contains(task.Entry ?? string.Empty))
+                    .Select(task => $"{task.Name}{NEW_SEPARATOR}{task.Entry}")
+                    .ToList();
+            }
+            else
+            {
+                drags = items.Select(interfaceItem => new DragItemViewModel(interfaceItem) { OwnerViewModel = taskQueueViewModel }).ToList();
+            }
         }
 
         // 旧活动继续使用独立入口；仅依据本实例的迁移备份恢复曾被自动转换的项。

@@ -19,6 +19,17 @@ namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 public partial class AddTaskDialogViewModel : ViewModelBase, IDisposable
 {
     private const string CommonGroupName = "__common__";
+    private static readonly string[] PreferredCommonTaskEntries =
+    [
+        "Expedition",
+        "WakeHome",
+        "DailyTask",
+        "Sortie",
+        "Activity",
+        "Harvest",
+        "Disassemble",
+        "NewMix",
+    ];
     private string _currentSearchKey = string.Empty;
 
     /// <summary>
@@ -292,6 +303,21 @@ public partial class AddTaskDialogViewModel : ViewModelBase, IDisposable
         }
 
         var orderedGroups = new List<AddTaskItemGroupViewModel>();
+        var preferredOrder = PreferredCommonTaskEntries
+            .Select((entry, index) => (entry, index))
+            .ToDictionary(item => item.entry, item => item.index, StringComparer.Ordinal);
+        foreach (var group in groupDefinitions.Values.Where(group =>
+                     group.Name == CommonGroupName || group.Name == "常规"))
+        {
+            group.ResetItems(group.Items
+                .OrderBy(item => preferredOrder.TryGetValue(item.Source?.InterfaceItem?.Entry ?? string.Empty, out var index)
+                    ? index
+                    : int.MaxValue));
+        }
+
+        if (groupDefinitions.TryGetValue(CommonGroupName, out var common) && common.Items.Count > 0)
+            orderedGroups.Add(common);
+
         foreach (var interfaceGroup in interfaceGroups.Where(g => !string.IsNullOrWhiteSpace(g.Name)))
         {
             if (groupDefinitions.TryGetValue(interfaceGroup.Name!, out var group) && group.Items.Count > 0)
