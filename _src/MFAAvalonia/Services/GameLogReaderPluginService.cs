@@ -43,11 +43,6 @@ public static class GameLogReaderPluginService
                 throw new InvalidDataException($"读取器接口版本不兼容：需要 {CurrentApiVersion}，实际为 {reader.ApiVersion}。");
             }
 
-            AppDomain.CurrentDomain.ProcessExit += (_, _) =>
-            {
-                try { reader.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
-                catch (Exception exception) { LoggerHelper.Warning("释放游戏日志读取器失败：" + exception.GetType().Name); }
-            };
             return reader;
         }
         catch (Exception exception)
