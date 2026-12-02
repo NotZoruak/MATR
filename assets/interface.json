@@ -133,6 +133,53 @@
       "description": "自动刷合战场收获物。选项功能及适用范围与「常驻作战」任务相同"
     },
     {
+      "name": "活动综合",
+      "label": "活动综合",
+      "entry": "Activity",
+      "default_check": false,
+      "repeatable": true,
+      "repeat_count": 1,
+      "option": [
+        "选择活动",
+        "A_选择部队",
+        "A_部队记录",
+        "A_疲劳处理",
+        "A_重伤处理",
+        "A_换队长",
+        "A_补充刀装",
+        "A_自动行军",
+        "A_同步后勤"
+      ],
+      "pipeline_override": {
+        "AC_DisableAutoMarch": {"enabled": true},
+        "AC_EnableAutoMarch": {"enabled": false},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [440, 584, 110, 38],
+              "expected": ["委托"]
+            }
+          },
+          "post_wait_freezes": {
+            "time": 100,
+            "target": [440, 584, 110, 38]
+          }
+        },
+        "EC_IsActionSelect": {"enabled": true},
+        "EC_ShouldRetreatOnLastAction": {"enabled": true},
+        "EC_ActionSelect": {"enabled": true},
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": false},
+        "AC_StopOnEquipmentPopup": {"enabled": true},
+        "AC_SyncLogistics": {"enabled": false}
+      },
+      "description": "统一运行大阪挖地、海陆联队、秘宝之里、百鬼强化、百鬼迎击、江户潜入和战术强化。通用选项在本任务内共用，活动特有设置分别保留。疲劳处理独立于更换队长，只检查当前首位刀剑；自动行军指游戏内委托。"
+    },
+    {
       "name": "地下城",
       "entry": "Underground",
       "default_check": false,
@@ -155,7 +202,36 @@
         "U_同步远征"
       ],
       "label": "大阪挖地",
-      "description": "沉眠于地下的千两箱/地下城 活动自动化出阵。\n\n* **层数选择**：设定目标层数（1-99）。选择不启用时直接进入当前层数。\n* **重伤处理**：加速符修刀：修刀后继续任务。无加速符修刀：不使用加速符，普通修刀后结束任务。白山修刀：使用白山吉光修复重伤刀剑，使用前请阅读本选项的注意事项。\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **补充刀装**：出阵前检测刀装不足弹窗并自动补充，使用前请将部队保存至对应的记录槽。\n* **刀装保护**：行军中检测到刀装被破坏/接近被破坏时撤退。\n* **疲劳撤退**：行军中检测刀剑疲劳时撤退。\n* **更多点击**：挖地急急急急急！和自动行军一样，可能导致遗漏部分刀剑掉落记录。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **每轮回程**：每轮战斗结束后返回本丸。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "沉眠于地下的千两箱/地下城 活动自动化出阵。\n\n* **层数选择**：设定目标层数（1-99）。选择不启用时直接进入当前层数。\n* **重伤处理**：加速符修刀：修刀后继续任务。无加速符修刀：不使用加速符，普通修刀后结束任务。白山修刀：使用白山吉光修复重伤刀剑，使用前请阅读本选项的注意事项。\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **补充刀装**：出阵前检测刀装不足弹窗并自动补充，使用前请将部队保存至对应的记录槽。\n* **刀装保护**：行军中检测到刀装被破坏/接近被破坏时撤退。\n* **疲劳撤退**：行军中检测刀剑疲劳时撤退。\n* **更多点击**：挖地急急急急急！和自动行军一样，可能导致遗漏部分刀剑掉落记录。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **每轮回程**：每轮战斗结束后返回本丸。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": false},
+        "AC_StopOnEquipmentPopup": {"enabled": true},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "大阪挖地"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": true},
+        "AC_EnableAutoMarch": {"enabled": false},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [440, 584, 110, 38],
+              "expected": ["委托"]
+            }
+          },
+          "post_wait_freezes": {
+            "time": 100,
+            "target": [440, 584, 110, 38]
+          }
+        }
+      }
     },
     {
       "name": "海陆联队",
@@ -176,7 +252,68 @@
         "RB_攒彩虹贝",
         "RB_同步后勤"
       ],
-      "description": "联队战/冬联/陆联/夏联/海联 活动自动化出阵。\n\n* **达到目标PT后跳过任务**：启用后，达到设定的目标总 PT 时跳过本次任务；可选用日期计划，让目标随活动进度逐日放宽。\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **部队交替**：按设置的队伍序列在不同轮次之间自动切换部队。\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **攒彩虹贝**：海联专用，开启特别合战场且彩虹贝少于99个时，自动点掉特别合战场。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "联队战/冬联/陆联/夏联/海联 活动自动化出阵。\n\n* **达到目标PT后跳过任务**：启用后，达到设定的目标总 PT 时跳过本次任务；可选用日期计划，让目标随活动进度逐日放宽。\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **部队交替**：按设置的队伍序列在不同轮次之间自动切换部队。\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **攒彩虹贝**：海联专用，开启特别合战场且彩虹贝少于99个时，自动点掉特别合战场。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {
+          "enabled": false,
+          "recognition": {
+            "param": {
+              "custom_recognition_param": {
+                "roi": [885, 206, 185, 33]
+              }
+            }
+          }
+        },
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "海陆联队"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": true},
+        "AC_EnableAutoMarch": {"enabled": false},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [440, 584, 110, 38],
+              "expected": ["委托"]
+            }
+          },
+          "post_wait_freezes": {
+            "time": 100,
+            "target": [440, 584, 110, 38]
+          }
+        },
+        "AC_ReplenishTicket": {
+          "recognition": {
+            "type": "OCR",
+            "param": {
+              "roi": [556, 61, 177, 34],
+              "expected": "更新令牌补充"
+            }
+          },
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [798, 508, 1, 3]
+            }
+          }
+        },
+        "AC_IsConfirmPurchase": {
+          "focus": {
+            "Node.Action.Succeeded": {
+              "content": "special:[海陆联队] 补充门票",
+              "display": "log"
+            }
+          }
+        }
+      }
     },
     {
       "name": "秘宝之里",
@@ -194,7 +331,64 @@
         "HP_购买门票",
         "HP_同步远征"
       ],
-      "description": "秘宝之里/花牌 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "秘宝之里/花牌 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {
+          "enabled": false,
+          "recognition": {
+            "param": {
+              "custom_recognition_param": {
+                "roi": [888, 198, 184, 32]
+              }
+            }
+          }
+        },
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "秘宝之里"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": false},
+        "AC_EnableAutoMarch": {"enabled": true},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [713, 580, 150, 50],
+              "expected": ["委托", "不委托"]
+            }
+          }
+        },
+        "AC_ReplenishTicket": {
+          "recognition": {
+            "type": "OCR",
+            "param": {
+              "roi": [578, 61, 127, 34],
+              "expected": "通行令牌"
+            }
+          },
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [792, 509, 1, 3]
+            }
+          }
+        },
+        "AC_IsConfirmPurchase": {
+          "focus": {
+            "Node.Action.Succeeded": {
+              "content": "special:[秘宝之里] 补充门票",
+              "display": "log"
+            }
+          }
+        }
+      }
     },
     {
       "name": "百鬼强化",
@@ -213,7 +407,64 @@
         "HE_购买门票",
         "HE_同步远征"
       ],
-      "description": "百鬼强化 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "百鬼强化 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {
+          "enabled": false,
+          "recognition": {
+            "param": {
+              "custom_recognition_param": {
+                "roi": [891, 153, 185, 30]
+              }
+            }
+          }
+        },
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "百鬼强化"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": false},
+        "AC_EnableAutoMarch": {"enabled": true},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [713, 580, 150, 50],
+              "expected": ["委托", "不委托"]
+            }
+          }
+        },
+        "AC_ReplenishTicket": {
+          "recognition": {
+            "type": "OCR",
+            "param": {
+              "roi": [578, 61, 127, 34],
+              "expected": "通行令牌"
+            }
+          },
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [792, 509, 1, 3]
+            }
+          }
+        },
+        "AC_IsConfirmPurchase": {
+          "focus": {
+            "Node.Action.Succeeded": {
+              "content": "special:[百鬼强化] 补充门票",
+              "display": "log"
+            }
+          }
+        }
+      }
     },
     {
       "name": "百鬼迎击",
@@ -233,7 +484,64 @@
         "HK_购买门票",
         "HK_同步远征"
       ],
-      "description": "百鬼迎击 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "百鬼迎击 活动自动化出阵。\n\n* **疲劳处理**：该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {
+          "enabled": false,
+          "recognition": {
+            "param": {
+              "custom_recognition_param": {
+                "roi": [117, 204, 183, 28]
+              }
+            }
+          }
+        },
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "百鬼迎击"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": false},
+        "AC_EnableAutoMarch": {"enabled": true},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [713, 580, 150, 50],
+              "expected": ["委托", "不委托"]
+            }
+          }
+        },
+        "AC_ReplenishTicket": {
+          "recognition": {
+            "type": "OCR",
+            "param": {
+              "roi": [578, 61, 127, 34],
+              "expected": "通行令牌"
+            }
+          },
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [792, 509, 1, 3]
+            }
+          }
+        },
+        "AC_IsConfirmPurchase": {
+          "focus": {
+            "Node.Action.Succeeded": {
+              "content": "special:[百鬼迎击] 补充门票",
+              "display": "log"
+            }
+          }
+        }
+      }
     },
     {
       "name": "江户潜入",
@@ -251,7 +559,45 @@
         "EC_同步后勤"
       ],
       "label": "江户潜入",
-      "description": "江户城潜入调查 活动自动化出阵。\n\n* **难度**：固定使用 E4（超难）。\n* **行动策略**：自动行军（默认）：使用游戏内委托功能；直奔王点：字面意思；保守：优先保证能进王点；均衡：比保守激进一点；激进：战至最后一刻，自刎归天！\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置。\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "江户城潜入调查 活动自动化出阵。\n\n* **难度**：固定使用 E4（超难）。\n* **行动策略**：自动行军（默认）：使用游戏内委托功能；直奔王点：字面意思；保守：优先保证能进王点；均衡：比保守激进一点；激进：战至最后一刻，自刎归天！\n* **更换队长**：可点击右侧齿轮配置需要跳过疲劳检测与更换的位置。\n* **购买门票**：通行令牌不足时自动购买门票，一次购买90+（活动结束后，未使用的非免费门票会退钱，不会损失小判）；未启用时，检测到令牌不足会停止任务。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "江户潜入"}
+          }
+        },
+        "AC_ReplenishTicket": {
+          "recognition": {
+            "type": "OCR",
+            "param": {
+              "roi": [578, 61, 127, 34],
+              "expected": "通行令牌"
+            }
+          },
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [792, 509, 1, 3]
+            }
+          }
+        },
+        "AC_IsConfirmPurchase": {
+          "focus": {
+            "Node.Action.Succeeded": {
+              "content": "special:[江户潜入] 补充门票",
+              "display": "log"
+            }
+          }
+        }
+      }
     },
     {
       "name": "战术强化",
@@ -273,7 +619,45 @@
         "TT_同步远征"
       ],
       "label": "战术强化",
-      "description": "战术强化训练/巧克力/南瓜活动自动化出阵。\n\n* **达到目标PT后跳过任务**：启用后，达到设定的目标总 PT 时跳过本次任务；可选用日期计划，让目标随活动进度逐日放宽。\n* **筛选目标刀剑**：可在齿轮中搜索并选择希望保留的刀剑；可靠识别为非目标刀剑时刷新剪影。\n* **选择部队**：设置首选部队。\n* **无法出阵时**：可选择依次尝试其他部队，或固定目标部队并依次使用已启用的部队记录；记录可在齿轮中多选，按记录编号顺序尝试。\n* **选择难度**：可选初级、中级、上级，或保持当前难度。\n* **固定位置**：选择后固定攻击活动页面九宫格中的对应位置；默认不启用。\n* **疲劳处理**：可选择不处理、自动刷花，或疲劳时停止任务。\n* **更换队长**：启用后自动更换队长。\n* **购买门票**：启用后，门票不足时自动购买补充，一次购买一张。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。"
+      "description": "战术强化训练/巧克力/南瓜活动自动化出阵。\n\n* **达到目标PT后跳过任务**：启用后，达到设定的目标总 PT 时跳过本次任务；可选用日期计划，让目标随活动进度逐日放宽。\n* **筛选目标刀剑**：可在齿轮中搜索并选择希望保留的刀剑；可靠识别为非目标刀剑时刷新剪影。\n* **选择部队**：设置首选部队。\n* **无法出阵时**：可选择依次尝试其他部队，或固定目标部队并依次使用已启用的部队记录；记录可在齿轮中多选，按记录编号顺序尝试。\n* **选择难度**：可选初级、中级、上级，或保持当前难度。\n* **固定位置**：选择后固定攻击活动页面九宫格中的对应位置；默认不启用。\n* **疲劳处理**：可选择不处理、自动刷花，或疲劳时停止任务。\n* **更换队长**：启用后自动更换队长。\n* **购买门票**：启用后，门票不足时自动购买补充，一次购买一张。\n* **同步后勤**：使用「本丸后勤」任务中的设置，回本丸后自动检查队伍状态并派遣远征，同时处理修刀与内番。请确保使用的队伍在远征任务中设置为休息。",
+      "pipeline_override": {
+        "AC_DragCaptain": {"enabled": false},
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "AC_CheckGoalPt": {
+          "enabled": false,
+          "recognition": {
+            "param": {
+              "custom_recognition_param": {
+                "roi": [845, 183, 108, 34]
+              }
+            }
+          }
+        },
+        "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": true},
+        "AC_StopOnEquipmentPopup": {"enabled": false},
+        "AC_SyncLogistics": {"enabled": false},
+        "LogRepairCost": {
+          "action": {
+            "custom_action_param": {"prefix": "战术强化"}
+          }
+        },
+        "AC_DisableAutoMarch": {"enabled": true},
+        "AC_EnableAutoMarch": {"enabled": false},
+        "AC_ClickAutoMarchConfirm": {
+          "recognition": {
+            "param": {
+              "roi": [440, 584, 110, 38],
+              "expected": ["委托"]
+            }
+          },
+          "post_wait_freezes": {
+            "time": 100,
+            "target": [440, 584, 110, 38]
+          }
+        }
+      }
     },
     {
       "name": "刷花",
@@ -2703,23 +3087,29 @@
       "name": "U_自动行军",
       "label": "自动行军",
       "type": "checkbox",
+      "default_case": [],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
       "cases": [
         {
           "name": "",
           "pipeline_override": {
-            "U_DisableAutoMarch": {"enabled": false},
-            "U_EnableAutoMarch": {"enabled": true},
-            "U_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
-                  "roi": [713, 580, 150, 50]
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
                 }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
               }
             }
           }
         }
-      ],
-      "default_case": []
+      ]
     },
     "U_更多点击": {
       "name": "U_更多点击",
@@ -2885,23 +3275,29 @@
       "name": "RB_自动行军",
       "label": "自动行军",
       "type": "checkbox",
+      "default_case": [],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
       "cases": [
         {
           "name": "",
           "pipeline_override": {
-            "RB_DisableAutoMarch": {"enabled": false},
-            "RB_EnableAutoMarch": {"enabled": true},
-            "RB_ClickAutoMarchConfirm": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
-                  "roi": [713, 580, 150, 50]
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
                 }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
               }
             }
           }
         }
-      ],
-      "default_case": []
+      ]
     },
     "RB_选择难度": {
       "name": "RB_选择难度",
@@ -3218,7 +3614,7 @@
           "name": "",
           "option": ["RB_跳过位置"],
           "pipeline_override": {
-            "RB_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -3280,7 +3676,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "RB_IsTicketShortagePopup": {
+            "AC_IsTicketShortagePopup": {
               "action": {
                 "type": "Click",
                 "param": {
@@ -3292,7 +3688,7 @@
                 "target": [452, 452, 88, 34]
               }
             },
-            "RB_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
           }
         }
       ],
@@ -3407,7 +3803,7 @@
           "label": "开启",
           "option": ["RB_目标总PT", "RB_日期计划"],
           "pipeline_override": {
-            "RB_CheckGoalPt": {"enabled": true}
+            "AC_CheckGoalPt": {"enabled": true}
           }
         }
       ]
@@ -3499,7 +3895,7 @@
           "label": "开启",
           "option": ["HP_目标总PT", "HP_日期计划"],
           "pipeline_override": {
-            "HP_CheckGoalPt": {"enabled": true}
+            "AC_CheckGoalPt": {"enabled": true}
           }
         }
       ]
@@ -3577,7 +3973,7 @@
           "label": "开启",
           "option": ["TT_目标总PT", "TT_日期计划"],
           "pipeline_override": {
-            "TT_CheckGoalPt": {"enabled": true}
+            "AC_CheckGoalPt": {"enabled": true}
           }
         }
       ]
@@ -3966,7 +4362,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HP_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -3974,8 +4370,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HP_FatigueCheck": {"enabled": true},
-            "HP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
@@ -3990,7 +4386,7 @@
           "name": "",
           "option": ["HP_跳过位置"],
           "pipeline_override": {
-            "HP_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -4004,7 +4400,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "HP_IsTicketShortagePopup": {
+            "AC_IsTicketShortagePopup": {
               "action": {
                 "type": "Click",
                 "param": {
@@ -4016,7 +4412,7 @@
                 "target": [452, 452, 88, 34]
               }
             },
-            "HP_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
           }
         }
       ],
@@ -4126,9 +4522,9 @@
         {
           "name": "自动行军",
           "pipeline_override": {
-            "EC_DisableAutoMarch": {"enabled": false},
-            "EC_EnableAutoMarch": {"enabled": true},
-            "EC_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -4147,9 +4543,9 @@
         {
           "name": "直奔王点",
           "pipeline_override": {
-            "EC_DisableAutoMarch": {"enabled": true},
-            "EC_EnableAutoMarch": {"enabled": false},
-            "EC_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -4174,9 +4570,9 @@
         {
           "name": "保守",
           "pipeline_override": {
-            "EC_DisableAutoMarch": {"enabled": true},
-            "EC_EnableAutoMarch": {"enabled": false},
-            "EC_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -4201,9 +4597,9 @@
         {
           "name": "均衡",
           "pipeline_override": {
-            "EC_DisableAutoMarch": {"enabled": true},
-            "EC_EnableAutoMarch": {"enabled": false},
-            "EC_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -4228,9 +4624,9 @@
         {
           "name": "激进",
           "pipeline_override": {
-            "EC_DisableAutoMarch": {"enabled": true},
-            "EC_EnableAutoMarch": {"enabled": false},
-            "EC_ClickAutoMarchNoOrYesDelegate": {
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -4503,7 +4899,7 @@
           "name": "",
           "option": ["EC_跳过位置"],
           "pipeline_override": {
-            "EC_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -4517,7 +4913,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "EC_IsTicketShortagePopup": {
+            "AC_IsTicketShortagePopup": {
               "action": {
                 "type": "Click",
                 "param": {
@@ -4529,7 +4925,7 @@
                 "target": [452, 452, 88, 34]
               }
             },
-            "EC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
           }
         }
       ],
@@ -5066,8 +5462,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "TT_DragCaptain": {"enabled": true}
-          }
+            "AC_DragCaptain": {"enabled": true}
+          },
+          "option": ["TT_跳过位置"]
         }
       ],
       "default_cases": []
@@ -5215,11 +5612,15 @@
     "S_王点前撤退": {
       "name": "S_王点前撤退",
       "label": "王点前撤退",
-      "type": "checkbox",
+      "type": "switch",
       "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "cases": [
         {
-          "name": "",
+          "name": "No",
+          "label": "关闭"
+        },
+        {
+          "name": "Yes",
           "pipeline_override": {
             "S_Boss_E2_R1": {"enabled": true},
             "S_Boss_E2_R2_1": {"enabled": true},
@@ -5260,7 +5661,7 @@
           }
         }
       ],
-      "default_case": []
+      "default_case": "No"
     },
     "S_同步远征": {
       "name": "S_同步远征",
@@ -5493,30 +5894,59 @@
           "name": "加速符修刀",
           "DisplayName": "加速符修刀",
           "pipeline_override": {
-            "IsPreDamage": {"enabled": true},
-            "U_StopOnDamagePopup": {"enabled": false},
-            "THR_IsPreDamage": {"enabled": false}
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
           }
         },
         {
           "name": "无加速符修刀",
           "DisplayName": "无加速符修刀",
           "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
             "CheckAccel": {"enabled": false},
             "ClickAccel": {"enabled": false},
-            "IsPreDamage": {"enabled": true},
-            "THR_IsPreDamage": {"enabled": false},
-            "U_StopOnDamagePopup": {"enabled": false},
             "LogRepairDone": {
               "focus": {
                 "Node.Action.Succeeded": {
-                  "content": "[重伤检测] 修刀后停止任务",
+                  "content": "[重伤检测] 修复完成",
                   "display": "log"
                 }
               }
             },
             "LogRepairCost": {
-              "next": ["U_CompleteCurrentTaskAfterDamageRepair"]
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
             }
           }
         },
@@ -5524,19 +5954,52 @@
           "name": "普白山修刀",
           "DisplayName": "普白山修刀",
           "pipeline_override": {
-            "IsPreDamage": {"enabled": false},
-            "THR_IsPreDamage": {"enabled": true},
-            "U_StopOnDamagePopup": {"enabled": false},
-            "THR_ClickHakusanTypeFilter": {"enabled": true}
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
           }
         },
         {
           "name": "极白山修刀",
           "DisplayName": "极白山修刀",
           "pipeline_override": {
-            "IsPreDamage": {"enabled": false},
-            "THR_IsPreDamage": {"enabled": true},
-            "U_StopOnDamagePopup": {"enabled": false},
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
               "action": {
@@ -5551,9 +6014,30 @@
           "name": "停止",
           "DisplayName": "停止",
           "pipeline_override": {
-            "IsPreDamage": {"enabled": false},
-            "U_StopOnDamagePopup": {"enabled": true},
-            "THR_IsPreDamage": {"enabled": false}
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
           }
         }
       ],
@@ -5896,7 +6380,7 @@
           "name": "",
           "option": ["U_跳过位置"],
           "pipeline_override": {
-            "U_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -5906,16 +6390,17 @@
       "name": "U_补充刀装",
       "label": "补充刀装",
       "type": "checkbox",
+      "default_case": [],
       "cases": [
         {
           "name": "",
           "option": ["U_记录不足时自动装备刀装"],
           "pipeline_override": {
-            "U_CheckEquipmentPopup": {"enabled": true}
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
-      ],
-      "default_case": []
+      ]
     },
     "U_记录不足时自动装备刀装": {
       "name": "U_记录不足时自动装备刀装",
@@ -5982,8 +6467,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "U_FatigueCheck": {"enabled": true},
-            "U_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         },
         {
@@ -5991,7 +6476,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "U_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         }
       ]
@@ -8163,7 +8648,7 @@
     },
     "卡死重启": {
       "name": "卡死重启",
-      "label": "卡死重启",
+      "label": "无响应时自动重启",
       "type": "switch",
       "default_case": "No",
       "cases": [
@@ -8767,7 +9252,7 @@
         }
       ],
       "pipeline_override": {
-        "HP_FatigueCheck": {
+        "AC_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -8791,79 +9276,7 @@
             }
           }
         },
-        "U_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
         "HV_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "RB_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "TT_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "EC_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "HK_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "HE_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -9493,14 +9906,10 @@
     "DT_锻刀": {
       "name": "DT_锻刀",
       "label": "锻刀",
-      "type": "switch",
+      "type": "checkbox",
       "inline_sub_options": true,
-      "default_case": "No",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9516,13 +9925,9 @@
     "DT_刀解": {
       "name": "DT_刀解",
       "label": "刀解",
-      "type": "switch",
-      "default_case": "No",
+      "type": "checkbox",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9762,14 +10167,10 @@
     "DT_演练避战强敌": {
       "name": "DT_演练避战强敌",
       "label": "避战强敌",
-      "type": "switch",
+      "type": "checkbox",
       "inline_sub_options": true,
-      "default_case": "No",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9823,13 +10224,9 @@
     "DT_领取主线奖励": {
       "name": "DT_领取主线奖励",
       "label": "主线奖励",
-      "type": "switch",
-      "default_case": "No",
+      "type": "checkbox",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9842,13 +10239,9 @@
     "DT_领取日常奖励": {
       "name": "DT_领取日常奖励",
       "label": "日常奖励",
-      "type": "switch",
-      "default_case": "Yes",
+      "type": "checkbox",
+      "default_case": ["Yes"],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9861,13 +10254,9 @@
     "DT_领取月常奖励": {
       "name": "DT_领取月常奖励",
       "label": "月常奖励",
-      "type": "switch",
-      "default_case": "No",
+      "type": "checkbox",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9880,13 +10269,9 @@
     "DT_领取活动奖励": {
       "name": "DT_领取活动奖励",
       "label": "活动奖励",
-      "type": "switch",
-      "default_case": "No",
+      "type": "checkbox",
+      "default_case": [],
       "cases": [
-        {
-          "name": "No",
-          "label": "关闭"
-        },
         {
           "name": "Yes",
           "label": "开启",
@@ -10782,7 +11167,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "RB_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -10790,8 +11175,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "RB_FatigueCheck": {"enabled": true},
-            "RB_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ]
@@ -10811,7 +11196,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "TT_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -10819,8 +11204,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "TT_FatigueCheck": {"enabled": true},
-            "TT_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ]
@@ -10840,7 +11225,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "EC_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -10848,8 +11233,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "EC_FatigueCheck": {"enabled": true},
-            "EC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ]
@@ -10895,7 +11280,7 @@
           "label": "开启",
           "option": ["HK_目标总PT", "HK_日期计划"],
           "pipeline_override": {
-            "HK_CheckGoalPt": {"enabled": true}
+            "AC_CheckGoalPt": {"enabled": true}
           }
         }
       ]
@@ -11212,7 +11597,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HK_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11220,8 +11605,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HK_FatigueCheck": {"enabled": true},
-            "HK_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
@@ -11236,7 +11621,7 @@
           "name": "",
           "option": ["HK_跳过位置"],
           "pipeline_override": {
-            "HK_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -11271,7 +11656,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "HK_IsTicketShortagePopup": {
+            "AC_IsTicketShortagePopup": {
               "action": {
                 "type": "Click",
                 "param": {
@@ -11283,7 +11668,7 @@
                 "target": [452, 452, 88, 34]
               }
             },
-            "HK_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
           }
         }
       ],
@@ -11549,7 +11934,7 @@
           "label": "开启",
           "option": ["HE_目标总PT", "HE_日期计划"],
           "pipeline_override": {
-            "HE_CheckGoalPt": {"enabled": true}
+            "AC_CheckGoalPt": {"enabled": true}
           }
         }
       ]
@@ -11926,7 +12311,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HE_FatigueCheck": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11934,8 +12319,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HE_FatigueCheck": {"enabled": true},
-            "HE_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
@@ -11950,7 +12335,7 @@
           "name": "",
           "option": ["HE_跳过位置"],
           "pipeline_override": {
-            "HE_DragCaptain": {"enabled": true}
+            "AC_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -11964,7 +12349,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "HE_IsTicketShortagePopup": {
+            "AC_IsTicketShortagePopup": {
               "action": {
                 "type": "Click",
                 "param": {
@@ -11976,7 +12361,7 @@
                 "target": [452, 452, 88, 34]
               }
             },
-            "HE_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": false}
           }
         }
       ],
@@ -12076,6 +12461,3354 @@
         {"name": "位置六"}
       ],
       "default_case": []
+    },
+    "RB_重伤处理": {
+      "name": "RB_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "RB_补充刀装": {
+      "name": "RB_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["RB_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "RB_记录不足时自动装备刀装": {
+      "name": "RB_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "HP_重伤处理": {
+      "name": "HP_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "HP_补充刀装": {
+      "name": "HP_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["HP_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "HP_记录不足时自动装备刀装": {
+      "name": "HP_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "HP_自动行军": {
+      "name": "HP_自动行军",
+      "label": "自动行军",
+      "type": "checkbox",
+      "default_case": [""],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HE_重伤处理": {
+      "name": "HE_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "HE_补充刀装": {
+      "name": "HE_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["HE_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "HE_记录不足时自动装备刀装": {
+      "name": "HE_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "HE_自动行军": {
+      "name": "HE_自动行军",
+      "label": "自动行军",
+      "type": "checkbox",
+      "default_case": [""],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HK_重伤处理": {
+      "name": "HK_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "HK_补充刀装": {
+      "name": "HK_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["HK_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "HK_记录不足时自动装备刀装": {
+      "name": "HK_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "HK_自动行军": {
+      "name": "HK_自动行军",
+      "label": "自动行军",
+      "type": "checkbox",
+      "default_case": [""],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EC_重伤处理": {
+      "name": "EC_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "EC_补充刀装": {
+      "name": "EC_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["EC_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "EC_记录不足时自动装备刀装": {
+      "name": "EC_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "TT_重伤处理": {
+      "name": "TT_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "TT_补充刀装": {
+      "name": "TT_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [""],
+      "cases": [
+        {
+          "name": "",
+          "option": ["TT_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "TT_记录不足时自动装备刀装": {
+      "name": "TT_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "TT_自动行军": {
+      "name": "TT_自动行军",
+      "label": "自动行军",
+      "type": "checkbox",
+      "default_case": [],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TT_跳过位置": {
+      "name": "TT_跳过位置",
+      "label": "跳过位置",
+      "type": "checkbox",
+      "description": "换队长时跳过指定位置。若在任务中启用了「疲劳撤退」，不建议在此处勾选。",
+      "cases": [
+        {"name": "位置一"},
+        {"name": "位置二"},
+        {"name": "位置三"},
+        {"name": "位置四"},
+        {"name": "位置五"},
+        {"name": "位置六"}
+      ],
+      "default_case": []
+    },
+    "A_选择部队": {
+      "name": "A_选择部队",
+      "label": "选择部队",
+      "default_case": "部队一",
+      "cases": [
+        {
+          "name": "部队一",
+          "DisplayName": "部队一",
+          "pipeline_override": {
+            "U_ClickTeam": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "TF_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "U_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "TF_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "RB_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "RB_TrySwitchTeam": {
+              "custom_action_param": {"initial_team": "1"}
+            },
+            "RB_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "HP_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "HP_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "HE_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "HE_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "HK_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "HK_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "EC_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "EC_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            },
+            "TT_ClickTargetTeam": {
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
+            },
+            "TT_ConfirmTargetTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "部队二",
+          "DisplayName": "部队二",
+          "pipeline_override": {
+            "U_ClickTeam": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "TF_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "U_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "TF_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "RB_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "RB_TrySwitchTeam": {
+              "custom_action_param": {"initial_team": "2"}
+            },
+            "RB_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "HP_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "HP_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "HE_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "HE_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "HK_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "HK_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "EC_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "EC_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            },
+            "TT_ClickTargetTeam": {
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
+            },
+            "TT_ConfirmTargetTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "部队三",
+          "DisplayName": "部队三",
+          "pipeline_override": {
+            "U_ClickTeam": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "TF_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "U_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "TF_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "RB_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "RB_TrySwitchTeam": {
+              "custom_action_param": {"initial_team": "3"}
+            },
+            "RB_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "HP_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "HP_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "HE_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "HE_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "HK_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "HK_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "EC_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "EC_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            },
+            "TT_ClickTargetTeam": {
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
+            },
+            "TT_ConfirmTargetTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "部队四",
+          "DisplayName": "部队四",
+          "pipeline_override": {
+            "U_ClickTeam": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "TF_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "U_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "TF_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "RB_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "RB_TrySwitchTeam": {
+              "custom_action_param": {"initial_team": "4"}
+            },
+            "RB_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "HP_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "HP_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "HE_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "HE_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "HK_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "HK_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "EC_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "EC_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            },
+            "TT_ClickTargetTeam": {
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
+            },
+            "TT_ConfirmTargetTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "部队五",
+          "DisplayName": "部队五",
+          "pipeline_override": {
+            "U_ClickTeam": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "TF_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "U_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "TF_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "RB_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "RB_TrySwitchTeam": {
+              "custom_action_param": {"initial_team": "5"}
+            },
+            "RB_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "HP_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "HP_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "HE_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "HE_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "HK_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "HK_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "EC_IsTeamSelect": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "EC_ConfirmTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            },
+            "TT_ClickTargetTeam": {
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
+            },
+            "TT_ConfirmTargetTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "A_部队记录": {
+      "name": "A_部队记录",
+      "label": "部队记录槽",
+      "description": "选择恢复编队时使用的部队记录，与上方操作部队独立设置。",
+      "default_case": "记录一",
+      "cases": [
+        {
+          "name": "记录一",
+          "pipeline_override": {
+            "SelectRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 140, 30, 71]
+            },
+            "THR_UseRecord_Step2": {
+              "target": [1209, 140, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录二",
+          "pipeline_override": {
+            "SelectRecordSlot": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "THR_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录三",
+          "pipeline_override": {
+            "SelectRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 360, 30, 71]
+            },
+            "THR_UseRecord_Step2": {
+              "target": [1209, 360, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录四",
+          "pipeline_override": {
+            "SelectRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 465, 30, 71]
+            },
+            "THR_UseRecord_Step2": {
+              "target": [1209, 465, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录五",
+          "pipeline_override": {
+            "SelectRecordSlot": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "THR_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            }
+          }
+        }
+      ]
+    },
+    "A_换队长": {
+      "name": "A_换队长",
+      "label": "更换队长",
+      "type": "checkbox",
+      "cases": [
+        {
+          "name": "",
+          "option": ["A_跳过位置"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": []
+    },
+    "A_跳过位置": {
+      "name": "A_跳过位置",
+      "label": "跳过位置",
+      "type": "checkbox",
+      "description": "换队长时跳过指定位置。若在任务中启用了「疲劳撤退」，不建议在此处勾选。",
+      "cases": [
+        {"name": "位置一"},
+        {"name": "位置二"},
+        {"name": "位置三"},
+        {"name": "位置四"},
+        {"name": "位置五"},
+        {"name": "位置六"}
+      ],
+      "default_case": []
+    },
+    "A_疲劳处理": {
+      "name": "A_疲劳处理",
+      "label": "疲劳处理",
+      "inline_sub_options": true,
+      "default_case": "无",
+      "cases": [
+        {
+          "name": "无",
+          "DisplayName": "无"
+        },
+        {
+          "name": "刷花",
+          "DisplayName": "刷花",
+          "option": ["疲劳处理刷花阈值"],
+          "pipeline_override": {
+            "AC_FatigueCheck": {"enabled": true}
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "option": ["疲劳处理刷花阈值"],
+          "pipeline_override": {
+            "AC_FatigueCheck": {"enabled": true},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+          }
+        }
+      ],
+      "pipeline_override": {
+        "AC_FatigueCheck": {"enabled": false},
+        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false}
+      }
+    },
+    "A_重伤处理": {
+      "name": "A_重伤处理",
+      "label": "重伤处理",
+      "default_case": "加速符修刀",
+      "cases": [
+        {
+          "name": "加速符修刀",
+          "DisplayName": "加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "无加速符修刀",
+          "DisplayName": "无加速符修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": true},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": false},
+            "ClickAccel": {"enabled": false},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "普白山修刀",
+          "DisplayName": "普白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "极白山修刀",
+          "DisplayName": "极白山修刀",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": true},
+            "AC_StopOnDamagePopup": {"enabled": false},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [414, 435, 70, 34]
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "停止",
+          "DisplayName": "停止",
+          "pipeline_override": {
+            "AC_RepairDamage": {"enabled": false},
+            "AC_HakusanDamage": {"enabled": false},
+            "AC_StopOnDamagePopup": {"enabled": true},
+            "CheckAccel": {"enabled": true},
+            "ClickAccel": {"enabled": true},
+            "LogRepairDone": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[重伤检测] 修复完成",
+                  "display": "log"
+                }
+              }
+            },
+            "LogRepairCost": {
+              "next": ["[Anchor]PublicFlowDone"]
+            },
+            "THR_ClickHakusanTypeFilter": {
+              "enabled": true,
+              "action": {
+                "param": {
+                  "target": [242, 436, 70, 35]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+    },
+    "A_补充刀装": {
+      "name": "A_补充刀装",
+      "label": "补充刀装",
+      "type": "checkbox",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "",
+          "option": ["A_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "AC_SupplyEquipment": {"enabled": true},
+            "AC_StopOnEquipmentPopup": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "A_记录不足时自动装备刀装": {
+      "name": "A_记录不足时自动装备刀装",
+      "label": "记录中刀装不足时使用自动装备刀装",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "ConfirmRecordEquipmentShortage": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": "No"
+    },
+    "A_自动行军": {
+      "name": "A_自动行军",
+      "label": "自动行军",
+      "type": "checkbox",
+      "default_case": [],
+      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_DisableAutoMarch": {"enabled": false},
+            "AC_EnableAutoMarch": {"enabled": true},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [713, 580, 150, 50],
+                  "expected": ["委托", "不委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [713, 580, 150, 50]
+              }
+            },
+            "EC_IsActionSelect": {"enabled": false},
+            "EC_ShouldRetreatOnLastAction": {"enabled": false},
+            "EC_ActionSelect": {"enabled": false}
+          }
+        }
+      ]
+    },
+    "A_同步后勤": {
+      "name": "A_同步后勤",
+      "label": "同步后勤",
+      "type": "checkbox",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {
+            "AC_SyncLogistics": {"enabled": true}
+          }
+        }
+      ],
+      "default_case": []
+    },
+    "EC_手动行动策略": {
+      "name": "EC_手动行动策略",
+      "label": "行动策略",
+      "default_case": "保守",
+      "cases": [
+        {
+          "name": "直奔王点",
+          "pipeline_override": {
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {
+              "enabled": true,
+              "custom_recognition_param": {"strategy": "directboss"}
+            },
+            "EC_ActionSelect": {
+              "enabled": true,
+              "custom_action_param": {"strategy": "directboss"}
+            }
+          }
+        },
+        {
+          "name": "保守",
+          "pipeline_override": {
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {
+              "enabled": true,
+              "custom_recognition_param": {"strategy": "conservative"}
+            },
+            "EC_ActionSelect": {
+              "enabled": true,
+              "custom_action_param": {"strategy": "conservative"}
+            }
+          }
+        },
+        {
+          "name": "均衡",
+          "pipeline_override": {
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {
+              "enabled": true,
+              "custom_recognition_param": {"strategy": "balanced"}
+            },
+            "EC_ActionSelect": {
+              "enabled": true,
+              "custom_action_param": {"strategy": "balanced"}
+            }
+          }
+        },
+        {
+          "name": "激进",
+          "pipeline_override": {
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {
+              "enabled": true,
+              "custom_recognition_param": {"strategy": "aggressive"}
+            },
+            "EC_ActionSelect": {
+              "enabled": true,
+              "custom_action_param": {"strategy": "aggressive"}
+            }
+          }
+        }
+      ]
+    },
+    "选择活动": {
+      "name": "选择活动",
+      "type": "select",
+      "default_case": "沉眠于地下的千两箱",
+      "cases": [
+        {
+          "name": "沉眠于地下的千两箱",
+          "option": [
+            "U_层数选择",
+            "U_选择阵形",
+            "U_刀装保护",
+            "U_疲劳撤退",
+            "U_更多点击",
+            "U_每轮回本丸"
+          ],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "大阪挖地"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "Activity": {
+              "next": ["Underground"]
+            },
+            "U_IsHome": {
+              "next": ["AC_SyncLogistics", "U_NavigateToActivity", "U_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["U_WaitRefresh", "E_VerifyMenuDir"],
+              "on_error": ["U_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["U_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["U_ReturnHomeAfterMarch"]
+            },
+            "U_ReturnHomeAfterMarch": {"enabled": true},
+            "U_WaitRefresh": {"enabled": true},
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "联队战",
+          "option": ["RB_选择难度", "RB_目标PT", "RB_部队交替", "RB_购买门票", "RB_攒彩虹贝"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {
+              "enabled": false,
+              "recognition": {
+                "param": {
+                  "custom_recognition_param": {
+                    "roi": [885, 206, 185, 33]
+                  }
+                }
+              }
+            },
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "海陆联队"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "AC_ReplenishTicket": {
+              "recognition": {
+                "type": "OCR",
+                "param": {
+                  "roi": [556, 61, 177, 34],
+                  "expected": "更新令牌补充"
+                }
+              },
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [798, 508, 1, 3]
+                }
+              }
+            },
+            "AC_IsConfirmPurchase": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "special:[海陆联队] 补充门票",
+                  "display": "log"
+                }
+              }
+            },
+            "Activity": {
+              "next": ["RegimentBattle"]
+            },
+            "RB_IsHome": {
+              "next": ["AC_SyncLogistics", "RB_NavigateToActivity", "RB_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["RB_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["RB_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "秘宝之里",
+          "option": ["HP_选择难度", "HP_目标PT", "HP_购买门票"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {
+              "enabled": false,
+              "recognition": {
+                "param": {
+                  "custom_recognition_param": {
+                    "roi": [888, 198, 184, 32]
+                  }
+                }
+              }
+            },
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "秘宝之里"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "AC_ReplenishTicket": {
+              "recognition": {
+                "type": "OCR",
+                "param": {
+                  "roi": [578, 61, 127, 34],
+                  "expected": "通行令牌"
+                }
+              },
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [792, 509, 1, 3]
+                }
+              }
+            },
+            "AC_IsConfirmPurchase": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "special:[秘宝之里] 补充门票",
+                  "display": "log"
+                }
+              }
+            },
+            "Activity": {
+              "next": ["Hanapai"]
+            },
+            "HP_IsHome": {
+              "next": ["AC_SyncLogistics", "HP_NavigateToActivity", "HP_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["HP_WaitRefresh"],
+              "on_error": ["HP_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["HP_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "HP_WaitRefresh": {"enabled": true},
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "对大规模作战强化计划",
+          "option": ["HE_选择难度", "HE_目标PT", "HE_速刷", "HE_购买门票"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {
+              "enabled": false,
+              "recognition": {
+                "param": {
+                  "custom_recognition_param": {
+                    "roi": [891, 153, 185, 30]
+                  }
+                }
+              }
+            },
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "百鬼强化"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "AC_ReplenishTicket": {
+              "recognition": {
+                "type": "OCR",
+                "param": {
+                  "roi": [578, 61, 127, 34],
+                  "expected": "通行令牌"
+                }
+              },
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [792, 509, 1, 3]
+                }
+              }
+            },
+            "AC_IsConfirmPurchase": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "special:[百鬼强化] 补充门票",
+                  "display": "log"
+                }
+              }
+            },
+            "Activity": {
+              "next": ["HyakkiEnhance"]
+            },
+            "HE_IsHome": {
+              "next": ["AC_SyncLogistics", "HE_NavigateToActivity", "HE_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["HE_WaitRefresh"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["HE_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "HE_WaitRefresh": {"enabled": true},
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "对百鬼夜行迎击作战",
+          "option": ["HK_防卫线难度", "HK_敌人部队难度", "HK_目标PT", "HK_速刷", "HK_购买门票"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {
+              "enabled": false,
+              "recognition": {
+                "param": {
+                  "custom_recognition_param": {
+                    "roi": [117, 204, 183, 28]
+                  }
+                }
+              }
+            },
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "百鬼迎击"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "AC_ReplenishTicket": {
+              "recognition": {
+                "type": "OCR",
+                "param": {
+                  "roi": [578, 61, 127, 34],
+                  "expected": "通行令牌"
+                }
+              },
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [792, 509, 1, 3]
+                }
+              }
+            },
+            "AC_IsConfirmPurchase": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "special:[百鬼迎击] 补充门票",
+                  "display": "log"
+                }
+              }
+            },
+            "Activity": {
+              "next": ["Hyakki"]
+            },
+            "HK_IsHome": {
+              "next": ["AC_SyncLogistics", "HK_NavigateToActivity", "HK_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["HK_WaitRefresh"],
+              "on_error": ["HK_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["HK_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "HK_WaitRefresh": {"enabled": true},
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "江户城潜入调查",
+          "option": ["EC_手动行动策略", "EC_购买门票"],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "江户潜入"}
+              }
+            },
+            "AC_ReplenishTicket": {
+              "recognition": {
+                "type": "OCR",
+                "param": {
+                  "roi": [578, 61, 127, 34],
+                  "expected": "通行令牌"
+                }
+              },
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [792, 509, 1, 3]
+                }
+              }
+            },
+            "AC_IsConfirmPurchase": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "special:[江户潜入] 补充门票",
+                  "display": "log"
+                }
+              }
+            },
+            "Activity": {
+              "next": ["EdoCastle"]
+            },
+            "EC_IsHome": {
+              "next": ["AC_SyncLogistics", "EC_NavigateToActivity", "EC_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["EC_WaitRefresh"],
+              "on_error": ["EC_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["EC_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "EC_WaitRefresh": {"enabled": true},
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "战术强化训练",
+          "option": [
+            "TT_出阵条件不满足时",
+            "TT_选择难度",
+            "TT_固定位置",
+            "TT_目标PT",
+            "TT_筛选目标刀剑",
+            "TT_购买门票"
+          ],
+          "pipeline_override": {
+            "AC_DragCaptain": {"enabled": false},
+            "AC_FatigueCheck": {"enabled": false},
+            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "AC_CheckGoalPt": {
+              "enabled": false,
+              "recognition": {
+                "param": {
+                  "custom_recognition_param": {
+                    "roi": [845, 183, 108, 34]
+                  }
+                }
+              }
+            },
+            "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
+            "AC_SupplyEquipment": {"enabled": false},
+            "AC_StopOnEquipmentPopup": {"enabled": true},
+            "AC_SyncLogistics": {"enabled": false},
+            "LogRepairCost": {
+              "action": {
+                "custom_action_param": {"prefix": "战术强化"}
+              }
+            },
+            "AC_DisableAutoMarch": {"enabled": true},
+            "AC_EnableAutoMarch": {"enabled": false},
+            "AC_ClickAutoMarchConfirm": {
+              "recognition": {
+                "param": {
+                  "roi": [440, 584, 110, 38],
+                  "expected": ["委托"]
+                }
+              },
+              "post_wait_freezes": {
+                "time": 100,
+                "target": [440, 584, 110, 38]
+              }
+            },
+            "Activity": {
+              "next": ["TacticalTraining"]
+            },
+            "TT_IsHome": {
+              "next": ["AC_SyncLogistics", "TT_NavigateToActivity", "TT_DetectWhereAmI"]
+            },
+            "E_SelectMap1": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 1}
+              },
+              "next": ["E_ConfirmDispatch1"]
+            },
+            "E_ClickSmallMap1": {"enabled": false},
+            "E_SelectMap2": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 2}
+              },
+              "next": ["E_ConfirmDispatch2"]
+            },
+            "E_ClickSmallMap2": {"enabled": false},
+            "E_SelectMap3": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 3}
+              },
+              "next": ["E_ConfirmDispatch3"]
+            },
+            "E_ClickSmallMap3": {"enabled": false},
+            "E_SelectMap4": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 4}
+              },
+              "next": ["E_ConfirmDispatch4"]
+            },
+            "E_ClickSmallMap4": {"enabled": false},
+            "E_SelectMap5": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "ExpeditionMapSelectAction",
+                "custom_action_param": {"team": 5}
+              },
+              "next": ["E_ConfirmDispatch5"]
+            },
+            "E_ClickSmallMap5": {"enabled": false},
+            "E_VerifyScreen1": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen2": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen3": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen4": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_VerifyScreen5": {
+              "on_error": ["E_CheckTeamStatus"]
+            },
+            "E_ClickBackToHome": {
+              "action": {
+                "type": "Click",
+                "param": {
+                  "target": [1037, 169, 110, 44]
+                }
+              },
+              "next": ["TT_WaitRefresh"],
+              "on_error": ["TT_DetectWhereAmI"]
+            },
+            "E_AllTeamsBusy": {
+              "next": ["E_TimerStart"]
+            },
+            "E_TimerStart": {
+              "next": ["TT_NavigateToActivity"]
+            },
+            "E_CheckTimerExpired": {
+              "next": ["E_GoHome"]
+            },
+            "TT_WaitRefresh": {"enabled": true},
+            "EC_IsActionSelect": {"enabled": true},
+            "EC_ShouldRetreatOnLastAction": {"enabled": true},
+            "EC_ActionSelect": {"enabled": true}
+          }
+        },
+        {
+          "name": "当前活动",
+          "pipeline_override": {
+            "Activity": {
+              "next": ["ActivityDetect"]
+            }
+          }
+        }
+      ],
+      "inline_sub_options": true,
+      "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。对百鬼夜行迎击作战暂需手动选择。"
     }
   },
   "github": "https://github.com/NotZoruak/MATR"

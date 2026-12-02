@@ -178,7 +178,7 @@ public class TacticalTargetSwordTests
     }
 
     [Fact]
-    public void 筛选应处于第二位并使用独立刷新分支()
+    public void 筛选应保留在复选项中并使用独立刷新分支()
     {
         var root = FindRoot();
         var pipeline = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets/resource/base/pipeline/TacticalTraining.json")))!;
@@ -217,10 +217,11 @@ public class TacticalTargetSwordTests
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!;
         var task = config["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
         Assert.Equal(new[] { "TT_目标PT", "TT_筛选目标刀剑" },
-            task["option"]!.AsArray().Take(2).Select(item => item!.GetValue<string>()));
+            task["option"]!.AsArray().Select(item => item!.GetValue<string>()).Where(name => name is "TT_目标PT" or "TT_筛选目标刀剑"));
         var options = config["option"]!;
+        Assert.Equal("switch", options["TT_筛选目标刀剑"]!["type"]!.GetValue<string>());
         Assert.Equal("No", options["TT_筛选目标刀剑"]!["default_case"]!.GetValue<string>());
-        var enabled = options["TT_筛选目标刀剑"]!["cases"]![1]!;
+        var enabled = options["TT_筛选目标刀剑"]!["cases"]!.AsArray().Single(item => item!["name"]!.GetValue<string>() == "Yes")!;
         Assert.True(enabled["pipeline_override"]!["TT_CheckNonTargetSword"]!["enabled"]!.GetValue<bool>());
         Assert.Equal("TT_目标刀剑", enabled["option"]![0]!.GetValue<string>());
         var saved = options["TT_目标刀剑"]!["inputs"]![0]!["default"]!.GetValue<string>();
@@ -270,7 +271,7 @@ public class TacticalTargetSwordTests
         var sortie = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "Sortie.json")))!;
         var confirm = pipeline["TT_IsPreSortieConfirm"]!;
         Assert.Null(confirm["focus"]);
-        Assert.Equal(new[] { "IsPreDamage", "IsEquipmentShortagePopup", "TT_IsPreSortieConfirm", "TT_SortieSuccess" },
+        Assert.Equal(new[] { "AC_CheckDamage", "AC_CheckEquipment", "TT_IsPreSortieConfirm", "TT_SortieSuccess" },
             confirm["next"]!.AsArray().Select(item => item!.GetValue<string>()));
         var success = pipeline["TT_SortieSuccess"]!;
         Assert.NotNull(success);

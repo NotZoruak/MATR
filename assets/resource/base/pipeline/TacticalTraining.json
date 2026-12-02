@@ -1,5 +1,13 @@
 {
   "TacticalTraining": {
+    "anchor": {
+      "ActivitySortie": "TT_IsPreSortieConfirm",
+      "ActivityTeam": "TT_IsTeamSelect",
+      "GrindDone": "TT_DetectWhereAmI",
+      "Hub": "TT_DetectWhereAmI",
+      "PublicFlowDone": "TT_DetectWhereAmI",
+      "SupplyDone": "TT_IsPreSortieConfirm"
+    },
     "next": ["TT_DetectWhereAmI"]
   },
   "TT_DetectWhereAmI": {
@@ -8,7 +16,9 @@
       "GrindDone": "TT_DetectWhereAmI",
       "Hub": "TT_DetectWhereAmI",
       "PublicFlowDone": "TT_DetectWhereAmI",
-      "SupplyDone": "TT_IsPreSortieConfirm"
+      "SupplyDone": "TT_IsPreSortieConfirm",
+      "ActivitySortie": "TT_IsPreSortieConfirm",
+      "ActivityTeam": "TT_IsTeamSelect"
     },
     "timeout": 120000,
     "next": [
@@ -130,30 +140,13 @@
     "post_delay": 0,
     "next": [
       "E_CheckTimerExpired",
-      "TT_CheckGoalPt",
+      "AC_CheckGoalPt",
       "TT_ClickDifficulty",
       "TT_ClickChocolateKunaiTraining",
       "TT_ClickFixedPosition",
       "TT_VerifyEventPage",
       "TT_DetectWhereAmI"
     ]
-  },
-  "TT_CheckGoalPt": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "GoalPtCheckRecognition",
-        "custom_recognition_param": {
-          "roi": [845, 183, 108, 34]
-        }
-      }
-    },
-    "action": {
-      "type": "Custom",
-      "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "目标 PT 已达成"}
-    }
   },
   "TT_ClickDifficulty": {
     "action": {
@@ -498,44 +491,7 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["TT_DragCaptain", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
-    "on_error": ["TT_DetectWhereAmI"]
-  },
-  "TT_DragCaptain": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "DragCaptainAction"
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [301, 169, 115, 50]
-    },
-    "next": ["TT_FatigueCheck", "TT_IsPreSortieConfirm"],
-    "on_error": ["TT_DetectWhereAmI"]
-  },
-  "TT_CompleteCurrentTaskAfterFatigue": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "疲劳停止"}
-    },
-    "on_error": ["TT_DetectWhereAmI"]
-  },
-  "TT_FatigueCheck": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "FatigueCheckRecognition",
-        "custom_recognition_param": {
-          "mode": "check_sortie_first",
-          "threshold": 30
-        }
-      }
-    },
-    "next": ["TT_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
+    "next": ["AC_PrepareSortie", "TT_SortieSuccess"],
     "on_error": ["TT_DetectWhereAmI"]
   },
   "TT_IsPreSortieConfirm": {
@@ -554,7 +510,7 @@
       }
     },
     "timeout": 30000,
-    "next": ["IsPreDamage", "IsEquipmentShortagePopup", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
+    "next": ["AC_CheckDamage", "AC_CheckEquipment", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
     "on_error": ["TT_DetectWhereAmI"]
   },
   "TT_SortieSuccess": {

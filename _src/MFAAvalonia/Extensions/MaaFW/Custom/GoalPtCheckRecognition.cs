@@ -95,7 +95,7 @@ public sealed class GoalPtCheckRecognition : IMaaCustomRecognition
         if (task == null)
             return ActivityGoalPtSettings.Parse(null, null, null, null, null);
 
-        var goalOption = FindBySuffix(task.Option, "目标PT");
+        var goalOption = FindBySuffix(ActivityTaskResolver.GetActiveOptions(task), "目标PT");
         var subOptions = goalOption?.SubOptions;
         var totalGoalOption = FindBySuffix(subOptions, "目标总PT");
         var datePlanOption = FindBySuffix(subOptions, "日期计划");

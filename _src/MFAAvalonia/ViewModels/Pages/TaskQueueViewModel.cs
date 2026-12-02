@@ -972,8 +972,22 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                         }
                         else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.String)
                         {
-                            selectOption.SelectedCases = new List<string> { optionValue.Value<string>() ?? string.Empty };
+                            var selectedName = optionValue.Value<string>() ?? string.Empty;
+                            selectOption.SelectedCases = interfaceOption.Cases?.Any(item => item.Name == selectedName) == true ? [selectedName] : [];
                         }
+                        else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Object)
+                        {
+                            var previousOption = optionValue.ToObject<MaaInterface.MaaInterfaceSelectOption>();
+                            if (previousOption != null)
+                            {
+                                selectOption.Index = previousOption.Index;
+                                selectOption.SelectedCases = previousOption.SelectedCases;
+                                selectOption.Data = previousOption.Data;
+                                selectOption.SubOptions = previousOption.SubOptions;
+                                CheckboxOptionMigration.Apply(selectOption, interfaceOption);
+                            }
+                        }
+                        TaskLoader.SetDefaultOptionValue(MaaProcessor.Interface, selectOption);
                     }
                     else if (interfaceOption.IsInput)
                     {
@@ -1000,6 +1014,12 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                                 RefreshPresetOptionRuntimeState(selectOption);
                             }
                         }
+                    }
+                    else if (interfaceOption.IsSwitch && optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Array)
+                    {
+                        selectOption.SelectedCases = optionValue.ToObject<List<string>>() ?? [];
+                        CheckboxOptionMigration.Apply(selectOption, interfaceOption);
+                        RefreshPresetOptionRuntimeState(selectOption);
                     }
                     else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Object)
                     {

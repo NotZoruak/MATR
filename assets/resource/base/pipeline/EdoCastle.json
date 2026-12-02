@@ -1,6 +1,14 @@
 {
   "EdoCastle": {
-    "anchor": {"EC_RoundComplete": ""},
+    "anchor": {
+      "EC_RoundComplete": "",
+      "ActivitySortie": "EC_IsPreSortieConfirm",
+      "ActivityTeam": "EC_IsTeamSelect",
+      "GrindDone": "EC_DetectWhereAmI",
+      "Hub": "EC_DetectWhereAmI",
+      "PublicFlowDone": "EC_DetectWhereAmI",
+      "SupplyDone": "EC_IsPreSortieConfirm"
+    },
     "next": ["EC_DetectWhereAmI"],
     "on_error": ["EC_RestartGame"]
   },
@@ -10,12 +18,14 @@
       "GrindDone": "EC_DetectWhereAmI",
       "Hub": "EC_DetectWhereAmI",
       "PublicFlowDone": "EC_DetectWhereAmI",
-      "SupplyDone": "EC_IsPreSortieConfirm"
+      "SupplyDone": "EC_IsPreSortieConfirm",
+      "ActivitySortie": "EC_IsPreSortieConfirm",
+      "ActivityTeam": "EC_IsTeamSelect"
     },
     "timeout": 120000,
     "next": [
       "EC_ClickEnterBattle",
-      "EC_IsTicketShortagePopup",
+      "AC_IsTicketShortagePopup",
       "[Anchor]EC_RoundComplete",
       "EC_ContinueNextRound",
       "EC_DeclineUmeboshiUse",
@@ -175,9 +185,9 @@
     "next": [
       "EC_ConfirmTeam",
       "E_CheckTimerExpired",
-      "EC_DisableAutoMarch",
-      "EC_EnableAutoMarch",
-      "EC_ClickAutoMarchNoOrYesDelegate",
+      "AC_DisableAutoMarch",
+      "AC_EnableAutoMarch",
+      "AC_ClickAutoMarchConfirm",
       "EC_CaptainHub"
     ]
   },
@@ -189,84 +199,6 @@
         "lower": [165, 14, 14],
         "upper": [185, 34, 34]
       }
-    },
-    "next": ["EC_IsTeamSelect"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_DisableAutoMarch": {
-    "enabled": false,
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [1173, 373, 57, 23],
-        "template": "Common/自动行军_委托中.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1151, 396, 105, 28]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1151, 396, 105, 28]
-    },
-    "next": ["EC_ClickAutoMarchNoOrYesDelegate"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_EnableAutoMarch": {
-    "enabled": true,
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [1176, 390, 1, 2],
-        "lower": [221, 107, 14],
-        "upper": [223, 109, 16]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1176, 390, 1, 2]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1176, 390, 1, 2]
-    },
-    "next": ["EC_ClickAutoMarchNoOrYesDelegate"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_ClickAutoMarchNoOrYesDelegate": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [713, 580, 150, 50],
-        "expected": ["委托", "不委托"]
-      }
-    },
-    "action": {"type": "Click"},
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [713, 580, 150, 50]
-    },
-    "next": ["EC_ReturnFromAutoMarch"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_ReturnFromAutoMarch": {
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1024, 30, 35, 36]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1024, 30, 35, 36]
     },
     "next": ["EC_IsTeamSelect"],
     "on_error": ["EC_DetectWhereAmI"]
@@ -319,18 +251,6 @@
     },
     "next": ["EC_DetectWhereAmI"]
   },
-  "EC_ClickMenu": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["EC_DetectWhereAmI"]
-  },
   "EC_IsPreSortieConfirm": {
     "recognition": {
       "type": "OCR",
@@ -348,7 +268,7 @@
     "next": ["EC_PostSortieHub"]
   },
   "EC_CaptainHub": {
-    "next": ["EC_DragCaptain", "EC_IsPreSortieConfirm"],
+    "next": ["AC_PrepareSortie"],
     "on_error": ["EC_DetectWhereAmI"]
   },
   "EC_TerminateRound": {
@@ -471,88 +391,6 @@
     },
     "next": ["EC_TerminateRetreat"]
   },
-  "EC_IsTicketShortagePopup": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [526, 202, 231, 56],
-        "expected": "通行令牌不足"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [750, 448, 75, 40]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [750, 448, 75, 40]
-    },
-    "next": ["EC_CompleteCurrentTaskAfterNoTicket", "EC_ReplenishTicket"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_ReplenishTicket": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [578, 61, 127, 34],
-        "expected": "通行令牌"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [792, 509, 1, 3]
-      }
-    },
-    "repeat": 2,
-    "repeat_delay": 500,
-    "next": ["EC_ClickTicketConfirm"]
-  },
-  "EC_ClickTicketConfirm": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [604, 588, 66, 42]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [604, 588, 66, 42]
-    },
-    "next": ["EC_IsConfirmPurchase"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_IsConfirmPurchase": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [600, 58, 78, 36],
-        "expected": "确认"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [729, 581, 101, 43]
-      }
-    },
-    "next": ["EC_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[江户潜入] 补充门票",
-        "display": "log"
-      }
-    }
-  },
-  "EC_CompleteCurrentTaskAfterNoTicket": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "通行令牌不足"}
-    }
-  },
   "EC_IsActionSelect": {
     "enabled": false,
     "recognition": {
@@ -600,7 +438,7 @@
     }
   },
   "EC_PostSortieHub": {
-    "next": ["EC_IsTicketShortagePopup", "IsPreDamage", "IsEquipmentShortagePopup", "EC_ClickEnterBattle"],
+    "next": ["AC_IsTicketShortagePopup", "AC_CheckDamage", "AC_CheckEquipment", "EC_ClickEnterBattle"],
     "on_error": ["EC_DetectWhereAmI"]
   },
   "EC_ClickEnterBattle": {
@@ -649,43 +487,6 @@
     },
     "next": ["EC_DetectWhereAmI"]
   },
-  "EC_DragCaptain": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "DragCaptainAction"
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [301, 169, 115, 50]
-    },
-    "next": ["EC_FatigueCheck", "EC_IsPreSortieConfirm"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_CompleteCurrentTaskAfterFatigue": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "疲劳停止"}
-    },
-    "on_error": ["EC_DetectWhereAmI"]
-  },
-  "EC_FatigueCheck": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "FatigueCheckRecognition",
-        "custom_recognition_param": {
-          "mode": "check_sortie_first",
-          "threshold": 30
-        }
-      }
-    },
-    "next": ["EC_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
-    "on_error": ["EC_DetectWhereAmI"]
-  },
   "EC_WaitRefresh": {
     "enabled": false,
     "recognition": {
@@ -706,6 +507,6 @@
       "time": 200,
       "target": [1182, 10, 91, 518]
     },
-    "next": ["EC_ClickMenu", "EC_DetectWhereAmI"]
+    "next": ["AC_ClickMenu", "EC_DetectWhereAmI"]
   }
 }

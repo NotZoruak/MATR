@@ -145,8 +145,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             var iface = MaaProcessor.Interface;
             var globalOpts = iface?.GlobalSelectOptions;
             var smartOpt = globalOpts?.FirstOrDefault(o => o.Name == "远征智能调度");
-            // switch 类型通过 Index 判断（0=Yes/开启, 非0=No/关闭），不能用 SelectedCases
-            return smartOpt?.Index == 0;
+            // 新复选框读取勾选状态，同时兼容旧开关索引。
+            return CheckboxOptionMigration.IsEnabled(smartOpt, 0);
         }
         catch { return false; }
     }
