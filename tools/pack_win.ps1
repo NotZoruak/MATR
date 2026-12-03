@@ -71,6 +71,22 @@ foreach ($target in $SourceDependencies['targets'].Values) {
     }
 }
 if ($CoreEntryCount -eq 0) { throw '发布依赖清单缺少核心程序集，请重新发布。' }
+# 原生库保留标准运行时目录，必须由宿主清单绑定，不能依赖根目录副本。
+$SkiaEntryCount = 0
+foreach ($target in $SourceDependencies['targets'].Values) {
+    foreach ($library in $target.Values) {
+        if (-not $library['native']) { continue }
+        foreach ($entry in $library['native'].GetEnumerator()) {
+            $relativePath = $entry.Key
+            if ($entry.Value['localPath'] -ne $relativePath -or
+                -not (Test-Path -LiteralPath (Join-Path $SourceDir $relativePath) -PathType Leaf)) {
+                throw "原生库路径未绑定或文件缺失：$relativePath，请从当前源码重新发布。"
+            }
+            if ($relativePath -eq 'runtimes/win-x64/native/libSkiaSharp.dll') { $SkiaEntryCount++ }
+        }
+    }
+}
+if ($SkiaEntryCount -eq 0) { throw '发布依赖清单缺少 SkiaSharp 原生库，请重新发布。' }
 $SourceRuntimeConfig = Get-Content -LiteralPath (Join-Path $SourceDir 'MATR.runtimeconfig.json') -Raw | ConvertFrom-Json -AsHashtable
 if ($SourceRuntimeConfig['runtimeOptions']['configProperties']['NetBeautyLibsDir'] -ne 'runtimes/libs') {
     throw '发布加载器仍有旧的依赖搜索配置，请从当前源码重新发布。'
