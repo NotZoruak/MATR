@@ -128,7 +128,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     ? 24
                     : string.IsNullOrWhiteSpace(GetTooltipText(definition.Description, definition.Document)) ? 0 : 24;
                 // 标签按每字十四个逻辑像素预留，另外计入复选框、图标及列间距。
-                return 40 + definition.DisplayName.Length * 14
+                return (inlineSubOptions ? 36 : 40) + definition.DisplayName.Length * 14
                     + accessoryWidth + (definition.HasIcon ? 24 : 0)
                     + (inlineSubOptions ? 2 : 4);
             });
@@ -137,7 +137,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             {
                 Rows = 0,
                 Columns = 1,
-                Margin = new Thickness(10, 4, 10, 4),
+                Margin = inlineSubOptions ? new Thickness(0, 4, 0, 4) : new Thickness(10, 4, 10, 4),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
 
@@ -184,7 +184,8 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             if (MaaProcessor.Interface?.Option?.TryGetValue(option.Name ?? string.Empty, out var definition) != true)
                 continue;
 
-            if (definition.IsCheckbox)
+            // 只有单个复选项参与外层分列，多选组独占整行以获得内部排列所需的完整宽度。
+            if (definition.IsCheckbox && definition.Cases?.Count == 1)
             {
                 checkboxBatch.Add((option, definition));
                 continue;
@@ -1247,6 +1248,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     IsChecked = option.SelectedCases.Contains(caseName),
                     Margin = new Thickness(2, 4, 6, 4),
                     VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 checkBox.Bind(CheckBox.ContentProperty, new ResourceBindingWithFallback(caseOption.DisplayName, caseOption.Name));
                 BindIdleEnabled(checkBox);
@@ -1277,12 +1279,13 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 var maxItemWidth = 0d;
                 foreach (var child in caseGrid.Children.OfType<Control>())
                 {
+                    // 控件靠左按自然宽度测量，计入主题、字体和外边距，避免按字数额外预留空白。
                     child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     maxItemWidth = Math.Max(maxItemWidth, child.DesiredSize.Width);
                 }
 
                 var columns = ResponsiveColumnCalculator.CalculateColumnCount(
-                    caseGrid.Bounds.Width - caseGrid.Margin.Left - caseGrid.Margin.Right,
+                    caseGrid.Bounds.Width,
                     maxItemWidth,
                     caseGrid.Children.Count);
                 if (caseGrid.Columns != columns)
