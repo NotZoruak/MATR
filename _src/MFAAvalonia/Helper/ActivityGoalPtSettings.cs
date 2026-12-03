@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
+using MFAAvalonia.Extensions.MaaFW;
 
 namespace MFAAvalonia.Helper;
 
@@ -15,6 +17,65 @@ public readonly record struct ActivityGoalPtSettings(
     DateOnly? StartDay,
     DateOnly? EndDay)
 {
+    /// <summary>自动模式的持续天数；空值表示手动日期计划。</summary>
+    public int? DurationDays { get; init; }
+
+    /// <summary>只接受完整日期时间，避免从缺少年份或多个日期中猜测。</summary>
+    public const string EndTimePattern = @"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}\s+[0-9]{2}[:：][0-9]{2}[:：][0-9]{2}(?![0-9])";
+
+    public static ActivityGoalPtSettings ParseAuto(bool enabled, string? totalGoalText, string? durationText)
+    {
+        if (!enabled || !int.TryParse(durationText, NumberStyles.None, CultureInfo.InvariantCulture, out var days)
+            || days <= 0 || days > 3660)
+            return Disabled();
+        var settings = Parse(["Yes"], totalGoalText, null, null, null);
+        return settings with { UseDatePlan = true, DurationDays = days };
+    }
+
+    /// <summary>以结束前一瞬所属计划日为截至日，不把05:00结束的当天多算一天。</summary>
+    public ActivityGoalPtSettings ResolveEndTime(string? text)
+    {
+        if (!DurationDays.HasValue)
+            return this;
+        var unresolved = this with { StartDay = null, EndDay = null };
+        if (string.IsNullOrWhiteSpace(text))
+            return unresolved;
+        var matches = Regex.Matches(text, EndTimePattern);
+        if (matches.Count != 1 || !DateTime.TryParseExact(
+                Regex.Replace(matches[0].Value.Replace('：', ':'), @"\s+", " "),
+                "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end))
+            return unresolved;
+        if (end.Ticks <= TimeSpan.FromDays(DurationDays.Value).Ticks)
+            return unresolved;
+        return this with
+        {
+            StartDay = ActivityGoalPtPlanner.GetPlanDay(end.AddDays(-DurationDays.Value)),
+            EndDay = ActivityGoalPtPlanner.GetPlanDay(end.AddTicks(-1)),
+        };
+    }
+
+    /// <summary>在默认选项展开前，把旧的手填日期移到手动分支，保留输入对象和值。</summary>
+    public static void MigrateDateOptions(MaaInterface.MaaInterfaceSelectOption option)
+    {
+        if (option.SubOptions != null)
+            foreach (var item in option.SubOptions.ToArray())
+                MigrateDateOptions(item);
+        if (option.Name?.EndsWith("_日期计划", StringComparison.Ordinal) != true || option.SubOptions == null)
+            return;
+        var prefix = option.Name[..^"日期计划".Length];
+        if (option.SubOptions.Any(item => item.Name == prefix + "时间设置"))
+            return;
+        var dates = option.SubOptions.Where(item => item.Name == prefix + "计划开始日期"
+            || item.Name == prefix + "计划截至日期").ToList();
+        if (dates.Count == 0)
+            return;
+        option.SubOptions.RemoveAll(item => dates.Contains(item));
+        option.SubOptions.Add(new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = prefix + "时间设置", Index = 1, SubOptions = dates,
+        });
+    }
+
     /// <summary>目标总 PT 下界，避免用户填入非正数导致目标恒为达标。</summary>
     public const long MinimumTotalGoal = 1;
 

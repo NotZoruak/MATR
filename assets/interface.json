@@ -646,7 +646,8 @@
           "recognition": {
             "param": {
               "custom_recognition_param": {
-                "roi": [845, 183, 108, 34]
+                "roi": [845, 183, 108, 34],
+                "end_time_roi": [832, 94, 202, 29]
               }
             }
           }
@@ -3865,7 +3866,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["RB_计划开始日期", "RB_计划截至日期"]
+          "option": ["RB_时间设置"]
         }
       ]
     },
@@ -3958,7 +3959,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["HP_计划开始日期", "HP_计划截至日期"]
+          "option": ["HP_时间设置"]
         }
       ]
     },
@@ -4036,7 +4037,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["TT_计划开始日期", "TT_计划截至日期"]
+          "option": ["TT_时间设置"]
         }
       ]
     },
@@ -11386,7 +11387,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["HK_计划开始日期", "HK_计划截至日期"]
+          "option": ["HK_时间设置"]
         }
       ]
     },
@@ -12043,7 +12044,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["HE_计划开始日期", "HE_计划截至日期"]
+          "option": ["HE_时间设置"]
         }
       ]
     },
@@ -15898,6 +15899,171 @@
       ],
       "inline_sub_options": true,
       "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。对百鬼夜行迎击作战暂需手动选择。"
+    },
+    "RB_时间设置": {
+      "name": "RB_时间设置",
+      "label": "时间设置",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "Auto",
+      "cases": [
+        {
+          "name": "Auto",
+          "label": "自动识别结束时间",
+          "option": ["RB_活动持续天数"]
+        },
+        {
+          "name": "Manual",
+          "label": "手动填写起止日期",
+          "option": ["RB_计划开始日期", "RB_计划截至日期"]
+        }
+      ]
+    },
+    "RB_活动持续天数": {
+      "name": "RB_活动持续天数",
+      "label": "活动持续天数",
+      "type": "input",
+      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
+      "inputs": [
+        {
+          "name": "duration_days",
+          "label": "天",
+          "default": "14",
+          "pipeline_type": "int"
+        }
+      ]
+    },
+    "HP_时间设置": {
+      "name": "HP_时间设置",
+      "label": "时间设置",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "Auto",
+      "cases": [
+        {
+          "name": "Auto",
+          "label": "自动识别结束时间",
+          "option": ["HP_活动持续天数"]
+        },
+        {
+          "name": "Manual",
+          "label": "手动填写起止日期",
+          "option": ["HP_计划开始日期", "HP_计划截至日期"]
+        }
+      ]
+    },
+    "HP_活动持续天数": {
+      "name": "HP_活动持续天数",
+      "label": "活动持续天数",
+      "type": "input",
+      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
+      "inputs": [
+        {
+          "name": "duration_days",
+          "label": "天",
+          "default": "14",
+          "pipeline_type": "int"
+        }
+      ]
+    },
+    "HE_时间设置": {
+      "name": "HE_时间设置",
+      "label": "时间设置",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "Auto",
+      "cases": [
+        {
+          "name": "Auto",
+          "label": "自动识别结束时间",
+          "option": ["HE_活动持续天数"]
+        },
+        {
+          "name": "Manual",
+          "label": "手动填写起止日期",
+          "option": ["HE_计划开始日期", "HE_计划截至日期"]
+        }
+      ]
+    },
+    "HE_活动持续天数": {
+      "name": "HE_活动持续天数",
+      "label": "活动持续天数",
+      "type": "input",
+      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
+      "inputs": [
+        {
+          "name": "duration_days",
+          "label": "天",
+          "default": "14",
+          "pipeline_type": "int"
+        }
+      ]
+    },
+    "HK_时间设置": {
+      "name": "HK_时间设置",
+      "label": "时间设置",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "Auto",
+      "cases": [
+        {
+          "name": "Auto",
+          "label": "自动识别结束时间",
+          "option": ["HK_活动持续天数"]
+        },
+        {
+          "name": "Manual",
+          "label": "手动填写起止日期",
+          "option": ["HK_计划开始日期", "HK_计划截至日期"]
+        }
+      ]
+    },
+    "HK_活动持续天数": {
+      "name": "HK_活动持续天数",
+      "label": "活动持续天数",
+      "type": "input",
+      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
+      "inputs": [
+        {
+          "name": "duration_days",
+          "label": "天",
+          "default": "14",
+          "pipeline_type": "int"
+        }
+      ]
+    },
+    "TT_时间设置": {
+      "name": "TT_时间设置",
+      "label": "时间设置",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "Auto",
+      "cases": [
+        {
+          "name": "Auto",
+          "label": "自动识别结束时间",
+          "option": ["TT_活动持续天数"]
+        },
+        {
+          "name": "Manual",
+          "label": "手动填写起止日期",
+          "option": ["TT_计划开始日期", "TT_计划截至日期"]
+        }
+      ]
+    },
+    "TT_活动持续天数": {
+      "name": "TT_活动持续天数",
+      "label": "活动持续天数",
+      "type": "input",
+      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
+      "inputs": [
+        {
+          "name": "duration_days",
+          "label": "天",
+          "default": "14",
+          "pipeline_type": "int"
+        }
+      ]
     }
   },
   "github": "https://github.com/NotZoruak/MATR"

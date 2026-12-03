@@ -778,6 +778,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 
         try
         {
+            ActivityGoalPtSettings.MigrateDateOptions(option);
             CheckboxOptionMigration.Apply(option, io);
             var defaultIndex = io.Cases?.FindIndex(c => c.Name == io.DefaultCase) ?? -1;
             if (defaultIndex != -1 && option.Index == null && !io.IsCheckbox)
