@@ -310,7 +310,25 @@
         "threshold": [0.9]
       }
     },
-    "next": ["THR_IsDamagedSwordInSlot2", "THR_TouchDownDamagedSword"]
+    "next": ["THR_IsDamagedSwordInSlot1", "THR_TouchDownDamagedSword"]
+  },
+  "THR_IsDamagedSwordInSlot1": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 92],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "next": ["THR_DissolveExtraMembersHub"],
+    "focus": {
+      "Node.Recognition.Succeeded": {
+        "content": "[白山修刀] 已确认重伤刀剑位于1号位",
+        "display": "log"
+      }
+    }
   },
   "THR_IsDamagedSwordInSlot2": {
     "recognition": {
@@ -322,7 +340,7 @@
         "threshold": [0.9]
       }
     },
-    "next": ["THR_DissolveExtraMembersHub"],
+    "next": ["THR_IsHakusanInSlot1"],
     "on_error": ["THR_Hub"],
     "focus": {
       "Node.Recognition.Succeeded": {
@@ -340,6 +358,7 @@
       }
     },
     "next": ["THR_ClickEquipSlot2"],
+    "on_error": ["THR_Hub"],
     "focus": {
       "Node.Recognition.Succeeded": {
         "content": "[白山修刀] 已确认白山吉光位于1号位",
@@ -348,14 +367,14 @@
     }
   },
   "THR_DissolveExtraMembersHub": {
-    "next": ["THR_DissolveExtraMembersCheck", "THR_IsHakusanInSlot1", "THR_ClickReplaceSlot1"],
+    "next": ["THR_DissolveExtraMembersCheck", "THR_ClickConfigureSlot2"],
     "on_error": ["THR_Hub"]
   },
   "THR_DissolveExtraMembersCheck": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1074, 306, 41, 323],
+        "roi": [1074, 211, 37, 421],
         "template": "Common/移除队员.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -594,21 +613,29 @@
       }
     }
   },
-  "THR_ClickReplaceSlot1": {
+  "THR_ClickConfigureSlot2": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1024, 137, 28, 29],
-        "expected": "替"
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
       }
     },
-    "action": {"type": "Click"},
-    "post_delay": 500,
-    "next": ["THR_IsSwordSelect", "THR_ClickReplaceSlot1"],
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1021, 230, 32, 65]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [496, 8, 288, 108]
+    },
+    "next": ["THR_IsSwordSelect"],
     "on_error": ["THR_Hub"],
     "focus": {
       "Node.Recognition.Succeeded": {
-        "content": "[白山修刀] 开始尝试将白山吉光编入1号位",
+        "content": "[白山修刀] 开始尝试将白山吉光编入2号位",
         "display": "log"
       }
     }
@@ -928,7 +955,47 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["THR_IsHakusanInSlot1", "THR_SelectHakusan"],
+    "next": ["THR_IsHakusanInSlot2"],
+    "on_error": ["THR_Hub"]
+  },
+  "THR_IsHakusanInSlot2": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [74, 277, 117, 23],
+        "expected": "白山吉光"
+      }
+    },
+    "next": ["THR_TouchDownHakusan"],
+    "focus": {
+      "Node.Recognition.Succeeded": {
+        "content": "[白山修刀] 已确认白山吉光位于2号位，开始交换位置",
+        "display": "log"
+      }
+    }
+  },
+  "THR_TouchDownHakusan": {
+    "action": {
+      "type": "TouchDown",
+      "param": {"target": "THR_IsHakusanInSlot2"}
+    },
+    "post_delay": 500,
+    "next": ["THR_TouchMoveHakusanToSlot1"]
+  },
+  "THR_TouchMoveHakusanToSlot1": {
+    "pre_delay": 0,
+    "action": {
+      "type": "TouchMove",
+      "param": {"target": "THR_IsDamagedSwordInSlot1"}
+    },
+    "post_delay": 100,
+    "next": ["THR_TouchUpHakusanToSlot1"]
+  },
+  "THR_TouchUpHakusanToSlot1": {
+    "pre_delay": 0,
+    "action": {"type": "TouchUp"},
+    "post_delay": 500,
+    "next": ["THR_IsDamagedSwordInSlot2"],
     "on_error": ["THR_Hub"]
   },
   "THR_TouchDownDamagedSword": {
@@ -937,24 +1004,24 @@
       "param": {"target": "THR_IsDamagedSword"}
     },
     "post_delay": 500,
-    "next": ["THR_TouchMoveDamagedSwordToSlot2"]
+    "next": ["THR_TouchMoveDamagedSwordToSlot1"]
   },
-  "THR_TouchMoveDamagedSwordToSlot2": {
+  "THR_TouchMoveDamagedSwordToSlot1": {
     "pre_delay": 0,
     "action": {
       "type": "TouchMove",
       "param": {
-        "target": [273, 236, 1, 1]
+        "target": [74, 182, 97, 24]
       }
     },
     "post_delay": 100,
-    "next": ["THR_TouchUpDamagedSwordToSlot2"]
+    "next": ["THR_TouchUpDamagedSwordToSlot1"]
   },
-  "THR_TouchUpDamagedSwordToSlot2": {
+  "THR_TouchUpDamagedSwordToSlot1": {
     "pre_delay": 0,
     "action": {"type": "TouchUp"},
     "post_delay": 500,
-    "next": ["THR_IsDamagedSword"],
+    "next": ["THR_IsDamagedSwordInSlot1"],
     "on_error": ["THR_Hub"]
   },
   "THR_LogNoDamagedSword": {

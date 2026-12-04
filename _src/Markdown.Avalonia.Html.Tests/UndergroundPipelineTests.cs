@@ -19,18 +19,19 @@ public class UndergroundPipelineTests
         var anchors = hub["anchor"]!.AsObject();
 
         Assert.Equal("U_DetectWhereAmI", anchors["Hub"]!.GetValue<string>());
-        Assert.Equal("U_DetectWhereAmI", anchors["RepairDone"]!.GetValue<string>());
-        Assert.Equal("U_DetectWhereAmI", anchors["RepairAborted"]!.GetValue<string>());
+        Assert.Equal("U_DetectWhereAmI", anchors["PublicFlowDone"]!.GetValue<string>());
         Assert.Equal("U_IsPreSortieConfirm", anchors["SupplyDone"]!.GetValue<string>());
         Assert.Equal("U_DetectWhereAmI", anchors["GrindDone"]!.GetValue<string>());
 
         var postSortieNext = pipeline["U_PostSortieHub"]!["next"]!.AsArray()
             .Select(item => item!.GetValue<string>())
             .ToArray();
-        Assert.Contains("IsPreDamage", postSortieNext);
-        Assert.Contains("U_CheckEquipmentPopup", postSortieNext);
-        Assert.Equal("IsEquipmentShortagePopup", pipeline["U_CheckEquipmentPopup"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal("TF_EnterFromTeamSelect", pipeline["U_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
+        Assert.Contains("AC_CheckDamage", postSortieNext);
+        Assert.Contains("AC_CheckEquipment", postSortieNext);
+        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "ActivityCommon.json")))!;
+        Assert.Contains("TF_EnterFromTeamSelect", common["AC_FatigueCheck"]!["next"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.Equal("U_IsPreSortieConfirm", anchors["ActivitySortie"]!.GetValue<string>());
+
     }
 
     [Fact]
@@ -38,11 +39,12 @@ public class UndergroundPipelineTests
     {
         var pipelinePath = FindPipelinePath();
         var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
-        var node = pipeline["U_LogStopOnDamage"]!.AsObject();
+        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "ActivityCommon.json")))!;
+        var node = common["AC_LogStopOnDamage"]!.AsObject();
 
         Assert.Null(node["action"]);
         var focus = node["focus"]!["Node.Action.Succeeded"]!.AsObject();
-        Assert.Equal("special:[重伤检测] 检测到刀剑男士重伤，任务终止", focus["content"]!.GetValue<string>());
+        Assert.Equal("special:[重伤检测] 检测到刀剑男士重伤，停止任务", focus["content"]!.GetValue<string>());
         var display = focus["display"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
         Assert.Contains("log", display);
         Assert.Contains("notification", display);

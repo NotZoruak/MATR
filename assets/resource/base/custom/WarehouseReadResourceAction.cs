@@ -37,7 +37,7 @@ public sealed class WarehouseReadResourceAction : IMaaCustomAction
             return true;
         }
 
-        WarehouseScanDraftService.UpdateCoreResource(DraftPath, resource, value);
+        WarehouseScanDraftService.UpdateCoreResource(HonmaruProfileService.GetDraftPath("warehouse_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default"), resource, value);
         LoggerHelper.Info($"[仓库识别] {resource} 识别到：{value}");
         return true;
     }
@@ -49,5 +49,4 @@ public sealed class WarehouseReadResourceAction : IMaaCustomAction
         return roi.ToObject<int[]>()!;
     }
 
-    private static string DraftPath => Path.Combine(AppPaths.ConfigDirectory, "warehouse_scan.json");
 }

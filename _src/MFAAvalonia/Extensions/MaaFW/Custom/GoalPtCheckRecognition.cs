@@ -2,6 +2,7 @@ using MaaFramework.Binding;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Helper;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -37,6 +38,31 @@ public sealed class GoalPtCheckRecognition : IMaaCustomRecognition
                 return false;
 
             var currentPt = ParseCurrentPt(context.GetText(roi[0], roi[1], roi[2], roi[3], image));
+            if (settings.DurationDays.HasValue)
+            {
+                // 未知活动布局使用整张基准截图，只筛选完整时间戳，不猜测各活动的坐标。
+                var endRoi = param["end_time_roi"] is JArray { Count: 4 } endArray
+                    ? endArray.ToObject<int[]>()! : new[] { 0, 0, 1280, 720 };
+                var detail = context.RunRecognition(new MaaNode
+                {
+                    Name = "GoalPtEndTimeOCR", Recognition = "OCR",
+                    Roi = endRoi.ToList(), Expected = [ActivityGoalPtSettings.EndTimePattern],
+                }, image);
+                var query = detail == null ? null
+                    : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
+                var texts = query?.Filtered?.Select(item => item.Text).ToArray();
+                var endText = texts == null ? null : string.Join("\n", texts);
+                settings = settings.ResolveEndTime(endText);
+                if (!settings.EndDay.HasValue)
+                {
+                    LoggerHelper.Warning("[目标PT] 未能识别唯一有效的活动结束时间，本次不判断日期目标；可切换手动日期模式。");
+                    return false;
+                }
+                var today = ActivityGoalPtPlanner.GetPlanDay(DateTime.Now);
+                var goal = ActivityGoalPtPlanner.GetAbsoluteGoal(settings.TotalGoal,
+                    settings.StartDay!.Value, settings.EndDay.Value, today);
+                LoggerHelper.Info($"[目标PT] 活动结束时间 {endText}，计划 {settings.StartDay:yyyy-MM-dd} 至 {settings.EndDay:yyyy-MM-dd}，共 {settings.DurationDays} 天，今日累计目标 {goal}，当前 {currentPt}");
+            }
             if (!ShouldSkip(currentPt, settings, DateTime.Now))
                 return false;
 
@@ -95,11 +121,22 @@ public sealed class GoalPtCheckRecognition : IMaaCustomRecognition
         if (task == null)
             return ActivityGoalPtSettings.Parse(null, null, null, null, null);
 
-        var goalOption = FindBySuffix(task.Option, "目标PT");
+        var goalOption = FindBySuffix(ActivityTaskResolver.GetActiveOptions(task), "目标PT");
         var subOptions = goalOption?.SubOptions;
         var totalGoalOption = FindBySuffix(subOptions, "目标总PT");
         var datePlanOption = FindBySuffix(subOptions, "日期计划");
         var dateSubOptions = datePlanOption?.SubOptions;
+
+        var timeMode = FindBySuffix(dateSubOptions, "时间设置");
+        if (IsSwitchEnabled(datePlanOption) && timeMode?.Index != 1
+            && (timeMode != null || FindBySuffix(dateSubOptions, "计划开始日期") == null))
+        {
+            return ActivityGoalPtSettings.ParseAuto(IsSwitchEnabled(goalOption),
+                ReadData(totalGoalOption, "total_goal"),
+                ReadData(FindBySuffix(timeMode?.SubOptions, "活动持续天数"), "duration_days") ?? "14");
+        }
+        if (timeMode != null)
+            dateSubOptions = timeMode.SubOptions;
 
         return ActivityGoalPtSettings.Parse(
             IsSwitchEnabled(goalOption) ? ["Yes"] : null,

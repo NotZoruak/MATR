@@ -31,54 +31,53 @@ public class HakusanRepairPipelineTests
         Assert.Equal("THR_RestartGame", pipeline["THR_Hub"]!["on_error"]![0]!.GetValue<string>());
         Assert.Equal("RestartGameAction", pipeline["THR_RestartGame"]!["action"]!["custom_action"]!.GetValue<string>());
         Assert.Equal("THR_Hub", pipeline["THR_RestartGame"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal(
-            ["THR_ClickRegion1_1", "THR_IsTeamSelect"],
-            ReadNext(pipeline["THR_ClickRegion1_1"]!));
-
         var teamSelect = pipeline["THR_IsTeamSelect"]!;
         Assert.Equal("部队选择", teamSelect["recognition"]!["param"]!["expected"]!.GetValue<string>());
-        Assert.Equal([154, 93, 1, 1], teamSelect["action"]!["param"]!["target"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
-        Assert.Equal(2, teamSelect["repeat"]!.GetValue<int>());
-        Assert.Equal(["THR_IsDamagedSword", "THR_LogNoDamagedSword"], ReadNext(teamSelect));
-        Assert.Equal("Common/重伤.png", pipeline["THR_IsDamagedSword"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal(
-            ["THR_IsDamagedSwordInSlot2", "THR_TouchDownDamagedSword"],
-            ReadNext(pipeline["THR_IsDamagedSword"]!));
-        Assert.Equal(
-            [231, 220, 64, 54],
-            pipeline["THR_IsDamagedSwordInSlot2"]!["recognition"]!["param"]!["roi"]!
-                .AsArray().Select(item => item!.GetValue<int>()).ToArray());
-        Assert.Equal(
-            "Common/重伤.png",
-            pipeline["THR_IsDamagedSwordInSlot2"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal("THR_IsHakusanInSlot1", pipeline["THR_IsDamagedSwordInSlot2"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal(
-            [74, 182, 97, 24],
-            pipeline["THR_IsHakusanInSlot1"]!["recognition"]!["param"]!["roi"]!
-                .AsArray().Select(item => item!.GetValue<int>()).ToArray());
-        Assert.Equal(
-            "白山吉光",
-            pipeline["THR_IsHakusanInSlot1"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
-        var touchDown = pipeline["THR_TouchDownDamagedSword"]!;
-        Assert.Equal("TouchDown", touchDown["action"]!["type"]!.GetValue<string>());
-        Assert.Equal("THR_IsDamagedSword", touchDown["action"]!["param"]!["target"]!.GetValue<string>());
-        Assert.Equal("THR_TouchMoveDamagedSwordToSlot2", touchDown["next"]![0]!.GetValue<string>());
+        Assert.Equal(["THR_ConfirmTeam", "THR_IsDamagedSword", "THR_LogNoDamagedSword"], ReadNext(teamSelect));
+        Assert.Equal(["THR_IsDamagedSwordInSlot1", "THR_TouchDownDamagedSword"], ReadNext(pipeline["THR_IsDamagedSword"]!));
+        Assert.Equal(["THR_DissolveExtraMembersHub"], ReadNext(pipeline["THR_IsDamagedSwordInSlot1"]!));
+        Assert.Equal(["THR_IsDamagedSwordInSlot1"], ReadNext(pipeline["THR_TouchUpDamagedSwordToSlot1"]!));
 
-        var touchMove = pipeline["THR_TouchMoveDamagedSwordToSlot2"]!;
-        Assert.Equal("TouchMove", touchMove["action"]!["type"]!.GetValue<string>());
-        Assert.Equal(
-            [273, 236, 1, 1],
-            touchMove["action"]!["param"]!["target"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
-        Assert.Equal(500, touchMove["post_delay"]!.GetValue<int>());
-        Assert.Equal("THR_TouchUpDamagedSwordToSlot2", touchMove["next"]![0]!.GetValue<string>());
+        // 清理包含二号位，编入白山后才能开始交换，避免向空位拖动队长。
+        Assert.Equal([1074, 211, 37, 421], pipeline["THR_DissolveExtraMembersCheck"]!["recognition"]!["param"]!["roi"]!
+            .AsArray().Select(item => item!.GetValue<int>()).ToArray());
+        Assert.Equal(["THR_DissolveExtraMembersCheck", "THR_ClickConfigureSlot2"], ReadNext(pipeline["THR_DissolveExtraMembersHub"]!));
+        Assert.Equal([1021, 230, 32, 65], pipeline["THR_ClickConfigureSlot2"]!["action"]!["param"]!["target"]!
+            .AsArray().Select(item => item!.GetValue<int>()).ToArray());
+        Assert.Equal(["THR_IsHakusanInSlot2"], ReadNext(pipeline["THR_SelectHakusan"]!));
+        Assert.Equal(["THR_TouchDownHakusan"], ReadNext(pipeline["THR_IsHakusanInSlot2"]!));
+        Assert.Equal("THR_IsHakusanInSlot2", pipeline["THR_TouchDownHakusan"]!["action"]!["param"]!["target"]!.GetValue<string>());
+        Assert.Equal(["THR_TouchMoveHakusanToSlot1"], ReadNext(pipeline["THR_TouchDownHakusan"]!));
+        Assert.Equal("THR_IsDamagedSwordInSlot1", pipeline["THR_TouchMoveHakusanToSlot1"]!["action"]!["param"]!["target"]!.GetValue<string>());
+        Assert.Equal(["THR_TouchUpHakusanToSlot1"], ReadNext(pipeline["THR_TouchMoveHakusanToSlot1"]!));
+        Assert.Equal(["THR_IsDamagedSwordInSlot2"], ReadNext(pipeline["THR_TouchUpHakusanToSlot1"]!));
+        Assert.Equal(["THR_IsHakusanInSlot1"], ReadNext(pipeline["THR_IsDamagedSwordInSlot2"]!));
+        Assert.Equal(["THR_ClickEquipSlot2"], ReadNext(pipeline["THR_IsHakusanInSlot1"]!));
+        Assert.Equal(["THR_UseRecord_Step1"], ReadNext(pipeline["THR_LogNoDamagedSword"]!));
+    }
 
-        var touchUp = pipeline["THR_TouchUpDamagedSwordToSlot2"]!;
-        Assert.Equal("TouchUp", touchUp["action"]!["type"]!.GetValue<string>());
-        Assert.Equal("THR_IsDamagedSword", touchUp["next"]![0]!.GetValue<string>());
-        Assert.Equal("[Anchor]PublicFlowDone", pipeline["THR_LogNoDamagedSword"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal(
-            "special:[白山修刀] 未检测到重伤刀剑男士，结束白山修刀流程",
-            pipeline["THR_LogNoDamagedSword"]!["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
+    [Fact]
+    public void 新增及调整的白山编队流程在后续全部需要识别时提供异常出口()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var names = new[]
+        {
+            "THR_IsDamagedSword", "THR_IsDamagedSwordInSlot1", "THR_IsDamagedSwordInSlot2",
+            "THR_DissolveExtraMembersHub", "THR_DissolveExtraMembersCheck", "THR_ClickConfigureSlot2",
+            "THR_SelectHakusan", "THR_IsHakusanInSlot2", "THR_IsHakusanInSlot1",
+            "THR_TouchDownDamagedSword", "THR_TouchMoveDamagedSwordToSlot1", "THR_TouchUpDamagedSwordToSlot1",
+            "THR_TouchDownHakusan", "THR_TouchMoveHakusanToSlot1", "THR_TouchUpHakusanToSlot1"
+        };
+        foreach (var name in names)
+        {
+            var node = pipeline[name]!;
+            var next = ReadNext(node);
+            if (next.Length > 0 && next.All(target => pipeline[target]!["recognition"] is not null
+                && pipeline[target]!["recognition"]!["type"]!.GetValue<string>() != "DirectHit"))
+            {
+                Assert.True(node["on_error"] is JsonArray { Count: > 0 }, name + " 缺少 on_error");
+            }
+        }
     }
 
     [Fact]

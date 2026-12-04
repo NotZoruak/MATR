@@ -14,11 +14,18 @@ public static class WorkRecordBuilder
 
     // 任务定义行：名称=[地下城] 入口=[Underground]（队列启动时批量打印，不代表任务开始）
     private static readonly Regex TaskDefRegex = new(
-        @"名称=\[([^\]]+)\]\s+入口=\[([^\]]+)\]", RegexOptions.Compiled);
+        @"名称=\[([^\]]+)\]\s+入口=\[([^\]]+)\](?:\s+实际活动=\[([^\]]+)\])?", RegexOptions.Compiled);
+
+    private static readonly Regex CurrentActivityRegex = new(
+        @"\[当前活动识别\]\s+任务=\[([^\]]+)\]\s+实际活动=\[([^\]]+)\]", RegexOptions.Compiled);
 
     // 任务轮次开始（Monitor 行）：开始任务：地下城——真正的任务执行起点
     private static readonly Regex StartTaskRegex = new(
-        @"开始任务：([^\s：]+)", RegexOptions.Compiled);
+        @"开始任务[：:]\s*(.+?)\s*$", RegexOptions.Compiled);
+
+    // 只有队列项整体完成才收尾，同一项的多轮「开始任务」仍归入同一记录。
+    private static readonly Regex FinishedTaskRegex = new(
+        @"任务(完成|失败)[：:]\s*(.+?)\s*$", RegexOptions.Compiled);
 
     // 队列结束：停止前状态：SUCCEEDED（可能连续多条，取最后一条为准）
     private static readonly Regex StopStatusRegex = new(
@@ -83,30 +90,27 @@ public static class WorkRecordBuilder
 
     /// <summary>
     /// 为没有 inst 上下文的业务日志补全实例 ID。
-    /// 部分自定义动作只输出 cfg，沿用日志中最近一次出现的 cfg-inst 映射。
+    /// 仅在配置唯一对应一个实例时补全，存在多个实例的旧日志不猜测归属。
     /// </summary>
     private static List<LogEntry> FillMissingInstanceIds(IReadOnlyList<LogEntry> entries)
     {
-        var currentInstances = new Dictionary<string, string>(StringComparer.Ordinal);
+        // 只有配置在整个输入中唯一对应一个实例时才补全；并发日志不能按最近一行推断来源。
+        var uniqueInstances = entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.ConfigSource)
+                && !string.IsNullOrWhiteSpace(entry.InstanceId))
+            .GroupBy(entry => entry.ConfigSource!, StringComparer.Ordinal)
+            .Select(group => (Config: group.Key, Instances: group.Select(entry => entry.InstanceId!)
+                .Distinct(StringComparer.Ordinal).ToList()))
+            .Where(group => group.Instances.Count == 1)
+            .ToDictionary(group => group.Config, group => group.Instances[0], StringComparer.Ordinal);
         var result = new List<LogEntry>(entries.Count);
         foreach (var entry in entries.OrderBy(entry => entry.Timestamp))
         {
-            if (string.IsNullOrWhiteSpace(entry.ConfigSource))
-            {
-                result.Add(entry);
-                continue;
-            }
-
-            if (!string.IsNullOrWhiteSpace(entry.InstanceId))
-            {
-                currentInstances[entry.ConfigSource] = entry.InstanceId!;
-                result.Add(entry);
-                continue;
-            }
-
-            result.Add(currentInstances.TryGetValue(entry.ConfigSource, out var instanceId)
-                ? entry with { InstanceId = instanceId }
-                : entry);
+            result.Add(string.IsNullOrWhiteSpace(entry.InstanceId)
+                && !string.IsNullOrWhiteSpace(entry.ConfigSource)
+                && uniqueInstances.TryGetValue(entry.ConfigSource, out var instanceId)
+                    ? entry with { InstanceId = instanceId }
+                    : entry);
         }
 
         return result;
@@ -132,11 +136,28 @@ public static class WorkRecordBuilder
                 continue;
             lastTime = entry.Timestamp.Value;
 
+            var finished = FinishedTaskRegex.Match(entry.Content);
+            if (finished.Success && current != null && finished.Groups[2].Value == current.TaskName)
+            {
+                current.EndTime = entry.Timestamp.Value;
+                current.Status = current.HasInterrupt ? "中断" : finished.Groups[1].Value == "失败" ? "失败" : "成功";
+                current = null;
+                continue;
+            }
+
+            var resolvedActivity = CurrentActivityRegex.Match(entry.Content);
+            if (resolvedActivity.Success)
+            {
+                if (current != null && current.TaskName == resolvedActivity.Groups[1].Value)
+                    current.Entry = resolvedActivity.Groups[2].Value;
+                continue;
+            }
+
             // 1. 任务定义行：入待执行队列（批量打印，任务实际开始看「开始任务」行）
             var def = TaskDefRegex.Match(entry.Content);
             if (def.Success)
             {
-                pending.Enqueue((def.Groups[1].Value, def.Groups[2].Value));
+                pending.Enqueue((def.Groups[1].Value, def.Groups[3].Success ? def.Groups[3].Value : def.Groups[2].Value));
                 continue;
             }
 

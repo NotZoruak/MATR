@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MFAAvalonia.Views.Pages.HeldSwordsView">
     <UserControl.Resources>
@@ -32,7 +32,7 @@
                     <Style Selector="^:sortdescending /template/ Path#SortIcon"><Setter Property="IsVisible" Value="True" /></Style>
                 </Style>
     </UserControl.Styles>
-    <Border Background="{DynamicResource SukiCardBackground}" CornerRadius="12" Padding="16" Margin="0,0,8,0">
+    <cards:GlassCard IsAnimated="False" CornerRadius="12" Padding="16" Margin="0,0,8,0">
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBox x:Name="SearchBox" Watermark="搜索刀名、刀帐或唯一 ID" TextChanged="SearchChanged" />
@@ -45,5 +45,5 @@
 
         </DataGrid>
     </Grid>
-    </Border>
+    </cards:GlassCard>
 </UserControl>

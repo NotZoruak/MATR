@@ -39,7 +39,7 @@ public class MaaInterfaceSelectOptionConverter(bool serializeAsStringArray) : Js
                         list.Add(new MaaInterface.MaaInterfaceSelectOption
                         {
                             Name = item.ToString(),
-                            Index = 0
+                            Index = null
                         });
                     }
 
@@ -62,7 +62,7 @@ public class MaaInterfaceSelectOptionConverter(bool serializeAsStringArray) : Js
                     new()
                     {
                         Name = oName ?? "",
-                        Index = 0
+                        Index = null
                     }
                 };
             case JTokenType.None:

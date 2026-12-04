@@ -473,7 +473,7 @@ public static class GameOverviewLogParser
                     if (data["param"] is JObject dutyParams && data["sword"] is JObject dutySwords)
                     {
                         var dutyKinds = new Dictionary<string, string>(StringComparer.Ordinal);
-                        foreach (var (prefix, label) in new[] { ("horse", "饲马"), ("field", "耕作"), ("bout", "手合") })
+                        foreach (var (prefix, label) in new[] { ("horse", "饲马"), ("field", "耕作"), ("bout", "切磋") })
                             for (var slot = 1; slot <= 2; slot++)
                                 if (data[$"{prefix}_id{slot}"] is { } member) dutyKinds[member.ToString()] = label;
                         foreach (var pair in dutyParams.Properties())

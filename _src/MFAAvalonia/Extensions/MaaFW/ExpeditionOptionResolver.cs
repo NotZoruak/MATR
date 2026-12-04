@@ -32,25 +32,25 @@ public static class ExpeditionOptionResolver
     {
         var logistics = tasks.FirstOrDefault(task => task.Name == "后勤" && task.Entry == "Expedition");
         var expedition = logistics?.Option?.FirstOrDefault(option => option.Name == "远征");
-        if (expedition?.Index != 0)
+        if (!CheckboxOptionMigration.IsEnabled(expedition, 0))
             return null;
 
         var plan = expedition.SubOptions?.FirstOrDefault(option => option.Name == "长期远征计划");
-        return plan?.Index == 1 ? plan : null;
+        return CheckboxOptionMigration.IsEnabled(plan, 1) ? plan : null;
     }
 
     /// <summary>检查本丸后勤任务中的内番开关是否开启。</summary>
     public static bool IsNaibanEnabled(IEnumerable<MaaInterface.MaaInterfaceTask> tasks)
     {
         var logistics = tasks.FirstOrDefault(task => task.Name == "后勤" && task.Entry == "Expedition");
-        return logistics?.Option?.FirstOrDefault(option => option.Name == "内番")?.Index == 1;
+        return CheckboxOptionMigration.IsEnabled(logistics?.Option?.FirstOrDefault(option => option.Name == "内番"), 1);
     }
 
     /// <summary>检查本丸后勤任务中的远征开关是否开启。</summary>
     public static bool IsExpeditionEnabled(IEnumerable<MaaInterface.MaaInterfaceTask> tasks)
     {
         var logistics = tasks.FirstOrDefault(task => task.Name == "后勤" && task.Entry == "Expedition");
-        return logistics?.Option?.FirstOrDefault(option => option.Name == "远征")?.Index == 0;
+        return CheckboxOptionMigration.IsEnabled(logistics?.Option?.FirstOrDefault(option => option.Name == "远征"), 0);
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public static class ExpeditionOptionResolver
         if (expedition == null)
             return options;
 
-        return expedition.Index == 0 ? expedition.SubOptions ?? [] : [];
+        return CheckboxOptionMigration.IsEnabled(expedition, 0) ? expedition.SubOptions ?? [] : [];
     }
 
     /// <summary>读取指定部队当前选择的远征地图序号；0 表示休息。</summary>

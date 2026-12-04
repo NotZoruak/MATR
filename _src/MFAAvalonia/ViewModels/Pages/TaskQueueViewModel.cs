@@ -972,8 +972,22 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                         }
                         else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.String)
                         {
-                            selectOption.SelectedCases = new List<string> { optionValue.Value<string>() ?? string.Empty };
+                            var selectedName = optionValue.Value<string>() ?? string.Empty;
+                            selectOption.SelectedCases = interfaceOption.Cases?.Any(item => item.Name == selectedName) == true ? [selectedName] : [];
                         }
+                        else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Object)
+                        {
+                            var previousOption = optionValue.ToObject<MaaInterface.MaaInterfaceSelectOption>();
+                            if (previousOption != null)
+                            {
+                                selectOption.Index = previousOption.Index;
+                                selectOption.SelectedCases = previousOption.SelectedCases;
+                                selectOption.Data = previousOption.Data;
+                                selectOption.SubOptions = previousOption.SubOptions;
+                                CheckboxOptionMigration.Apply(selectOption, interfaceOption);
+                            }
+                        }
+                        TaskLoader.SetDefaultOptionValue(MaaProcessor.Interface, selectOption);
                     }
                     else if (interfaceOption.IsInput)
                     {
@@ -1000,6 +1014,12 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                                 RefreshPresetOptionRuntimeState(selectOption);
                             }
                         }
+                    }
+                    else if (interfaceOption.IsSwitch && optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Array)
+                    {
+                        selectOption.SelectedCases = optionValue.ToObject<List<string>>() ?? [];
+                        CheckboxOptionMigration.Apply(selectOption, interfaceOption);
+                        RefreshPresetOptionRuntimeState(selectOption);
                     }
                     else if (optionValue.Type == Newtonsoft.Json.Linq.JTokenType.Object)
                     {
@@ -1192,12 +1212,16 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         // 清空当前任务列表
         TaskItemViewModels.Clear();
 
-        // 从 TasksSource 重新填充任务（TasksSource 包含 interface 中定义的原始任务）
-        foreach (var item in Processor.TasksSource)
+        // 按新用户默认队列恢复任务，避免重置时把全部活动任务重新加入。
+        var defaultEntries = TaskLoader.DefaultTaskQueueEntries.ToHashSet(StringComparer.Ordinal);
+        foreach (var item in Processor.TasksSource.Where(item =>
+                     defaultEntries.Contains(item.InterfaceItem?.Entry ?? string.Empty)))
         {
             // 克隆任务以避免引用问题
             var resetItem = item.Clone();
             resetItem.OwnerViewModel = this;
+            if (resetItem.InterfaceItem != null)
+                resetItem.InterfaceItem.Check = false;
             EnsureDefaultOptionValues(resetItem.InterfaceItem?.Option);
             TaskItemViewModels.Add(resetItem);
         }

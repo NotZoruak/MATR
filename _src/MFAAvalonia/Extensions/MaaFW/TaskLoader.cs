@@ -20,6 +20,16 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 {
     public const string NEW_SEPARATOR = "<|||>";
     public const string OLD_SEPARATOR = ":";
+    public static readonly string[] DefaultTaskQueueEntries =
+    [
+        "Expedition",
+        "WakeHome",
+        "DailyTask",
+        "Sortie",
+        "Activity",
+        "Disassemble",
+        "NewMix",
+    ];
 
 
     /// <summary>
@@ -59,7 +69,73 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         else
         {
             var items = instanceConfig.GetValue(ConfigurationKeys.TaskItems, new List<MaaInterface.MaaInterfaceTask>()) ?? new List<MaaInterface.MaaInterfaceTask>();
-            drags = items.Select(interfaceItem => new DragItemViewModel(interfaceItem) { OwnerViewModel = taskQueueViewModel }).ToList();
+            if (items.Count == 0 && currentTasks.Count == 0)
+            {
+                var defaultEntries = DefaultTaskQueueEntries.ToHashSet(StringComparer.Ordinal);
+                drags = DefaultTaskQueueEntries
+                    .Select(entry => tasks.LastOrDefault(task => task.Entry == entry)?.Clone())
+                    .Where(task => task != null)
+                    .Select(task =>
+                    {
+                        task!.Check = false;
+                        task.Option?.ForEach(option => SetDefaultOptionValue(maaInterface, option));
+                        return new DragItemViewModel(task) { OwnerViewModel = taskQueueViewModel };
+                    })
+                    .ToList();
+
+                currentTasks = tasks
+                    .Where(task => !defaultEntries.Contains(task.Entry ?? string.Empty))
+                    .Select(task => $"{task.Name}{NEW_SEPARATOR}{task.Entry}")
+                    .ToList();
+            }
+            else
+            {
+                drags = items.Select(interfaceItem => new DragItemViewModel(interfaceItem) { OwnerViewModel = taskQueueViewModel }).ToList();
+            }
+        }
+
+        // 旧活动继续使用独立入口；仅依据本实例的迁移备份恢复曾被自动转换的项。
+        if (maaInterface != null && !instanceConfig.GetValue("ActivityPagesRestored", false) && Directory.Exists(AppPaths.BackupDirectory))
+        {
+            var originals = new List<MaaInterface.MaaInterfaceTask>();
+            foreach (var backup in Directory.EnumerateFiles(AppPaths.BackupDirectory, $"activity-migration-{instanceConfig.InstanceId}-*.json").OrderByDescending(File.GetLastWriteTimeUtc))
+            {
+                try
+                {
+                    var snapshot = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(backup));
+                    foreach (var key in snapshot["CurrentTasks"]?.ToObject<List<string>>() ?? [])
+                        if (ActivityOptionMigration.IsLegacyEntry(key.Split(NEW_SEPARATOR, 2).LastOrDefault()) && !currentTasks.Contains(key))
+                            currentTasks.Add(key);
+                    var saved = snapshot["TaskItems"];
+                    if (saved != null) originals.AddRange(JsonConvert.DeserializeObject<List<MaaInterface.MaaInterfaceTask>>(saved.ToString(),
+                        new JsonSerializerSettings { Converters = { new MFAAvalonia.Helper.Converters.MaaInterfaceSelectOptionConverter(false) } }) ?? []);
+                }
+                catch (Exception exception) { LoggerHelper.Warning($"读取活动恢复备份失败：{exception.Message}"); }
+            }
+            var beforeRestore = JsonConvert.SerializeObject(drags.Where(item => !item.IsResourceOptionItem).Select(item => item.InterfaceItem));
+            var restoredAny = false;
+            foreach (var item in drags.Where(item => item.InterfaceItem?.Entry == "Activity"))
+            {
+                var task = item.InterfaceItem!;
+                var original = originals.FirstOrDefault(old => ActivityOptionMigration.IsLegacyEntry(old.Entry)
+                    && task.DisplayNameOverride == (old.DisplayNameOverride ?? old.Name));
+                if (original == null) continue;
+                item.InterfaceItem = ActivityOptionMigration.RestoreOriginal(task, original.Entry!, maaInterface);
+                restoredAny = true;
+                var originalKey = $"{item.InterfaceItem.Name}{NEW_SEPARATOR}{item.InterfaceItem.Entry}";
+                if (!currentTasks.Contains(originalKey)) currentTasks.Add(originalKey);
+                originals.Remove(original);
+            }
+            if (restoredAny)
+            {
+                File.WriteAllText(Path.Combine(AppPaths.BackupDirectory, $"activity-pages-before-restore-{Guid.NewGuid():N}.json"), beforeRestore);
+                instanceConfig.SetValues(new Dictionary<string, object>
+                {
+                    [ConfigurationKeys.TaskItems] = drags.Where(item => !item.IsResourceOptionItem).Select(item => item.InterfaceItem!).ToList(),
+                    [ConfigurationKeys.CurrentTasks] = currentTasks,
+                    ["ActivityPagesRestored"] = true
+                });
+            }
         }
 
         var hasCurrentExpeditionSettings = drags
@@ -497,7 +573,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
     private void UpdateExistingItem(DragItemViewModel oldItem, MaaInterface.MaaInterfaceTask newItem, bool updateName = false)
     {
         if (oldItem.InterfaceItem == null) return;
-        if (updateName) oldItem.InterfaceItem.Name = newItem.Name;
+        if (updateName && oldItem.InterfaceItem.Entry != "Activity") oldItem.InterfaceItem.Name = newItem.Name;
         else if (oldItem.InterfaceItem.Name != newItem.Name) return;
 
         oldItem.InterfaceItem.Entry = newItem.Entry;
@@ -595,6 +671,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
                     // 这样 UI 控件的事件处理器仍然引用同一个对象，用户的修改能正确反映
                     if ((maaInterface?.Option?.TryGetValue(optName, out var io) ?? false) && io.Cases is { Count: > 0 })
                     {
+                        CheckboxOptionMigration.Apply(existing, io);
                         // 只有当 Index 超出范围时才调整
                         if (existing.Index.HasValue && existing.Index.Value >= io.Cases.Count)
                         {
@@ -624,6 +701,9 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
                 }
             }
 
+            // 综合任务保留未知配置，后续升级仍可恢复用户数据。
+            if (oldItem.InterfaceItem?.Entry == "Activity")
+                newOptions.AddRange(existingDict.Values.Where(o => !newOptions.Any(n => n.Name == o.Name)));
             oldItem.InterfaceItem!.Option = newOptions;
         }
         else oldItem.InterfaceItem!.Option = null;
@@ -665,10 +745,14 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
             {
                 Name = subOpt.Name,
                 Index = subOpt.Index,
+                SelectedCases = subOpt.SelectedCases != null ? [.. subOpt.SelectedCases] : null,
                 Data = subOpt.Data?.Count > 0 ? new Dictionary<string, string?>(subOpt.Data) : null
             };
             if ((maaInterface?.Option?.TryGetValue(subOpt.Name ?? string.Empty, out var sio) ?? false) && sio.Cases is { Count: > 0 })
-                newSubOpt.Index = Math.Min(subOpt.Index ?? 0, sio.Cases.Count - 1);
+            {
+                CheckboxOptionMigration.Apply(newSubOpt, sio);
+                if (!sio.IsCheckbox) newSubOpt.Index = Math.Min(subOpt.Index ?? 0, sio.Cases.Count - 1);
+            }
             if (subOpt.SubOptions?.Count > 0) newSubOpt.SubOptions = MergeSubOptions(subOpt.SubOptions);
             return newSubOpt;
         }).ToList();
@@ -694,8 +778,10 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 
         try
         {
+            ActivityGoalPtSettings.MigrateDateOptions(option);
+            CheckboxOptionMigration.Apply(option, io);
             var defaultIndex = io.Cases?.FindIndex(c => c.Name == io.DefaultCase) ?? -1;
-            if (defaultIndex != -1 && option.Index == null)
+            if (defaultIndex != -1 && option.Index == null && !io.IsCheckbox)
             {
                 option.Index = defaultIndex;
             }
@@ -722,6 +808,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
             // checkbox 类型：从 DefaultCases 初始化 SelectedCases
             if (io.IsCheckbox)
             {
+                CheckboxOptionMigration.Apply(option, io);
                 option.SelectedCases ??= new List<string>(io.DefaultCases ?? new List<string>());
             }
 
@@ -838,10 +925,6 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         {
             // 过滤掉已存在的资源设置项，避免重复
             finalItems.AddRange(drags.Where(d => !d.IsResourceOptionItem));
-        }
-        else
-        {
-            finalItems.AddRange(newItems);
         }
 
         // UI 线程更新集合，确保 TaskList 刷新

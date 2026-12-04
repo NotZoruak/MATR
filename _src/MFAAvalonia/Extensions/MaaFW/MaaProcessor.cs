@@ -79,6 +79,13 @@ public class MaaProcessor
     public static MaaGlobal Global { get; } = new();
     public string InstanceId { get; }
     public InstanceConfiguration InstanceConfiguration { get; }
+
+    private Custom.LogisticsRuntimeState _logisticsState = new();
+    public Custom.LogisticsRuntimeState LogisticsState => Volatile.Read(ref _logisticsState);
+
+    // 每次运行替换对象；旧动作的迟到写入与清理不会触及新运行。
+    private void ResetLogisticsState()
+        => Interlocked.Exchange(ref _logisticsState, new Custom.LogisticsRuntimeState());
     public MaaFWConfiguration Config { get; } = new();
     public TaskQueueViewModel? ViewModel => MaaProcessorManager.Instance.GetViewModel(InstanceId);
 
@@ -126,13 +133,36 @@ public class MaaProcessor
             ToArgb(log.BackgroundColor, 0x00000000)));
     }
 
+    // 每次运行固定本丸，避免回调线程受页面选择和后续实例设置影响。
+    private string? _runHonmaruId;
+
     private IDisposable BeginInstanceLogScope(string operation, string source = "Runtime")
     {
-        return LoggerHelper.PushContext(
+        var logScope = LoggerHelper.PushContext(
             source: source,
             operation: operation,
             instanceId: InstanceId,
             instanceName: MaaProcessorManager.Instance.GetInstanceName(InstanceId));
+        try
+        {
+            var honmaruId = Volatile.Read(ref _runHonmaruId)
+                ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId);
+            return new InstanceContextScope(logScope, HonmaruProfileService.PushScope(honmaruId));
+        }
+        catch
+        {
+            logScope.Dispose();
+            throw;
+        }
+    }
+
+    private sealed class InstanceContextScope(IDisposable logScope, IDisposable dataScope) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { dataScope.Dispose(); }
+            finally { logScope.Dispose(); }
+        }
     }
 
     private void TrimExcessLogs()
@@ -604,6 +634,7 @@ public class MaaProcessor
     public void Dispose()
     {
         _isClosed = true;
+        ResetLogisticsState();
         DisposeAuxRecognitionTasker();
         DetachScreenshotTasker(requireStopped: true);
         _detachedScreenshotCleanupCancellationTokenSource?.Cancel();
@@ -3673,27 +3704,46 @@ public class MaaProcessor
     private Task StartInternal(List<DragItemViewModel>? dragItemViewModels, bool onlyStart, bool checkUpdate, bool ignoreCheckedState = false)
     {
         using var logScope = BeginInstanceLogScope("StartTask", "Worker");
-        // 保存当前的任务列表，以便在重新加载时保留用户调整的顺序和 check 状态
-        var currentTasks = new Collection<DragItemViewModel>(ViewModel?.TaskItemViewModels.ToList() ?? new List<DragItemViewModel>());
-
-        if (InitializeData(currentTasks))
+        var taskChainStarted = false;
+        try
         {
-            List<DragItemViewModel> tasks;
-            if (dragItemViewModels == null)
+            // 保存当前的任务列表，以便在重新加载时保留用户调整的顺序和 check 状态
+            var currentTasks = new Collection<DragItemViewModel>(ViewModel?.TaskItemViewModels.ToList() ?? new List<DragItemViewModel>());
+
+            if (InitializeData(currentTasks))
             {
-                tasks = FilterExecutableTasks(ViewModel?.TaskItemViewModels);
-            }
-            else
-            {
-                tasks = FilterExecutableTasks(dragItemViewModels, ignoreCheckedState);
+                List<DragItemViewModel> tasks;
+                if (dragItemViewModels == null)
+                {
+                    tasks = FilterExecutableTasks(ViewModel?.TaskItemViewModels);
+                }
+                else
+                {
+                    tasks = FilterExecutableTasks(dragItemViewModels, ignoreCheckedState);
+                }
+
+                _ = RunTaskChainAsync(tasks, onlyStart, checkUpdate);
+                taskChainStarted = true;
+                return Task.CompletedTask;
             }
 
-            _ = RunTaskChainAsync(tasks, onlyStart, checkUpdate);
             return Task.CompletedTask;
         }
-
-        EndTaskRun();
-        return Task.CompletedTask;
+        catch (Exception exception)
+        {
+            Status = MFATask.MFATaskStatus.FAILED;
+            LoggerHelper.Error("任务启动初始化失败：" + exception.Message, exception);
+            DispatcherHelper.PostOnMainThread(() => ToastHelper.Warn("任务启动失败", exception.Message));
+            return Task.CompletedTask;
+        }
+        finally
+        {
+            if (!taskChainStarted)
+            {
+                TaskQueue.Clear();
+                EndTaskRun();
+            }
+        }
     }
 
     private bool TryBeginTaskRun()
@@ -3710,7 +3760,17 @@ public class MaaProcessor
             return false;
         }
 
+        try
+        {
+            Volatile.Write(ref _runHonmaruId, HonmaruProfileService.GetBoundHonmaruId(InstanceId));
+        }
+        catch
+        {
+            Interlocked.Exchange(ref _isTaskRunActive, 0);
+            throw;
+        }
         Interlocked.Increment(ref _taskRunGeneration);
+        ResetLogisticsState();
 
         DispatcherHelper.PostOnMainThread(() =>
         {
@@ -3722,6 +3782,8 @@ public class MaaProcessor
 
     private void EndTaskRun()
     {
+        Volatile.Write(ref _runHonmaruId, null);
+        ResetLogisticsState();
         Interlocked.Exchange(ref _isTaskRunActive, 0);
         DispatcherHelper.PostOnMainThread(() =>
         {
@@ -3904,13 +3966,15 @@ public class MaaProcessor
         return true;
     }
 
+    private MaaInterface.MaaInterfaceTask? _activeRuntimeTaskDefinition;
+
     /// <summary>
-    /// 读取当前正在执行的队列项的任务定义，供资源侧 action 解析任务级配置。
+    /// 读取当前执行定义；自动活动使用已解析的运行快照。
     /// </summary>
     public MaaInterface.MaaInterfaceTask? GetActiveTaskDefinition()
     {
         var activeTask = Volatile.Read(ref _activeQueueTask);
-        return activeTask?.SourceItem?.InterfaceItem;
+        return Volatile.Read(ref _activeRuntimeTaskDefinition) ?? activeTask?.SourceItem?.InterfaceItem;
     }
 
     public async Task StartTask(List<DragItemViewModel>? tasks, bool onlyStart = false, bool checkUpdate = false)
@@ -4068,6 +4132,11 @@ public class MaaProcessor
         public string? Param { get; set; }
         public DragItemViewModel? SourceItem { get; set; }
         public long RunId { get; set; }
+
+        /// <summary>自动活动使用运行快照，避免将识别结果写回设置。</summary>
+        public MaaInterface.MaaInterfaceTask? AutomaticActivityDefinition { get; set; }
+        public MaaInterface.MaaInterfaceTask? ResolvedActivityDefinition { get; set; }
+        public NodeAndParam? ResolvedActivity { get; set; }
 
         /// <summary>同一任务展开出的后续执行项，与其前一项之间不需要插入回本丸。</summary>
         public bool IsContinuation { get; set; }
@@ -4531,9 +4600,26 @@ public class MaaProcessor
         LoggerHelper.Info($"[更新数据] 实例={InstanceId}，调度键={scheduleKey.StorageKey}，触发间隔={interval}");
     }
 
-    private NodeAndParam CreateNodeAndParam(DragItemViewModel task, int index, long runId, int? formationPresetId)
+    private NodeAndParam CreateNodeAndParam(DragItemViewModel task, int index, long runId, int? formationPresetId, MaaInterface.MaaInterfaceTask? runtimeTask = null)
     {
-        var taskModels = JsonConvert.DeserializeObject<Dictionary<string, JToken>>(JsonConvert.SerializeObject(task.InterfaceItem?.PipelineOverride ?? new Dictionary<string, JToken>(), new JsonSerializerSettings()
+        var definition = runtimeTask ?? task.InterfaceItem;
+        if (runtimeTask == null && ActivityTaskResolver.IsAutomatic(definition))
+        {
+            var count = definition?.RepeatCount;
+            LoggerHelper.Info($"[任务管线合并] 任务#{index} 名称=[{task.Name}] 入口=[Activity] 实际活动=[当前活动]");
+            return new NodeAndParam
+            {
+                Index = index,
+                Name = task.Name,
+                Entry = "Activity",
+                Count = count is > 0 ? count.Value : count == -1 ? -1 : definition?.Repeatable == true ? count ?? 1 : 1,
+                SourceItem = task,
+                RunId = runId,
+                AutomaticActivityDefinition = definition!.Clone()
+            };
+        }
+        var activityEntry = ActivityTaskResolver.ResolveEntry(definition);
+        var taskModels = JsonConvert.DeserializeObject<Dictionary<string, JToken>>(JsonConvert.SerializeObject(definition?.PipelineOverride ?? new Dictionary<string, JToken>(), new JsonSerializerSettings()
         {
             Formatting = Formatting.Indented,
             NullValueHandling = NullValueHandling.Ignore,
@@ -4542,7 +4628,7 @@ public class MaaProcessor
 
         // PI v2.3.0 合并顺序：global_option < resource.option < controller.option < task.option
         // 1. 合并全局选项（global_option，最低优先级）
-        MergeGlobalOptionParams(ref taskModels, task.InterfaceItem);
+        MergeGlobalOptionParams(ref taskModels, definition);
 
         // 2. 合并当前资源的全局选项参数（resource.option）
         MergeResourceOptionParams(ref taskModels);
@@ -4551,19 +4637,19 @@ public class MaaProcessor
         MergeControllerOptionParams(ref taskModels);
 
         // 4. 合并任务自身的 option（task.option，最高优先级）
-        UpdateTaskDictionary(ref taskModels, task.InterfaceItem?.Option, task.InterfaceItem?.Advanced);
+        UpdateTaskDictionary(ref taskModels, definition?.Option, definition?.Advanced);
 
         // 更新数据任务的识别范围与触发间隔分属两个选项，各自生成同名 node 覆盖时后者会丢掉前者，
         // 因此在合并完选项后，把两者合成一次注入。
-        if (task.InterfaceItem?.Entry == "UpdateData")
+        if (definition?.Entry == "UpdateData")
         {
-            ApplyUpdateDataScheduleParams(ref taskModels, task.InterfaceItem);
+            ApplyUpdateDataScheduleParams(ref taskModels, definition);
         }
 
         // 5. 同步后勤任务复用当前实例的远征队伍、修刀、内番和刷新间隔配置
-        if (task.InterfaceItem?.Entry is "Sortie" or "Underground" or "RegimentBattle" or "Hanapai" or "HyakkiEnhance" or "Hyakki" or "TacticalTraining" or "EdoCastle" or "DailyTask")
+        if (activityEntry is "Sortie" or "Underground" or "RegimentBattle" or "Hanapai" or "HyakkiEnhance" or "Hyakki" or "TacticalTraining" or "EdoCastle" or "DailyTask")
         {
-            var syncExpEnabled = task.InterfaceItem.Option
+            var syncExpEnabled = definition.Option
                 ?.FirstOrDefault(o => (o.Name ?? string.Empty).EndsWith("同步远征")
                     || (o.Name ?? string.Empty).EndsWith("同步后勤"))
                 ?.SelectedCases?.Contains(string.Empty) == true;
@@ -4577,7 +4663,7 @@ public class MaaProcessor
                 LoggerHelper.Info(
                     // 日志工具会把中文消息里的半角括号与冒号转成全角并吃掉后续空格，
                     // 这里统一用逗号分隔，保证拼接结果可读。
-                    $"[同步后勤] 任务={task.Name ?? task.InterfaceItem?.Name ?? "<未命名>"}，实例={InstanceId}，" +
+                    $"[同步后勤] 任务={task.Name ?? definition?.Name ?? "<未命名>"}，实例={InstanceId}，" +
                     $"后勤任务={expTask?.Name ?? "null"}，entry={expTask?.Entry ?? "null"}，" +
                     $"部队Index：{DescribeTeamIndexes(expTask)}");
 
@@ -4595,7 +4681,7 @@ public class MaaProcessor
                     if (refreshOpt?.Data?.TryGetValue("seconds", out var secondsStr) == true
                         && int.TryParse(secondsStr, out var seconds))
                     {
-                        var timerNext = task.InterfaceItem.Entry switch
+                        var timerNext = activityEntry switch
                         {
                             "Sortie" => "S_NavigateToSortie",
                             "Underground" => "U_NavigateToActivity",
@@ -4610,7 +4696,7 @@ public class MaaProcessor
                         };
                         if (timerNext == null)
                         {
-                            LoggerHelper.Warning($"[同步后勤] 入口 {task.InterfaceItem.Entry} 没有配置返回活动页的导航节点，跳过刷新间隔注入");
+                            LoggerHelper.Warning($"[同步后勤] 入口 {definition.Entry} 没有配置返回活动页的导航节点，跳过刷新间隔注入");
                         }
                         else
                         {
@@ -4655,11 +4741,11 @@ public class MaaProcessor
             }
         }
 
-        if (task.InterfaceItem?.Entry == "FormationConfig")
+        if (definition?.Entry == "FormationConfig")
             ApplyFormationPresetOverride(ref taskModels, task, formationPresetId);
 
         // 每次运行显式注入当前任务的跳过位置，空数组用于清除上次运行的选择。
-        var dragNodeName = CaptainSettingsDecision.GetDragNodeName(task.InterfaceItem?.Entry);
+        var dragNodeName = CaptainSettingsDecision.GetDragNodeName(activityEntry);
         if (dragNodeName != null)
         {
             taskModels.Merge(new Dictionary<string, JToken>
@@ -4670,7 +4756,7 @@ public class MaaProcessor
                     {
                         ["custom_action_param"] = new JObject
                         {
-                            ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(task.InterfaceItem))
+                            ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(definition))
                         }
                     }
                 }
@@ -4679,7 +4765,7 @@ public class MaaProcessor
 
         var taskParams = SerializeTaskParams(taskModels);
         // 常驻作战与其它任务一致，轮数直接取任务级重复次数（过去与异去共用同一份设置）。
-        var repeatCount = task.InterfaceItem?.RepeatCount;
+        var repeatCount = definition?.RepeatCount;
         // var settings = new JsonSerializerSettings
         // {
         //     Formatting = Formatting.Indented,
@@ -4690,17 +4776,17 @@ public class MaaProcessor
         //
         // var tasks = JsonConvert.DeserializeObject<Dictionary<string, MaaNode>>(json, settings);
         // tasks = tasks.MergeMaaNodes(taskModels);
-        LoggerHelper.Info($"[任务管线合并] 任务#{index} 名称=[{task.Name ?? task.InterfaceItem?.Name ?? "<未命名>"}] 入口=[{task.InterfaceItem?.Entry ?? "<空>"}] 参数={taskParams}");
+        if (runtimeTask == null) LoggerHelper.Info($"[任务管线合并] 任务#{index} 名称=[{task.Name ?? definition?.Name ?? "<未命名>"}] 入口=[{definition?.Entry ?? "<空>"}] 实际活动=[{activityEntry}] 参数={taskParams}");
         return new NodeAndParam
         {
             Index = index,
             Name = task.Name,
-            Entry = task.InterfaceItem?.Entry,
+            Entry = definition?.Entry,
             Count = repeatCount is > 0
                 ? repeatCount.Value
                 : (repeatCount == -1
                     ? -1
-                    : (task.InterfaceItem?.Repeatable == true ? (repeatCount ?? 1) : 1)),
+                    : (definition?.Repeatable == true ? (repeatCount ?? 1) : 1)),
             // Tasks = tasks,
             Param = taskParams,
             SourceItem = task,
@@ -5309,7 +5395,7 @@ public class MaaProcessor
                     token.ThrowIfCancellationRequested();
                     // if (task.Tasks != null)
                     //     NodeDictionary = task.Tasks;
-                    return await TryRunTasksAsync(MaaTasker, task.Entry, task.Param, token);
+                    return await RunCoreTaskAsync(task, token);
                 }, task.Count ?? 1, task.SourceItem, task.RunId, isOrdinaryTask: true
             ));
 
@@ -5325,6 +5411,84 @@ public class MaaProcessor
                     return await TryRunTasksAsync(MaaTasker, "GoHome", BuildGoHomeParam(), token);
                 }));
             }
+        }
+    }
+
+    /// <summary>自动活动先完成页面识别，再使用独立快照生成本次执行参数。</summary>
+    private async Task<MaaJobStatus> RunCoreTaskAsync(NodeAndParam task, CancellationToken token)
+    {
+        using var dataScope = HonmaruProfileService.PushScope(
+            Volatile.Read(ref _runHonmaruId) ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId));
+        var needsWarehouse = task.Entry is "UpdateData" or "Warehouse" or "Warehouse_Start";
+        var needsSwordBook = task.Entry is "UpdateData" or "SwordBook" or "SwordBookScan";
+        using var warehouseLease = needsWarehouse
+            ? HonmaruCollectionLeaseService.TryAcquire(HonmaruProfileService.CurrentId, "warehouse")
+                ?? throw new InvalidOperationException("该本丸正在采集仓库数据，请等待采集结束。")
+            : null;
+        using var swordBookLease = needsSwordBook
+            ? HonmaruCollectionLeaseService.TryAcquire(HonmaruProfileService.CurrentId, "swordbook")
+                ?? throw new InvalidOperationException("该本丸正在采集刀帐数据，请等待采集结束。")
+            : null;
+
+        if (task.AutomaticActivityDefinition == null)
+            return await TryRunTasksAsync(MaaTasker, task.Entry, task.Param, token);
+
+        if (task.ResolvedActivity == null)
+        {
+            var entry = await DetectCurrentActivityAsync(token);
+            token.ThrowIfCancellationRequested();
+            var definition = ActivityTaskResolver.CreateResolvedTask(task.AutomaticActivityDefinition, entry,
+                Interface ?? throw new InvalidOperationException("活动资源未加载。"));
+            task.ResolvedActivityDefinition = definition;
+            task.ResolvedActivity = CreateNodeAndParam(task.SourceItem!, task.Index, task.RunId, null, definition);
+            AddLog($"当前活动：{ActivityTaskResolver.GetActivityName(entry)}，使用该活动已保存的设置。");
+        }
+
+        var resolved = task.ResolvedActivity;
+        LoggerHelper.Info($"[当前活动识别] 任务=[{task.Name}] 实际活动=[{ActivityTaskResolver.ResolveEntry(task.ResolvedActivityDefinition)}]");
+        Volatile.Write(ref _activeRuntimeTaskDefinition, task.ResolvedActivityDefinition);
+        try
+        {
+            return await TryRunTasksAsync(MaaTasker, resolved.Entry, resolved.Param, token);
+        }
+        finally
+        {
+            Volatile.Write(ref _activeRuntimeTaskDefinition, null);
+        }
+    }
+
+    /// <summary>只监听纯识别流程的终点，不从框架回调内调用原生接口。</summary>
+    private async Task<string> DetectCurrentActivityAsync(CancellationToken token)
+    {
+        var tasker = MaaTasker ?? throw new InvalidOperationException("控制器尚未连接。");
+        string? detectedEntry = null;
+        void OnDetected(object? sender, MaaCallbackEventArgs args)
+        {
+            if (args.Message != "Node.PipelineNode.Succeeded") return;
+            try
+            {
+                var entry = ActivityTaskResolver.GetDetectedEntryFromCallback(args.Details);
+                if (entry != null) Interlocked.CompareExchange(ref detectedEntry, entry, null);
+            }
+            catch (JsonException)
+            {
+                // 其它回调格式不参与活动识别。
+            }
+        }
+
+        tasker.Callback += OnDetected;
+        try
+        {
+            AddLog("正在识别当前活动……");
+            var status = await TryRunTasksAsync(tasker, "ActivityDetect", BuildGoHomeParam(), token);
+            token.ThrowIfCancellationRequested();
+            if (status != MaaJobStatus.Succeeded || detectedEntry == null)
+                throw new InvalidOperationException("未识别到支持的当前活动，请手动选择活动；对百鬼夜行迎击作战暂不支持自动识别。");
+            return detectedEntry;
+        }
+        finally
+        {
+            tasker.Callback -= OnDetected;
         }
     }
 
@@ -5371,10 +5535,10 @@ public class MaaProcessor
                     // 卡死等待时间固定 180 秒，不再提供自定义选项
                     const int stallTimeoutSeconds = 180;
                     reason = _recoveryMonitor.GetReason(_recoveryClock.Elapsed, TimeSpan.FromSeconds(stallTimeoutSeconds),
-                        option?.Index == 0 && ViewModel?.CurrentController == MaaControllerTypes.Adb
+                        (option?.SelectedCases?.Contains("Yes") == true || option?.Index == 0) && ViewModel?.CurrentController == MaaControllerTypes.Adb
                         && !PlatformControllerFactory.CanInitializeWithoutDevice
                         && !TaskQueueContinuationPolicy.SpecialActionNames.Contains(task),
-                        _isWaitingForModal || Custom.SmartWaitTracker.IsInWaitWindow() || IsGameRecoveryRunning);
+                        _isWaitingForModal || LogisticsState.Wait.IsInWaitWindow() || IsGameRecoveryRunning);
                     if (reason != null) break;
                 }
                 if (reason == null)
@@ -5628,6 +5792,7 @@ public class MaaProcessor
 
     private void CancelOperations(bool killAgent = false)
     {
+        ResetLogisticsState();
         SetWaitingForModal(false);
         _emulatorCancellationTokenSource?.SafeCancel();
         CancellationTokenSource.SafeCancel();
@@ -6183,51 +6348,58 @@ public class MaaProcessor
     {
         if (Interface == null) return;
 
+        void RegisterAction(IMaaCustomAction action) => tasker.Resource.Register(
+            new InstanceScopedCustomAction(action,
+                () => BeginInstanceLogScope(action.Name, "CustomAction"), createInstance: false));
+        void RegisterRecognition(IMaaCustomRecognition recognition) => tasker.Resource.Register(
+            new InstanceScopedCustomRecognition(recognition,
+                () => BeginInstanceLogScope(recognition.Name, "CustomRecognition"), createInstance: false));
+
         try
         {
             // 注册内置特殊任务 Action
-            tasker.Resource.Register(new Custom.CountdownAction());
-            tasker.Resource.Register(new Custom.TimedWaitAction());
-            tasker.Resource.Register(new Custom.SystemNotificationAction());
-            tasker.Resource.Register(new Custom.CustomProgramAction());
-            tasker.Resource.Register(new Custom.KillProcessAction());
-            tasker.Resource.Register(new Custom.RestartGameAction(this));
-            tasker.Resource.Register(new Custom.DragCaptainAction());
-            tasker.Resource.Register(new Custom.ExpeditionTimerAction());
-            tasker.Resource.Register(new Custom.GoalPtCheckRecognition());
-            tasker.Resource.Register(new Custom.TacticalTargetSwordRecognition());
-            tasker.Resource.Register(new Custom.ExpeditionTimerRecognition());
-            tasker.Resource.Register(new Custom.ExpeditionTimeTracker());
-            tasker.Resource.Register(new Custom.SmartWaitAction());
-            tasker.Resource.Register(new Custom.ComputerOperationAction());
-            tasker.Resource.Register(new Custom.WebhookAction());
-            tasker.Resource.Register(new Custom.FatigueCheckRecognition());
-            tasker.Resource.Register(new Custom.PageScrollAndHoldAction());
-            tasker.Resource.Register(new Custom.SelectFlowerTeamAction());
-            tasker.Resource.Register(new Custom.ClickTopRepairableSwordAction());
-            tasker.Resource.Register(new Custom.RepairCooldownCheckAction());
-            tasker.Resource.Register(new Custom.DailyTaskCompletionCheckAction());
-            tasker.Resource.Register(new Custom.DailyTaskStepRecognition());
-            tasker.Resource.Register(new Custom.DailyTaskCompletionMarkAction());
-            tasker.Resource.Register(new Custom.ForgeCapacityCheckAction());
-            tasker.Resource.Register(new Custom.ForgeDisassembleSelectAction());
-            tasker.Resource.Register(new Custom.DrillDangerCheckAction());
-            tasker.Resource.Register(new Custom.DrillResetVictoryAction());
-            tasker.Resource.Register(new Custom.DrillVictoryAction());
-            tasker.Resource.Register(new Custom.DrillVictoryLimitRecognition());
-            tasker.Resource.Register(new Custom.MixFindAllowedMaterialAction());
-            tasker.Resource.Register(new Custom.EdoActionSelectAction());
-            tasker.Resource.Register(new Custom.EdoLastActionRetreatRecognition());
-            tasker.Resource.Register(new Custom.FormationConfigAction());
-            tasker.Resource.Register(new Custom.FormationFindSwordAction(
+            RegisterAction(new Custom.CountdownAction());
+            RegisterAction(new Custom.TimedWaitAction());
+            RegisterAction(new Custom.SystemNotificationAction());
+            RegisterAction(new Custom.CustomProgramAction());
+            RegisterAction(new Custom.KillProcessAction());
+            RegisterAction(new Custom.RestartGameAction(this));
+            RegisterAction(new Custom.DragCaptainAction());
+            RegisterAction(new Custom.ExpeditionTimerAction());
+            RegisterRecognition(new Custom.GoalPtCheckRecognition());
+            RegisterRecognition(new Custom.TacticalTargetSwordRecognition());
+            RegisterRecognition(new Custom.ExpeditionTimerRecognition());
+            RegisterAction(new Custom.ExpeditionTimeTracker());
+            RegisterAction(new Custom.SmartWaitAction());
+            RegisterAction(new Custom.ComputerOperationAction());
+            RegisterAction(new Custom.WebhookAction());
+            RegisterRecognition(new Custom.FatigueCheckRecognition());
+            RegisterAction(new Custom.PageScrollAndHoldAction());
+            RegisterAction(new Custom.SelectFlowerTeamAction());
+            RegisterAction(new Custom.ClickTopRepairableSwordAction());
+            RegisterAction(new Custom.RepairCooldownCheckAction());
+            RegisterAction(new Custom.DailyTaskCompletionCheckAction());
+            RegisterRecognition(new Custom.DailyTaskStepRecognition());
+            RegisterAction(new Custom.DailyTaskCompletionMarkAction());
+            RegisterAction(new Custom.ForgeCapacityCheckAction());
+            RegisterAction(new Custom.ForgeDisassembleSelectAction());
+            RegisterAction(new Custom.DrillDangerCheckAction());
+            RegisterAction(new Custom.DrillResetVictoryAction());
+            RegisterAction(new Custom.DrillVictoryAction());
+            RegisterRecognition(new Custom.DrillVictoryLimitRecognition());
+            RegisterAction(new Custom.MixFindAllowedMaterialAction());
+            RegisterAction(new Custom.EdoActionSelectAction());
+            RegisterRecognition(new Custom.EdoLastActionRetreatRecognition());
+            RegisterAction(new Custom.FormationConfigAction());
+            RegisterAction(new Custom.FormationFindSwordAction(
                 message => AddLog(message, Brushes.Orange, changeColor: false, recordAsWarning: true)));
-            tasker.Resource.Register(new Custom.FormationFilterClickAction());
-            tasker.Resource.Register(new Custom.FormationEquipSelectAction());
-            tasker.Resource.Register(new Custom.FormationHorseSelectAction());
-            tasker.Resource.Register(new Custom.FormationEquipStateMachine());
-            tasker.Resource.Register(new Custom.HeiLiuAction((content, color) => AddLog(content, color)));
-            tasker.Resource.Register(new Custom.SwitchInstanceAction(this));
-            tasker.Resource.Register(new Custom.EquipmentFallbackAction());
+            RegisterAction(new Custom.FormationFilterClickAction());
+            RegisterAction(new Custom.FormationEquipSelectAction());
+            RegisterAction(new Custom.FormationHorseSelectAction());
+            RegisterAction(new Custom.FormationEquipStateMachine());
+            RegisterAction(new Custom.HeiLiuAction((content, color) => AddLog(content, color)));
+            RegisterAction(new Custom.SwitchInstanceAction(this));
+            RegisterAction(new Custom.EquipmentFallbackAction());
             LoggerHelper.Info("已注册内置特殊任务动作。");
 
             // 获取当前资源的自定义目录
@@ -6270,12 +6442,14 @@ public class MaaProcessor
                     {
                         if (customClass.Value is IMaaCustomRecognition recognition)
                         {
-                            tasker.Resource.Register(recognition);
+                            tasker.Resource.Register(new InstanceScopedCustomRecognition(recognition,
+                                () => BeginInstanceLogScope(recognition.Name, "CustomRecognition")));
                             LoggerHelper.Info($"已注册自定义识别器：{customClass.Name}");
                         }
                         else if (customClass.Value is IMaaCustomAction action)
                         {
-                            tasker.Resource.Register(action);
+                            tasker.Resource.Register(new InstanceScopedCustomAction(action,
+                                () => BeginInstanceLogScope(action.Name, "CustomAction")));
                             LoggerHelper.Info($"已注册自定义动作：{customClass.Name}");
                         }
                     }

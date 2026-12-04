@@ -339,19 +339,52 @@ public partial class HarvestRecordsView : UserControl
                 FontWeight = Avalonia.Media.FontWeight.SemiBold
             });
             dutyContent.Children.Add(new Border { Height = 1, Background = Avalonia.Media.Brushes.LightGray });
-            var dutyDetailRows = new StackPanel { Spacing = 8 };
-            foreach (var gain in summary.Gains.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal))
-                dutyDetailRows.Children.Add(new TextBlock { Text = $"{gain.Key}：+{gain.Value:N0}" });
-            if (summary.RecordCount == 0)
-                dutyDetailRows.Children.Add(new TextBlock { Text = "当前筛选条件下没有记录。", Margin = new Avalonia.Thickness(0, 8) });
-            else if (summary.Gains.Count == 0)
-                dutyDetailRows.Children.Add(new TextBlock { Text = "当前筛选条件下没有属性增长记录。", Margin = new Avalonia.Thickness(0, 8) });
-            dutyContent.Children.Add(new ScrollViewer
+            if (summary.RecordCount == 0 || summary.Gains.Count == 0)
             {
-                Content = dutyDetailRows,
-                MaxHeight = 360,
-                VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
-            });
+                dutyContent.Children.Add(new TextBlock
+                {
+                    Text = summary.RecordCount == 0 ? "当前筛选条件下没有记录。" : "当前筛选条件下没有属性增长记录。",
+                    Margin = new Avalonia.Thickness(0, 8)
+                });
+            }
+            else
+            {
+                var dutyColumns = new[]
+                {
+                    (Name: "饲马", Attributes: new[] { "机动", "防御" }),
+                    (Name: "耕作", Attributes: new[] { "生存", "侦察" }),
+                    (Name: "切磋", Attributes: new[] { "打击", "冲力" })
+                };
+                var dutyGrid = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("*,*,*"),
+                    RowDefinitions = new RowDefinitions("Auto,Auto,Auto"),
+                    ColumnSpacing = 16,
+                    RowSpacing = 10
+                };
+                for (var column = 0; column < dutyColumns.Length; column++)
+                {
+                    var duty = dutyColumns[column];
+                    var header = new TextBlock
+                    {
+                        Text = duty.Name,
+                        FontWeight = Avalonia.Media.FontWeight.SemiBold
+                    };
+                    Grid.SetColumn(header, column);
+                    dutyGrid.Children.Add(header);
+
+                    for (var row = 0; row < duty.Attributes.Length; row++)
+                    {
+                        var gainKey = $"{duty.Name} · {duty.Attributes[row]}";
+                        var value = summary.Gains.TryGetValue(gainKey, out var gain) ? $"+{gain:N0}" : "—";
+                        var detail = new TextBlock { Text = $"{duty.Attributes[row]}：{value}" };
+                        Grid.SetColumn(detail, column);
+                        Grid.SetRow(detail, row + 1);
+                        dutyGrid.Children.Add(detail);
+                    }
+                }
+                dutyContent.Children.Add(dutyGrid);
+            }
             await SukiMessageBox.ShowDialog(owner, new SukiMessageBoxHost
             {
                 Content = dutyContent,

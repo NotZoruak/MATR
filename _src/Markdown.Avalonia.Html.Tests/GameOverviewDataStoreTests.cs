@@ -40,7 +40,7 @@ public class GameOverviewDataStoreTests
         Assert.True(restored.CollectedAt <= DateTimeOffset.Now);
         Assert.True(GameOverviewWorkStatus.FormatExpedition(restored.Snapshot.Teams["2"], "远征中，2-1",
             new DateTimeOffset(2026, 11, 17, 11, 0, 0, TimeSpan.FromHours(8))).Completed);
-        var directory = Path.Combine(root, "honmaru", "extension");
+        var directory = Path.Combine(root, "honmaru", "default", "snapshots");
         var files = Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories);
         Assert.Equal(2, files.Length);
         Assert.Empty(Directory.GetDirectories(directory));
@@ -50,7 +50,35 @@ public class GameOverviewDataStoreTests
         Assert.Empty(Directory.GetFiles(directory, "*.tmp", SearchOption.AllDirectories));
         foreach (var file in files) File.Delete(file);
         Directory.Delete(directory);
+        Directory.Delete(Path.Combine(root, "honmaru", "default"));
         Directory.Delete(Path.Combine(root, "honmaru"));
         Directory.Delete(root);
+    }
+    [Fact]
+    public void 不同本丸仅加载自己的快照()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "MATR-profile-snapshots-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var first = new GameOverviewDataStore(root, "first");
+            var second = new GameOverviewDataStore(root, "second");
+            first.Save(new() { Account = "100" });
+            Assert.Null(second.LoadLatest());
+            second.Save(new() { Account = "200" });
+            Assert.Equal("100", first.LoadLatest()!.Snapshot.Account);
+            Assert.Equal("200", second.LoadLatest()!.Snapshot.Account);
+            Assert.Null(new GameOverviewDataStore(root).LoadLatest());
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData("../other")]
+    [InlineData("..")]
+    [InlineData("a/b")]
+    public void 快照目录拒绝越界标识(string id)
+    {
+        var store = new GameOverviewDataStore(Path.GetTempPath(), id);
+        Assert.Throws<ArgumentException>(() => store.LoadLatest());
     }
 }

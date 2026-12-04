@@ -20,6 +20,9 @@ public class ExpeditionTimerAction : IMaaCustomAction
         {
             ActionParamHelper.ThrowIfStopping(context);
 
+            var state = MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState;
+            if (state == null)
+                LoggerHelper.Warning("[后勤计时] 无法定位执行实例，跳过计时状态读写");
             var json = ActionParamHelper.Parse(args.ActionParam);
             int configuredInterval = (int?)json["interval"] ?? 600;
             int intervalSeconds = configuredInterval;
@@ -29,19 +32,24 @@ public class ExpeditionTimerAction : IMaaCustomAction
             {
                 try
                 {
-                    var earliest = ExpeditionTimeTracker.ScanAndStore(context);
+                    var earliest = ExpeditionTimeTracker.ScanAndStore(context, state);
                     if (earliest.HasValue)
                     {
                         intervalSeconds = GetEffectiveIntervalSeconds(earliest, configuredInterval);
                         if (earliest.Value == 0)
                         {
-                            ExpeditionReturnTracker.Reset();
+                            state?.Returns.Reset();
                             LoggerHelper.Info($"[后勤计时] 最早目标已到期，按刷新间隔等待 {intervalSeconds}s");
                         }
                         else
                         {
                             LoggerHelper.Info($"[后勤计时] 最早目标完成 {earliest.Value}s, 实际等待 {intervalSeconds}s");
                         }
+                    }
+                    else
+                    {
+                        intervalSeconds = 10;
+                        LoggerHelper.Info("[后勤计时] 未识别到有效完成时间，10秒后复查");
                     }
                 }
                 catch (Exception ex)
@@ -52,7 +60,7 @@ public class ExpeditionTimerAction : IMaaCustomAction
                 try { context.ClickWithProgress(ExpeditionTimeTracker.ClosePanelX, ExpeditionTimeTracker.ClosePanelY); }
                 catch (Exception ex) { LoggerHelper.Warning($"[后勤计时] 关闭面板失败: {ex.Message}"); }
 
-                ExpeditionTimerRecognition.StartTimer(intervalSeconds);
+                state?.Timer.StartTimer(intervalSeconds);
                 var display = intervalSeconds >= 60
                     ? $"{intervalSeconds / 60}分{intervalSeconds % 60}s"
                     : $"{intervalSeconds}s";

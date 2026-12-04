@@ -37,6 +37,27 @@
                     {
                         foreach (var library in ((JObject)target.Value).Properties())
                         {
+                            // RID 发布中的原生库仍保留目录布局，宿主不能按默认规则只探测根目录。
+                            // 仅绑定实际存在的资源，普通构建及其他平台的条目沿用原有解析规则。
+                            if (library.Value["native"] is JObject native)
+                            {
+                                foreach (var asset in native.Properties())
+                                {
+                                    var nativePath = asset.Name.Replace('/', Path.DirectorySeparatorChar);
+                                    var nativeDestination = Path.Combine(directory, nativePath);
+                                    // NetBeauty 会搬走原生库，恢复清单声明的目录后再绑定。
+                                    var relocatedNative = Path.Combine(directory, "runtimes", "libs", Path.GetFileName(nativePath));
+                                    if (!string.Equals(Path.GetFullPath(nativeDestination), Path.GetFullPath(relocatedNative), StringComparison.Ordinal)
+                                        && File.Exists(relocatedNative))
+                                    {
+                                        Directory.CreateDirectory(Path.GetDirectoryName(nativeDestination));
+                                        File.Copy(relocatedNative, nativeDestination, true);
+                                    }
+                                    if (File.Exists(nativeDestination))
+                                        asset.Value["localPath"] = asset.Name;
+                                }
+                            }
+
                             // 同时处理项目依赖与构建工具生成的额外核心引用。
                             var runtime = library.Value["runtime"] as JObject;
                             // 自包含发布可能移除已搬迁的条目，恢复固定路径条目供宿主直接解析。

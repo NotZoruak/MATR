@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 
@@ -24,8 +25,10 @@ public partial class AddTaskItemGroupViewModel : ObservableObject
 
     public void ResetItems(IEnumerable<AddTaskItemViewModel> items)
     {
+        // 先保存结果，避免传入基于当前集合的延迟查询时被清空。
+        var snapshot = items.ToList();
         Items.Clear();
-        foreach (var item in items)
+        foreach (var item in snapshot)
             Items.Add(item);
     }
 }

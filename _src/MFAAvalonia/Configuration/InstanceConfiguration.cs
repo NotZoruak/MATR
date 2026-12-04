@@ -427,11 +427,18 @@ public sealed class InstanceConfiguration
     /// </summary>
     public void SetValues(Dictionary<string, object> values)
     {
-        foreach (var kvp in values)
+        if (_isDeleted) throw new InvalidOperationException("实例已删除，无法保存配置迁移");
+        var previous = new Dictionary<string, object>(_config);
+        try
         {
-            _config[kvp.Key] = kvp.Value;
+            foreach (var pair in values) _config[pair.Key] = pair.Value;
+            SaveInstanceConfig();
         }
-        SaveInstanceConfig();
+        catch
+        {
+            _config = previous;
+            throw;
+        }
     }
 
     /// <summary>

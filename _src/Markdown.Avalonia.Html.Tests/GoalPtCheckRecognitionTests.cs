@@ -74,7 +74,9 @@ public class GoalPtCheckRecognitionTests
     {
         var path = Path.Combine(FindRoot(), "assets", "resource", "base", "pipeline", file + ".json");
         var pipeline = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        var check = pipeline[prefix + "_CheckGoalPt"];
+        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(),
+            "assets/resource/base/pipeline/ActivityCommon.json")))!;
+        var check = common["AC_CheckGoalPt"];
         Assert.NotNull(check);
         Assert.False(check["enabled"]!.GetValue<bool>());
         Assert.Equal("Custom", check["recognition"]!["type"]!.GetValue<string>());
@@ -86,7 +88,9 @@ public class GoalPtCheckRecognitionTests
         Assert.Null(pipeline[prefix + "_CompleteCurrentTaskAfterGoalPt"]);
         var candidates = pipeline[prefix + "_IsEventPage"]!["next"]!.AsArray()
             .Select(item => item!.GetValue<string>()).ToArray();
-        Assert.Equal(prefix + "_CheckGoalPt", candidates[0]);
+        Assert.Contains("AC_CheckGoalPt", candidates);
+        Assert.True(Array.IndexOf(candidates, "AC_CheckGoalPt") < Array.IndexOf(candidates, continuation));
+        Assert.Null(pipeline[prefix + "_CheckGoalPt"]);
         Assert.Contains(continuation, candidates.Skip(1));
     }
 
@@ -96,12 +100,13 @@ public class GoalPtCheckRecognitionTests
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets", "interface.json")))!;
         var task = config["task"]!.AsArray().Single(item =>
             item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
-        Assert.Equal("TT_目标PT", task["option"]![0]!.GetValue<string>());
+        Assert.Contains("TT_目标PT", task["option"]!.AsArray().Select(item => item!.GetValue<string>()));
         var options = config["option"]!;
         var goal = options["TT_目标PT"]!;
+        Assert.Equal("switch", goal["type"]!.GetValue<string>());
         Assert.Equal("No", goal["default_case"]!.GetValue<string>());
         var enabled = goal["cases"]!.AsArray().Single(item => item!["name"]!.GetValue<string>() == "Yes")!;
-        Assert.True(enabled["pipeline_override"]!["TT_CheckGoalPt"]!["enabled"]!.GetValue<bool>());
+        Assert.True(enabled["pipeline_override"]!["AC_CheckGoalPt"]!["enabled"]!.GetValue<bool>());
         Assert.Equal(new[] { "TT_目标总PT", "TT_日期计划" },
             enabled["option"]!.AsArray().Select(item => item!.GetValue<string>()));
         var dates = options["TT_日期计划"]!["cases"]!.AsArray()
@@ -112,9 +117,9 @@ public class GoalPtCheckRecognitionTests
     [Fact]
     public void 战术强化累计区域应使用用户提供的位置()
     {
-        var pipeline = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(),
-            "assets/resource/base/pipeline/TacticalTraining.json")))!;
-        var roi = pipeline["TT_CheckGoalPt"]!["recognition"]!["param"]!["custom_recognition_param"]!["roi"]!;
+        var config = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets/interface.json")))!;
+        var task = config["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
+        var roi = task["pipeline_override"]!["AC_CheckGoalPt"]!["recognition"]!["param"]!["custom_recognition_param"]!["roi"]!;
         Assert.Equal(new[] { 845, 183, 108, 34 }, roi.AsArray().Select(item => item!.GetValue<int>()));
     }
 

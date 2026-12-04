@@ -13,13 +13,13 @@ public static class CaptainSettingsDecision
     public static string? GetDragNodeName(string? entry) => entry switch
     {
         "Sortie" => "S_DragCaptain",
-        "Underground" => "U_DragCaptain",
-        "RegimentBattle" => "RB_DragCaptain",
-        "Hanapai" => "HP_DragCaptain",
-        "HyakkiEnhance" => "HE_DragCaptain",
-        "Hyakki" => "HK_DragCaptain",
-        "EdoCastle" => "EC_DragCaptain",
-        "TacticalTraining" => "TT_DragCaptain",
+        "Underground" => "AC_DragCaptain",
+        "RegimentBattle" => "AC_DragCaptain",
+        "Hanapai" => "AC_DragCaptain",
+        "HyakkiEnhance" => "AC_DragCaptain",
+        "Hyakki" => "AC_DragCaptain",
+        "EdoCastle" => "AC_DragCaptain",
+        "TacticalTraining" => "AC_DragCaptain",
         _ => null
     };
 
@@ -28,6 +28,7 @@ public static class CaptainSettingsDecision
     /// </summary>
     public static string? GetSkipOptionName(string? entry) => entry switch
     {
+        "Activity" => "A_跳过位置",
         "Sortie" => "S_跳过位置",
         "Underground" => "U_跳过位置",
         "RegimentBattle" => "RB_跳过位置",

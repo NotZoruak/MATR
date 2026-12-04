@@ -1657,7 +1657,7 @@
       "time": 200,
       "target": [134, 8, 32, 33]
     },
-    "next": ["E_FlowerSortie", "E_FlowerLeaveEquipmentPage"],
+    "next": ["E_FlowerSortie", "E_FlowerLeaveEquipmentPage", "E_FlowerIsRegionSelect"],
     "on_error": ["E_FlowerBattleHub"]
   },
   "E_FlowerSortie": {

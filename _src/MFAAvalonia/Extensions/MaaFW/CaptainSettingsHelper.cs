@@ -69,6 +69,7 @@ public static class CaptainSettingsHelper
 
     private static string? GetCaptainOptionName(string? entry) => entry switch
     {
+        "Activity" => "A_换队长",
         "Sortie" => "S_换队长",
         "Underground" => "U_换队长",
         "RegimentBattle" => "RB_更换队长",

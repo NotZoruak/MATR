@@ -1,0 +1,424 @@
+{
+  "ActivityCommon": {
+    "next": ["AC_PrepareSortie"]
+  },
+  "AC_PrepareSortie": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    },
+    "next": ["AC_DragCaptain", "AC_FatigueCheck", "[Anchor]ActivitySortie"]
+  },
+  "AC_DragCaptain": {
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "DragCaptainAction"
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [301, 169, 115, 50]
+    },
+    "next": ["AC_FatigueCheck", "[Anchor]ActivitySortie"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_FatigueCheck": {
+    "enabled": false,
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "FatigueCheckRecognition",
+        "custom_recognition_param": {
+          "mode": "check_sortie_first",
+          "threshold": 30
+        }
+      }
+    },
+    "next": ["AC_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_CompleteCurrentTaskAfterFatigue": {
+    "enabled": false,
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "疲劳停止"}
+    },
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_CheckDamage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 549],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "next": ["AC_RepairDamage", "AC_HakusanDamage", "AC_StopOnDamagePopup"]
+  },
+  "AC_RepairDamage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 549],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [788, 465, 1, 1]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [368, 464, 539, 90]
+    },
+    "next": ["NavigateToRepair"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[重伤检测] 检测到刀剑男士重伤，进入修复流程",
+        "display": "log"
+      }
+    }
+  },
+  "AC_HakusanDamage": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 549],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [788, 465, 1, 1]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [368, 464, 539, 90]
+    },
+    "next": ["THR_NavigateClickMenu"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[白山修刀] 检测到刀剑男士重伤，开始白山修刀",
+        "display": "log"
+      }
+    }
+  },
+  "AC_DisableAutoMarch": {
+    "enabled": true,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [1173, 373, 57, 23],
+        "template": "Common/自动行军_委托中.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1151, 396, 105, 28]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [1151, 396, 105, 28]
+    },
+    "next": ["AC_ClickAutoMarchConfirm"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_EnableAutoMarch": {
+    "enabled": false,
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1176, 390, 1, 2],
+        "lower": [221, 107, 14],
+        "upper": [223, 109, 16]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1176, 390, 1, 2]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [1176, 390, 1, 2]
+    },
+    "next": ["AC_ClickAutoMarchConfirm"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_ClickAutoMarchConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [440, 584, 110, 38],
+        "expected": ["委托"]
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [440, 584, 110, 38]
+    },
+    "next": ["AC_ReturnFromAutoMarch"]
+  },
+  "AC_ReturnFromAutoMarch": {
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1024, 30, 35, 36]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [1024, 30, 35, 36]
+    },
+    "next": ["[Anchor]ActivityTeam"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_SupplyEquipment": {
+    "enabled": true,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [423, 484, 145, 56],
+        "template": "Common/整备刀装.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [423, 484, 145, 56]
+    },
+    "next": ["IsEquipmentShortagePopup"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_StopOnEquipmentPopup": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [423, 484, 145, 56],
+        "template": "Common/整备刀装.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [427, 269, 426, 130]
+    },
+    "next": ["AC_CompleteCurrentTaskAfterEquipmentBreak"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_StopOnDamagePopup": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 549],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [788, 465, 1, 1]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [368, 464, 539, 90]
+    },
+    "next": ["AC_LogStopOnDamage"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_LogStopOnDamage": {
+    "next": ["AC_CompleteCurrentTaskAfterDamage"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
+        "display": ["log", "notification"]
+      }
+    }
+  },
+  "AC_CompleteCurrentTaskAfterDamage": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "重伤停止"}
+    }
+  },
+  "AC_CompleteCurrentTaskAfterDamageRepair": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "重伤修刀后停止"}
+    },
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_CompleteCurrentTaskAfterEquipmentBreak": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装破坏停止"}
+    }
+  },
+  "AC_CheckEquipment": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [423, 484, 145, 56],
+        "template": "Common/整备刀装.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "next": ["AC_SupplyEquipment", "AC_StopOnEquipmentPopup"]
+  },
+  "AC_CheckGoalPt": {
+    "enabled": false,
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "GoalPtCheckRecognition",
+        "custom_recognition_param": {
+          "roi": [885, 206, 185, 33]
+        }
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "目标 PT 已达成"}
+    }
+  },
+  "AC_IsTicketShortagePopup": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [526, 202, 231, 56],
+        "expected": "通行令牌不足"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [750, 448, 75, 40]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [750, 448, 75, 40]
+    },
+    "next": ["AC_CompleteCurrentTaskAfterNoTicket", "AC_ReplenishTicket"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_CompleteCurrentTaskAfterNoTicket": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "通行令牌不足"}
+    }
+  },
+  "AC_ReplenishTicket": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [578, 61, 127, 34],
+        "expected": "通行令牌"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [792, 509, 1, 3]
+      }
+    },
+    "repeat": 2,
+    "repeat_delay": 500,
+    "next": ["AC_ClickTicketConfirm"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_ClickTicketConfirm": {
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [604, 588, 66, 42]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [604, 588, 66, 42]
+    },
+    "next": ["AC_IsConfirmPurchase"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "AC_IsConfirmPurchase": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [600, 58, 78, 36],
+        "expected": "确认"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [729, 581, 101, 43]
+      }
+    },
+    "next": ["[Anchor]Hub"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[秘宝之里] 补充门票",
+        "display": "log"
+      }
+    }
+  },
+  "AC_ClickMenu": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [1183, 18, 87, 40],
+        "expected": "目"
+      }
+    },
+    "pre_delay": 100,
+    "action": {"type": "Click"},
+    "next": ["[Anchor]Hub"]
+  },
+  "AC_SyncLogistics": {
+    "enabled": false,
+    "next": ["Expedition"]
+  }
+}

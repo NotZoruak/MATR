@@ -4,7 +4,6 @@ using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using Newtonsoft.Json.Linq;
 using System;
-using System.IO;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
@@ -18,7 +17,7 @@ public class DispatchLogAction : IMaaCustomAction
 {
     public string Name { get; set; } = nameof(DispatchLogAction);
 
-    private static int? _markedTeam;
+    private int? _markedTeam;
 
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext
     {
@@ -61,14 +60,13 @@ public class DispatchLogAction : IMaaCustomAction
         return true;
     }
 
-    /// <summary>把记录写到执行任务那个实例的日志里；定位不到时退回当前激活实例。</summary>
+    /// <summary>把记录写到执行任务那个实例的日志里；定位不到时不写入其他实例。</summary>
     private static void Log<T>(T context, string message, string fileMessage) where T : IMaaContext
     {
         LoggerHelper.Info(fileMessage);
         try
         {
-            var processor = MaaProcessor.ResolveByTasker(context.Tasker)
-                ?? MaaProcessorManager.Instance.Current;
+            var processor = MaaProcessor.ResolveByTasker(context.Tasker);
             processor?.AddLog(message);
         }
         catch
@@ -95,12 +93,6 @@ public class DispatchLogAction : IMaaCustomAction
         var processor = MaaProcessor.ResolveByTasker(context.Tasker);
         int? mapIndex = processor?.GetLogisticsTeamMapIndex(TeamToConfigName(team));
 
-        if (processor == null)
-        {
-            var fallbackIndex = ReadMapIndexFromActiveInstanceConfig(team);
-            mapIndex = fallbackIndex < 0 ? null : fallbackIndex;
-        }
-
         if (mapIndex == null)
             return "??";
         if (mapIndex <= 0)
@@ -112,52 +104,4 @@ public class DispatchLogAction : IMaaCustomAction
         return $"{era}-{region}";
     }
 
-    /// <summary>
-    /// 兜底路径：按当前激活实例读取「后勤」任务的部队地图序号，找不到时返回 -1。
-    /// 仅在无法定位执行实例时使用，正常运行不会走到这里。
-    /// </summary>
-    private static int ReadMapIndexFromActiveInstanceConfig(int team)
-    {
-        try
-        {
-            string instancesDir = AppPaths.InstancesDirectory;
-            if (!Directory.Exists(instancesDir))
-                return -1;
-
-            // 使用当前激活实例的 UUID 定位配置文件（config/instances/{uuid}.json），
-            // 与 InstanceConfiguration.GetConfigFilePath() 保持一致。
-            // 注意：不能使用 appsettings.json 的 Instances.LastActiveName（实例显示名），
-            // 显示名与实例文件名无关；且回退 default.json 会读错其他实例的远征配置。
-            string instanceId = MaaProcessorManager.Instance?.Current?.InstanceId ?? string.Empty;
-            string configPath = string.IsNullOrWhiteSpace(instanceId)
-                ? Path.Combine(instancesDir, "default.json")
-                : Path.Combine(instancesDir, $"{instanceId}.json");
-            if (!File.Exists(configPath))
-                configPath = Path.Combine(instancesDir, "default.json");
-            if (!File.Exists(configPath))
-                return -1;
-
-            var config = JObject.Parse(File.ReadAllText(configPath));
-            if (config["TaskItems"] is not JArray taskItems)
-                return -1;
-
-            foreach (var item in taskItems)
-            {
-                // 按 entry 匹配后勤任务（任务由「远征」改名而来，兼容旧名）
-                if ((string?)item["entry"] != "Expedition" && (string?)item["name"] != "远征")
-                    continue;
-
-                var logisticsTask = item.ToObject<MaaInterface.MaaInterfaceTask>();
-                return ExpeditionOptionResolver.FindTeamMapOption(
-                    logisticsTask, TeamToConfigName(team))?.Index ?? -1;
-            }
-
-            return -1;
-        }
-        catch (Exception e)
-        {
-            LoggerHelper.Warning($"[DispatchLog] 读取后勤配置失败：{e.Message}");
-            return -1;
-        }
-    }
 }

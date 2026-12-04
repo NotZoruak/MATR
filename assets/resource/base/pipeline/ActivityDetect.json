@@ -1,0 +1,130 @@
+{
+  "ActivityDetect": {
+    "next": ["AD_DetectCurrentActivity"]
+  },
+  "AD_DetectCurrentActivity": {
+    "anchor": {"Hub": "AD_DetectCurrentActivity"},
+    "next": [
+      "AD_IsUndergroundEventPage",
+      "AD_IsRegimentBattleEventPage",
+      "AD_IsHanapaiEventPage",
+      "AD_IsHyakkiEnhanceEventPage",
+      "AD_IsEdoCastleEventPage",
+      "AD_IsTacticalTrainingEventPage",
+      "AD_IsHome",
+      "[JumpBack]IsFatigueRecoveryPage",
+      "[JumpBack]IsInSortie",
+      "[JumpBack]IsInMenu",
+      "[JumpBack]IsAnnouncementPopup",
+      "[JumpBack]IsConfirmPopup",
+      "[JumpBack]IsTrainingLetter",
+      "[JumpBack]IsLoginReward",
+      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleResult_Title",
+      "[JumpBack]IsAdvertisementPopup",
+      "[JumpBack]IsGameIcon",
+      "[JumpBack]IsServerSelection",
+      "[JumpBack]IsLoginButton",
+      "[JumpBack]IsOtherDeviceLogin",
+      "[JumpBack]IsSystemErrorFeedback",
+      "[JumpBack]IsGameUpdatePopup",
+      "[JumpBack]IsInGameUpdatePopup",
+      "[JumpBack]IsInternalReport",
+      "[JumpBack]IsTrainingApplication",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSettlementPrompt"
+    ]
+  },
+  "AD_IsUndergroundEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "Activity/地下城.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsRegimentBattleEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsHanapaiEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "Activity/秘宝之里.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsHyakkiEnhanceEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "Activity/百鬼强化.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsEdoCastleEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "Activity/江户城.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsTacticalTrainingEventPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [429, 69, 289, 52],
+        "template": "Activity/战术强化训练.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    }
+  },
+  "AD_IsHome": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [8, 1, 71, 107],
+        "template": "Common/本丸.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "next": ["AD_ClickMenu"]
+  },
+  "AD_ClickMenu": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [1183, 18, 87, 40],
+        "expected": "目"
+      }
+    },
+    "action": {"type": "Click"},
+    "next": ["AD_DetectCurrentActivity"]
+  }
+}

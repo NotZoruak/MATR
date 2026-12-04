@@ -30,7 +30,7 @@ public sealed class TacticalTargetSwordRecognition : IMaaCustomRecognition
             if (!targetMode && !string.Equals((string?)param["mode"], "non_target", StringComparison.OrdinalIgnoreCase))
                 return false;
             var task = MaaProcessor.ResolveByTasker(context.Tasker)?.GetActiveTaskDefinition();
-            var filter = task?.Option?.FirstOrDefault(option => option.Name == TacticalTargetSwordSettings.FilterOptionName);
+            var filter = ActivityTaskResolver.GetActiveOptions(task).FirstOrDefault(option => option.Name == TacticalTargetSwordSettings.FilterOptionName);
             if (filter == null || !(filter.Index > 0 || filter.SelectedCases?.Contains("Yes") == true))
                 return false;
             var names = TacticalTargetSwordSettings.ReadNames(filter.SubOptions?

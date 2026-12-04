@@ -42,6 +42,8 @@ public partial class ExtensionOverviewView : UserControl
     private DateTimeOffset? _snapshotCollectedAt;
     private string _selected = "";
     private bool _navigationExpanded = true;
+    private static readonly System.Threading.SemaphoreSlim ReaderGate = new(1, 1);
+    private string _snapshotHonmaruId = HonmaruProfileService.SelectedId;
     private bool _reading;
     private bool _syncingWarehouse;
     private bool _automaticWasEnabled;
@@ -76,6 +78,7 @@ public partial class ExtensionOverviewView : UserControl
         _navigationItems.CollectionChanged += (_, _) => ScheduleNavigationOrderSave();
         SelectPage(Entries[0].Id);
         LoadSavedSnapshot();
+        HonmaruProfileService.SelectedChanged += () => Dispatcher.UIThread.Post(ReloadSelectedHonmaru);
         _readTimer.Tick += async (_, _) => await PollAsync();
         _readTimer.Start();
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IControlledApplicationLifetime lifetime)
@@ -101,7 +104,7 @@ public partial class ExtensionOverviewView : UserControl
                 "overview" => new DefaultOverviewView(() => SyncWarehouseAsync(false)),
                 "teams" => new TeamStatusView(),
                 "swords" => new HeldSwordsView(),
-                "harvest" => new HarvestRecordsView(),
+                "harvest" => new HarvestRecordsView(Path.Combine(HonmaruProfileService.GetDataDirectory(HonmaruProfileService.SelectedId), "harvest")),
                 _ => throw new InvalidOperationException("未知的本丸扩展页面：" + id)
             };
             _views[id] = view;
@@ -192,6 +195,10 @@ public partial class ExtensionOverviewView : UserControl
         if (_syncingWarehouse || _snapshot == null) return;
         _syncingWarehouse = true;
         var snapshot = _snapshot;
+        var honmaruId = _snapshotHonmaruId;
+        using var scope = HonmaruProfileService.PushScope(honmaruId);
+        using var lease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "warehouse");
+        if (lease == null) { _syncingWarehouse = false; return; }
         var snapshotAt = snapshot.LatestResponseAt ?? _snapshotCollectedAt;
         try
         {
@@ -242,14 +249,6 @@ public partial class ExtensionOverviewView : UserControl
 
         var enabled = bool.TryParse(GlobalConfiguration.GetValue("Extension.AutoReadEnabled", "False"), out var readEnabled) && readEnabled;
         var device = CurrentDeviceKey();
-        if (_displayedDevice.Length > 0 && device != _displayedDevice)
-        {
-            _snapshot = null;
-            LastReadText.Text = "尚未同步";
-            UpdatePages("设备已切换");
-            _displayedDevice = "";
-            _nextRead = DateTime.MinValue;
-        }
 
         var stopped = !enabled && _automaticWasEnabled;
         _automaticWasEnabled = enabled;
@@ -270,7 +269,7 @@ public partial class ExtensionOverviewView : UserControl
 
     private async Task ReadAsync(bool automatic)
     {
-        if (_reading) return;
+        if (_reading || !await ReaderGate.WaitAsync(0)) return;
         _reading = true;
         ReadDataButton.IsEnabled = false;
         ReadStatusText.Text = "正在读取日志…";
@@ -278,6 +277,12 @@ public partial class ExtensionOverviewView : UserControl
         {
             var taskQueue = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel;
             if (taskQueue?.CurrentController != MaaControllerTypes.Adb) throw new InvalidOperationException("数据读取仅支持当前选择的 ADB 模拟器。");
+            using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(taskQueue.Processor.InstanceId)
+                ?? throw new InvalidOperationException("该实例正在读取本丸数据，请稍后再试。");
+            var honmaruId = HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId);
+            if (!automatic && honmaruId != HonmaruProfileService.SelectedId)
+                throw new InvalidOperationException("当前查看本丸与实例绑定不同，请先切换本丸或调整实例绑定。");
+            using var scope = HonmaruProfileService.PushScope(honmaruId);
             var device = taskQueue.Processor.Config.AdbDevice;
             if (device == null || string.IsNullOrWhiteSpace(device.AdbSerial) || string.IsNullOrWhiteSpace(device.AdbPath)) throw new InvalidOperationException("请先在主页选择 ADB 设备。");
             var key = CurrentDeviceKey();
@@ -294,28 +299,35 @@ public partial class ExtensionOverviewView : UserControl
             _automaticWasEnabled |= keepRoot;
             var snapshot = await (_reader ?? throw new InvalidOperationException("游戏日志读取器不可用。"))
                 .ReadAsync(device.AdbPath, device.AdbSerial, packageName, keepRoot);
-            if (key != CurrentDeviceKey())
+            if (HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId) != honmaruId)
+                throw new InvalidOperationException("读取期间实例绑定已变化，请重新同步。");
+            var profile = HonmaruProfileService.Profiles.First(value => value.Id == honmaruId);
+            if (string.IsNullOrWhiteSpace(profile.AccountUid))
             {
-                _snapshot = null;
-                UpdatePages("设备已切换");
-                ReadStatusText.Text = "设备已切换，请重新同步。";
+                if (automatic)
+                {
+                    ReadStatusText.Text = "请手动同步并确认首次账号关联。";
+                    return;
+                }
+                if (!await HonmaruView.ConfirmAsync(this, "关联游戏账号", $"将游戏账号 {snapshot.Account} 关联到本丸“{profile.Name}”？")) return;
+            }
+            if (!HonmaruProfileService.TryBindAccount(honmaruId, snapshot.Account))
+            {
+                ToastHelper.Warn("账号不匹配", "该账号与本丸关联冲突，未保存数据。请检查实例绑定。");
+                UnbindMismatchedAccountButton.IsVisible = true;
                 return;
             }
+            var collectedAt = DateTimeOffset.Now;
+            await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).Save(snapshot, collectedAt));
+            if (honmaruId != HonmaruProfileService.SelectedId || key != CurrentDeviceKey()) return;
+            _snapshotHonmaruId = honmaruId;
             _snapshot = snapshot;
-            _snapshotCollectedAt = DateTimeOffset.Now;
+            _snapshotCollectedAt = collectedAt;
             _displayedDevice = key;
-            LastReadText.Text = _snapshotCollectedAt.Value.ToLocalTime().ToString("MM-dd HH:mm:ss");
+            LastReadText.Text = collectedAt.ToLocalTime().ToString("MM-dd HH:mm:ss");
+            ReadStatusText.Text = "";
+            UnbindMismatchedAccountButton.IsVisible = false;
             UpdatePages("最近一次读取的账号状态");
-            try
-            {
-                await Task.Run(() => new GameOverviewDataStore(_configDirectory).Save(snapshot, _snapshotCollectedAt));
-                ReadStatusText.Text = "";
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
-            {
-                ReadStatusText.Text = "读取成功，但保存失败，请检查本丸数据目录权限。";
-                LoggerHelper.Warning("本丸快照保存失败，类型：" + exception.GetType().Name);
-            }
         }
         catch (Exception exception)
         {
@@ -328,16 +340,39 @@ public partial class ExtensionOverviewView : UserControl
             var seconds = int.TryParse(GlobalConfiguration.GetValue("Extension.ReadIntervalSeconds", "5"), out var interval) ? Math.Clamp(interval, 1, 86400) : 5;
             _nextRead = DateTime.UtcNow.AddSeconds(seconds);
             _reading = false;
+            ReaderGate.Release();
             ReadDataButton.IsEnabled = true;
         }
+    }
+
+    private void ReloadSelectedHonmaru()
+    {
+        _snapshot = null;
+        _snapshotCollectedAt = null;
+        _snapshotHonmaruId = HonmaruProfileService.SelectedId;
+        _pausedPageSnapshots.Clear();
+        _latestPageSnapshots.Clear();
+        LoadPausedPages();
+        _views.Clear();
+        SelectPage(_selected);
+        LastReadText.Text = "尚未同步";
+        UpdatePages("尚未保存数据");
+        LoadSavedSnapshot();
     }
 
     private void LoadSavedSnapshot()
     {
         try
         {
-            var saved = new GameOverviewDataStore(_configDirectory).LoadLatest();
+            var saved = new GameOverviewDataStore(_configDirectory, HonmaruProfileService.SelectedId).LoadLatest();
             if (saved == null) return;
+            var profile = HonmaruProfileService.Profiles.First(value => value.Id == HonmaruProfileService.SelectedId);
+            if (profile.AccountUid != null && profile.AccountUid != saved.Snapshot.Account)
+            {
+                ReadStatusText.Text = $"保存的快照账号 {saved.Snapshot.Account} 与本丸关联账号 {profile.AccountUid} 不一致。";
+                UnbindMismatchedAccountButton.IsVisible = true;
+                return;
+            }
             _snapshot = saved.Snapshot;
             _snapshotCollectedAt = saved.CollectedAt;
             LastReadText.Text = saved.CollectedAt.ToLocalTime().ToString("MM-dd HH:mm:ss");
@@ -348,6 +383,20 @@ public partial class ExtensionOverviewView : UserControl
             ReadStatusText.Text = "已保存数据加载失败，请重新同步。";
             LoggerHelper.Warning("本丸快照加载失败，类型：" + exception.GetType().Name);
         }
+    }
+
+    private async void UnbindMismatchedAccount(object? sender, RoutedEventArgs e)
+    {
+        var profile = HonmaruProfileService.Profiles.FirstOrDefault(value => value.Id == HonmaruProfileService.SelectedId);
+        if (profile?.AccountUid == null) return;
+        if (!await HonmaruView.ConfirmAsync(this, "解除本丸账号关联", $"确定解除本丸“{profile.Name}”与账号 {profile.AccountUid} 的关联吗？现有仓库、刀帐和快照数据会保留。")) return;
+        try
+        {
+            HonmaruProfileService.UnbindAccount(profile.Id);
+            ReadStatusText.Text = "账号关联已解除。请确认当前账号后重新同步。";
+            UnbindMismatchedAccountButton.IsVisible = false;
+        }
+        catch (Exception exception) { ToastHelper.Warn("解绑失败", exception.Message); }
     }
 
     private async Task StopReaderAsync()
@@ -361,7 +410,7 @@ public partial class ExtensionOverviewView : UserControl
     private void ToggleNavigation(object? sender, RoutedEventArgs e)
     {
         _navigationExpanded = !_navigationExpanded;
-        NavigationPane.Width = _navigationExpanded ? 174 : 58;
+        NavigationPane.Width = _navigationExpanded ? 154 : 58;
         NavigationHeading.IsVisible = SyncButtonLabel.IsVisible = SyncDetails.IsVisible = SyncDivider.IsVisible = _navigationExpanded;
         foreach (var label in _navigationLabels) label.IsVisible = _navigationExpanded;
         NavigationToggleIcon.RenderTransform = new RotateTransform(_navigationExpanded ? 0 : 180);

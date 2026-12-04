@@ -106,12 +106,13 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     }
 
     /// <summary>
-    /// 将连续的 checkbox 选项放入同一自适应网格，非 checkbox 选项保持上游的原有顺序。
+    /// 将连续复选框按等宽自适应列排列，保留选项顺序及下拉框各自的布局规则。
     /// </summary>
     private void AddOptionsWithCheckboxGrid(
         StackPanel panel,
         DragItemViewModel dragItem,
-        List<MaaInterface.MaaInterfaceSelectOption> options)
+        List<MaaInterface.MaaInterfaceSelectOption> options,
+        bool inlineSubOptions = false)
     {
         var checkboxBatch = new List<(MaaInterface.MaaInterfaceSelectOption Option, MaaInterface.MaaInterfaceOption Definition)>();
 
@@ -120,42 +121,61 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             if (checkboxBatch.Count == 0)
                 return;
 
-            var grid = new UniformGrid
+            var columnWidth = checkboxBatch.Max(item =>
             {
+                var definition = item.Definition;
+                var accessoryWidth = HasSubOptions(definition) && !definition.InlineSubOptions
+                    ? 24
+                    : string.IsNullOrWhiteSpace(GetTooltipText(definition.Description, definition.Document)) ? 0 : 24;
+                // 标签按每字十四个逻辑像素预留，另外计入复选框、图标及列间距。
+                return (inlineSubOptions ? 36 : 40) + definition.DisplayName.Length * 14
+                    + accessoryWidth + (definition.HasIcon ? 24 : 0)
+                    + (inlineSubOptions ? 2 : 4);
+            });
+
+            var checkboxGrid = new UniformGrid
+            {
+                Rows = 0,
                 Columns = 1,
-                Margin = new Thickness(10, 4, 10, 4),
+                Margin = inlineSubOptions ? new Thickness(0, 4, 0, 4) : new Thickness(10, 4, 10, 4),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
 
             foreach (var (option, definition) in checkboxBatch)
-                grid.Children.Add(CreateCheckboxControl(option, definition, dragItem));
+            {
+                var control = CreateCheckboxControl(option, definition, dragItem);
+                control.HorizontalAlignment = HorizontalAlignment.Left;
+                control.Margin = new Thickness(control.Margin.Left, control.Margin.Top,
+                    control.Margin.Right + (inlineSubOptions ? 2 : 4), control.Margin.Bottom);
+                checkboxGrid.Children.Add(control);
+            }
 
             void UpdateColumns()
             {
-                if (grid.Children.Count == 0 || grid.Bounds.Width <= 0)
+                if (checkboxGrid.Bounds.Width <= 0)
                     return;
 
-                var maxChildWidth = 0d;
-                foreach (var child in grid.Children.OfType<Control>())
-                {
-                    child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                    maxChildWidth = Math.Max(maxChildWidth, child.DesiredSize.Width);
-                }
-
-                var availableWidth = grid.Bounds.Width - grid.Margin.Left - grid.Margin.Right;
-                if (maxChildWidth <= 0 || availableWidth <= 0)
-                    return;
-
-                var columns = Math.Clamp(
-                    (int)Math.Floor(availableWidth / maxChildWidth),
-                    1,
-                    grid.Children.Count);
-                if (grid.Columns != columns)
-                    grid.Columns = columns;
+                var columns = ResponsiveColumnCalculator.CalculateColumnCount(
+                    checkboxGrid.Bounds.Width,
+                    columnWidth,
+                    checkboxGrid.Children.Count);
+                if (checkboxGrid.Columns != columns)
+                    checkboxGrid.Columns = columns;
             }
 
-            grid.SizeChanged += (_, _) => UpdateColumns();
-            panel.Children.Add(grid);
+            checkboxGrid.SizeChanged += (_, _) => UpdateColumns();
+            checkboxGrid.LayoutUpdated += InitializeColumns;
+
+            void InitializeColumns(object? sender, EventArgs args)
+            {
+                if (checkboxGrid.Bounds.Width <= 0)
+                    return;
+
+                checkboxGrid.LayoutUpdated -= InitializeColumns;
+                UpdateColumns();
+            }
+
+            panel.Children.Add(checkboxGrid);
             checkboxBatch.Clear();
         }
 
@@ -164,14 +184,18 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             if (MaaProcessor.Interface?.Option?.TryGetValue(option.Name ?? string.Empty, out var definition) != true)
                 continue;
 
-            if (definition.IsCheckbox)
+            // 只有单个复选项参与外层分列，多选组独占整行以获得内部排列所需的完整宽度。
+            if (definition.IsCheckbox && definition.Cases?.Count == 1)
             {
                 checkboxBatch.Add((option, definition));
                 continue;
             }
 
             FlushBatch();
-            AddOption(panel, option, dragItem);
+            if (inlineSubOptions)
+                AddSubOption(panel, option, dragItem, inlineSubOption: true);
+            else
+                AddOption(panel, option, dragItem);
         }
 
         FlushBatch();
@@ -548,7 +572,6 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
             var itemBox = new StackPanel { Margin = new Thickness(0, 0, 8, 4) };
             AddSubOption(itemBox, subOption, source);
-            AppendSubOptionDescription(itemBox, subOptionName);
             subOptionsPanel.Children.Add(itemBox);
         }
 
@@ -582,29 +605,6 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     /// <summary>判断是否为自定编队任务的预设选择项。</summary>
     private static bool IsFormationPresetOption(string? optionName)
         => optionName == "FC_选择预设";
-
-    /// <summary>
-    /// 在子选项下方追加其选项级说明。仅在子选项自身声明 description 时渲染，
-    /// 与齿轮子页面的说明保持一致的多行灰色样式。
-    /// </summary>
-    private void AppendSubOptionDescription(Panel container, string subOptionName)
-    {
-        if (MaaProcessor.Interface?.Option?.TryGetValue(subOptionName, out var definition) != true)
-            return;
-
-        var description = GetTooltipText(definition.Description, definition.Document);
-        if (string.IsNullOrWhiteSpace(description))
-            return;
-
-        container.Children.Add(new TextBlock
-        {
-            Text = description,
-            FontSize = 12,
-            Foreground = Brushes.Gray,
-            Margin = new Thickness(0, 2, 0, 0),
-            TextWrapping = TextWrapping.Wrap,
-        });
-    }
 
     /// <summary>添加子选项设置入口。</summary>
     private void AppendGearIcon(
@@ -1217,6 +1217,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             option.SubOptions ??= new List<MaaInterface.MaaInterfaceSelectOption>();
             var selectedCases = option.SelectedCases ?? new List<string>();
 
+            var activeOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
             foreach (var caseItem in interfaceOption.Cases)
             {
                 if (caseItem.Name == null || !selectedCases.Contains(caseItem.Name)) continue;
@@ -1230,9 +1231,10 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                         existing = CreateDefaultSelectOption(subOptionName);
                         option.SubOptions.Add(existing);
                     }
-                    AddSubOption(subOptionsContainer, existing, source);
+                    if (!activeOptions.Contains(existing)) activeOptions.Add(existing);
                 }
             }
+            AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: true);
         }
 
         if (!isSingleCase && interfaceOption.Cases != null)
@@ -1246,6 +1248,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     IsChecked = option.SelectedCases.Contains(caseName),
                     Margin = new Thickness(2, 4, 6, 4),
                     VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Left,
                 };
                 checkBox.Bind(CheckBox.ContentProperty, new ResourceBindingWithFallback(caseOption.DisplayName, caseOption.Name));
                 BindIdleEnabled(checkBox);
@@ -1276,12 +1279,13 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 var maxItemWidth = 0d;
                 foreach (var child in caseGrid.Children.OfType<Control>())
                 {
+                    // 控件靠左按自然宽度测量，计入主题、字体和外边距，避免按字数额外预留空白。
                     child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     maxItemWidth = Math.Max(maxItemWidth, child.DesiredSize.Width);
                 }
 
                 var columns = ResponsiveColumnCalculator.CalculateColumnCount(
-                    caseGrid.Bounds.Width - caseGrid.Margin.Left - caseGrid.Margin.Right,
+                    caseGrid.Bounds.Width,
                     maxItemWidth,
                     caseGrid.Children.Count);
                 if (caseGrid.Columns != columns)
@@ -1304,10 +1308,24 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         if (!isSingleCase) container.Children.Add(casesPanel);
         UpdateSubOptions();
         container.Children.Add(CreateNestedOptionsBorder(subOptionsContainer));
+        if (option.Name == "A_自动行军" && source.InterfaceItem?.Entry == "Activity")
+        {
+            // 活动类型切换会更新布局；只限制交互，保留已保存的通用偏好。
+            void UpdateAutoMarchAvailability()
+            {
+                bool available;
+                try { available = ActivityTaskResolver.ResolveEntry(source.InterfaceItem) != "TacticalTraining"; }
+                catch (InvalidOperationException) { available = false; }
+                container.IsEnabled = available;
+                ToolTip.SetTip(container, available ? null : "战术强化没有游戏内自动行军功能，此设置在该活动中不执行。");
+            }
+            container.LayoutUpdated += (_, _) => UpdateAutoMarchAvailability();
+            UpdateAutoMarchAvailability();
+        }
         return container;
     }
 
-    private Control CreateInputControl(MaaInterface.MaaInterfaceSelectOption option, MaaInterface.MaaInterfaceOption interfaceOption)
+    private Control CreateInputControl(MaaInterface.MaaInterfaceSelectOption option, MaaInterface.MaaInterfaceOption interfaceOption, bool inlineSubOption = false)
     {
         var hasOptionDescription = !string.IsNullOrWhiteSpace(GetTooltipText(interfaceOption.Description, interfaceOption.Document));
         var isSingleInput = interfaceOption.Inputs?.Count == 1;
@@ -1364,7 +1382,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             }
             else
             {
-                container.Children.Add(CreateStringInputControl(input, currentValue, option, interfaceOption));
+                container.Children.Add(CreateStringInputControl(input, currentValue, option, interfaceOption, inlineSubOption));
             }
         }
 
@@ -1503,7 +1521,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         return grid;
     }
 
-    private Control CreateHotkeyControl(MaaInterface.MaaInterfaceSelectOption option, MaaInterface.MaaInterfaceOption interfaceOption)
+    private Control CreateHotkeyControl(MaaInterface.MaaInterfaceSelectOption option, MaaInterface.MaaInterfaceOption interfaceOption, bool inlineSubOption = false)
     {
         var inputDefinition = new MaaInterface.MaaInterfaceOption
         {
@@ -1522,14 +1540,15 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 PipelineType = "string"
             }).ToList()
         };
-        return CreateInputControl(option, inputDefinition);
+        return CreateInputControl(option, inputDefinition, inlineSubOption);
     }
 
     private Control CreateStringInputControl(
         MaaInterface.MaaInterfaceOptionInput input, 
         string currentValue, 
         MaaInterface.MaaInterfaceSelectOption option, 
-        MaaInterface.MaaInterfaceOption interfaceOption)
+        MaaInterface.MaaInterfaceOption interfaceOption,
+        bool inlineSubOption = false)
     {
         var grid = CreateBaseGrid();
         
@@ -1607,7 +1626,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
             labelPanel.Width = ExpeditionInlineLabelColumnWidth;
         }
-        else if (input.InlineLabel)
+        else if (input.InlineLabel && !inlineSubOption)
         {
             grid.ColumnDefinitions.Clear();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -1623,6 +1642,15 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 inputControl.MinWidth = 0;
         }
 
+        if (inlineSubOption && !isExpeditionMemberNamesInput && !isExpeditionInlineSetting)
+        {
+            // 与内联下拉保持相同的比例列及标签间距，不按标签长度移动输入框。
+            labelPanel.MinWidth = 0;
+            labelPanel.Margin = new Thickness(0, 0, 12, 0);
+            inputControl.HorizontalAlignment = HorizontalAlignment.Stretch;
+            inputControl.MinWidth = 0;
+        }
+
         // Icon (Show only if single input WITHOUT header, because header already has icon)
         if (!needsHeader)
         {
@@ -1634,7 +1662,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         Grid.SetColumn(labelPanel, 0);
         Grid.SetColumn(inputControl, 1);
         
-        if (!useInlineLabel)
+        if (!useInlineLabel && !inlineSubOption)
             AddResponsiveBehavior(grid, labelPanel, inputControl, useCompactLabelColumn);
         
         grid.Children.Add(labelPanel);
@@ -1882,6 +1910,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
             option.SubOptions ??= new List<MaaInterface.MaaInterfaceSelectOption>();
 
+            var activeOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
             foreach (var subOptionName in selectedCase.Option)
             {
                 var existing = option.SubOptions.FirstOrDefault(o => o.Name == subOptionName);
@@ -1890,12 +1919,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     existing = CreateDefaultSelectOption(subOptionName);
                     option.SubOptions.Add(existing);
                 }
-
-                var itemBox = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
-                AddSubOption(itemBox, existing, source);
-                AppendSubOptionDescription(itemBox, subOptionName);
-                subOptionsContainer.Children.Add(itemBox);
+                activeOptions.Add(existing);
             }
+            AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: true);
         }
 
         toggleSwitch.IsCheckedChanged += (_, _) =>
@@ -1932,7 +1958,8 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     private Control CreateComboBoxControl(
         MaaInterface.MaaInterfaceSelectOption option, 
         MaaInterface.MaaInterfaceOption interfaceOption,
-        DragItemViewModel source)
+        DragItemViewModel source,
+        bool inlineSubOption = false)
     {
         var wrapper = new StackPanel();
         var grid = CreateBaseGrid();
@@ -1967,6 +1994,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
             option.SubOptions ??= new List<MaaInterface.MaaInterfaceSelectOption>();
 
+            var activeOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
             foreach (var subOptionName in selectedCase.Option)
             {
                 var existing = option.SubOptions.FirstOrDefault(o => o.Name == subOptionName);
@@ -1975,12 +2003,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     existing = CreateDefaultSelectOption(subOptionName);
                     option.SubOptions.Add(existing);
                 }
-
-                var itemBox = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
-                AddSubOption(itemBox, existing, source);
-                AppendSubOptionDescription(itemBox, subOptionName);
-                subOptionsContainer.Children.Add(itemBox);
+                activeOptions.Add(existing);
             }
+            AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: true);
         }
 
         comboBox.SelectionChanged += (_, _) =>
@@ -2027,7 +2052,16 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             comboBox.MinWidth = 0;
         }
 
-        if (!useCompactLabelColumn)
+        if (inlineSubOption && !useCompactLabelColumn)
+        {
+            // 内联下拉沿用统一比例列，保持输入左边缘对齐且不切换为上下排列。
+            labelPanel.MinWidth = 0;
+            labelPanel.Margin = new Thickness(0, 0, 12, 0);
+            comboBox.HorizontalAlignment = HorizontalAlignment.Stretch;
+            comboBox.MinWidth = 0;
+        }
+
+        if (!useCompactLabelColumn && !inlineSubOption)
             AddResponsiveBehavior(grid, labelPanel, comboBox);
         
         grid.Children.Add(labelPanel);
@@ -2123,7 +2157,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         }
     }
 
-    private void AddSubOption(StackPanel container, MaaInterface.MaaInterfaceSelectOption subOption, DragItemViewModel source)
+    private void AddSubOption(StackPanel container, MaaInterface.MaaInterfaceSelectOption subOption, DragItemViewModel source, bool inlineSubOption = false)
     {
          if (MaaProcessor.Interface?.Option?.TryGetValue(subOption.Name ?? string.Empty, out var subInterfaceOption) != true) return;
          
@@ -2132,16 +2166,16 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             control = new TacticalTargetSwordUserControl(
                 new TacticalTargetSwordUserControlModel(subOption, saveConfigurationAction));
          else if (subInterfaceOption.IsHotkey)
-            control = CreateHotkeyControl(subOption, subInterfaceOption);
+            control = CreateHotkeyControl(subOption, subInterfaceOption, inlineSubOption);
          else if (subInterfaceOption.IsInput)
-            control = CreateInputControl(subOption, subInterfaceOption);
+            control = CreateInputControl(subOption, subInterfaceOption, inlineSubOption);
          else if (subInterfaceOption.IsCheckbox)
             control = CreateCheckboxControl(subOption, subInterfaceOption, source);
          else if ((subInterfaceOption.IsSwitch && subInterfaceOption.Cases.ShouldSwitchButton(out var yes, out var no)) ||
                   subInterfaceOption.Cases.ShouldSwitchButton(out yes, out no))
             control = CreateToggleControl(subOption, yes, no, subInterfaceOption, source);
          else
-            control = CreateComboBoxControl(subOption, subInterfaceOption, source);
+            control = CreateComboBoxControl(subOption, subInterfaceOption, source, inlineSubOption);
 
          container.Children.Add(control);
     }
@@ -2805,7 +2839,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     }
 
     /// <summary>
-    /// 自定义程序 - program (TextBox+拖拽+文件选择), arguments (TextBox), wait_for_exit (ToggleSwitch)
+    /// 自定义程序 - program (TextBox+拖拽+文件选择), arguments (TextBox), wait_for_exit（复选框）
     /// </summary>
     private void AddCustomProgramOptions(StackPanel panel, DragItemViewModel dragItem)
     {
@@ -2948,7 +2982,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     }
 
     /// <summary>
-    /// 结束进程 - kill_self_process (ToggleSwitch), process_name (TextBox)
+    /// 结束进程 - kill_self_process（复选框）, process_name (TextBox)
     /// </summary>
     private void AddKillProcessOptions(StackPanel panel, DragItemViewModel dragItem)
     {

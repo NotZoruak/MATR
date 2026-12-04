@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -67,7 +67,7 @@
             <TextBlock Grid.Column="1" Text="{Binding AutoRecognizeHint}" FontSize="12" TextWrapping="Wrap"
                        VerticalAlignment="Center" Foreground="{DynamicResource SukiLowText}" />
         </Grid>
-        <Border Grid.Row="1" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="18,12" Margin="0,0,18,0">
+        <cards:GlassCard IsAnimated="False" Grid.Row="1" CornerRadius="10" Padding="18,12" Margin="0,0,18,0">
             <Grid ColumnDefinitions="52,84,170,*,*,*,*,*" ColumnSpacing="2">
                 <TextBlock Text="序号" VerticalAlignment="Center" FontWeight="SemiBold" />
                 <ToggleButton x:Name="TypeFilterToggle" Grid.Column="1" Classes="book-filter" Classes.active="{Binding HasTypeFilter}"
@@ -156,12 +156,12 @@
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
             </Grid>
-        </Border>
+        </cards:GlassCard>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding VisibleEntries}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="pages:SwordBookRowViewModel">
-                        <Border Background="{DynamicResource SukiCardBackground}" CornerRadius="8" Padding="18,10" Margin="0,0,0,6" HorizontalAlignment="Stretch">
+                        <cards:GlassCard IsAnimated="False" CornerRadius="8" Padding="18,10" Margin="0,0,0,6" HorizontalAlignment="Stretch">
                             <Grid ColumnDefinitions="52,84,170,*,*,*,*,*" ColumnSpacing="2">
                                 <TextBlock Text="{Binding Number}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Type}" VerticalAlignment="Center" FontWeight="Bold" />
@@ -172,7 +172,7 @@
                                 <CheckBox Grid.Column="6" IsChecked="{Binding InnerCare}" HorizontalAlignment="Center" />
                                 <CheckBox Grid.Column="7" IsChecked="{Binding Casual}" HorizontalAlignment="Center" />
                             </Grid>
-                        </Border>
+                        </cards:GlassCard>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

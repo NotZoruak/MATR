@@ -399,7 +399,7 @@
       "time": 200,
       "target": [134, 8, 32, 33]
     },
-    "next": ["FB_ClickSortieNow", "FB_LeaveEquipmentPage"],
+    "next": ["FB_ClickSortieNow", "FB_LeaveEquipmentPage", "FB_IsRegionSelect"],
     "on_error": ["FB_DetectWhereAmI"]
   },
   "FB_LeaveEquipmentPageAfterUnequip": {
@@ -823,6 +823,7 @@
         "threshold": [0.97]
       }
     },
+    "next": ["FB_NavigateToSortie"],
     "on_error": ["FB_DetectWhereAmI"]
   },
   "FB_VerifyMenuOpened": {

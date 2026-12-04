@@ -13,27 +13,35 @@ public class ExpeditionTimerRecognition : IMaaCustomRecognition
 {
     public string Name { get; set; } = nameof(ExpeditionTimerRecognition);
 
-    private static DateTime? _nextCheckTime;
+    private readonly object _stateLock = new();
+
+    private DateTime? _nextCheckTime;
 
     /// <summary>启动倒计时</summary>
-    public static void StartTimer(int intervalSeconds)
+    public void StartTimer(int intervalSeconds)
     {
-        _nextCheckTime = DateTime.Now.AddSeconds(intervalSeconds);
+        lock (_stateLock)
+        {
+            _nextCheckTime = DateTime.Now.AddSeconds(intervalSeconds);
+        }
     }
 
     /// <summary>检查远征倒计时是否已到期</summary>
-    public static bool IsExpired()
+    public bool IsExpired()
     {
-        if (_nextCheckTime == null)
-            return true;
-
-        if (DateTime.Now >= _nextCheckTime.Value)
+        lock (_stateLock)
         {
-            _nextCheckTime = null;
-            return true;
-        }
+            if (_nextCheckTime == null)
+                return true;
 
-        return false;
+            if (DateTime.Now >= _nextCheckTime.Value)
+            {
+                _nextCheckTime = null;
+                return true;
+            }
+
+            return false;
+        }
     }
 
     public bool Analyze<T>(T context, in AnalyzeArgs args, in AnalyzeResults results) where T : IMaaContext
@@ -42,7 +50,13 @@ public class ExpeditionTimerRecognition : IMaaCustomRecognition
         {
             ActionParamHelper.ThrowIfStopping(context);
 
-            var expired = IsExpired();
+            var owner = MaaProcessor.ResolveByTasker(context.Tasker);
+            if (owner == null)
+            {
+                LoggerHelper.Warning("[后勤计时] 无法定位执行实例，按需要检查后勤处理");
+                return true;
+            }
+            var expired = owner.LogisticsState.Timer.IsExpired();
             if (expired && ExpeditionTimeTracker.IsSmartSchedulingEnabled())
                 Log(context, "[后勤计时] 倒计时结束");
 

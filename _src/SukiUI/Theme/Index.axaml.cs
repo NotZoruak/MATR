@@ -172,7 +172,8 @@ public partial class SukiTheme : Styles
         if (_app.ActualThemeVariant == baseTheme) return;
         _app.RequestedThemeVariant = baseTheme;
         
-        SetColorThemeResourcesOnColorThemeChanged();
+        if (ActiveColorTheme is { } currentColorTheme) SetColorTheme(currentColorTheme);
+        else SetColorThemeResourcesOnColorThemeChanged();
     }
 
     /// <summary>
@@ -186,7 +187,8 @@ public partial class SukiTheme : Styles
             : ThemeVariant.Dark;
         Application.Current.RequestedThemeVariant = newBase;
         
-        SetColorThemeResourcesOnColorThemeChanged();
+        if (ActiveColorTheme is { } currentColorTheme) SetColorTheme(currentColorTheme);
+        else SetColorThemeResourcesOnColorThemeChanged();
     }
 
     private void UpdateFlowDirectionResources(bool rightToLeft)

@@ -45,7 +45,7 @@ public sealed class DutyRecordsSettlementTests
                 for (var type = 1; type <= 6; type++)
                 {
                     view.ClearRecords();
-                    var duty = type <= 2 ? "饲马" : type <= 4 ? "耕作" : "手合";
+                    var duty = type <= 2 ? "饲马" : type <= 4 ? "耕作" : "切磋";
                     view.AddRecords("测试账号", [record with { DutyType = duty, UpType = type }]);
                     Assert.Equal(1, view.CreateSummary().Gains[duty + " · " + names[type - 1]]);
                 }

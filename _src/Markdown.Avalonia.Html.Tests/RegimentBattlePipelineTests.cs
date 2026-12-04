@@ -73,37 +73,40 @@ public class RegimentBattlePipelineTests
             .ToArray();
         var expectedTeamSelectNext = new[]
         {
+            "RB_ConfirmTeam",
+            "E_CheckTimerExpired",
             "RB_CloseImmediateSortiePopup",
-            "RB_DisableAutoMarch",
-            "RB_EnableAutoMarch",
-            "RB_ClickAutoMarchConfirm",
+            "AC_DisableAutoMarch",
+            "AC_EnableAutoMarch",
+            "AC_ClickAutoMarchConfirm",
             "RB_CaptainHub"
         };
         var expectedAutoMarchNext = new[]
         {
-            "RB_DisableAutoMarch",
-            "RB_EnableAutoMarch",
-            "RB_ClickAutoMarchConfirm",
+            "AC_DisableAutoMarch",
+            "AC_EnableAutoMarch",
+            "AC_ClickAutoMarchConfirm",
             "RB_CaptainHub"
         };
         Assert.Equal(expectedTeamSelectNext, teamSelectNext);
-        Assert.True(pipeline["RB_DisableAutoMarch"]!["enabled"]!.GetValue<bool>());
-        Assert.False(pipeline["RB_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
+        var taskDefaults = interfaceConfig["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "RegimentBattle")!["pipeline_override"]!;
+        Assert.True(taskDefaults["AC_DisableAutoMarch"]!["enabled"]!.GetValue<bool>());
+        Assert.False(taskDefaults["AC_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
         Assert.Equal(
             new[] { 440, 584, 110, 38 },
-            pipeline["RB_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["roi"]!.AsArray()
+            taskDefaults["AC_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         var delegateExpected = Assert.IsType<JsonArray>(
-            pipeline["RB_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["expected"]);
+            taskDefaults["AC_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["expected"]);
         Assert.Equal(new[] { "委托" }, delegateExpected.Select(item => item!.GetValue<string>()).ToArray());
 
         var enabledCase = option["cases"]![0]!["pipeline_override"]!.AsObject();
-        Assert.False(enabledCase["RB_DisableAutoMarch"]!["enabled"]!.GetValue<bool>());
-        Assert.True(enabledCase["RB_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
+        Assert.False(enabledCase["AC_DisableAutoMarch"]!["enabled"]!.GetValue<bool>());
+        Assert.True(enabledCase["AC_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
         Assert.Equal(
             new[] { 713, 580, 150, 50 },
-            enabledCase["RB_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["roi"]!.AsArray()
+            enabledCase["AC_ClickAutoMarchConfirm"]!["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         var terminateRound = pipeline["RB_TerminateRound"]!.AsObject();

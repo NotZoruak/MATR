@@ -22,9 +22,9 @@ public sealed class UpdateDataSaveAction : IMaaCustomAction
             var saved = stage switch
             {
                 "warehouse" => UpdateDataPersistenceService.TrySaveWarehouseDraft(
-                    Path.Combine(AppPaths.ConfigDirectory, "warehouse_scan.json")),
+                    HonmaruProfileService.GetDraftPath("warehouse_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default")),
                 "swordbook" => UpdateDataPersistenceService.TrySaveSwordBookDraft(
-                    Path.Combine(AppPaths.ConfigDirectory, "swordbook_scan.json")),
+                    HonmaruProfileService.GetDraftPath("swordbook_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default")),
                 _ => false,
             };
             if (!saved)

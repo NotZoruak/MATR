@@ -40,14 +40,20 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     /// 供 ExpeditionTimerAction 在智能调度时复用。
     /// </summary>
     /// <returns>最早远征归队或内番完成剩余秒数，无进行中目标时返回 null</returns>
-    public static int? ScanAndStore<T>(T context) where T : IMaaContext
+    public static int? ScanAndStore<T>(T context, LogisticsRuntimeState? state = null) where T : IMaaContext
     {
+        state ??= MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState;
+        if (state == null)
+        {
+            LoggerHelper.Warning("[后勤计时] 无法定位执行实例，跳过计时状态写入");
+            return null;
+        }
         var tasks = ExpeditionOptionResolver.GetCurrentTasks(context);
         var expeditionEnabled = ExpeditionOptionResolver.IsExpeditionEnabled(tasks);
         var naibanEnabled = ExpeditionOptionResolver.IsNaibanEnabled(tasks);
         if (!expeditionEnabled && !naibanEnabled)
         {
-            ExpeditionReturnTracker.Reset();
+            state?.Returns.Reset();
             LoggerHelper.Info("[后勤计时] 远征和内番均未开启，按刷新间隔计时");
             return null;
         }
@@ -91,12 +97,12 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         if (minRemaining.HasValue)
         {
             var completionTime = DateTime.Now.AddSeconds(minRemaining.Value);
-            ExpeditionReturnTracker.SetEarliestReturn(completionTime);
+            state.Returns.SetEarliestReturn(completionTime);
             LoggerHelper.Info($"[后勤计时] 最早完成: {completionTime:HH:mm:ss}（{minRemaining.Value}秒）");
         }
         else
         {
-            ExpeditionReturnTracker.Reset();
+            state?.Returns.Reset();
             LoggerHelper.Info("[后勤计时] 无进行中的远征或内番，重置追踪器");
         }
 
@@ -139,8 +145,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             var iface = MaaProcessor.Interface;
             var globalOpts = iface?.GlobalSelectOptions;
             var smartOpt = globalOpts?.FirstOrDefault(o => o.Name == "远征智能调度");
-            // switch 类型通过 Index 判断（0=Yes/开启, 非0=No/关闭），不能用 SelectedCases
-            return smartOpt?.Index == 0;
+            // 新复选框读取勾选状态，同时兼容旧开关索引。
+            return CheckboxOptionMigration.IsEnabled(smartOpt, 0);
         }
         catch { return false; }
     }

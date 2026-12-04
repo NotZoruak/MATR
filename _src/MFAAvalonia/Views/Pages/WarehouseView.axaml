@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui"
              xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -19,7 +19,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
                 <Button Command="{Binding AutoRecognizeCommand}" IsEnabled="{Binding IsIdle}"
-                        Background="#D9E6FF" Foreground="#165DFF">
+                        Background="{DynamicResource SukiPrimaryColor20}" Foreground="{DynamicResource SukiPrimaryColor}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Text="自动识别" />
                     <ProgressBar Width="22" Height="4" IsIndeterminate="True" IsVisible="{Binding IsRecognizing}" VerticalAlignment="Center" />
@@ -33,7 +33,7 @@
                        Foreground="{DynamicResource SukiLowText}" VerticalAlignment="Center" />
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="12,8">
+        <cards:GlassCard IsAnimated="False" Grid.Row="1" CornerRadius="10" Padding="12,8">
             <StackPanel Spacing="6">
                 <ItemsControl ItemsSource="{Binding CoreIconResources}">
                     <ItemsControl.ItemsPanel>
@@ -43,14 +43,14 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pages:WarehouseCoreResourceViewModel">
-                            <Border Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
+                            <cards:GlassCard IsAnimated="False" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" VerticalAlignment="Center">
                                     <Image Source="{Binding Icon}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" />
                                     <NumericUpDown Value="{Binding Count, Mode=TwoWay}" Minimum="0" Maximum="{Binding Maximum}"
                                                    Grid.Column="1" Height="28" FormatString="#,##0" ShowButtonSpinner="False"
                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                                 </Grid>
-                            </Border>
+                            </cards:GlassCard>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -62,29 +62,29 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pages:WarehouseCoreResourceViewModel">
-                            <Border Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
+                            <cards:GlassCard IsAnimated="False" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <NumericUpDown Value="{Binding Count, Mode=TwoWay}" Minimum="0" Maximum="{Binding Maximum}"
                                                    Grid.Column="1" Height="28" FormatString="#,##0" ShowButtonSpinner="False"
                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                                 </Grid>
-                            </Border>
+                            </cards:GlassCard>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
-        </Border>
+        </cards:GlassCard>
 
         <Grid x:Name="OtherResourcesLayout" Grid.Row="2" ColumnDefinitions="0.75*,1.5*" ColumnSpacing="12">
-            <Border x:Name="OtherResourcesPanel" Grid.Column="0" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="14,12">
+            <cards:GlassCard IsAnimated="False" x:Name="OtherResourcesPanel" Grid.Column="0" CornerRadius="10" Padding="14,12">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock x:Name="OtherResourcesTitle" Text="其他资源" FontSize="15" FontWeight="SemiBold" Foreground="#7B8798" VerticalAlignment="Center" />
+                        <TextBlock x:Name="OtherResourcesTitle" Text="其他资源" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SukiLowText}" VerticalAlignment="Center" />
                         <Button x:Name="OtherResourcesToggleButton" Grid.Column="1"
                                 Click="OtherResourcesToggleButton_OnClick"
                                 Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-                                Foreground="#7B8798" Padding="4,2" ToolTip.Tip="收起其他资源">
+                                Foreground="{DynamicResource SukiLowText}" Padding="4,2" ToolTip.Tip="收起其他资源">
                             <icons:FluentIcon x:Name="OtherResourcesToggleIcon" Icon="ChevronLeft" IconSize="Size20" />
                         </Button>
                     </Grid>
@@ -97,7 +97,7 @@
                                     <DataTemplate x:DataType="pages:WarehouseOtherItemViewModel">
                                         <Grid ColumnDefinitions="24,*,80" Margin="0,0,0,8" ColumnSpacing="6"
                                               IsVisible="{Binding IsVisible}">
-                                            <TextBlock Text="⋮⋮" FontSize="16" Foreground="#9AA4B2"
+                                            <TextBlock Text="⋮⋮" FontSize="16" Foreground="{DynamicResource SukiLowText}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        Cursor="Hand"
                                                        PointerPressed="OtherItemDragHandle_OnPointerPressed"
@@ -110,40 +110,40 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <Button Content="＋ 添加物品" Command="{Binding AddOtherItemCommand}" HorizontalAlignment="Center"
-                                    Margin="0,4,0,12" Padding="14,5" Background="Transparent" Foreground="#7B8798" />
+                                    Margin="0,4,0,12" Padding="14,5" Background="Transparent" Foreground="{DynamicResource SukiLowText}" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-            </Border>
+            </cards:GlassCard>
 
-            <Border Grid.Column="1" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="14,12">
+            <cards:GlassCard IsAnimated="False" Grid.Column="1" CornerRadius="10" Padding="14,12">
                 <Grid RowDefinitions="Auto,*" RowSpacing="6">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
                         <Button Grid.Column="1" Content="{Binding Last24HoursButtonText}" Command="{Binding SelectLast24HoursCommand}"
-                                Background="Transparent" Foreground="#7B8798" Padding="8,2" />
+                                Background="Transparent" Foreground="{DynamicResource SukiLowText}" Padding="8,2" />
                         <Button Grid.Column="2" Content="{Binding Last7DaysButtonText}" Command="{Binding SelectLast7DaysCommand}"
-                                Background="Transparent" Foreground="#7B8798" Padding="8,2" />
+                                Background="Transparent" Foreground="{DynamicResource SukiLowText}" Padding="8,2" />
                         <Button Grid.Column="3" Content="{Binding Last30DaysButtonText}" Command="{Binding SelectLast30DaysCommand}"
-                                Background="Transparent" Foreground="#7B8798" Padding="8,2" />
+                                Background="Transparent" Foreground="{DynamicResource SukiLowText}" Padding="8,2" />
                         <Border Grid.Column="4" BorderBrush="#D0D5DD" BorderThickness="1" CornerRadius="6"
                                 Margin="2,0" Padding="2,0" Background="Transparent">
                             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                 <Button Content="−" Command="{Binding ZoomChartOutCommand}"
                                         IsEnabled="{Binding CanZoomChartOut}"
                                         Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-                                        Foreground="#7B8798" Padding="4,2"
+                                        Foreground="{DynamicResource SukiLowText}" Padding="4,2"
                                         ToolTip.Tip="缩小时间范围" />
                                 <TextBlock Text="{Binding ChartZoomText}" MinWidth="48" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="#7B8798" />
+                                           VerticalAlignment="Center" Foreground="{DynamicResource SukiLowText}" />
                                 <Button Content="+" Command="{Binding ZoomChartInCommand}"
                                         IsEnabled="{Binding CanZoomChartIn}"
                                         Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-                                        Foreground="#7B8798" Padding="4,2"
+                                        Foreground="{DynamicResource SukiLowText}" Padding="4,2"
                                         ToolTip.Tip="放大时间范围" />
                             </StackPanel>
                         </Border>
                         <Button Grid.Column="5" Content="刷新图表" Command="{Binding RefreshChartsCommand}"
-                                Background="Transparent" Foreground="#7B8798" Padding="8,2" />
+                                Background="Transparent" Foreground="{DynamicResource SukiLowText}" Padding="8,2" />
                         <Button Grid.Column="6" Content="清空" Command="{Binding ClearChartHistoryCommand}"
                                 Background="Transparent" Foreground="#C96B6B" Padding="8,2" />
                     </Grid>
@@ -164,7 +164,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="pages:WarehouseComparisonResourceOption">
                                                     <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                                              Command="{Binding ToggleCommand}" Foreground="#7B8798"
+                                                              Command="{Binding ToggleCommand}" Foreground="{DynamicResource SukiLowText}"
                                                               Padding="6,2" Margin="0,0,8,0" />
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -193,7 +193,7 @@
                                                     <Line StartPoint="{Binding ComparisonChart.VerticalGridStartPoint162}" EndPoint="{Binding ComparisonChart.VerticalGridEndPoint162}" Stroke="#AAB4C3" StrokeThickness="{Binding ComparisonChart.VisualScale}" StrokeDashArray="4,4" Opacity="0.55" />
                                                     <Line StartPoint="{Binding ComparisonChart.VerticalGridStartPoint325}" EndPoint="{Binding ComparisonChart.VerticalGridEndPoint325}" Stroke="#AAB4C3" StrokeThickness="{Binding ComparisonChart.VisualScale}" StrokeDashArray="4,4" Opacity="0.55" />
                                                     <Line StartPoint="{Binding ComparisonChart.VerticalGridStartPoint487}" EndPoint="{Binding ComparisonChart.VerticalGridEndPoint487}" Stroke="#AAB4C3" StrokeThickness="{Binding ComparisonChart.VisualScale}" StrokeDashArray="4,4" Opacity="0.55" />
-                                                    <Line StartPoint="{Binding ComparisonChart.BaselineStartPoint}" EndPoint="{Binding ComparisonChart.BaselineEndPoint}" Stroke="#7B8798" StrokeThickness="{Binding ComparisonChart.VisualScale}" />
+                                                    <Line StartPoint="{Binding ComparisonChart.BaselineStartPoint}" EndPoint="{Binding ComparisonChart.BaselineEndPoint}" Stroke="{DynamicResource SukiLowText}" StrokeThickness="{Binding ComparisonChart.VisualScale}" />
                                                     <ItemsControl ItemsSource="{Binding ComparisonChart.Series}">
                                                         <ItemsControl.ItemsPanel>
                                                             <ItemsPanelTemplate>
@@ -262,7 +262,7 @@
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="services:WarehouseChartTimeAxisLabel">
-                                                    <TextBlock Text="{Binding Text}" FontSize="{Binding FontSize}" Foreground="#7B8798"
+                                                    <TextBlock Text="{Binding Text}" FontSize="{Binding FontSize}" Foreground="{DynamicResource SukiLowText}"
                                                                HorizontalAlignment="Center" />
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -311,8 +311,8 @@
                                                         <Line StartPoint="{Binding VerticalGridStartPoint162}" EndPoint="{Binding VerticalGridEndPoint162}" Stroke="#AAB4C3" StrokeThickness="1" StrokeDashArray="4,4" Opacity="0.55" />
                                                         <Line StartPoint="{Binding VerticalGridStartPoint325}" EndPoint="{Binding VerticalGridEndPoint325}" Stroke="#AAB4C3" StrokeThickness="1" StrokeDashArray="4,4" Opacity="0.55" />
                                                         <Line StartPoint="{Binding VerticalGridStartPoint487}" EndPoint="{Binding VerticalGridEndPoint487}" Stroke="#AAB4C3" StrokeThickness="1" StrokeDashArray="4,4" Opacity="0.55" />
-                                                        <Line StartPoint="{Binding BaselineStartPoint}" EndPoint="{Binding BaselineEndPoint}" Stroke="#7B8798" StrokeThickness="{Binding VisualScale}" />
-                                                        <Path Data="{Binding LineGeometry}" Stroke="#5B8FF9" StrokeThickness="{Binding PathStrokeThickness}" Stretch="None" />
+                                                        <Line StartPoint="{Binding BaselineStartPoint}" EndPoint="{Binding BaselineEndPoint}" Stroke="{DynamicResource SukiLowText}" StrokeThickness="{Binding VisualScale}" />
+                                                        <Path Data="{Binding LineGeometry}" Stroke="{DynamicResource SukiPrimaryColor}" StrokeThickness="{Binding PathStrokeThickness}" Stretch="None" />
                                                         <ItemsControl Width="{Binding ViewportWidth}" Height="{Binding ViewportHeight}" ItemsSource="{Binding Points}">
                                                             <ItemsControl.Styles>
                                                                 <Style Selector="ContentPresenter">
@@ -347,7 +347,7 @@
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="services:WarehouseChartTimeAxisLabel">
-                                                                <TextBlock Text="{Binding Text}" FontSize="{Binding FontSize}" Foreground="#7B8798"
+                                                                <TextBlock Text="{Binding Text}" FontSize="{Binding FontSize}" Foreground="{DynamicResource SukiLowText}"
                                                                            HorizontalAlignment="Center" />
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
@@ -367,7 +367,7 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-            </Border>
+            </cards:GlassCard>
         </Grid>
     </Grid>
 </UserControl>

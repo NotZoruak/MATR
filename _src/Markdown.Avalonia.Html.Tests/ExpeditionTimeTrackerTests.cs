@@ -9,19 +9,20 @@ public class ExpeditionTimeTrackerTests
     [Fact]
     public void 无目标时返回负数以便按配置间隔等待()
     {
-        ExpeditionReturnTracker.Reset();
+        var tracker = new ExpeditionReturnTracker();
 
-        Assert.Equal(-1, ExpeditionReturnTracker.GetRemainingSeconds());
+        Assert.Equal(-1, tracker.GetRemainingSeconds());
     }
 
     [Fact]
     public void 已到期目标返回零秒()
     {
-        ExpeditionReturnTracker.SetEarliestReturn(DateTime.Now.AddSeconds(-5));
+        var tracker = new ExpeditionReturnTracker();
+        tracker.SetEarliestReturn(DateTime.Now.AddSeconds(-5));
 
-        Assert.Equal(0, ExpeditionReturnTracker.GetRemainingSeconds());
+        Assert.Equal(0, tracker.GetRemainingSeconds());
 
-        ExpeditionReturnTracker.Reset();
+        tracker.Reset();
     }
 
     [Theory]

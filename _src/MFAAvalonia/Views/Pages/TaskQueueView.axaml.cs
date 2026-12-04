@@ -36,6 +36,7 @@ using MaaFramework.Binding;
 using MFAAvalonia.Views.Windows;
 using MFAAvalonia.Views.UserControls.Settings;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 using SukiUI.Dialogs;
 using SukiUI.Controls;
 using SukiUI.Extensions;
@@ -290,10 +291,12 @@ public partial class TaskQueueView : UserControl
             return;
         }
 
-        var name = taskItemViewModel.InterfaceItem.Name ?? string.Empty;
-        var entry = taskItemViewModel.InterfaceItem.Entry ?? string.Empty;
-        var text = $"{name}{TaskLoader.NEW_SEPARATOR}{entry}";
-        _ = clipboard.SetTextAsync(text);
+        var payload = new TaskClipboardPayload
+        {
+            Version = 1,
+            Task = taskItemViewModel.InterfaceItem.Clone()
+        };
+        _ = clipboard.SetTextAsync(JsonConvert.SerializeObject(payload));
     }
 
     private async System.Threading.Tasks.Task PasteTaskFromClipboardAsync(ListBox listBox, DragItemViewModel? selectedItem)
@@ -310,27 +313,58 @@ public partial class TaskQueueView : UserControl
             return;
         }
 
-        var parts = text.Split(TaskLoader.NEW_SEPARATOR, StringSplitOptions.None);
-        if (parts.Length != 2)
+        MaaInterface.MaaInterfaceTask? copiedTask = null;
+        try
         {
+            var payload = JsonConvert.DeserializeObject<TaskClipboardPayload>(text);
+            if (payload?.Version == 1 && payload.Task != null)
+            {
+                copiedTask = payload.Task;
+            }
+        }
+        catch (JsonException)
+        {
+            // 尝试读取旧版“任务名 + 入口”剪贴板格式。
+        }
+
+        if (copiedTask == null)
+        {
+            var parts = text.Split(TaskLoader.NEW_SEPARATOR, StringSplitOptions.None);
+            if (parts.Length != 2)
+            {
+                return;
+            }
+
+            var legacySource = MaaProcessorManager.Instance.Current.TasksSource
+                .FirstOrDefault(item => item.InterfaceItem?.Name == parts[0] && item.InterfaceItem?.Entry == parts[1]);
+            if (legacySource?.InterfaceItem == null)
+            {
+                return;
+            }
+
+            AddTaskItem(legacySource, listBox, selectedItem);
             return;
         }
 
-        var name = parts[0];
-        var entry = parts[1];
-
         var source = MaaProcessorManager.Instance.Current.TasksSource
-            .FirstOrDefault(item => item.InterfaceItem?.Name == name && item.InterfaceItem?.Entry == entry);
+            .FirstOrDefault(item => item.InterfaceItem?.Name == copiedTask.Name && item.InterfaceItem?.Entry == copiedTask.Entry);
 
         if (source?.InterfaceItem == null)
         {
             return;
         }
 
-        AddTaskItem(source, listBox, selectedItem);
+        AddTaskItem(source, listBox, selectedItem, copiedTask);
     }
 
-    private void AddTaskItem(DragItemViewModel source, ListBox listBox, DragItemViewModel? selectedItem = null)
+    private sealed class TaskClipboardPayload
+    {
+        public int Version { get; set; }
+        public MaaInterface.MaaInterfaceTask? Task { get; set; }
+    }
+
+    private void AddTaskItem(DragItemViewModel source, ListBox listBox, DragItemViewModel? selectedItem = null,
+        MaaInterface.MaaInterfaceTask? copiedTask = null)
     {
         if (DataContext is not TaskQueueViewModel vm)
         {
@@ -338,6 +372,11 @@ public partial class TaskQueueView : UserControl
         }
 
         var output = source.Clone();
+        if (copiedTask != null && output.InterfaceItem != null)
+        {
+            CopyTaskOptionValues(copiedTask, output.InterfaceItem);
+            output.InterfaceItem.Remark = copiedTask.Remark;
+        }
         if (output.InterfaceItem?.Option != null)
         {
             output.InterfaceItem.Option.ForEach(option => TaskLoader.SetDefaultOptionValue(MaaProcessor.Interface, option));
@@ -360,6 +399,28 @@ public partial class TaskQueueView : UserControl
             vm.TaskItemViewModels.Where(m => !m.IsResourceOptionItem).Select(model => model.InterfaceItem).ToList());
         listBox.SelectedItem = output;
         ToastHelper.Info(LangKeys.Tip.ToLocalization(), LangKeys.TaskAddedToast.ToLocalizationFormatted(false, output.Name));
+    }
+
+    private static void CopyTaskOptionValues(MaaInterface.MaaInterfaceTask source, MaaInterface.MaaInterfaceTask target)
+    {
+        if (source.Option == null || target.Option == null)
+        {
+            return;
+        }
+
+        var sourceOptions = source.Option.Where(option => !string.IsNullOrWhiteSpace(option.Name))
+            .ToDictionary(option => option.Name!, StringComparer.Ordinal);
+        foreach (var targetOption in target.Option)
+        {
+            if (targetOption.Name == null || !sourceOptions.TryGetValue(targetOption.Name, out var sourceOption))
+            {
+                continue;
+            }
+
+            targetOption.Index = sourceOption.Index;
+            targetOption.SelectedCases = sourceOption.SelectedCases == null ? null : new List<string>(sourceOption.SelectedCases);
+            targetOption.Data = sourceOption.Data == null ? null : new Dictionary<string, string?>(sourceOption.Data);
+        }
     }
 
     private void CopyTask(object? sender, RoutedEventArgs e)
