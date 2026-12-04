@@ -3704,27 +3704,46 @@ public class MaaProcessor
     private Task StartInternal(List<DragItemViewModel>? dragItemViewModels, bool onlyStart, bool checkUpdate, bool ignoreCheckedState = false)
     {
         using var logScope = BeginInstanceLogScope("StartTask", "Worker");
-        // 保存当前的任务列表，以便在重新加载时保留用户调整的顺序和 check 状态
-        var currentTasks = new Collection<DragItemViewModel>(ViewModel?.TaskItemViewModels.ToList() ?? new List<DragItemViewModel>());
-
-        if (InitializeData(currentTasks))
+        var taskChainStarted = false;
+        try
         {
-            List<DragItemViewModel> tasks;
-            if (dragItemViewModels == null)
+            // 保存当前的任务列表，以便在重新加载时保留用户调整的顺序和 check 状态
+            var currentTasks = new Collection<DragItemViewModel>(ViewModel?.TaskItemViewModels.ToList() ?? new List<DragItemViewModel>());
+
+            if (InitializeData(currentTasks))
             {
-                tasks = FilterExecutableTasks(ViewModel?.TaskItemViewModels);
-            }
-            else
-            {
-                tasks = FilterExecutableTasks(dragItemViewModels, ignoreCheckedState);
+                List<DragItemViewModel> tasks;
+                if (dragItemViewModels == null)
+                {
+                    tasks = FilterExecutableTasks(ViewModel?.TaskItemViewModels);
+                }
+                else
+                {
+                    tasks = FilterExecutableTasks(dragItemViewModels, ignoreCheckedState);
+                }
+
+                _ = RunTaskChainAsync(tasks, onlyStart, checkUpdate);
+                taskChainStarted = true;
+                return Task.CompletedTask;
             }
 
-            _ = RunTaskChainAsync(tasks, onlyStart, checkUpdate);
             return Task.CompletedTask;
         }
-
-        EndTaskRun();
-        return Task.CompletedTask;
+        catch (Exception exception)
+        {
+            Status = MFATask.MFATaskStatus.FAILED;
+            LoggerHelper.Error("任务启动初始化失败：" + exception.Message, exception);
+            DispatcherHelper.PostOnMainThread(() => ToastHelper.Warn("任务启动失败", exception.Message));
+            return Task.CompletedTask;
+        }
+        finally
+        {
+            if (!taskChainStarted)
+            {
+                TaskQueue.Clear();
+                EndTaskRun();
+            }
+        }
     }
 
     private bool TryBeginTaskRun()
