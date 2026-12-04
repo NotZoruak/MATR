@@ -6283,51 +6283,58 @@ public class MaaProcessor
     {
         if (Interface == null) return;
 
+        void RegisterAction(IMaaCustomAction action) => tasker.Resource.Register(
+            new InstanceScopedCustomAction(action,
+                () => BeginInstanceLogScope(action.Name, "CustomAction"), createInstance: false));
+        void RegisterRecognition(IMaaCustomRecognition recognition) => tasker.Resource.Register(
+            new InstanceScopedCustomRecognition(recognition,
+                () => BeginInstanceLogScope(recognition.Name, "CustomRecognition"), createInstance: false));
+
         try
         {
             // 注册内置特殊任务 Action
-            tasker.Resource.Register(new Custom.CountdownAction());
-            tasker.Resource.Register(new Custom.TimedWaitAction());
-            tasker.Resource.Register(new Custom.SystemNotificationAction());
-            tasker.Resource.Register(new Custom.CustomProgramAction());
-            tasker.Resource.Register(new Custom.KillProcessAction());
-            tasker.Resource.Register(new Custom.RestartGameAction(this));
-            tasker.Resource.Register(new Custom.DragCaptainAction());
-            tasker.Resource.Register(new Custom.ExpeditionTimerAction());
-            tasker.Resource.Register(new Custom.GoalPtCheckRecognition());
-            tasker.Resource.Register(new Custom.TacticalTargetSwordRecognition());
-            tasker.Resource.Register(new Custom.ExpeditionTimerRecognition());
-            tasker.Resource.Register(new Custom.ExpeditionTimeTracker());
-            tasker.Resource.Register(new Custom.SmartWaitAction());
-            tasker.Resource.Register(new Custom.ComputerOperationAction());
-            tasker.Resource.Register(new Custom.WebhookAction());
-            tasker.Resource.Register(new Custom.FatigueCheckRecognition());
-            tasker.Resource.Register(new Custom.PageScrollAndHoldAction());
-            tasker.Resource.Register(new Custom.SelectFlowerTeamAction());
-            tasker.Resource.Register(new Custom.ClickTopRepairableSwordAction());
-            tasker.Resource.Register(new Custom.RepairCooldownCheckAction());
-            tasker.Resource.Register(new Custom.DailyTaskCompletionCheckAction());
-            tasker.Resource.Register(new Custom.DailyTaskStepRecognition());
-            tasker.Resource.Register(new Custom.DailyTaskCompletionMarkAction());
-            tasker.Resource.Register(new Custom.ForgeCapacityCheckAction());
-            tasker.Resource.Register(new Custom.ForgeDisassembleSelectAction());
-            tasker.Resource.Register(new Custom.DrillDangerCheckAction());
-            tasker.Resource.Register(new Custom.DrillResetVictoryAction());
-            tasker.Resource.Register(new Custom.DrillVictoryAction());
-            tasker.Resource.Register(new Custom.DrillVictoryLimitRecognition());
-            tasker.Resource.Register(new Custom.MixFindAllowedMaterialAction());
-            tasker.Resource.Register(new Custom.EdoActionSelectAction());
-            tasker.Resource.Register(new Custom.EdoLastActionRetreatRecognition());
-            tasker.Resource.Register(new Custom.FormationConfigAction());
-            tasker.Resource.Register(new Custom.FormationFindSwordAction(
+            RegisterAction(new Custom.CountdownAction());
+            RegisterAction(new Custom.TimedWaitAction());
+            RegisterAction(new Custom.SystemNotificationAction());
+            RegisterAction(new Custom.CustomProgramAction());
+            RegisterAction(new Custom.KillProcessAction());
+            RegisterAction(new Custom.RestartGameAction(this));
+            RegisterAction(new Custom.DragCaptainAction());
+            RegisterAction(new Custom.ExpeditionTimerAction());
+            RegisterRecognition(new Custom.GoalPtCheckRecognition());
+            RegisterRecognition(new Custom.TacticalTargetSwordRecognition());
+            RegisterRecognition(new Custom.ExpeditionTimerRecognition());
+            RegisterAction(new Custom.ExpeditionTimeTracker());
+            RegisterAction(new Custom.SmartWaitAction());
+            RegisterAction(new Custom.ComputerOperationAction());
+            RegisterAction(new Custom.WebhookAction());
+            RegisterRecognition(new Custom.FatigueCheckRecognition());
+            RegisterAction(new Custom.PageScrollAndHoldAction());
+            RegisterAction(new Custom.SelectFlowerTeamAction());
+            RegisterAction(new Custom.ClickTopRepairableSwordAction());
+            RegisterAction(new Custom.RepairCooldownCheckAction());
+            RegisterAction(new Custom.DailyTaskCompletionCheckAction());
+            RegisterRecognition(new Custom.DailyTaskStepRecognition());
+            RegisterAction(new Custom.DailyTaskCompletionMarkAction());
+            RegisterAction(new Custom.ForgeCapacityCheckAction());
+            RegisterAction(new Custom.ForgeDisassembleSelectAction());
+            RegisterAction(new Custom.DrillDangerCheckAction());
+            RegisterAction(new Custom.DrillResetVictoryAction());
+            RegisterAction(new Custom.DrillVictoryAction());
+            RegisterRecognition(new Custom.DrillVictoryLimitRecognition());
+            RegisterAction(new Custom.MixFindAllowedMaterialAction());
+            RegisterAction(new Custom.EdoActionSelectAction());
+            RegisterRecognition(new Custom.EdoLastActionRetreatRecognition());
+            RegisterAction(new Custom.FormationConfigAction());
+            RegisterAction(new Custom.FormationFindSwordAction(
                 message => AddLog(message, Brushes.Orange, changeColor: false, recordAsWarning: true)));
-            tasker.Resource.Register(new Custom.FormationFilterClickAction());
-            tasker.Resource.Register(new Custom.FormationEquipSelectAction());
-            tasker.Resource.Register(new Custom.FormationHorseSelectAction());
-            tasker.Resource.Register(new Custom.FormationEquipStateMachine());
-            tasker.Resource.Register(new Custom.HeiLiuAction((content, color) => AddLog(content, color)));
-            tasker.Resource.Register(new Custom.SwitchInstanceAction(this));
-            tasker.Resource.Register(new Custom.EquipmentFallbackAction());
+            RegisterAction(new Custom.FormationFilterClickAction());
+            RegisterAction(new Custom.FormationEquipSelectAction());
+            RegisterAction(new Custom.FormationHorseSelectAction());
+            RegisterAction(new Custom.FormationEquipStateMachine());
+            RegisterAction(new Custom.HeiLiuAction((content, color) => AddLog(content, color)));
+            RegisterAction(new Custom.SwitchInstanceAction(this));
+            RegisterAction(new Custom.EquipmentFallbackAction());
             LoggerHelper.Info("已注册内置特殊任务动作。");
 
             // 获取当前资源的自定义目录
@@ -6370,12 +6377,14 @@ public class MaaProcessor
                     {
                         if (customClass.Value is IMaaCustomRecognition recognition)
                         {
-                            tasker.Resource.Register(recognition);
+                            tasker.Resource.Register(new InstanceScopedCustomRecognition(recognition,
+                                () => BeginInstanceLogScope(recognition.Name, "CustomRecognition")));
                             LoggerHelper.Info($"已注册自定义识别器：{customClass.Name}");
                         }
                         else if (customClass.Value is IMaaCustomAction action)
                         {
-                            tasker.Resource.Register(action);
+                            tasker.Resource.Register(new InstanceScopedCustomAction(action,
+                                () => BeginInstanceLogScope(action.Name, "CustomAction")));
                             LoggerHelper.Info($"已注册自定义动作：{customClass.Name}");
                         }
                     }

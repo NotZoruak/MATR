@@ -90,30 +90,27 @@ public static class WorkRecordBuilder
 
     /// <summary>
     /// 为没有 inst 上下文的业务日志补全实例 ID。
-    /// 部分自定义动作只输出 cfg，沿用日志中最近一次出现的 cfg-inst 映射。
+    /// 仅在配置唯一对应一个实例时补全，存在多个实例的旧日志不猜测归属。
     /// </summary>
     private static List<LogEntry> FillMissingInstanceIds(IReadOnlyList<LogEntry> entries)
     {
-        var currentInstances = new Dictionary<string, string>(StringComparer.Ordinal);
+        // 只有配置在整个输入中唯一对应一个实例时才补全；并发日志不能按最近一行推断来源。
+        var uniqueInstances = entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.ConfigSource)
+                && !string.IsNullOrWhiteSpace(entry.InstanceId))
+            .GroupBy(entry => entry.ConfigSource!, StringComparer.Ordinal)
+            .Select(group => (Config: group.Key, Instances: group.Select(entry => entry.InstanceId!)
+                .Distinct(StringComparer.Ordinal).ToList()))
+            .Where(group => group.Instances.Count == 1)
+            .ToDictionary(group => group.Config, group => group.Instances[0], StringComparer.Ordinal);
         var result = new List<LogEntry>(entries.Count);
         foreach (var entry in entries.OrderBy(entry => entry.Timestamp))
         {
-            if (string.IsNullOrWhiteSpace(entry.ConfigSource))
-            {
-                result.Add(entry);
-                continue;
-            }
-
-            if (!string.IsNullOrWhiteSpace(entry.InstanceId))
-            {
-                currentInstances[entry.ConfigSource] = entry.InstanceId!;
-                result.Add(entry);
-                continue;
-            }
-
-            result.Add(currentInstances.TryGetValue(entry.ConfigSource, out var instanceId)
-                ? entry with { InstanceId = instanceId }
-                : entry);
+            result.Add(string.IsNullOrWhiteSpace(entry.InstanceId)
+                && !string.IsNullOrWhiteSpace(entry.ConfigSource)
+                && uniqueInstances.TryGetValue(entry.ConfigSource, out var instanceId)
+                    ? entry with { InstanceId = instanceId }
+                    : entry);
         }
 
         return result;

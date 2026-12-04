@@ -91,6 +91,8 @@ public class LogisticsIsolationTests
     [Theory]
     [InlineData("SwordDropLogAction")]
     [InlineData("ResourcePointLogAction")]
+    [InlineData("DispatchLogAction")]
+    [InlineData("RepairStartLogAction")]
     public void 资源日志动作可使用实例等待窗口完成动态编译(string name)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

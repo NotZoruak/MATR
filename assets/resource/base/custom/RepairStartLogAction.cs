@@ -41,7 +41,7 @@ public class RepairStartLogAction : IMaaCustomAction
         {
             var prefix = (string?)json["prefix"];
             if (string.IsNullOrWhiteSpace(prefix))
-                prefix = ResolveTaskPrefix();
+                prefix = ResolveTaskPrefix(context);
             var action = (string?)json["action"] ?? "修复";
             var detail = string.IsNullOrWhiteSpace(_capturedDetail) ? "信息识别失败" : _capturedDetail;
             _lastMessage = $"[{prefix}] {action} {detail}";
@@ -156,11 +156,9 @@ public class RepairStartLogAction : IMaaCustomAction
     /// 词头缺省取当前任务的显示名（label），没有 label 时退回任务名（name）。
     /// 花牌这类「任务名与活动名不同」的任务用 label，才能与它其它日志的词头保持一致。
     /// </summary>
-    private static string ResolveTaskPrefix()
+    private static string ResolveTaskPrefix(IMaaContext context)
     {
-        var task = MaaProcessor.Processors
-            .Select(processor => processor.GetActiveTaskDefinition())
-            .FirstOrDefault(definition => definition != null);
+        var task = MaaProcessor.ResolveByTasker(context.Tasker)?.GetActiveTaskDefinition();
 
         var prefix = task?.Label;
         if (string.IsNullOrWhiteSpace(prefix))
