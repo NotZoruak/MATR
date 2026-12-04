@@ -64,6 +64,18 @@ public static class ConfigurationKeys
     /// <summary>刀剑掉落播报的关注名单。</summary>
     public const string SwordDropNotificationSwords = "SwordDropNotificationSwords";
 
+    /// <summary>自动读取本丸游戏数据。</summary>
+    public const string ExtensionAutoReadEnabled = "Extension.AutoReadEnabled";
+
+    /// <summary>本丸游戏数据自动读取间隔（秒）。</summary>
+    public const string ExtensionReadIntervalSeconds = "Extension.ReadIntervalSeconds";
+
+    /// <summary>自动将本丸游戏资源同步到仓库。</summary>
+    public const string ExtensionAutoWarehouseSyncEnabled = "Extension.AutoWarehouseSyncEnabled";
+
+    /// <summary>自动同步本丸游戏资源到仓库的间隔（秒）。</summary>
+    public const string ExtensionWarehouseIntervalSeconds = "Extension.WarehouseIntervalSeconds";
+
     #endregion
 
     #region 启动设置
@@ -260,6 +272,10 @@ public static class ConfigurationKeys
         AllowListSwords,
         SwordDropNotificationEnabled,
         SwordDropNotificationSwords,
+        ExtensionAutoReadEnabled,
+        ExtensionReadIntervalSeconds,
+        ExtensionAutoWarehouseSyncEnabled,
+        ExtensionWarehouseIntervalSeconds,
         TaskItems,
         CurrentTasks,
         InstancePresetKey,

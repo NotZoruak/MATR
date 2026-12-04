@@ -50,6 +50,7 @@ public partial class ExtensionOverviewView : UserControl
     private bool _warehouseAutomaticWasEnabled;
     private DateTime _nextRead = DateTime.MinValue;
     private DateTime _nextWarehouseSync = DateTime.MinValue;
+    private string _polledInstanceId = "";
     private string _displayedDevice = "";
     private string _lastStaleWarning = "";
 
@@ -192,16 +193,25 @@ public partial class ExtensionOverviewView : UserControl
 
     private async Task SyncWarehouseAsync(bool automatic)
     {
-        if (_syncingWarehouse || _snapshot == null) return;
+        var instanceConfiguration = Instances.InstanceTabBarViewModel.ActiveTab?.Processor.InstanceConfiguration;
+        await SyncWarehouseSnapshotAsync(automatic, _snapshot, _snapshotHonmaruId, _snapshotCollectedAt, instanceConfiguration);
+    }
+
+    private async Task SyncWarehouseSnapshotAsync(
+        bool automatic,
+        GameOverviewSnapshot? snapshot,
+        string honmaruId,
+        DateTimeOffset? collectedAt,
+        InstanceConfiguration? instanceConfiguration)
+    {
+        if (_syncingWarehouse || snapshot == null) return;
         _syncingWarehouse = true;
-        var snapshot = _snapshot;
-        var honmaruId = _snapshotHonmaruId;
-        using var scope = HonmaruProfileService.PushScope(honmaruId);
-        using var lease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "warehouse");
-        if (lease == null) { _syncingWarehouse = false; return; }
-        var snapshotAt = snapshot.LatestResponseAt ?? _snapshotCollectedAt;
         try
         {
+            using var scope = HonmaruProfileService.PushScope(honmaruId);
+            using var lease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "warehouse");
+            if (lease == null) return;
+            var snapshotAt = snapshot.LatestResponseAt ?? collectedAt;
             var result = await Task.Run(() => HonmaruDataStoreService.SyncExtension(snapshot, snapshotAt));
             switch (result.Status)
             {
@@ -230,7 +240,7 @@ public partial class ExtensionOverviewView : UserControl
         }
         finally
         {
-            var seconds = int.TryParse(GlobalConfiguration.GetValue("Extension.WarehouseIntervalSeconds", "3600"), out var interval) ? Math.Clamp(interval, 1800, 86400) : 3600;
+            var seconds = Math.Clamp(instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600) ?? 3600, 1800, 86400);
             _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
             _syncingWarehouse = false;
         }
@@ -247,18 +257,52 @@ public partial class ExtensionOverviewView : UserControl
             else if (view is TeamStatusView teams) teams.Tick(now);
         }
 
-        var enabled = bool.TryParse(GlobalConfiguration.GetValue("Extension.AutoReadEnabled", "False"), out var readEnabled) && readEnabled;
-        var device = CurrentDeviceKey();
+        var activeTaskQueue = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel;
+        var instanceConfiguration = activeTaskQueue?.Processor.InstanceConfiguration;
+        var instanceId = activeTaskQueue?.Processor.InstanceId ?? "";
+        if (!StringComparer.Ordinal.Equals(instanceId, _polledInstanceId))
+        {
+            if (_automaticWasEnabled && _reader != null) await _reader.StopAsync();
+            _polledInstanceId = instanceId;
+            _automaticWasEnabled = false;
+            _warehouseAutomaticWasEnabled = false;
+            _nextRead = DateTime.MinValue;
+            _nextWarehouseSync = DateTime.MinValue;
+        }
+
+        var enabled = instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false) == true;
 
         var stopped = !enabled && _automaticWasEnabled;
         _automaticWasEnabled = enabled;
         if (stopped && _reader != null) await _reader.StopAsync();
         if (enabled && !_reading && DateTime.UtcNow >= _nextRead) await ReadAsync(true);
 
-        var autoWarehouse = bool.TryParse(GlobalConfiguration.GetValue("Extension.AutoWarehouseSyncEnabled", "False"), out var warehouseEnabled) && warehouseEnabled;
+        var autoWarehouse = instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionAutoWarehouseSyncEnabled, false) == true;
         if (autoWarehouse && !_warehouseAutomaticWasEnabled) _nextWarehouseSync = DateTime.MinValue;
         _warehouseAutomaticWasEnabled = autoWarehouse;
-        if (autoWarehouse && _snapshot != null && !_syncingWarehouse && DateTime.UtcNow >= _nextWarehouseSync) await SyncWarehouseAsync(true);
+        if (autoWarehouse && instanceConfiguration != null && instanceId.Length > 0 && !_syncingWarehouse && DateTime.UtcNow >= _nextWarehouseSync)
+        {
+            using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(instanceId);
+            if (instanceLease == null)
+            {
+                var seconds = Math.Clamp(instanceConfiguration.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600), 1800, 86400);
+                _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
+            }
+            else
+            {
+                var honmaruId = HonmaruProfileService.GetBoundHonmaruId(instanceId);
+                var saved = await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).LoadLatest());
+                if (saved == null)
+                {
+                    var seconds = Math.Clamp(instanceConfiguration.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600), 1800, 86400);
+                    _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
+                }
+                else
+                {
+                    await SyncWarehouseSnapshotAsync(true, saved.Snapshot, honmaruId, saved.CollectedAt, instanceConfiguration);
+                }
+            }
+        }
     }
 
     private static string CurrentDeviceKey()
@@ -271,12 +315,14 @@ public partial class ExtensionOverviewView : UserControl
     {
         if (_reading || !await ReaderGate.WaitAsync(0)) return;
         _reading = true;
+        InstanceConfiguration? instanceConfiguration = null;
         ReadDataButton.IsEnabled = false;
         ReadStatusText.Text = "正在读取日志…";
         try
         {
             var taskQueue = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel;
             if (taskQueue?.CurrentController != MaaControllerTypes.Adb) throw new InvalidOperationException("数据读取仅支持当前选择的 ADB 模拟器。");
+            instanceConfiguration = taskQueue.Processor.InstanceConfiguration;
             using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(taskQueue.Processor.InstanceId)
                 ?? throw new InvalidOperationException("该实例正在读取本丸数据，请稍后再试。");
             var honmaruId = HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId);
@@ -295,7 +341,7 @@ public partial class ExtensionOverviewView : UserControl
             customPackageOption?.Data?.TryGetValue("package_name", out customPackageName);
             var packageType = clientTypeOption?.Index == 1 ? ClientPackageType.Other : ClientPackageType.Official;
             var packageName = ClientPackageSettings.ResolvePackageName(packageType, customPackageName);
-            var keepRoot = bool.TryParse(GlobalConfiguration.GetValue("Extension.AutoReadEnabled", "False"), out var enabled) && enabled;
+            var keepRoot = instanceConfiguration.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false);
             _automaticWasEnabled |= keepRoot;
             var snapshot = await (_reader ?? throw new InvalidOperationException("游戏日志读取器不可用。"))
                 .ReadAsync(device.AdbPath, device.AdbSerial, packageName, keepRoot);
@@ -337,7 +383,7 @@ public partial class ExtensionOverviewView : UserControl
         }
         finally
         {
-            var seconds = int.TryParse(GlobalConfiguration.GetValue("Extension.ReadIntervalSeconds", "5"), out var interval) ? Math.Clamp(interval, 1, 86400) : 5;
+            var seconds = Math.Clamp(instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, 5) ?? 5, 1, 86400);
             _nextRead = DateTime.UtcNow.AddSeconds(seconds);
             _reading = false;
             ReaderGate.Release();
