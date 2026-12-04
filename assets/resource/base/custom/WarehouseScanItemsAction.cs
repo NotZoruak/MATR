@@ -61,7 +61,7 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
             var nameRois = ParseRois(json["name_rois"] as JArray, DefaultNameRois);
             var countRois = ParseRois(json["count_rois"] as JArray, DefaultCountRois);
             var kobanRoi = ParseRoi(json["koban_roi"] as JArray, DefaultKobanRoi);
-            var draftPath = Path.Combine(AppPaths.ConfigDirectory, "warehouse_scan.json");
+            var draftPath = HonmaruProfileService.GetDraftPath("warehouse_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default");
             var savedItemNames = WarehouseScanDraftService.LoadSavedOtherItemNames();
             WarehouseScanDraftService.ClearOtherItems(draftPath);
             ReadKoban(context, kobanRoi, draftPath);

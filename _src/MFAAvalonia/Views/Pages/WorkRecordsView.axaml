@@ -20,12 +20,12 @@
             <Style Selector="TextBlock.RecordCardTitle">
                 <Setter Property="FontSize" Value="15" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
+                <Setter Property="Foreground" Value="#475467" />
             </Style>
             <Style Selector="TextBlock.RecordSectionTitle">
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="FontWeight" Value="Bold" />
-                <Setter Property="Foreground" Value="#7B8798" />
+                <Setter Property="Foreground" Value="{DynamicResource SukiLowText}" />
             </Style>
             <Style Selector="TextBlock.RecordBody">
                 <Setter Property="FontSize" Value="14" />
@@ -37,7 +37,7 @@
             </Style>
             <Style Selector="TextBlock.RecordSwordBody">
                 <Setter Property="FontSize" Value="14" />
-                <Setter Property="Foreground" Value="#586B85" />
+                <Setter Property="Foreground" Value="#475467" />
             </Style>
             <Style Selector="Border.RecordCardHeaderDivider">
                 <Setter Property="Height" Value="1" />
@@ -160,13 +160,13 @@
                                         <TextBlock Text="{Binding TaskName}"
                                                    FontSize="14"
                                                    FontWeight="SemiBold"
-                                                   Foreground="#344054"
+                                                   Foreground="#475467"
                                                    Margin="4,2,0,0"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding DisplayConfigName}"
                                                    FontSize="11"
-                                                   Foreground="#7B8798"
+                                                   Foreground="{DynamicResource SukiLowText}"
                                                    Margin="0,3,0,0"
                                                    VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"
@@ -186,7 +186,7 @@
                                                Grid.Column="1"
                                                Text="{Binding ListTimeText}"
                                                FontSize="12"
-                                               Foreground="#7B8798"
+                                               Foreground="{DynamicResource SukiLowText}"
                                                Margin="4,0,4,3"
                                                TextTrimming="CharacterEllipsis" />
                                 </Grid>
@@ -252,7 +252,7 @@
                                  Padding="0">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="models:SavedWorkRecord">
-                                    <Border Background="#F3F6FB"
+                                    <Border Background="{DynamicResource SukiCardBackground}"
                                             CornerRadius="8"
                                             Padding="8,5"
                                             Margin="0,2">
@@ -262,12 +262,12 @@
                                             <TextBlock Text="{Binding DisplayName}"
                                                        FontSize="13"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#344054"
+                                                       Foreground="#475467"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding DurationText}"
                                                        FontSize="11"
-                                                       Foreground="#7B8798" />
+                                                       Foreground="{DynamicResource SukiLowText}" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -337,12 +337,12 @@
                                 <TextBlock Text="{Binding SelectedRecord.TaskName}"
                                            FontSize="15"
                                            FontWeight="SemiBold"
-                                           Foreground="#344054"
+                                           Foreground="#475467"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding SelectedConfigSourceText}"
                                            FontSize="12"
-                                           Foreground="#7B8798"
+                                           Foreground="{DynamicResource SukiLowText}"
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
                                            IsVisible="{Binding SelectedConfigSourceText, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
@@ -360,30 +360,30 @@
                             </Grid>
                             <TextBlock Text="{Binding SelectedTimeText}"
                                        FontSize="14"
-                                       Foreground="#7B8798" />
+                                       Foreground="{DynamicResource SukiLowText}" />
                             <WrapPanel Margin="0,3,0,0"
                                        HorizontalAlignment="Stretch">
                                 <TextBlock Text="{Binding SelectedRecord.SortieCount, StringFormat=出阵次数：{0}}"
                                            FontSize="14"
-                                           Foreground="#344054"
+                                           Foreground="#475467"
                                            IsVisible="{Binding SelectedHasSortie}"
                                            Margin="0,0,24,6" />
                                 <TextBlock
                                            Text="{Binding SelectedRecord.RoundCount, StringFormat=完成圈数：{0}}"
                                            FontSize="14"
-                                           Foreground="#344054"
+                                           Foreground="#475467"
                                            IsVisible="{Binding SelectedHasRound}"
                                            Margin="0,0,24,6" />
                                 <TextBlock
                                            Text="{Binding SelectedRecord.FlowerBrushCount, StringFormat=刷花次数：{0}}"
                                            FontSize="14"
-                                           Foreground="#344054"
+                                           Foreground="#475467"
                                            Margin="0,0,24,6"
                                            IsVisible="{Binding SelectedHasFlowerBrush}" />
                                 <TextBlock
                                            Text="{Binding SelectedRecord.ReturnHomeCount, StringFormat=返回本丸：{0}}"
                                            FontSize="14"
-                                           Foreground="#344054"
+                                           Foreground="#475467"
                                            Margin="0,0,24,6"
                                            IsVisible="{Binding SelectedHasReturnHome}" />
                             </WrapPanel>
@@ -600,7 +600,7 @@
                                            IsVisible="{Binding SelectedHasLogisticsDispatch}" />
                                 <Button Classes="BasicTight"
                                         Command="{Binding ToggleLogisticsDispatchCommand}"
-                                        Foreground="#7B8798"
+                                        Foreground="{DynamicResource SukiLowText}"
                                         FontSize="11"
                                         FontWeight="Normal"
                                         HorizontalAlignment="Left"

@@ -17,13 +17,16 @@ public partial class ExtensionOverviewView
     private readonly Dictionary<string, PausedPageSnapshot> _latestPageSnapshots = new(StringComparer.Ordinal);
 
     private string PausedSnapshotPath(string id) => Path.Combine(
-        _configDirectory, "honmaru", "default", "snapshots", "paused-pages", id + ".json");
+        HonmaruProfileService.GetDataDirectory(HonmaruProfileService.SelectedId), "snapshots", "paused-pages", id + ".json");
+
+    private string PausedPagesSection => HonmaruProfileService.SelectedId == "default" ? "PausedPages" : "PausedPages:" + HonmaruProfileService.SelectedId;
 
     private void LoadPausedPages()
     {
+        _pausedPages.Clear();
         try
         {
-            var ids = UiSettings.Read<string[]>("PausedPages") ?? [];
+            var ids = UiSettings.Read<string[]>(PausedPagesSection) ?? [];
             _pausedPages.UnionWith(ids.Where(id => Entries.Any(entry => entry.Id == id)));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
@@ -84,13 +87,13 @@ public partial class ExtensionOverviewView
                 var frozen = JsonConvert.DeserializeObject<PausedPageSnapshot>(json)
                     ?? throw new InvalidDataException("停用页面快照无效。");
                 WritePageStateFile(PausedSnapshotPath(id), json);
-                UiSettings.Write("PausedPages", _pausedPages.Append(id).Distinct().ToArray());
+                UiSettings.Write(PausedPagesSection, _pausedPages.Append(id).Distinct().ToArray());
                 _pausedPageSnapshots[id] = frozen;
                 _pausedPages.Add(id);
             }
             else
             {
-                UiSettings.Write("PausedPages", _pausedPages.Where(value => value != id).ToArray());
+                UiSettings.Write(PausedPagesSection, _pausedPages.Where(value => value != id).ToArray());
                 _pausedPages.Remove(id);
                 _pausedPageSnapshots.Remove(id);
             }

@@ -3,6 +3,7 @@ using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
+using MFAAvalonia.Services;
 using MFAAvalonia.ViewModels.Pages;
 using Newtonsoft.Json;
 using System;
@@ -44,7 +45,8 @@ public sealed class SwordBookScanAction : IMaaCustomAction
 
     private static bool RunCore<T>(T context) where T : IMaaContext
     {
-        var draft = LoadDraft();
+        var draftPath = HonmaruProfileService.GetDraftPath("swordbook_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default");
+        var draft = LoadDraft(draftPath);
         var startNumber = ReadStartNumber(context);
         if (startNumber == null)
         {
@@ -71,13 +73,13 @@ public sealed class SwordBookScanAction : IMaaCustomAction
                 IsOwned(context, image, InnerCareRoi),
                 IsOwned(context, image, CasualRoi));
             draft[currentNumber.ToString()] = state;
-            SaveDraft(draft);
+            SaveDraft(draftPath, draft);
             LoggerHelper.Info($"[刀帐] 序号={currentNumber} 中伤={state.Wounded} 真剑={state.TrueSword} 内番={state.InnerCare} 轻装={state.Casual}");
 
             var nextNumber = WaitForChangedNumber(context, currentNumber, startNumber.Value);
             if (nextNumber == startNumber)
             {
-                SaveDraft(draft);
+                SaveDraft(draftPath, draft);
                 LoggerHelper.Info($"[刀帐] 自动识别完成：已回到起始序号={startNumber}");
                 return true;
             }
@@ -174,9 +176,9 @@ public sealed class SwordBookScanAction : IMaaCustomAction
             x: roi[0], y: roi[1], w: roi[2], h: roi[3], count: 1);
     }
 
-    private static Dictionary<string, SwordBookPortraitState> LoadDraft()
+    private static Dictionary<string, SwordBookPortraitState> LoadDraft(string draftPath)
     {
-        var path = DraftPath;
+        var path = draftPath;
         if (!File.Exists(path))
             return new(StringComparer.Ordinal);
 
@@ -192,11 +194,10 @@ public sealed class SwordBookScanAction : IMaaCustomAction
         }
     }
 
-    private static void SaveDraft(Dictionary<string, SwordBookPortraitState> draft)
+    private static void SaveDraft(string draftPath, Dictionary<string, SwordBookPortraitState> draft)
     {
-        Directory.CreateDirectory(AppPaths.ConfigDirectory);
-        File.WriteAllText(DraftPath, JsonConvert.SerializeObject(draft.Values.OrderBy(entry => int.Parse(entry.Number)).ToList(), Formatting.Indented));
+        Directory.CreateDirectory(Path.GetDirectoryName(draftPath)!);
+        File.WriteAllText(draftPath, JsonConvert.SerializeObject(draft.Values.OrderBy(entry => int.Parse(entry.Number)).ToList(), Formatting.Indented));
     }
 
-    private static string DraftPath => Path.Combine(AppPaths.ConfigDirectory, "swordbook_scan.json");
 }

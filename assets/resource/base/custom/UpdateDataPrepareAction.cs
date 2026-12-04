@@ -2,6 +2,7 @@ using MaaFramework.Binding;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
+using MFAAvalonia.Services;
 using System;
 using System.IO;
 
@@ -30,7 +31,7 @@ public sealed class UpdateDataPrepareAction : IMaaCustomAction
                 return false;
             }
 
-            var path = Path.Combine(AppPaths.ConfigDirectory, fileName);
+            var path = HonmaruProfileService.GetDraftPath(fileName, ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default");
             if (File.Exists(path))
                 File.Delete(path);
             LoggerHelper.Info($"[更新数据] 已准备{(stage == "warehouse" ? "仓库" : "刀帐")}识别");

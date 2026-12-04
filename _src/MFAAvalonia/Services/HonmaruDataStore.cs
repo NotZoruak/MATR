@@ -23,19 +23,22 @@ public sealed class HonmaruDataStore
         ConfigurationKeys.SwordBookLastUpdatedAt,
     ];
 
-    private readonly object _syncRoot = new();
+    private static readonly object _syncRoot = new();
+    private readonly string _honmaruId;
     private readonly string _configDirectory;
     private readonly string _backupDirectory;
 
-    public HonmaruDataStore(string configDirectory, string backupDirectory)
+    public HonmaruDataStore(string configDirectory, string backupDirectory, string honmaruId = "default")
     {
+        HonmaruProfileRegistry.ValidatePart(honmaruId);
+        _honmaruId = honmaruId;
         _configDirectory = configDirectory;
         _backupDirectory = backupDirectory;
     }
 
     private string LegacyConfigPath => Path.Combine(_configDirectory, "config.json");
     private string HonmaruDirectory => Path.Combine(_configDirectory, "honmaru");
-    private string DefaultDirectory => Path.Combine(HonmaruDirectory, "default");
+    private string DefaultDirectory => Path.Combine(HonmaruDirectory, _honmaruId);
     private string ManifestPath => Path.Combine(HonmaruDirectory, "manifest.json");
     private string WarehousePath => Path.Combine(DefaultDirectory, "warehouse.json");
     private string SwordBookPath => Path.Combine(DefaultDirectory, "swordbook.json");
@@ -45,6 +48,13 @@ public sealed class HonmaruDataStore
     {
         lock (_syncRoot)
         {
+            if (_honmaruId != "default")
+            {
+                Directory.CreateDirectory(DefaultDirectory);
+                if (!File.Exists(WarehousePath)) WriteJsonAtomically(WarehousePath, new WarehouseDocument());
+                if (!File.Exists(SwordBookPath)) WriteJsonAtomically(SwordBookPath, new SwordBookDocument());
+                return true;
+            }
             if (HasCompletedMigration())
                 return true;
 
@@ -401,52 +411,49 @@ public sealed class HonmaruDataStore
 public static class HonmaruDataStoreService
 {
     private static readonly object SyncRoot = new();
-    private static HonmaruDataStore? _store;
+    private static readonly Dictionary<string, HonmaruDataStore> Stores = new();
 
-    /// <summary>初始化默认本丸数据目录，并在需要时迁移旧配置。</summary>
-    public static bool Initialize()
+    private static bool IsManagedKey(string key) => key is ConfigurationKeys.WarehouseData
+        or ConfigurationKeys.WarehouseLastUpdatedAt
+        or ConfigurationKeys.SwordBookEntries
+        or ConfigurationKeys.SwordBookLastUpdatedAt;
+
+    private static HonmaruDataStore? ResolveStore()
     {
+        var id = HonmaruProfileService.CurrentId;
         lock (SyncRoot)
         {
-            if (_store is not null)
-                return true;
-
+            if (Stores.TryGetValue(id, out var existing))
+                return existing;
             AppPaths.Initialize();
-            var store = new HonmaruDataStore(AppPaths.ConfigDirectory, AppPaths.BackupDirectory);
+            var store = new HonmaruDataStore(AppPaths.ConfigDirectory, AppPaths.BackupDirectory, id);
             if (!store.EnsureMigrated())
-                return false;
-
-            _store = store;
-            return true;
+            {
+                if (id != "default")
+                    throw new IOException("本丸数据未能初始化，禁止回退共享配置。");
+                return null;
+            }
+            Stores[id] = store;
+            return store;
         }
     }
+
+    public static bool Initialize() => ResolveStore() is not null;
 
     public static GameOverviewWarehouseSync.Result SyncExtension(GameOverviewSnapshot snapshot, DateTimeOffset? snapshotAt = null)
     {
-        lock (SyncRoot)
-        {
-            if (!Initialize() || _store == null) throw new IOException("本丸仓库未能初始化。");
-            return _store.SyncExtension(snapshot, snapshotAt);
-        }
+        var store = ResolveStore() ?? throw new IOException("本丸仓库未能初始化。");
+        return store.SyncExtension(snapshot, snapshotAt);
     }
 
-    /// <summary>尝试读取由本丸数据目录管理的配置项。</summary>
     public static bool TryGetValue<T>(string key, out T value)
     {
-        lock (SyncRoot)
-        {
-            if (_store is not null)
-                return _store.TryGetValue(key, out value);
-        }
-
+        if (IsManagedKey(key) && ResolveStore() is { } store)
+            return store.TryGetValue(key, out value);
         value = default!;
         return false;
     }
 
-    /// <summary>尝试保存由本丸数据目录管理的配置项。</summary>
     public static bool TrySetValue(string key, object value)
-    {
-        lock (SyncRoot)
-            return _store?.TrySetValue(key, value) == true;
-    }
+        => IsManagedKey(key) && ResolveStore()?.TrySetValue(key, value) == true;
 }

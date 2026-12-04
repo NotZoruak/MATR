@@ -93,6 +93,11 @@ public class LogisticsIsolationTests
     [InlineData("ResourcePointLogAction")]
     [InlineData("DispatchLogAction")]
     [InlineData("RepairStartLogAction")]
+    [InlineData("UpdateDataPrepareAction")]
+    [InlineData("UpdateDataSaveAction")]
+    [InlineData("WarehouseReadResourceAction")]
+    [InlineData("WarehouseScanItemsAction")]
+    [InlineData("SwordBookScanAction")]
     public void 资源日志动作可使用实例等待窗口完成动态编译(string name)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

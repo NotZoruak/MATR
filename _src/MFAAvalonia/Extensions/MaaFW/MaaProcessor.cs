@@ -133,13 +133,36 @@ public class MaaProcessor
             ToArgb(log.BackgroundColor, 0x00000000)));
     }
 
+    // 每次运行固定本丸，避免回调线程受页面选择和后续实例设置影响。
+    private string? _runHonmaruId;
+
     private IDisposable BeginInstanceLogScope(string operation, string source = "Runtime")
     {
-        return LoggerHelper.PushContext(
+        var logScope = LoggerHelper.PushContext(
             source: source,
             operation: operation,
             instanceId: InstanceId,
             instanceName: MaaProcessorManager.Instance.GetInstanceName(InstanceId));
+        try
+        {
+            var honmaruId = Volatile.Read(ref _runHonmaruId)
+                ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId);
+            return new InstanceContextScope(logScope, HonmaruProfileService.PushScope(honmaruId));
+        }
+        catch
+        {
+            logScope.Dispose();
+            throw;
+        }
+    }
+
+    private sealed class InstanceContextScope(IDisposable logScope, IDisposable dataScope) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { dataScope.Dispose(); }
+            finally { logScope.Dispose(); }
+        }
     }
 
     private void TrimExcessLogs()
@@ -3718,6 +3741,15 @@ public class MaaProcessor
             return false;
         }
 
+        try
+        {
+            Volatile.Write(ref _runHonmaruId, HonmaruProfileService.GetBoundHonmaruId(InstanceId));
+        }
+        catch
+        {
+            Interlocked.Exchange(ref _isTaskRunActive, 0);
+            throw;
+        }
         Interlocked.Increment(ref _taskRunGeneration);
         ResetLogisticsState();
 
@@ -3731,6 +3763,7 @@ public class MaaProcessor
 
     private void EndTaskRun()
     {
+        Volatile.Write(ref _runHonmaruId, null);
         ResetLogisticsState();
         Interlocked.Exchange(ref _isTaskRunActive, 0);
         DispatcherHelper.PostOnMainThread(() =>
@@ -5365,6 +5398,19 @@ public class MaaProcessor
     /// <summary>自动活动先完成页面识别，再使用独立快照生成本次执行参数。</summary>
     private async Task<MaaJobStatus> RunCoreTaskAsync(NodeAndParam task, CancellationToken token)
     {
+        using var dataScope = HonmaruProfileService.PushScope(
+            Volatile.Read(ref _runHonmaruId) ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId));
+        var needsWarehouse = task.Entry is "UpdateData" or "Warehouse" or "Warehouse_Start";
+        var needsSwordBook = task.Entry is "UpdateData" or "SwordBook" or "SwordBookScan";
+        using var warehouseLease = needsWarehouse
+            ? HonmaruCollectionLeaseService.TryAcquire(HonmaruProfileService.CurrentId, "warehouse")
+                ?? throw new InvalidOperationException("该本丸正在采集仓库数据，请等待采集结束。")
+            : null;
+        using var swordBookLease = needsSwordBook
+            ? HonmaruCollectionLeaseService.TryAcquire(HonmaruProfileService.CurrentId, "swordbook")
+                ?? throw new InvalidOperationException("该本丸正在采集刀帐数据，请等待采集结束。")
+            : null;
+
         if (task.AutomaticActivityDefinition == null)
             return await TryRunTasksAsync(MaaTasker, task.Entry, task.Param, token);
 

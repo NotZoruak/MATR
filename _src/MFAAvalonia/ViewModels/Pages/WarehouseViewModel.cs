@@ -44,7 +44,6 @@ public partial class WarehouseViewModel : ViewModelBase
     private bool _hasPendingChartChanges;
     private readonly System.Collections.Generic.Dictionary<string, int> _savedCore = new(StringComparer.Ordinal);
     private readonly System.Collections.Generic.Dictionary<string, int> _savedOther = new(StringComparer.Ordinal);
-    private static readonly string DraftPath = Path.Combine(AppPaths.ConfigDirectory, "warehouse_scan.json");
 
     public ObservableCollection<WarehouseCoreResourceViewModel> CoreResources { get; } = [];
     public ObservableCollection<WarehouseCoreResourceViewModel> CoreIconResources { get; } = [];
@@ -81,6 +80,9 @@ public partial class WarehouseViewModel : ViewModelBase
     [ObservableProperty] private bool _isRecognizing;
     [ObservableProperty] private int _chartZoomPercent = 100;
 
+    private readonly Dictionary<string, string> _completedDrafts = new(StringComparer.Ordinal);
+    private string _displayHonmaruId = HonmaruProfileService.SelectedId;
+
     public WarehouseViewModel()
     {
         _editor = new WarehouseDataEditor(ConfigurationManager.Current.GetValue(ConfigurationKeys.WarehouseData, new WarehouseData()));
@@ -115,12 +117,15 @@ public partial class WarehouseViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasUnsavedChanges));
         };
         UpdateDataPersistenceService.WarehouseDataSaved += OnWarehouseDataSaved;
+        HonmaruProfileService.SelectedChanged += OnHonmaruSelected;
         RebuildCharts();
     }
 
     [RelayCommand]
     private void Save()
     {
+        using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
+        _completedDrafts.Remove(_displayHonmaruId);
         var data = new WarehouseData();
         foreach (var item in CoreResources)
         {
@@ -190,10 +195,17 @@ public partial class WarehouseViewModel : ViewModelBase
             return;
         }
 
+        var honmaruId = HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId);
+        if (honmaruId != _displayHonmaruId)
+        {
+            ToastHelper.Warn("自动识别", "当前游戏实例绑定的本丸与页面选择不同，请先切换本丸或调整实例绑定。");
+            return;
+        }
+        var draftPath = HonmaruProfileService.GetDraftPath("warehouse_scan.json", taskQueue.Processor.InstanceId);
+        _completedDrafts.Remove(honmaruId);
         IsRecognizing = true;
         try
         {
-            WarehouseScanDraftService.Clear(DraftPath);
             if (taskQueue.Processor.MaaTasker is not { IsInitialized: true })
                 taskQueue.Processor.TaskQueue.Enqueue(new MFATask
                 {
@@ -210,15 +222,30 @@ public partial class WarehouseViewModel : ViewModelBase
                 OwnerViewModel = taskQueue,
                 Action = async () =>
                 {
+                    using var scope = HonmaruProfileService.PushScope(honmaruId);
+                    using var lease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "warehouse");
                     try
                     {
+                        if (HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId) != honmaruId)
+                            throw new InvalidOperationException("实例本丸绑定已变化，请重新开始识别。");
+                        if (lease == null)
+                            throw new InvalidOperationException("该本丸已有同类采集正在执行。");
+                        if (File.Exists(draftPath))
+                            File.Delete(draftPath);
                         var tasker = taskQueue.Processor.MaaTasker;
                         if (tasker is not { IsInitialized: true })
                             throw new InvalidOperationException("仓库识别前连接失败，请检查模拟器和游戏窗口。");
                         var job = tasker.AppendTask(new MaaNode { Name = "Warehouse_Start" });
                         if (job.WaitFor(MaaJobStatus.Succeeded) == null)
                             throw new InvalidOperationException("仓库自动识别任务执行失败。");
-                        await DispatcherHelper.RunOnMainThreadAsync(LoadDraft);
+                        var completedPath = draftPath + "." + Guid.NewGuid().ToString("N") + ".completed";
+                        File.Copy(draftPath, completedPath);
+                        await DispatcherHelper.RunOnMainThreadAsync(() =>
+                        {
+                            _completedDrafts[honmaruId] = completedPath;
+                            if (_displayHonmaruId == honmaruId && HonmaruProfileService.SelectedId == honmaruId)
+                                LoadDraft(completedPath);
+                        });
                     }
                     finally
                     {
@@ -240,17 +267,21 @@ public partial class WarehouseViewModel : ViewModelBase
 
     private void OnWarehouseDataSaved()
     {
+        var savedId = HonmaruProfileService.CurrentId;
         _ = DispatcherHelper.RunOnMainThreadAsync(() =>
         {
+            if (savedId != _displayHonmaruId || HasUnsavedChanges)
+                return;
+            using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
             OnPropertyChanged(nameof(LastUpdatedText));
             OnPropertyChanged(nameof(AutoRecognizeHint));
             RefreshSavedData();
         });
     }
 
-    private void RefreshSavedData()
+    private void RefreshSavedData(bool force = false)
     {
-        if (HasUnsavedChanges)
+        if (!force && HasUnsavedChanges)
         {
             LoggerHelper.Warning("[仓库] 页面存在未保存修改，跳过外部保存后的自动刷新");
             return;
@@ -284,9 +315,38 @@ public partial class WarehouseViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasUnsavedChanges));
     }
 
-    private void LoadDraft()
+    private void OnHonmaruSelected()
     {
-        var draft = WarehouseScanDraftService.Load(DraftPath);
+        _ = DispatcherHelper.RunOnMainThreadAsync(() =>
+        {
+            _displayHonmaruId = HonmaruProfileService.SelectedId;
+            ReloadDisplayedData();
+            if (_completedDrafts.TryGetValue(_displayHonmaruId, out var draftPath))
+                LoadDraft(draftPath);
+        });
+    }
+
+    public void DiscardChanges()
+    {
+        _completedDrafts.Remove(_displayHonmaruId);
+        ReloadDisplayedData();
+    }
+
+    private void ReloadDisplayedData()
+    {
+        using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
+        _pendingResourceHistory.Clear();
+        _hasPendingChartChanges = false;
+        _savedCore.Clear();
+        _savedOther.Clear();
+        RefreshSavedData(force: true);
+        OnPropertyChanged(nameof(LastUpdatedText));
+        OnPropertyChanged(nameof(AutoRecognizeHint));
+    }
+
+    private void LoadDraft(string draftPath)
+    {
+        var draft = WarehouseScanDraftService.Load(draftPath);
         foreach (var item in CoreResources)
         {
             if (draft.CoreResources.TryGetValue(item.Name, out var value))

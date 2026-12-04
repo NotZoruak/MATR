@@ -116,7 +116,7 @@
                             </ControlTemplate>
                         </Button.Template>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <TextBlock x:Name="NavigationHeading" Text="功能导航" FontSize="15" FontWeight="SemiBold" Foreground="#7B8798" VerticalAlignment="Center" />
+                            <TextBlock x:Name="NavigationHeading" Text="功能导航" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SukiLowText}" VerticalAlignment="Center" />
                             <icons:FluentIcon x:Name="NavigationToggleIcon" Grid.Column="1" Icon="ChevronLeft" IconSize="Size20" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
@@ -131,6 +131,9 @@
                             <TextBlock Text="最后同步时间" Classes="caption" />
                             <TextBlock x:Name="LastReadText" Text="尚未同步" TextWrapping="Wrap" />
                             <TextBlock x:Name="ReadStatusText" Text="" Classes="caption" />
+                            <Button x:Name="UnbindMismatchedAccountButton" Content="解除本丸账号关联" IsVisible="False"
+                                    HorizontalAlignment="Left" Classes="Flat" Padding="6,2"
+                                    Click="UnbindMismatchedAccount" />
                             <Border x:Name="SyncDivider" Classes="overview-header-divider" Margin="0,8,0,8" />
                         </StackPanel>
                     </StackPanel>

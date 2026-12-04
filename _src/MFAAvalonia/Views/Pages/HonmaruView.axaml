@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:pages="clr-namespace:MFAAvalonia.ViewModels.Pages"
+             xmlns:services="clr-namespace:MFAAvalonia.Services"
              xmlns:views="clr-namespace:MFAAvalonia.Views.Pages"
              xmlns:suki="using:SukiUI.Extensions"
              mc:Ignorable="d"
@@ -14,8 +15,8 @@
         <pages:HonmaruViewModel />
     </Design.DataContext>
 
-    <Grid Margin="16,12">
-        <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+    <Grid Margin="16,12" RowDefinitions="Auto,*" RowSpacing="8">
+        <TabControl Grid.Row="1" Classes="NoTabs NoPadding" x:Name="PageTabs" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                     suki:TabControlExtensions.HeaderHorizontalAlignment="Center">
             <TabControl.Styles>
                 <Style Selector="TabItem.honmaru-tab /template/ ContentPresenter#PART_HeaderPresenter">
@@ -47,5 +48,6 @@
                     <views:ExtensionOverviewView />
                 </TabItem>
         </TabControl>
+        <views:HonmaruHeaderView x:Name="Header" />
     </Grid>
 </UserControl>

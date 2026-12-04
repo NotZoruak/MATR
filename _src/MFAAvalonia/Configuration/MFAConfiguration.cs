@@ -49,8 +49,7 @@ public partial class MFAConfiguration(string name, string fileName, Dictionary<s
         public void SetValue(string key, object? value)
         {
             if (Config == null || value == null) return;
-            if (FileName.Equals("config", StringComparison.OrdinalIgnoreCase)
-                && HonmaruDataStoreService.TrySetValue(key, value))
+            if (HonmaruDataStoreService.TrySetValue(key, value))
             {
                 Config.Remove(key);
                 return;
@@ -77,8 +76,7 @@ public partial class MFAConfiguration(string name, string fileName, Dictionary<s
     
     public T GetValue<T>(string key, T defaultValue)
     {
-        if (FileName.Equals("config", StringComparison.OrdinalIgnoreCase)
-            && HonmaruDataStoreService.TryGetValue<T>(key, out var managedValue))
+        if (HonmaruDataStoreService.TryGetValue<T>(key, out var managedValue))
         {
             return managedValue;
         }

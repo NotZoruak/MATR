@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:pages="clr-namespace:MFAAvalonia.ViewModels.Pages"
+             xmlns:views="clr-namespace:MFAAvalonia.Views.Pages"
+             xmlns:suki="using:SukiUI.Extensions"
+             mc:Ignorable="d"
+             d:DesignWidth="1280"
+             d:DesignHeight="720"
+             x:DataType="pages:HonmaruViewModel"
+             x:Class="MFAAvalonia.Views.Pages.HonmaruHeaderView">
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
+        <StackPanel x:Name="ProfileBar" Grid.Row="0" Orientation="Horizontal" Spacing="6"
+                    HorizontalAlignment="Left" VerticalAlignment="Center">
+            <ComboBox x:Name="ProfileSelector" Width="130" MinHeight="45"
+                      FontSize="14" Padding="8,2" VerticalAlignment="Center">
+            </ComboBox>
+            <Button x:Name="ManageButton" Content="管理" Height="32" MinHeight="0"
+                    FontSize="14" Padding="12,2" VerticalAlignment="Center" />
+        </StackPanel>
+        <TabControl x:Name="PageTabHeader" Grid.Row="0" Classes="NoContent NoPadding"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+                    suki:TabControlExtensions.HeaderHorizontalAlignment="Center">
+            <TabItem>
+                <TabItem.Header><TextBlock Text="仓库" FontSize="20" /></TabItem.Header>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header><TextBlock Text="刀帐" FontSize="20" /></TabItem.Header>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header><TextBlock Text="工作记录" FontSize="20" /></TabItem.Header>
+            </TabItem>
+            <TabItem IsVisible="{Binding HasExtensionContent}">
+                <TabItem.Header><TextBlock Text="本丸数据" FontSize="20" /></TabItem.Header>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

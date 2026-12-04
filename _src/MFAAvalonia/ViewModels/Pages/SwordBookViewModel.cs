@@ -24,7 +24,6 @@ namespace MFAAvalonia.ViewModels.Pages;
 public partial class SwordBookViewModel : ViewModelBase
 {
     private readonly Dictionary<string, SwordBookEntry> _savedEntries = new(StringComparer.Ordinal);
-    private static readonly string DraftPath = Path.Combine(AppPaths.ConfigDirectory, "swordbook_scan.json");
     /// <summary>刀种筛选的固定排列顺序；目录里将来新增的刀种排在最后。</summary>
     private static readonly string[] TypeOrder = ["短刀", "胁差", "打刀", "太刀", "大太刀", "枪", "薙刀", "剑"];
 
@@ -52,6 +51,9 @@ public partial class SwordBookViewModel : ViewModelBase
     [ObservableProperty] private SwordBookFilterOption _innerCareFilter;
     [ObservableProperty] private SwordBookFilterOption _casualFilter;
 
+    private readonly Dictionary<string, string> _completedDrafts = new(StringComparer.Ordinal);
+    private string _displayHonmaruId = HonmaruProfileService.SelectedId;
+
     public SwordBookViewModel()
     {
         _ownedFilter = OwnedFilterOptions[0];
@@ -63,11 +65,14 @@ public partial class SwordBookViewModel : ViewModelBase
         LoadCatalog();
         LoadSavedState();
         UpdateDataPersistenceService.SwordBookDataSaved += OnSwordBookDataSaved;
+        HonmaruProfileService.SelectedChanged += OnHonmaruSelected;
     }
 
     [RelayCommand(CanExecute = nameof(HasUnsavedChanges))]
     private void Save()
     {
+        using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
+        _completedDrafts.Remove(_displayHonmaruId);
         var values = Entries.ToDictionary(row => row.Number, ToEntry, StringComparer.Ordinal);
         _savedEntries.Clear();
         foreach (var pair in values)
@@ -103,6 +108,14 @@ public partial class SwordBookViewModel : ViewModelBase
             return;
         }
 
+        var honmaruId = HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId);
+        if (honmaruId != _displayHonmaruId)
+        {
+            ToastHelper.Warn("自动识别", "当前游戏实例绑定的本丸与页面选择不同，请先切换本丸或调整实例绑定。");
+            return;
+        }
+        var draftPath = HonmaruProfileService.GetDraftPath("swordbook_scan.json", taskQueue.Processor.InstanceId);
+        _completedDrafts.Remove(honmaruId);
         IsRecognizing = true;
         try
         {
@@ -122,8 +135,16 @@ public partial class SwordBookViewModel : ViewModelBase
                 OwnerViewModel = taskQueue,
                 Action = async () =>
                 {
+                    using var scope = HonmaruProfileService.PushScope(honmaruId);
+                    using var lease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "swordbook");
                     try
                     {
+                        if (HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId) != honmaruId)
+                            throw new InvalidOperationException("实例本丸绑定已变化，请重新开始识别。");
+                        if (lease == null)
+                            throw new InvalidOperationException("该本丸已有同类采集正在执行。");
+                        if (File.Exists(draftPath))
+                            File.Delete(draftPath);
                         var tasker = taskQueue.Processor.MaaTasker;
                         if (tasker is not { IsInitialized: true })
                             throw new InvalidOperationException("刀帐识别前连接失败，请检查模拟器和游戏窗口。");
@@ -133,7 +154,14 @@ public partial class SwordBookViewModel : ViewModelBase
                             await ShowRecognitionFailureAsync();
                             return;
                         }
-                        await DispatcherHelper.RunOnMainThreadAsync(LoadDraft);
+                        var completedPath = draftPath + "." + Guid.NewGuid().ToString("N") + ".completed";
+                        File.Copy(draftPath, completedPath);
+                        await DispatcherHelper.RunOnMainThreadAsync(() =>
+                        {
+                            _completedDrafts[honmaruId] = completedPath;
+                            if (_displayHonmaruId == honmaruId && HonmaruProfileService.SelectedId == honmaruId)
+                                LoadDraft(completedPath);
+                        });
                     }
                     catch (Exception exception)
                     {
@@ -270,19 +298,48 @@ public partial class SwordBookViewModel : ViewModelBase
 
     private void OnSwordBookDataSaved()
     {
+        var savedId = HonmaruProfileService.CurrentId;
         _ = DispatcherHelper.RunOnMainThreadAsync(() =>
         {
+            if (savedId != _displayHonmaruId || HasUnsavedChanges)
+                return;
+            using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
             LoadSavedState();
             OnPropertyChanged(nameof(LastUpdatedText));
             OnPropertyChanged(nameof(AutoRecognizeHint));
         });
     }
 
-    private void LoadDraft()
+    private void OnHonmaruSelected()
     {
-        if (!File.Exists(DraftPath))
+        _ = DispatcherHelper.RunOnMainThreadAsync(() =>
+        {
+            _displayHonmaruId = HonmaruProfileService.SelectedId;
+            ReloadDisplayedData();
+            if (_completedDrafts.TryGetValue(_displayHonmaruId, out var draftPath))
+                LoadDraft(draftPath);
+        });
+    }
+
+    public void DiscardChanges()
+    {
+        _completedDrafts.Remove(_displayHonmaruId);
+        ReloadDisplayedData();
+    }
+
+    private void ReloadDisplayedData()
+    {
+        using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
+        LoadSavedState();
+        OnPropertyChanged(nameof(LastUpdatedText));
+        OnPropertyChanged(nameof(AutoRecognizeHint));
+    }
+
+    private void LoadDraft(string draftPath)
+    {
+        if (!File.Exists(draftPath))
             return;
-        var draft = JsonConvert.DeserializeObject<List<SwordBookPortraitState>>(File.ReadAllText(DraftPath)) ?? [];
+        var draft = JsonConvert.DeserializeObject<List<SwordBookPortraitState>>(File.ReadAllText(draftPath)) ?? [];
         var draftByNumber = draft.ToDictionary(item => item.Number, StringComparer.Ordinal);
         foreach (var row in Entries)
             if (draftByNumber.TryGetValue(row.Number, out var state))
