@@ -5,6 +5,7 @@
     x:Class="MFAAvalonia.Views.Pages.SilhouetteView"
     x:DataType="pages:SilhouetteViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MFAAvalonia.ViewModels.Pages"
@@ -36,7 +37,7 @@
             <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="16" Margin="0,16,0,0">
 
                 <!-- 左侧：识别结果 -->
-                <Border Grid.Column="0" Background="{DynamicResource SukiCardBackground}"
+                <cards:GlassCard IsAnimated="False" Grid.Column="0" Background="{DynamicResource SukiGlassCardBackground}"
                         CornerRadius="8" Padding="16">
                     <StackPanel Spacing="10">
                         <TextBlock Text="识别结果" FontWeight="Bold" FontSize="16" />
@@ -65,10 +66,10 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 右侧：模板预览 -->
-                <Border Grid.Column="1" Background="{DynamicResource SukiCardBackground}"
+                <cards:GlassCard IsAnimated="False" Grid.Column="1" Background="{DynamicResource SukiGlassCardBackground}"
                         CornerRadius="8" Padding="12">
                     <StackPanel Spacing="8">
                         <TextBlock Text="模板预览" FontWeight="Bold" FontSize="15" />
@@ -99,7 +100,7 @@
                                    FontSize="13" Foreground="{DynamicResource SukiLowText}"
                                    IsVisible="{Binding !Preview1}" />
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
             </Grid>
 

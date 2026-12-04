@@ -5,6 +5,7 @@
     x:Class="MFAAvalonia.Views.Pages.ForgeCalculatorView"
     x:DataType="pages:ForgeCalculatorViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MFAAvalonia.ViewModels.Pages"
@@ -47,8 +48,8 @@
                 </StackPanel>
 
                 <!-- 锻刀公式 -->
-                <Border Background="{DynamicResource SukiCardBackground}"
-                        CornerRadius="8" Padding="16">
+                <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                                 CornerRadius="8" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="锻刀公式（手动输入）" FontWeight="Bold" FontSize="15" />
                         <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
@@ -70,21 +71,21 @@
                                            Minimum="0" Maximum="9999" Margin="4,0" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 现有积分（手动） -->
-                <Border Background="{DynamicResource SukiCardBackground}"
-                        CornerRadius="8" Padding="16">
+                <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                                 CornerRadius="8" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="现有积分（手动输入）" FontWeight="Bold" FontSize="15" />
                         <NumericUpDown Value="{Binding CurrentScore}"
                                        Minimum="0" Maximum="99999" Width="200" />
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 现有资源 -->
-                <Border Background="{DynamicResource SukiCardBackground}"
-                        CornerRadius="8" Padding="16">
+                <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                                 CornerRadius="8" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="现有资源" FontWeight="Bold" FontSize="15" />
                         <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
@@ -106,11 +107,11 @@
                                            Minimum="0" Maximum="9999999" Margin="4,0" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 现有御札 -->
-                <Border Background="{DynamicResource SukiCardBackground}"
-                        CornerRadius="8" Padding="16">
+                <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                                 CornerRadius="8" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="现有御札" FontWeight="Bold" FontSize="15" />
                         <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
@@ -132,11 +133,11 @@
                                            Minimum="0" Maximum="9999" Margin="4,0" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 现有道具 -->
-                <Border Background="{DynamicResource SukiCardBackground}"
-                        CornerRadius="8" Padding="16">
+                <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                                 CornerRadius="8" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="现有道具" FontWeight="Bold" FontSize="15" />
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
@@ -150,7 +151,7 @@
                                            Minimum="0" Maximum="9999" Margin="8,0" Width="200" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
 
                 <!-- 操作按钮 -->
                 <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
@@ -174,9 +175,8 @@
             </StackPanel>
 
             <!-- 结果区 -->
-            <Border Background="{DynamicResource SukiCardBackground}"
-                    CornerRadius="8" Padding="16"
-                    Margin="0">
+            <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                             CornerRadius="8" Padding="16" Margin="0">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="计算结果" FontWeight="Bold" FontSize="16" />
@@ -215,7 +215,7 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </cards:GlassCard>
 
         </StackPanel>
     </ScrollViewer>
