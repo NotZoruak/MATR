@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:MFAAvalonia.Views.Pages"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:MFAAvalonia.Views.Pages"
              xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent" x:Class="MFAAvalonia.Views.Pages.DefaultOverviewView" Foreground="{DynamicResource OverviewBodyBrush}" FontSize="14">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -12,8 +12,8 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Border.overview-section">
-            <Setter Property="Background" Value="{DynamicResource SukiCardBackground}" />
+        <Style Selector="cards|GlassCard.overview-section">
+            <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16" />
         </Style>
@@ -65,7 +65,7 @@
     </UserControl.Styles>
         <ScrollViewer x:Name="OverviewScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel x:Name="OverviewContent" Spacing="12" Margin="0,0,8,0" SizeChanged="UpdateContentLayout">
-                <Border Classes="overview-section">
+                <cards:GlassCard IsAnimated="False" Classes="overview-section">
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <TextBlock Text="账号资料" Classes="section-title" VerticalAlignment="Center" />
@@ -92,8 +92,8 @@
                             </UniformGrid>
                         </StackPanel>
                     </StackPanel>
-                </Border>
-                <Border Classes="overview-section">
+                </cards:GlassCard>
+                <cards:GlassCard IsAnimated="False" Classes="overview-section">
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <TextBlock Text="资源摘要" Classes="section-title" VerticalAlignment="Center" />
@@ -138,9 +138,9 @@
                             </UniformGrid>
                         </StackPanel>
                     </StackPanel>
-                </Border>
+                </cards:GlassCard>
                 <StackPanel Spacing="12">
-                    <Border x:Name="TeamSection" Classes="overview-section">
+                    <cards:GlassCard IsAnimated="False" x:Name="TeamSection" Classes="overview-section">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <TextBlock Text="部队摘要" Classes="section-title" VerticalAlignment="Center" />
@@ -182,14 +182,14 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                    <Border x:Name="TrainingSection" Classes="overview-section">
+                    </cards:GlassCard>
+                    <cards:GlassCard IsAnimated="False" x:Name="TrainingSection" Classes="overview-section">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                 <TextBlock Text="修行" Classes="section-title" VerticalAlignment="Center" />
                                 <TextBlock x:Name="ValueTrainingSummary" Grid.Column="1" Text="未读取" Classes="overview-detail" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
-                    </Border>
-                    <Border x:Name="DutySection" Classes="overview-section">
+                    </cards:GlassCard>
+                    <cards:GlassCard IsAnimated="False" x:Name="DutySection" Classes="overview-section">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <TextBlock Text="内番" Classes="section-title" VerticalAlignment="Center" />
@@ -222,8 +222,8 @@
                                     </UniformGrid>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                    <Border x:Name="ForgeSection" Classes="overview-section">
+                    </cards:GlassCard>
+                    <cards:GlassCard IsAnimated="False" x:Name="ForgeSection" Classes="overview-section">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <TextBlock Text="锻刀" Classes="section-title" VerticalAlignment="Center" />
@@ -240,8 +240,8 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                    <Border x:Name="RepairSection" Classes="overview-section">
+                    </cards:GlassCard>
+                    <cards:GlassCard IsAnimated="False" x:Name="RepairSection" Classes="overview-section">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <TextBlock Text="修刀" Classes="section-title" VerticalAlignment="Center" />
@@ -258,7 +258,7 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </cards:GlassCard>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

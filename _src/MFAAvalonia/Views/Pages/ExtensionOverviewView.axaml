@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:extensions="clr-namespace:MFAAvalonia.Extensions"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:extensions="clr-namespace:MFAAvalonia.Extensions"
              xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent" x:Class="MFAAvalonia.Views.Pages.ExtensionOverviewView" Foreground="{DynamicResource OverviewBodyBrush}" FontSize="14">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -17,8 +17,8 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Border.overview-section">
-            <Setter Property="Background" Value="{DynamicResource SukiCardBackground}" />
+        <Style Selector="cards|GlassCard.overview-section">
+            <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16" />
         </Style>
@@ -104,7 +104,7 @@
         </Style>
     </UserControl.Styles>
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12,0,0">
-        <Border x:Name="NavigationPane" Width="154" Classes="overview-section" Padding="8">
+        <cards:GlassCard IsAnimated="False" x:Name="NavigationPane" Width="154" Classes="overview-section" Padding="8">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="16">
                     <Button x:Name="NavigationToggle" Click="ToggleNavigation" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" ToolTip.Tip="收起功能导航" AutomationProperties.Name="收起功能导航" Padding="9,8">
@@ -152,7 +152,7 @@
                     </ListBox>
                 </StackPanel>
             </ScrollViewer>
-        </Border>
+        </cards:GlassCard>
         <Grid x:Name="WorkspaceContent" Grid.Column="1" />
     </Grid>
 </UserControl>

@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:icons="clr-namespace:SukiUI.Content;assembly=SukiUI" x:Class="MFAAvalonia.Views.Pages.HarvestRecordsView">
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:icons="clr-namespace:SukiUI.Content;assembly=SukiUI" x:Class="MFAAvalonia.Views.Pages.HarvestRecordsView">
   <UserControl.Styles>
     <Style Selector=":is(Control).harvest-filter">
       <Setter Property="Height" Value="38" />
@@ -63,7 +63,7 @@
       <Setter Property="TextAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>
-  <Border Background="{DynamicResource SukiCardBackground}" CornerRadius="12" Padding="16" Margin="0,0,8,0">
+  <cards:GlassCard IsAnimated="False" CornerRadius="12" Padding="16" Margin="0,0,8,0">
     <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,100" RowSpacing="10" ColumnSpacing="8">
       <Grid ColumnDefinitions="100,*" ColumnSpacing="8">
         <ComboBox x:Name="HarvestKindPicker" Classes="harvest-filter" Padding="6,2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
@@ -73,14 +73,14 @@
         </ComboBox>
         <TextBox x:Name="SearchBox" Classes="harvest-filter" VerticalContentAlignment="Center" Grid.Column="1" MinWidth="0" Watermark="搜索名称、来源、地图或点位" TextChanged="SearchChanged">
           <ToolTip.Tip>
-            <Border Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" MaxWidth="360">
+            <cards:GlassCard IsAnimated="False" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" MaxWidth="360">
               <StackPanel Spacing="6">
                 <TextBlock Text="组合筛选" FontWeight="SemiBold" />
                 <TextBlock Text="+词：必须包含；-词：排除；不带符号的词也表示必须包含。" TextWrapping="Wrap" />
                 <TextBlock Text="多个条件用空格分开，所有条件同时生效。" TextWrapping="Wrap" />
                 <TextBlock Text="示例：+活动 -远征 三日月" TextWrapping="Wrap" />
               </StackPanel>
-            </Border>
+            </cards:GlassCard>
           </ToolTip.Tip>
         </TextBox>
       </Grid>
@@ -88,7 +88,7 @@
       <Grid x:Name="DateFilterGrid" Grid.Row="1" Grid.Column="0" ColumnDefinitions="Auto,Auto,2*,Auto,2*" ColumnSpacing="8">
         <Button x:Name="AllTimeButton" Classes="harvest-filter" Content="全部时间" Click="ClearDateFilter" />
         <TextBlock Grid.Column="1" Text="时间范围" VerticalAlignment="Center" />
-        <Border x:Name="StartDateTimeInput" Grid.Column="2" Height="38" Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
+        <cards:GlassCard IsAnimated="False" x:Name="StartDateTimeInput" Grid.Column="2" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
           <Grid ColumnDefinitions="*,32">
             <Border Background="Transparent" PointerPressed="StartDateFilterPressed">
               <TextBlock x:Name="StartDateTimeText" Classes="harvest-date-range-text" Margin="12,0,0,0" VerticalAlignment="Center" />
@@ -97,9 +97,9 @@
               <PathIcon Width="16" Height="16" Data="{x:Static icons:Icons.Calendar}" Foreground="{DynamicResource SukiPrimaryColor}" />
             </Button>
           </Grid>
-        </Border>
+        </cards:GlassCard>
         <TextBlock Grid.Column="3" Text="至" VerticalAlignment="Center" />
-        <Border x:Name="EndDateTimeInput" Grid.Column="4" Height="38" Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
+        <cards:GlassCard IsAnimated="False" x:Name="EndDateTimeInput" Grid.Column="4" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
           <Grid ColumnDefinitions="*,32">
             <Border Background="Transparent" PointerPressed="EndDateFilterPressed">
               <TextBlock x:Name="EndDateTimeText" Classes="harvest-date-range-text" Margin="12,0,0,0" VerticalAlignment="Center" />
@@ -108,7 +108,7 @@
               <PathIcon Width="16" Height="16" Data="{x:Static icons:Icons.Calendar}" Foreground="{DynamicResource SukiPrimaryColor}" />
             </Button>
           </Grid>
-        </Border>
+        </cards:GlassCard>
       </Grid>
       <Button x:Name="SummaryButton" Classes="harvest-filter" Grid.Row="1" Grid.Column="1" Content="数据汇总" Click="SummaryClicked" />
       <Grid Grid.Row="2" Grid.ColumnSpan="3">
@@ -121,5 +121,5 @@
       <TimePicker x:Name="StartTimePicker" ClockIdentifier="24HourClock" UseSeconds="False" MinuteIncrement="1" Width="0" Height="0" IsHitTestVisible="False" />
       <TimePicker x:Name="EndTimePicker" ClockIdentifier="24HourClock" UseSeconds="False" MinuteIncrement="1" Width="0" Height="0" IsHitTestVisible="False" />
     </Grid>
-  </Border>
+  </cards:GlassCard>
 </UserControl>

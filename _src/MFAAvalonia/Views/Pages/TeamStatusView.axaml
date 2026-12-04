@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MFAAvalonia.Views.Pages.TeamStatusView">
     <UserControl.Resources>
@@ -33,7 +33,7 @@
             </Setter>
         </Style>
     </UserControl.Styles>
-    <Border Background="{DynamicResource SukiCardBackground}" CornerRadius="12" Padding="16" Margin="0,0,8,0">
+    <cards:GlassCard IsAnimated="False" CornerRadius="12" Padding="16" Margin="0,0,8,0">
         <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <Grid x:Name="TeamCards" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10" />
             <DataGrid x:Name="TeamGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
@@ -41,5 +41,5 @@
                       HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Auto"
                       GridLinesVisibility="All" HeadersVisibility="Column" SelectionMode="Single" RowHeight="40" FontSize="14" />
         </Grid>
-    </Border>
+    </cards:GlassCard>
 </UserControl>

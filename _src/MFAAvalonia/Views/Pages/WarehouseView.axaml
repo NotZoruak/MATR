@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI" xmlns="https://github.com/avaloniaui"
              xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -33,7 +33,7 @@
                        Foreground="{DynamicResource SukiLowText}" VerticalAlignment="Center" />
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="12,8">
+        <cards:GlassCard IsAnimated="False" Grid.Row="1" CornerRadius="10" Padding="12,8">
             <StackPanel Spacing="6">
                 <ItemsControl ItemsSource="{Binding CoreIconResources}">
                     <ItemsControl.ItemsPanel>
@@ -43,14 +43,14 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pages:WarehouseCoreResourceViewModel">
-                            <Border Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
+                            <cards:GlassCard IsAnimated="False" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" VerticalAlignment="Center">
                                     <Image Source="{Binding Icon}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" />
                                     <NumericUpDown Value="{Binding Count, Mode=TwoWay}" Minimum="0" Maximum="{Binding Maximum}"
                                                    Grid.Column="1" Height="28" FormatString="#,##0" ShowButtonSpinner="False"
                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                                 </Grid>
-                            </Border>
+                            </cards:GlassCard>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -62,22 +62,22 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pages:WarehouseCoreResourceViewModel">
-                            <Border Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
+                            <cards:GlassCard IsAnimated="False" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="4,3" Margin="0,0,6,0">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     <NumericUpDown Value="{Binding Count, Mode=TwoWay}" Minimum="0" Maximum="{Binding Maximum}"
                                                    Grid.Column="1" Height="28" FormatString="#,##0" ShowButtonSpinner="False"
                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                                 </Grid>
-                            </Border>
+                            </cards:GlassCard>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
-        </Border>
+        </cards:GlassCard>
 
         <Grid x:Name="OtherResourcesLayout" Grid.Row="2" ColumnDefinitions="0.75*,1.5*" ColumnSpacing="12">
-            <Border x:Name="OtherResourcesPanel" Grid.Column="0" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="14,12">
+            <cards:GlassCard IsAnimated="False" x:Name="OtherResourcesPanel" Grid.Column="0" CornerRadius="10" Padding="14,12">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock x:Name="OtherResourcesTitle" Text="其他资源" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SukiLowText}" VerticalAlignment="Center" />
@@ -114,9 +114,9 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-            </Border>
+            </cards:GlassCard>
 
-            <Border Grid.Column="1" Background="{DynamicResource SukiCardBackground}" CornerRadius="10" Padding="14,12">
+            <cards:GlassCard IsAnimated="False" Grid.Column="1" CornerRadius="10" Padding="14,12">
                 <Grid RowDefinitions="Auto,*" RowSpacing="6">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
                         <Button Grid.Column="1" Content="{Binding Last24HoursButtonText}" Command="{Binding SelectLast24HoursCommand}"
@@ -367,7 +367,7 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-            </Border>
+            </cards:GlassCard>
         </Grid>
     </Grid>
 </UserControl>
