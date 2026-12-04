@@ -27,6 +27,7 @@ namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 
 public partial class GuiSettingsUserControlModel : ViewModelBase
 {
+    private bool _updatingColorTheme;
     private static readonly SukiTheme _theme = SukiTheme.GetInstance();
     public IAvaloniaReadOnlyList<SukiBackgroundStyle> AvailableBackgroundStyles { get; set; }
     public IAvaloniaReadOnlyList<string> Test { get; set; }
@@ -113,10 +114,17 @@ public partial class GuiSettingsUserControlModel : ViewModelBase
 
         _theme.OnColorThemeChanged += theme =>
         {
-            ThemeItems = new AvaloniaList<ThemeItemViewModel>(
-                _theme.ColorThemes.ToList().Select(t => new ThemeItemViewModel(t, this))
-            );
-            CurrentColorTheme = theme;
+            _updatingColorTheme = true;
+            try
+            {
+                CurrentColorTheme = theme;
+                if (ThemeItems.Count != _theme.ColorThemes.Count)
+                    ThemeItems = new AvaloniaList<ThemeItemViewModel>(
+                        _theme.ColorThemes.Select(t => new ThemeItemViewModel(t, this)));
+                foreach (var item in ThemeItems)
+                    item.IsSelected = item.Theme.DisplayName == theme.DisplayName;
+            }
+            finally { _updatingColorTheme = false; }
         };
 
         LanguageHelper.LanguageChanged += (sender, args) =>
@@ -202,7 +210,7 @@ public partial class GuiSettingsUserControlModel : ViewModelBase
     partial void OnCurrentColorThemeChanged(SukiColorTheme value)
     {
         ConfigurationManager.Current.SetValue(ConfigurationKeys.ColorTheme, value.DisplayName);
-        _theme.ChangeColorTheme(value);
+        if (!_updatingColorTheme) _theme.ChangeColorTheme(value);
     }
 
     /// <summary>
