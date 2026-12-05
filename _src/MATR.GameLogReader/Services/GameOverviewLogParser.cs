@@ -332,6 +332,40 @@ public static class GameOverviewLogParser
                             if (equipmentField == "artifact" && long.TryParse(item["mobile"]?.ToString(), out var mobile))
                                 result.EquipmentKinds["mobile:artifact:" + id] = mobile.ToString(CultureInfo.InvariantCulture);
                         }
+            // 结算成员数据才是战后的持久状态，不能使用带战场加成的 player.party 属性。
+            if (path is "/battle/battle" or "/battle/practicebattle"
+                && data["result"]?["player"]?["party"] is JObject settledParty
+                && settledParty["slot"] is JObject settledMembers)
+            {
+                foreach (var member in settledMembers.Properties())
+                {
+                    if (member.Value is not JObject raw || raw["serial_id"] is not { } serialToken
+                        || !long.TryParse(serialToken.ToString(), out var serialNumber) || serialNumber <= 0)
+                        continue;
+                    var serial = serialToken.ToString();
+                    if (!result.HeldSwords.TryGetValue(serial, out var sword))
+                        result.HeldSwords[serial] = sword = new JObject { ["serial_id"] = serial };
+                    var fields = path == "/battle/practicebattle"
+                        ? new[] { "sword_id", "level", "exp", "fatigue" }
+                        : new[] { "sword_id", "level", "exp", "fatigue", "hp", "hp_max", "item_id",
+                            "equip_serial_id1", "equip_serial_id2", "equip_serial_id3" };
+                    foreach (var field in fields)
+                        if (raw.TryGetValue(field, out var value)) sword[field] = value.DeepClone();
+                    // 演练中的伤害与刀装损耗不持久化；普通战斗以结算兵力覆盖装备池旧值。
+                    if (path == "/battle/battle")
+                        for (var slot = 1; slot <= 3; slot++)
+                            if (raw["equip_serial_id" + slot] is { Type: not JTokenType.Null } equipSerial
+                                && long.TryParse(raw["soldier" + slot]?.ToString(), out var soldier))
+                                result.EquipmentKinds["soldier:" + equipSerial] = soldier.ToString(CultureInfo.InvariantCulture);
+                    if (settledParty["party_no"] is { } partyNumber
+                        && int.TryParse(partyNumber.ToString(), out var teamNumber) && teamNumber is >= 1 and <= 5)
+                    {
+                        result.SwordTeams[serial] = partyNumber.ToString();
+                        result.SwordTeamPositions[serial] = member.Name;
+                    }
+                    result.SwordObservedAt = time;
+                }
+            }
             foreach (var swordField in new[] { "sword_all", "sword" })
                 if (data[swordField] is JObject records)
                     foreach (var property in records.Properties())
@@ -397,7 +431,10 @@ public static class GameOverviewLogParser
             }
             if (data["assist_item_id"]?.ToString() == "8" && long.TryParse(data["assist_item_num"]?.ToString(), out var remaining))
                 Set("Accelerator", remaining.ToString("N0", CultureInfo.InvariantCulture));
-            if (data["party"] is JObject parties && path is "/login/start" or "/home/situation" or "/sally" or "/party/list" or "/conquest" or "/conquest/start" or "/conquest/complete" or "/conquest/cancel")
+            var parties = path == "/party/setsword" ? data : data["party"] as JObject;
+            if (parties != null && path is "/login/start" or "/home/situation" or "/sally" or "/party/list"
+                or "/party/setsword" or "/party/dissolution" or "/sally/eventresume"
+                or "/conquest" or "/conquest/start" or "/conquest/complete" or "/conquest/cancel")
                 foreach (var party in parties.Properties())
                 {
                     if (party.Value is not JObject item) continue;

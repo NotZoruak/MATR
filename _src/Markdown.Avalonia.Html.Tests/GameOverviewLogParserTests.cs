@@ -28,6 +28,42 @@ public class GameOverviewLogParserTests
         Assert.False(failed.Teams.ContainsKey("1"));
     }
 
+    [Theory]
+    [InlineData("/battle/battle", "12", "4")]
+    [InlineData("/battle/practicebattle", "40", "10")]
+    public void 战斗结算更新成员且演练不覆盖实际损伤(string route, string hp, string soldiers)
+    {
+        var parser = new GameOverviewLogParser.IncrementalParser();
+        parser.Append("""
+            2026-12-05 10:00:00 S->C /party/list?uid=1 status:200 data:{"status":0,"sword":{"101":{"serial_id":"101","sword_id":"89","hp":40,"hp_max":44,"exp":100,"fatigue":49,"atk":63,"protect":1}},"equip":{"201":{"equip_id":15,"soldier":10}}}
+            """ + "\n");
+        var battle = """
+            {"status":0,"player":{"party":{"1":{"serial_id":"101","sword_id":89,"atk":314,"hp":1}}},"result":{"player":{"party":{"party_no":"1","slot":{"1":{"serial_id":"101","sword_id":89,"hp":12,"hp_max":44,"exp":200,"level":99,"fatigue":85,"equip_serial_id1":201,"soldier1":4}}}}},"enemy":{"party":{"1":{"serial_id":"999","sword_id":100403,"hp":0}}}}
+            """;
+        var result = parser.Append($"2026-12-05 10:00:01 S->C {route}?uid=1 status:200 data:{battle}\n");
+        Assert.Equal(hp, result.HeldSwords["101"]["hp"]!.ToString());
+        Assert.Equal("200", result.HeldSwords["101"]["exp"]!.ToString());
+        Assert.Equal("85", result.HeldSwords["101"]["fatigue"]!.ToString());
+        Assert.Equal("63", result.HeldSwords["101"]["atk"]!.ToString());
+        Assert.Equal("1", result.HeldSwords["101"]["protect"]!.ToString());
+        Assert.Equal(soldiers, result.EquipmentKinds["soldier:201"]);
+        Assert.Equal("1", result.SwordTeams["101"]);
+        Assert.False(result.HeldSwords.ContainsKey("999"));
+    }
+
+    [Fact]
+    public void 编队响应立即替换成员且保留其他部队()
+    {
+        var log = """
+            2026-12-05 10:00:00 S->C /party/list?uid=1 status:200 data:{"status":0,"party":{"1":{"slot":{"1":{"serial_id":"101"}}},"2":{"slot":{"1":{"serial_id":"201"}}}}}
+            2026-12-05 10:00:01 S->C /party/setsword?uid=1 status:200 data:{"status":0,"1":{"party_no":"1","slot":{"1":{"serial_id":"102"},"2":{"serial_id":null}}}}
+            """;
+        var result = GameOverviewLogParser.Parse(log);
+        Assert.False(result.SwordTeams.ContainsKey("101"));
+        Assert.Equal("1", result.SwordTeams["102"]);
+        Assert.Equal("2", result.SwordTeams["201"]);
+    }
+
     [Fact]
     public void 失败响应不能覆盖成功资源()
     {
