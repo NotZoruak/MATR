@@ -178,6 +178,21 @@ Get-ChildItem "$TempDir\runtimes\libs" -File | ForEach-Object {
     }
 }
 
+# 发布工具可能在依赖目录内残留第二份原生库，仅移除与标准路径摘要一致的副本。
+$NestedNative = Join-Path $TempDir 'runtimes/libs/runtimes/win-x64/native'
+if (Test-Path -LiteralPath $NestedNative) {
+    Get-ChildItem -LiteralPath $NestedNative -File | ForEach-Object {
+        $CanonicalPath = Join-Path $PackageNative $_.Name
+        if (Test-Path -LiteralPath $CanonicalPath -PathType Leaf) {
+            if ((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -ne
+                (Get-FileHash -LiteralPath $CanonicalPath -Algorithm SHA256).Hash) {
+                throw "重复原生库摘要不一致：$($_.Name)，拒绝移除。"
+            }
+            Remove-Item -LiteralPath $_.FullName -Force
+        }
+    }
+}
+
 Copy-Item "$Root\assets\resource" -Recurse -Destination "$TempDir\assets\resource"
 # 白山修刀随完整资源原样发布，不再替换为普通修刀流程。
 
