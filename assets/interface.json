@@ -5653,7 +5653,7 @@
     },
     "S_王点前撤退": {
       "name": "S_王点前撤退",
-      "label": "王点前撤退",
+      "label": "不进王点",
       "type": "switch",
       "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "cases": [
@@ -9964,10 +9964,14 @@
     "DT_锻刀": {
       "name": "DT_锻刀",
       "label": "锻刀",
-      "type": "checkbox",
+      "type": "switch",
       "inline_sub_options": true,
-      "default_case": [],
+      "default_case": "No",
       "cases": [
+        {
+          "name": "No",
+          "label": "关闭"
+        },
         {
           "name": "Yes",
           "label": "开启",
@@ -9983,9 +9987,13 @@
     "DT_刀解": {
       "name": "DT_刀解",
       "label": "刀解",
-      "type": "checkbox",
-      "default_case": [],
+      "type": "switch",
+      "default_case": "No",
       "cases": [
+        {
+          "name": "No",
+          "label": "关闭"
+        },
         {
           "name": "Yes",
           "label": "开启",
