@@ -466,22 +466,33 @@ public partial class HarvestRecordsView : UserControl
     {
         var owner = TopLevel.GetTopLevel(this) as Window;
         if (owner == null) return;
+        var duties = _duties;
+        var kind = _swords ? "sword" : "resource";
+        var category = duties ? "内番" : _swords ? "刀剑" : "物品";
         var result = await SukiMessageBox.ShowDialog(owner, new SukiMessageBoxHost
         {
-            Content = _duties ? "确定清除当前账号保存的内番记录？此操作无法撤销。" : "确定清除当前账号保存的刀剑与物品记录？此操作无法撤销。",
+            Content = $"确定清除当前账号保存的全部{category}记录？此操作无法撤销。",
             ActionButtonsPreset = SukiMessageBoxButtons.YesNo,
             IconPreset = SukiMessageBoxIcons.Warning,
         }, new SukiMessageBoxOptions { Title = "清除收获记录" });
         if (result is not SukiMessageBoxResult.Yes) return;
-        if (_duties)
+        if (duties)
         {
             _dutyRecordsView.ClearRecords();
         }
         else
         {
-            _records.Clear();
+            _records.RemoveAll(record => record.Kind == kind);
             var path = StorePath();
-            if (File.Exists(path)) File.Delete(path);
+            if (_records.Count == 0)
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+            else
+            {
+                Directory.CreateDirectory(_directory);
+                File.WriteAllText(path, JsonConvert.SerializeObject(_records));
+            }
         }
         ShowTable();
     }
