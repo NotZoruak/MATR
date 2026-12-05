@@ -13,13 +13,34 @@ namespace MFAAvalonia.Services;
 public static class GameLogReaderPluginService
 {
     public const int CurrentApiVersion = 2;
-    private static readonly Lazy<IGameLogReader?> Reader = new(LoadReader);
+    private static readonly Lazy<Type?> ReaderImplementation = new(LoadReaderImplementation);
 
-    public static bool IsAvailable => Reader.Value != null;
+    public static bool IsAvailable => ReaderImplementation.Value != null;
 
-    public static IGameLogReader? GetReader() => Reader.Value;
+    public static IGameLogReader? GetReader() => CreateReader();
 
-    private static IGameLogReader? LoadReader()
+    public static IGameLogReader? CreateReader()
+    {
+        var implementation = ReaderImplementation.Value;
+        if (implementation == null) return null;
+
+        try
+        {
+            var reader = Activator.CreateInstance(implementation) as IGameLogReader
+                ?? throw new InvalidDataException("无法创建游戏日志读取器。");
+            if (reader.ApiVersion == CurrentApiVersion) return reader;
+
+            reader.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            throw new InvalidDataException($"读取器接口版本不兼容：需要 {CurrentApiVersion}，实际为 {reader.ApiVersion}。");
+        }
+        catch (Exception exception)
+        {
+            LoggerHelper.Warning("游戏日志读取器实例创建失败：" + exception.GetType().Name + "，" + exception.Message);
+            return null;
+        }
+    }
+
+    private static Type? LoadReaderImplementation()
     {
         if (!OperatingSystem.IsWindows() || RuntimeInformation.ProcessArchitecture != Architecture.X64) return null;
 
@@ -43,7 +64,8 @@ public static class GameLogReaderPluginService
                 throw new InvalidDataException($"读取器接口版本不兼容：需要 {CurrentApiVersion}，实际为 {reader.ApiVersion}。");
             }
 
-            return reader;
+            reader.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            return implementations[0];
         }
         catch (Exception exception)
         {

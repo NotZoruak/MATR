@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -13,6 +14,7 @@ using MFAAvalonia.Configuration;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using MFAAvalonia.Services;
+using MFAAvalonia.ViewModels.Other;
 using MFAAvalonia.Views.UserControls;
 using Newtonsoft.Json;
 
@@ -21,6 +23,15 @@ namespace MFAAvalonia.Views.Pages;
 /// <summary>承载 MATR 内置本丸扩展页面，并连接可选游戏日志读取器。</summary>
 public partial class ExtensionOverviewView : UserControl
 {
+    private sealed class ReaderState(IGameLogReader reader)
+    {
+        public IGameLogReader Reader { get; } = reader;
+        public SemaphoreSlim ReadGate { get; } = new(1, 1);
+        public DateTime NextRead { get; set; } = DateTime.MinValue;
+        public DateTime NextWarehouseSync { get; set; } = DateTime.MinValue;
+        public bool AutomaticWasEnabled { get; set; }
+    }
+
     private sealed record Entry(string Id, string Name, FluentIcons.Common.Icon Icon);
     private static readonly Entry[] Entries =
     [
@@ -35,30 +46,22 @@ public partial class ExtensionOverviewView : UserControl
     private readonly ObservableCollection<ListBoxItem> _navigationItems = [];
     private bool _navigationOrderPending;
     private HonmaruUiSettings UiSettings => new(_configDirectory);
-    private readonly IGameLogReader? _reader;
     private readonly string _configDirectory = AppPaths.ConfigDirectory;
     private readonly DispatcherTimer _readTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private GameOverviewSnapshot? _snapshot;
     private DateTimeOffset? _snapshotCollectedAt;
     private string _selected = "";
     private bool _navigationExpanded = true;
-    private static readonly System.Threading.SemaphoreSlim ReaderGate = new(1, 1);
+    private readonly Dictionary<string, ReaderState> _readerStates = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim _pollGate = new(1, 1);
     private string _snapshotHonmaruId = HonmaruProfileService.SelectedId;
-    private bool _reading;
     private bool _syncingWarehouse;
-    private bool _automaticWasEnabled;
-    private bool _warehouseAutomaticWasEnabled;
-    private DateTime _nextRead = DateTime.MinValue;
-    private DateTime _nextWarehouseSync = DateTime.MinValue;
-    private string _polledInstanceId = "";
-    private string _displayedDevice = "";
     private string _lastStaleWarning = "";
 
     public ExtensionOverviewView()
     {
         InitializeComponent();
-        _reader = GameLogReaderPluginService.GetReader();
-        if (_reader == null) return;
+        if (!GameLogReaderPluginService.IsAvailable) return;
         LoadPausedPages();
         foreach (var entry in LoadNavigationOrder())
         {
@@ -83,7 +86,7 @@ public partial class ExtensionOverviewView : UserControl
         _readTimer.Tick += async (_, _) => await PollAsync();
         _readTimer.Start();
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IControlledApplicationLifetime lifetime)
-            lifetime.Exit += async (_, _) => await StopReaderAsync();
+            lifetime.Exit += async (_, _) => await StopReadersAsync();
     }
 
     private void SelectPage(string id)
@@ -193,7 +196,12 @@ public partial class ExtensionOverviewView : UserControl
 
     private async Task SyncWarehouseAsync(bool automatic)
     {
-        var instanceConfiguration = Instances.InstanceTabBarViewModel.ActiveTab?.Processor.InstanceConfiguration;
+        var selectedHonmaruId = HonmaruProfileService.SelectedId;
+        var tab = Instances.InstanceTabBarViewModel.Tabs.FirstOrDefault(value =>
+            HonmaruProfileService.GetBoundHonmaruId(value.InstanceId) == selectedHonmaruId && value.IsRunning)
+            ?? Instances.InstanceTabBarViewModel.Tabs.FirstOrDefault(value =>
+                HonmaruProfileService.GetBoundHonmaruId(value.InstanceId) == selectedHonmaruId);
+        var instanceConfiguration = tab?.Processor.InstanceConfiguration;
         await SyncWarehouseSnapshotAsync(automatic, _snapshot, _snapshotHonmaruId, _snapshotCollectedAt, instanceConfiguration);
     }
 
@@ -238,100 +246,167 @@ public partial class ExtensionOverviewView : UserControl
             ToastHelper.Warn("仓库同步失败", "未能保存，请检查本丸数据目录权限。");
             LoggerHelper.Warning("本丸扩展仓库同步失败，类型：" + exception.GetType().Name);
         }
-        finally
-        {
-            var seconds = Math.Clamp(instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600) ?? 3600, 1800, 86400);
-            _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
-            _syncingWarehouse = false;
-        }
+        finally { _syncingWarehouse = false; }
     }
 
     private async void ReadData(object? sender, RoutedEventArgs e) => await ReadAsync(false);
 
     private async Task PollAsync()
     {
-        var now = DateTimeOffset.UtcNow;
-        foreach (var view in _views.Values)
-        {
-            if (view is DefaultOverviewView overview) overview.Tick(now);
-            else if (view is TeamStatusView teams) teams.Tick(now);
-        }
-
-        var activeTaskQueue = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel;
-        var instanceConfiguration = activeTaskQueue?.Processor.InstanceConfiguration;
-        var instanceId = activeTaskQueue?.Processor.InstanceId ?? "";
-        if (!StringComparer.Ordinal.Equals(instanceId, _polledInstanceId))
-        {
-            if (_automaticWasEnabled && _reader != null) await _reader.StopAsync();
-            _polledInstanceId = instanceId;
-            _automaticWasEnabled = false;
-            _warehouseAutomaticWasEnabled = false;
-            _nextRead = DateTime.MinValue;
-            _nextWarehouseSync = DateTime.MinValue;
-        }
-
-        var enabled = instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false) == true;
-
-        var stopped = !enabled && _automaticWasEnabled;
-        _automaticWasEnabled = enabled;
-        if (stopped && _reader != null) await _reader.StopAsync();
-        if (enabled && !_reading && DateTime.UtcNow >= _nextRead) await ReadAsync(true);
-
-        var autoWarehouse = instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionAutoWarehouseSyncEnabled, false) == true;
-        if (autoWarehouse && !_warehouseAutomaticWasEnabled) _nextWarehouseSync = DateTime.MinValue;
-        _warehouseAutomaticWasEnabled = autoWarehouse;
-        if (autoWarehouse && instanceConfiguration != null && instanceId.Length > 0 && !_syncingWarehouse && DateTime.UtcNow >= _nextWarehouseSync)
-        {
-            using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(instanceId);
-            if (instanceLease == null)
-            {
-                var seconds = Math.Clamp(instanceConfiguration.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600), 1800, 86400);
-                _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
-            }
-            else
-            {
-                var honmaruId = HonmaruProfileService.GetBoundHonmaruId(instanceId);
-                var saved = await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).LoadLatest());
-                if (saved == null)
-                {
-                    var seconds = Math.Clamp(instanceConfiguration.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600), 1800, 86400);
-                    _nextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
-                }
-                else
-                {
-                    await SyncWarehouseSnapshotAsync(true, saved.Snapshot, honmaruId, saved.CollectedAt, instanceConfiguration);
-                }
-            }
-        }
-    }
-
-    private static string CurrentDeviceKey()
-    {
-        var device = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel?.Processor.Config.AdbDevice;
-        return device == null ? "" : device.AdbPath + "|" + device.AdbSerial;
-    }
-
-    private async Task ReadAsync(bool automatic)
-    {
-        if (_reading || !await ReaderGate.WaitAsync(0)) return;
-        _reading = true;
-        InstanceConfiguration? instanceConfiguration = null;
-        ReadDataButton.IsEnabled = false;
-        ReadStatusText.Text = "正在读取日志…";
+        if (!await _pollGate.WaitAsync(0)) return;
         try
         {
-            var taskQueue = Instances.InstanceTabBarViewModel.ActiveTab?.TaskQueueViewModel;
-            if (taskQueue?.CurrentController != MaaControllerTypes.Adb) throw new InvalidOperationException("数据读取仅支持当前选择的 ADB 模拟器。");
+            var now = DateTimeOffset.UtcNow;
+            foreach (var view in _views.Values)
+            {
+                if (view is DefaultOverviewView overview) overview.Tick(now);
+                else if (view is TeamStatusView teams) teams.Tick(now);
+            }
+
+            var tabs = Instances.InstanceTabBarViewModel.Tabs.ToArray();
+            var instanceIds = tabs.Select(tab => tab.InstanceId).ToHashSet(StringComparer.Ordinal);
+            foreach (var removedId in _readerStates.Keys.Where(id => !instanceIds.Contains(id)).ToArray())
+            {
+                var removed = _readerStates[removedId];
+                _readerStates.Remove(removedId);
+                await DisposeReaderStateAsync(removed);
+            }
+
+            await Task.WhenAll(tabs.Select(ProcessAutomaticReadAsync));
+            foreach (var tab in tabs) await ProcessAutomaticWarehouseSyncAsync(tab);
+        }
+        finally { _pollGate.Release(); }
+    }
+
+    private async Task ProcessAutomaticReadAsync(InstanceTabViewModel tab)
+    {
+        var instanceId = tab.InstanceId;
+        var configuration = tab.Processor.InstanceConfiguration;
+        var enabled = tab.IsRunning
+            && tab.TaskQueueViewModel.CurrentController == MaaControllerTypes.Adb
+            && configuration.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false);
+
+        if (!_readerStates.TryGetValue(instanceId, out var state))
+        {
+            if (!enabled) return;
+            state = CreateReaderState(instanceId);
+            if (state == null) return;
+        }
+
+        if (!enabled)
+        {
+            if (state.AutomaticWasEnabled)
+            {
+                await state.ReadGate.WaitAsync();
+                try { await state.Reader.StopAsync(); }
+                catch (Exception exception) { LoggerHelper.Warning($"停止实例 {instanceId} 的游戏日志读取失败：{exception.GetType().Name}"); }
+                finally { state.ReadGate.Release(); }
+            }
+            state.AutomaticWasEnabled = false;
+            return;
+        }
+
+        state.AutomaticWasEnabled = true;
+        if (DateTime.UtcNow >= state.NextRead) await ReadAsync(true, tab);
+    }
+
+    private async Task ProcessAutomaticWarehouseSyncAsync(InstanceTabViewModel tab)
+    {
+        var instanceId = tab.InstanceId;
+        var configuration = tab.Processor.InstanceConfiguration;
+        if (!configuration.GetValue(ConfigurationKeys.ExtensionAutoWarehouseSyncEnabled, false)) return;
+        if (!_readerStates.TryGetValue(instanceId, out var state))
+        {
+            state = CreateReaderState(instanceId);
+            if (state == null) return;
+        }
+        if (_syncingWarehouse || DateTime.UtcNow < state.NextWarehouseSync) return;
+
+        var seconds = Math.Clamp(configuration.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600), 1800, 86400);
+        using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(instanceId);
+        if (instanceLease == null)
+        {
+            state.NextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds);
+            return;
+        }
+
+        try
+        {
+            var honmaruId = HonmaruProfileService.GetBoundHonmaruId(instanceId);
+            var saved = await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).LoadLatest());
+            if (saved != null)
+                await SyncWarehouseSnapshotAsync(true, saved.Snapshot, honmaruId, saved.CollectedAt, configuration);
+        }
+        catch (Exception exception)
+        {
+            LoggerHelper.Warning($"实例 {instanceId} 的自动仓库同步失败：{exception.GetType().Name}");
+        }
+        finally { state.NextWarehouseSync = DateTime.UtcNow.AddSeconds(seconds); }
+    }
+
+    private ReaderState? CreateReaderState(string instanceId)
+    {
+        var reader = GameLogReaderPluginService.CreateReader();
+        if (reader == null) return null;
+        var state = new ReaderState(reader);
+        _readerStates[instanceId] = state;
+        return state;
+    }
+
+    private static async Task DisposeReaderStateAsync(ReaderState state)
+    {
+        await state.ReadGate.WaitAsync();
+        try
+        {
+            try { await state.Reader.DisposeAsync(); }
+            catch (Exception exception) { LoggerHelper.Warning("释放游戏日志读取器失败：" + exception.GetType().Name); }
+        }
+        finally
+        {
+            state.ReadGate.Release();
+            state.ReadGate.Dispose();
+        }
+    }
+
+    private async Task ReadAsync(bool automatic, InstanceTabViewModel? targetTab = null)
+    {
+        targetTab ??= Instances.InstanceTabBarViewModel.ActiveTab;
+        InstanceConfiguration? instanceConfiguration = null;
+        ReaderState? state = null;
+        string? honmaruId = null;
+        var gateAcquired = false;
+        if (!automatic)
+        {
+            ReadDataButton.IsEnabled = false;
+            ReadStatusText.Text = "正在读取日志…";
+        }
+        try
+        {
+            var taskQueue = targetTab?.TaskQueueViewModel;
+            if (taskQueue?.CurrentController != MaaControllerTypes.Adb) throw new InvalidOperationException("数据读取仅支持 ADB 模拟器实例。");
             instanceConfiguration = taskQueue.Processor.InstanceConfiguration;
-            using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(taskQueue.Processor.InstanceId)
+            var instanceId = taskQueue.Processor.InstanceId;
+            state = _readerStates.GetValueOrDefault(instanceId) ?? CreateReaderState(instanceId)
+                ?? throw new InvalidOperationException("游戏日志读取器不可用。");
+            if (!await state.ReadGate.WaitAsync(0))
+            {
+                var seconds = Math.Clamp(instanceConfiguration.GetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, 5), 1, 86400);
+                state.NextRead = DateTime.UtcNow.AddSeconds(seconds);
+                if (!automatic) ReadStatusText.Text = "该实例正在读取游戏日志，请稍后再试。";
+                return;
+            }
+            gateAcquired = true;
+
+            using var instanceLease = HonmaruCollectionLeaseService.TryAcquireInstance(instanceId)
                 ?? throw new InvalidOperationException("该实例正在读取本丸数据，请稍后再试。");
-            var honmaruId = HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId);
+            honmaruId = HonmaruProfileService.GetBoundHonmaruId(instanceId);
             if (!automatic && honmaruId != HonmaruProfileService.SelectedId)
                 throw new InvalidOperationException("当前查看本丸与实例绑定不同，请先切换本丸或调整实例绑定。");
+            using var honmaruLease = HonmaruCollectionLeaseService.TryAcquire(honmaruId, "game-log")
+                ?? throw new InvalidOperationException("该本丸正在从其他实例读取游戏日志，请稍后再试。");
             using var scope = HonmaruProfileService.PushScope(honmaruId);
             var device = taskQueue.Processor.Config.AdbDevice;
             if (device == null || string.IsNullOrWhiteSpace(device.AdbSerial) || string.IsNullOrWhiteSpace(device.AdbPath)) throw new InvalidOperationException("请先在主页选择 ADB 设备。");
-            var key = CurrentDeviceKey();
             var globalOptions = taskQueue.Processor.InstanceConfiguration.GetValue(
                 ConfigurationKeys.GlobalOptionItems,
                 new List<MaaInterface.MaaInterfaceSelectOption>());
@@ -342,34 +417,37 @@ public partial class ExtensionOverviewView : UserControl
             var packageType = clientTypeOption?.Index == 1 ? ClientPackageType.Other : ClientPackageType.Official;
             var packageName = ClientPackageSettings.ResolvePackageName(packageType, customPackageName);
             var keepRoot = instanceConfiguration.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false);
-            _automaticWasEnabled |= keepRoot;
-            var snapshot = await (_reader ?? throw new InvalidOperationException("游戏日志读取器不可用。"))
-                .ReadAsync(device.AdbPath, device.AdbSerial, packageName, keepRoot);
-            if (HonmaruProfileService.GetBoundHonmaruId(taskQueue.Processor.InstanceId) != honmaruId)
+            var snapshot = await state.Reader.ReadAsync(device.AdbPath, device.AdbSerial, packageName, keepRoot);
+            if (HonmaruProfileService.GetBoundHonmaruId(instanceId) != honmaruId)
                 throw new InvalidOperationException("读取期间实例绑定已变化，请重新同步。");
             var profile = HonmaruProfileService.Profiles.First(value => value.Id == honmaruId);
             if (string.IsNullOrWhiteSpace(profile.AccountUid))
             {
                 if (automatic)
                 {
-                    ReadStatusText.Text = "请手动同步并确认首次账号关联。";
+                    if (honmaruId == HonmaruProfileService.SelectedId) ReadStatusText.Text = "请手动同步并确认首次账号关联。";
                     return;
                 }
                 if (!await HonmaruView.ConfirmAsync(this, "关联游戏账号", $"将游戏账号 {snapshot.Account} 关联到本丸“{profile.Name}”？")) return;
+                if (!HonmaruProfileService.TryBindAccount(honmaruId, snapshot.Account))
+                    throw new InvalidOperationException("账号与其他本丸关联冲突，未保存数据。");
             }
-            if (!HonmaruProfileService.TryBindAccount(honmaruId, snapshot.Account))
+            else if (profile.AccountUid != snapshot.Account)
             {
-                ToastHelper.Warn("账号不匹配", "该账号与本丸关联冲突，未保存数据。请检查实例绑定。");
-                UnbindMismatchedAccountButton.IsVisible = true;
+                if (!automatic) ToastHelper.Warn("账号不匹配", "游戏账号与本丸关联冲突，未保存数据。请检查实例绑定。");
+                if (honmaruId == HonmaruProfileService.SelectedId)
+                {
+                    ReadStatusText.Text = $"实例读取到账号 {snapshot.Account}，与本丸关联账号 {profile.AccountUid} 不一致。";
+                    UnbindMismatchedAccountButton.IsVisible = true;
+                }
                 return;
             }
             var collectedAt = DateTimeOffset.Now;
             await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).Save(snapshot, collectedAt));
-            if (honmaruId != HonmaruProfileService.SelectedId || key != CurrentDeviceKey()) return;
+            if (honmaruId != HonmaruProfileService.SelectedId) return;
             _snapshotHonmaruId = honmaruId;
             _snapshot = snapshot;
             _snapshotCollectedAt = collectedAt;
-            _displayedDevice = key;
             LastReadText.Text = collectedAt.ToLocalTime().ToString("MM-dd HH:mm:ss");
             ReadStatusText.Text = "";
             UnbindMismatchedAccountButton.IsVisible = false;
@@ -377,17 +455,22 @@ public partial class ExtensionOverviewView : UserControl
         }
         catch (Exception exception)
         {
-            ReadStatusText.Text = exception is InvalidOperationException or ArgumentException ? exception.Message : "读取失败，请检查模拟器连接。";
-            UpdatePages("读取失败，保留上次结果");
-            LoggerHelper.Warning("游戏数据读取失败，类型：" + exception.GetType().Name);
+            if (!automatic || honmaruId == HonmaruProfileService.SelectedId)
+            {
+                ReadStatusText.Text = exception is InvalidOperationException or ArgumentException ? exception.Message : "读取失败，请检查模拟器连接。";
+                UpdatePages("读取失败，保留上次结果");
+            }
+            LoggerHelper.Warning($"实例 {targetTab?.InstanceId ?? "<未知>"} 的游戏数据读取失败，类型：{exception.GetType().Name}");
         }
         finally
         {
-            var seconds = Math.Clamp(instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, 5) ?? 5, 1, 86400);
-            _nextRead = DateTime.UtcNow.AddSeconds(seconds);
-            _reading = false;
-            ReaderGate.Release();
-            ReadDataButton.IsEnabled = true;
+            if (state != null && gateAcquired)
+            {
+                var seconds = Math.Clamp(instanceConfiguration?.GetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, 5) ?? 5, 1, 86400);
+                state.NextRead = DateTime.UtcNow.AddSeconds(seconds);
+                state.ReadGate.Release();
+            }
+            if (!automatic) ReadDataButton.IsEnabled = true;
         }
     }
 
@@ -445,12 +528,17 @@ public partial class ExtensionOverviewView : UserControl
         catch (Exception exception) { ToastHelper.Warn("解绑失败", exception.Message); }
     }
 
-    private async Task StopReaderAsync()
+    private async Task StopReadersAsync()
     {
         _readTimer.Stop();
-        if (_reader == null) return;
-        try { await _reader.StopAsync(); }
-        catch (Exception exception) { LoggerHelper.Warning("停止游戏日志读取器失败：" + exception.GetType().Name); }
+        await _pollGate.WaitAsync();
+        try
+        {
+            foreach (var state in _readerStates.Values)
+                await DisposeReaderStateAsync(state);
+            _readerStates.Clear();
+        }
+        finally { _pollGate.Release(); }
     }
 
     private void ToggleNavigation(object? sender, RoutedEventArgs e)
