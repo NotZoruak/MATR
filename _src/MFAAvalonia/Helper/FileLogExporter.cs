@@ -71,108 +71,113 @@ public static class FileLogExporter
                 if (saveFile == null)
                     return ExportLogResult.Cancelled;
 
-                // 获取应用程序基目录
-                string baseDirectory = AppPaths.DataRoot;
-
-                // 获取符合条件的日志文件和图片文件：不传选项时按默认选项导出，
-                // 与导出对话框保持同一套选择规则，避免两条入口各漏一份日志
-                var effectiveOptions = options ?? new ExportLogPackageOptions();
-                var eligibleFiles = await Task.Run(() =>
-                {
-                    // 保存位置确认后复用启动时的过期和容量清理，导出时不移动正在写入的主日志。
-                    AppPaths.CleanupOldDebugLogs(
-                        Path.Combine(baseDirectory, "debug"),
-                        logInfo: message => LoggerHelper.Info(message),
-                        logWarning: message => LoggerHelper.Warning(message),
-                        rotateMainLog: false);
-                    return GetEligibleFiles(baseDirectory, effectiveOptions);
-                });
-
-                if (!eligibleFiles.Any())
-                {
-                    LoggerHelper.Warning("未找到符合条件的日志文件或图片。");
-                    ToastHelper.Warn(LangKeys.ExportLog.ToLocalization(), LangKeys.ExportLogNoEligibleFiles.ToLocalization());
-                    return ExportLogResult.NoEligibleFiles;
-                }
-
-                // 创建临时目录用于压缩
-                var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-                Directory.CreateDirectory(tempDir);
-
+                await DebugLogMaintenance.FileGate.WaitAsync();
                 try
                 {
-                    var copiedCount = 0;
-                    var skippedCount = 0;
+                    // 获取应用程序基目录
+                    string baseDirectory = AppPaths.DataRoot;
 
-                    await Task.Run(() =>
+                    // 获取符合条件的日志文件和图片文件：不传选项时按默认选项导出，
+                    // 与导出对话框保持同一套选择规则，避免两条入口各漏一份日志
+                    var effectiveOptions = options ?? new ExportLogPackageOptions();
+                    var eligibleFiles = await Task.Run(() =>
                     {
-                        // 处理每个文件（日志/图片）
-                        foreach (var file in eligibleFiles)
-                        {
-                            if (string.IsNullOrWhiteSpace(file.FullName))
-                            {
-                                skippedCount++;
-                                continue;
-                            }
-
-                            try
-                            {
-                                var destDir = Path.Combine(tempDir, file.RelativePath ?? string.Empty);
-                                Directory.CreateDirectory(destDir);
-                                var destPath = Path.Combine(destDir, Path.GetFileName(file.FullName));
-
-                                CopyFileSnapshot(file.FullName, destPath);
-                                copiedCount++;
-                            }
-                            catch (Exception ex)
-                            {
-                                skippedCount++;
-                                LoggerHelper.Warning($"导出日志时跳过文件（可能正在占用）: {file.FullName}\n{ex.Message}");
-                            }
-                        }
+                        // 保存位置确认后复用启动时的过期和容量清理，导出时不移动正在写入的主日志。
+                        AppPaths.CleanupOldDebugLogs(
+                            Path.Combine(baseDirectory, "debug"),
+                            logInfo: message => LoggerHelper.Info(message),
+                            logWarning: message => LoggerHelper.Warning(message),
+                            rotateMainLog: false);
+                        return GetEligibleFiles(baseDirectory, effectiveOptions);
                     });
 
-                    if (copiedCount == 0)
+                    if (!eligibleFiles.Any())
                     {
-                        LoggerHelper.Warning("日志导出失败：没有任何文件成功复制到临时目录。");
+                        LoggerHelper.Warning("未找到符合条件的日志文件或图片。");
+                        ToastHelper.Warn(LangKeys.ExportLog.ToLocalization(), LangKeys.ExportLogNoEligibleFiles.ToLocalization());
+                        return ExportLogResult.NoEligibleFiles;
+                    }
+
+                    // 创建临时目录用于压缩
+                    var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+                    Directory.CreateDirectory(tempDir);
+
+                    try
+                    {
+                        var copiedCount = 0;
+                        var skippedCount = 0;
+
+                        await Task.Run(() =>
+                        {
+                            // 处理每个文件（日志/图片）
+                            foreach (var file in eligibleFiles)
+                            {
+                                if (string.IsNullOrWhiteSpace(file.FullName))
+                                {
+                                    skippedCount++;
+                                    continue;
+                                }
+
+                                try
+                                {
+                                    var destDir = Path.Combine(tempDir, file.RelativePath ?? string.Empty);
+                                    Directory.CreateDirectory(destDir);
+                                    var destPath = Path.Combine(destDir, Path.GetFileName(file.FullName));
+
+                                    CopyFileSnapshot(file.FullName, destPath);
+                                    copiedCount++;
+                                }
+                                catch (Exception ex)
+                                {
+                                    skippedCount++;
+                                    LoggerHelper.Warning($"导出日志时跳过文件（可能正在占用）: {file.FullName}\n{ex.Message}");
+                                }
+                            }
+                        });
+
+                        if (copiedCount == 0)
+                        {
+                            LoggerHelper.Warning("日志导出失败：没有任何文件成功复制到临时目录。");
+                            ToastHelper.Error(LangKeys.ExportLog.ToLocalization(), LangKeys.ExportLogFailed.ToLocalization());
+                            return ExportLogResult.Failed;
+                        }
+
+                        // Android's storage picker usually returns a content URI. It can write the
+                        // selected document, but cannot create sibling files for split volumes.
+                        var allowSplitArchives = saveFile.Path.IsFile;
+                        var archiveFiles = await Task.Run(() => CreateArchiveVolumes(tempDir, allowSplitArchives));
+                        await PublishArchiveVolumesAsync(saveFile, archiveFiles);
+
+                        if (skippedCount > 0)
+                        {
+                            LoggerHelper.Warning($"日志导出完成，但有 {skippedCount} 个文件未导出（可能正在占用）。");
+                        }
+                        LoggerHelper.Info(archiveFiles.Count == 1
+                            ? $"日志和图片已成功压缩到：\n{saveFile.Name}"
+                            : $"日志和图片已成功压缩为 {archiveFiles.Count} 个分卷：\n{GetVolumeFileName(saveFile.Name, 1, archiveFiles.Count)}");
+                        ToastHelper.SuccessWithIssue(
+                            LangKeys.ExportLog.ToLocalization(),
+                            $"{LangKeys.ExportLogSuccess.ToLocalization()}，"
+                        );
+                        return ExportLogResult.Success;
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggerHelper.Error($"压缩过程中发生错误：\n{ex}");
                         ToastHelper.Error(LangKeys.ExportLog.ToLocalization(), LangKeys.ExportLogFailed.ToLocalization());
                         return ExportLogResult.Failed;
                     }
-
-                    // Android's storage picker usually returns a content URI. It can write the
-                    // selected document, but cannot create sibling files for split volumes.
-                    var allowSplitArchives = saveFile.Path.IsFile;
-                    var archiveFiles = await Task.Run(() => CreateArchiveVolumes(tempDir, allowSplitArchives));
-                    await PublishArchiveVolumesAsync(saveFile, archiveFiles);
-
-                    if (skippedCount > 0)
+                    finally
                     {
-                        LoggerHelper.Warning($"日志导出完成，但有 {skippedCount} 个文件未导出（可能正在占用）。");
-                    }
-                    LoggerHelper.Info(archiveFiles.Count == 1
-                        ? $"日志和图片已成功压缩到：\n{saveFile.Name}"
-                        : $"日志和图片已成功压缩为 {archiveFiles.Count} 个分卷：\n{GetVolumeFileName(saveFile.Name, 1, archiveFiles.Count)}");
-                    ToastHelper.SuccessWithIssue(
-                        LangKeys.ExportLog.ToLocalization(),
-                        $"{LangKeys.ExportLogSuccess.ToLocalization()}，"
-                    );
-                    return ExportLogResult.Success;
-                }
-                catch (Exception ex)
-                {
-                    LoggerHelper.Error($"压缩过程中发生错误：\n{ex}");
-                    ToastHelper.Error(LangKeys.ExportLog.ToLocalization(), LangKeys.ExportLogFailed.ToLocalization());
-                    return ExportLogResult.Failed;
-                }
-                finally
-                {
-                    // 清理临时目录
-                    try { Directory.Delete(tempDir, true); }
-                    catch
-                    {
-                        /* 忽略清理错误 */
+                        // 清理临时目录
+                        try { Directory.Delete(tempDir, true); }
+                        catch
+                        {
+                            /* 忽略清理错误 */
+                        }
                     }
                 }
+                finally { DebugLogMaintenance.FileGate.Release(); }
             }
             catch (Exception ex)
             {

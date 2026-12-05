@@ -105,7 +105,9 @@ public static class MaaLogRotator
 
         try
         {
-            RotateCore(tasker, debugDir, mainLog);
+            if (!DebugLogMaintenance.FileGate.Wait(0)) return;
+            try { RotateCore(tasker, debugDir, mainLog); }
+            finally { DebugLogMaintenance.FileGate.Release(); }
         }
         finally
         {
@@ -179,6 +181,7 @@ public static class MaaLogRotator
             }
 
             LoggerHelper.Info("日志切块完成");
+            DebugLogMaintenance.RequestCleanup();
         }
         catch (Exception ex)
         {
