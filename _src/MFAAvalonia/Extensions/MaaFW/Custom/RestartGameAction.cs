@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
 using System.Threading;
 
@@ -44,6 +45,7 @@ public class RestartGameAction : IMaaCustomAction
     private string _configuredLaunchArguments = string.Empty;
     private bool _mumuConsoleUsesVmIndexFlag;
     private int? _instanceIndex;
+    private string _emulatorRecoveryFailure = "模拟器恢复未完成，请检查控制台命令和实例状态";
 
     // 模拟器重启的等待策略：挂死的实例不会响应控制命令，过长的轮询只会拖慢恢复
     private const int AdbReadyAttemptsPerRound = 12;
@@ -297,13 +299,56 @@ public class RestartGameAction : IMaaCustomAction
     }
 
     /// <summary>
-    /// MuMu 强制重启：先强杀设备进程（挂起进程也能强杀），确认进程退出后再拉起实例，
+    /// MuMu 实例恢复：按索引关闭，确认目标进程退出后再拉起实例，
     /// 并以 ADB 就绪作为唯一判定标准；一次未就绪会再提交一次启动命令。
     /// </summary>
     private bool RestartMuMuForce()
     {
-        StopAndWaitEmulatorExit(KillProcessWaitMs);
+        // 控制台按实例关闭，禁止按进程名结束所有 MuMu 实例。
+        if (_emulatorConsoleExe == null || _instanceIndex == null)
+        {
+            _emulatorRecoveryFailure = "无法确定 MuMu 控制入口或实例索引，停止恢复以免影响其他实例";
+            LoggerHelper.Error($"[RestartGameAction] {_emulatorRecoveryFailure}");
+            return false;
+        }
+        RunConsoleCommand(BuildMuMuArguments("shutdown"), 15000);
+        var deadline = Environment.TickCount64 + KillProcessWaitMs;
+        var stopped = false;
+        while (Environment.TickCount64 < deadline)
+        {
+            _recoveryToken.ThrowIfCancellationRequested();
+            var result = RunHiddenProcess(_emulatorConsoleExe,
+                $"info {(_mumuConsoleUsesVmIndexFlag ? "--vmindex" : "-v")} {_instanceIndex}", 3000);
+            if (!result.TimedOut && result.ExitCode == 0 && IsMuMuInstanceStopped(result.StandardOutput))
+            {
+                stopped = true;
+                break;
+            }
+            WaitForRecovery(500);
+        }
+        if (!stopped)
+        {
+            _emulatorRecoveryFailure = $"未确认 MuMu 实例 {InstanceText} 已退出，停止恢复；不结束其他实例进程";
+            LoggerHelper.Error($"[RestartGameAction] {_emulatorRecoveryFailure}");
+            return false;
+        }
         return LaunchAndWaitReady();
+    }
+
+    /// <summary>控制台必须明确报告实例进程已退出，缺失或异常数据不视为关闭成功。</summary>
+    public static bool IsMuMuInstanceStopped(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            return root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty("error_code", out var error) && error.ValueKind == JsonValueKind.Number
+                && error.TryGetInt32(out var code) && code == 0
+                && root.TryGetProperty("is_process_started", out var started)
+                && started.ValueKind == JsonValueKind.False;
+        }
+        catch (JsonException) { return false; }
     }
 
     /// <summary>
@@ -353,7 +398,8 @@ public class RestartGameAction : IMaaCustomAction
             }
         }
 
-        LoggerHelper.Error("[RestartGameAction] 模拟器重启后仍未就绪");
+        _emulatorRecoveryFailure = $"模拟器启动流程结束，但 ADB 连接 {_adbSerial} 未恢复；请检查设备地址和启动状态";
+        LoggerHelper.Error($"[RestartGameAction] {_emulatorRecoveryFailure}");
         return false;
     }
 
@@ -510,7 +556,14 @@ public class RestartGameAction : IMaaCustomAction
         {
             _recoveryToken.ThrowIfCancellationRequested();
 
-            if (IsAdbReady(attemptTimeoutMs))
+            if (ProbeAdbRecovery(_adbSerial ?? "", arguments =>
+                {
+                    _recoveryToken.ThrowIfCancellationRequested();
+                    var result = RunHiddenProcess(_adbPath!, arguments, attemptTimeoutMs);
+                    if (result.TimedOut || result.ExitCode != 0)
+                        LoggerHelper.Warning($"[RestartGameAction] ADB 恢复检查失败：设备={_adbSerial}，命令={arguments}，超时={result.TimedOut}，退出码={result.ExitCode}，输出={result.StandardOutput} {result.StandardError}");
+                    return !result.TimedOut && result.ExitCode == 0;
+                }))
             {
                 LoggerHelper.Info("[RestartGameAction] 模拟器已就绪");
                 return true;
@@ -520,6 +573,18 @@ public class RestartGameAction : IMaaCustomAction
         }
 
         return false;
+    }
+
+    /// <summary>仅对网络设备重建连接，连接命令成功后仍须验证设备响应。</summary>
+    public static bool ProbeAdbRecovery(string serial, Func<string, bool> execute)
+    {
+        var probe = string.IsNullOrWhiteSpace(serial) ? "shell echo ready" : $"-s {serial} shell echo ready";
+        if (execute(probe))
+            return true;
+        if (!IPEndPoint.TryParse(serial, out _))
+            return false;
+        execute($"connect {serial}");
+        return execute(probe);
     }
 
     private bool IsAdbReady(int timeoutMs)
@@ -757,8 +822,8 @@ public class RestartGameAction : IMaaCustomAction
                 processor?.LogRestartEvent("重启模拟器", "模拟器无响应，强制重启模拟器", true);
                 if (!action.RestartEmulator(force: true))
                 {
-                    processor?.LogRestartEvent("重启模拟器", "模拟器重启失败，停止任务", true);
-                    throw new InvalidOperationException("模拟器重启失败，请检查模拟器路径、实例状态和 ADB 连接");
+                    processor?.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
+                    throw new InvalidOperationException(action._emulatorRecoveryFailure);
                 }
 
                 if (action.TryRestartGame(package, out _))
@@ -782,8 +847,8 @@ public class RestartGameAction : IMaaCustomAction
                 forceRestart ? "游戏重启期间 ADB 超时，强制重启模拟器" : "游戏重启失败，重启模拟器", true);
             if (!action.RestartEmulator(force: forceRestart))
             {
-                processor?.LogRestartEvent("重启模拟器", "模拟器重启失败，停止任务", true);
-                throw new InvalidOperationException("模拟器重启失败，请检查模拟器路径、实例状态和 ADB 连接");
+                processor?.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
+                throw new InvalidOperationException(action._emulatorRecoveryFailure);
             }
 
             if (!action.TryRestartGame(package, out _))
