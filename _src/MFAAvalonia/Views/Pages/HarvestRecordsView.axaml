@@ -88,7 +88,7 @@
       <Grid x:Name="DateFilterGrid" Grid.Row="1" Grid.Column="0" ColumnDefinitions="Auto,Auto,2*,Auto,2*" ColumnSpacing="8">
         <Button x:Name="AllTimeButton" Classes="harvest-filter" Content="全部时间" Click="ClearDateFilter" />
         <TextBlock Grid.Column="1" Text="时间范围" VerticalAlignment="Center" />
-        <cards:GlassCard IsAnimated="False" x:Name="StartDateTimeInput" Grid.Column="2" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
+        <cards:GlassCard IsAnimated="False" x:Name="StartDateTimeInput" Padding="0" Grid.Column="2" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
           <Grid ColumnDefinitions="*,32">
             <Border Background="Transparent" PointerPressed="StartDateFilterPressed">
               <TextBlock x:Name="StartDateTimeText" Classes="harvest-date-range-text" Margin="12,0,0,0" VerticalAlignment="Center" />
@@ -99,7 +99,7 @@
           </Grid>
         </cards:GlassCard>
         <TextBlock Grid.Column="3" Text="至" VerticalAlignment="Center" />
-        <cards:GlassCard IsAnimated="False" x:Name="EndDateTimeInput" Grid.Column="4" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
+        <cards:GlassCard IsAnimated="False" x:Name="EndDateTimeInput" Padding="0" Grid.Column="4" Height="38" BorderBrush="{DynamicResource SukiControlBorderBrush}" BorderThickness="1" CornerRadius="8">
           <Grid ColumnDefinitions="*,32">
             <Border Background="Transparent" PointerPressed="EndDateFilterPressed">
               <TextBlock x:Name="EndDateTimeText" Classes="harvest-date-range-text" Margin="12,0,0,0" VerticalAlignment="Center" />
