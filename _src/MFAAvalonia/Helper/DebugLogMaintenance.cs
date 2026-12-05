@@ -32,7 +32,7 @@ public static class DebugLogMaintenance
                         try
                         {
                             var result = Cleanup(Path.Combine(AppPaths.InstallRoot, "debug"), cancellationToken: cancellation.Token, logWarning: message => LoggerHelper.Warning(message));
-                            if (result.DeletedFiles > 0 || result.FailedFiles > 0 || result.RemainingBytes > 500L * 1024 * 1024)
+                            if (result.DeletedFiles > 0 || result.FailedFiles > 0 || result.RemainingBytes > 200L * 1024 * 1024)
                                 LoggerHelper.Info($"调试文件维护：删除 {result.DeletedFiles} 个，释放 {result.ReleasedBytes} 字节，剩余 {result.RemainingBytes} 字节，失败 {result.FailedFiles} 个。");
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -66,7 +66,7 @@ public static class DebugLogMaintenance
     }
 
     public static CleanupResult Cleanup(string debugPath, int retainDays = 3,
-        long highWatermark = 500L * 1024 * 1024, long lowWatermark = 400L * 1024 * 1024,
+        long highWatermark = 200L * 1024 * 1024, long lowWatermark = 150L * 1024 * 1024,
         CancellationToken cancellationToken = default, Action<string>? logWarning = null)
     {
         if (retainDays < 0 || lowWatermark < 0 || highWatermark < lowWatermark)
