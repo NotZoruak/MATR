@@ -45,6 +45,18 @@ public class AutoGoalPtTests
         Assert.Equal("2026-11-26", manual.SubOptions!.Single(item => item.Name == start.Name).Data!["start_date"]);
     }
 
+    [Theory]
+    [InlineData("2026-12-1005:00:00")]
+    [InlineData("2026-12-10 05:00:00")]
+    [InlineData("2026-12-10\n05：00：00")]
+    public void OCR省略空格或换行时仍可识别完整结束时间(string text)
+    {
+        Assert.True(System.Text.RegularExpressions.Regex.IsMatch(text, ActivityGoalPtSettings.EndTimePattern));
+        var settings = ActivityGoalPtSettings.ParseAuto(true, "10000", "14").ResolveEndTime(text);
+        Assert.Equal(new DateOnly(2026, 11, 26), settings.StartDay);
+        Assert.Equal(new DateOnly(2026, 12, 9), settings.EndDay);
+    }
+
     [Fact]
     public void 自动计划按十四天和五点边界计算()
     {
