@@ -1,58 +1,88 @@
 using System;
-using System.Globalization;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MFAAvalonia.Configuration;
+using MFAAvalonia.Helper;
+using MFAAvalonia.ViewModels.Other;
 
 namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 
 /// <summary>扩展同步偏好，采集服务接入后按这些配置运行。</summary>
 public partial class ExtensionSettingsViewModel : ViewModelBase
 {
-    private const string ReadEnabledKey = "Extension.AutoReadEnabled";
-    private const string ReadIntervalKey = "Extension.ReadIntervalSeconds";
-    private const string WarehouseEnabledKey = "Extension.AutoWarehouseSyncEnabled";
-    private const string WarehouseIntervalKey = "Extension.WarehouseIntervalSeconds";
+    private bool _isSynchronizing;
 
     [ObservableProperty]
-    private bool _autoReadEnabled = ReadFlag(ReadEnabledKey);
+    private bool _autoReadEnabled;
 
     [ObservableProperty]
-    private decimal _readIntervalSeconds = ReadInterval(ReadIntervalKey, 5);
+    private decimal _readIntervalSeconds;
 
     [ObservableProperty]
-    private bool _autoWarehouseSyncEnabled = ReadFlag(WarehouseEnabledKey);
+    private bool _autoWarehouseSyncEnabled;
 
     [ObservableProperty]
-    private decimal _warehouseIntervalHours = ReadWarehouseIntervalHours();
+    private decimal _warehouseIntervalHours;
 
-    partial void OnAutoReadEnabledChanged(bool value) => GlobalConfiguration.SetValue(ReadEnabledKey, value.ToString());
-    partial void OnAutoWarehouseSyncEnabledChanged(bool value) => GlobalConfiguration.SetValue(WarehouseEnabledKey, value.ToString());
-    partial void OnReadIntervalSecondsChanged(decimal value) => SaveInterval(ReadIntervalKey, value);
+    protected override void Initialize()
+    {
+        base.Initialize();
+        Instances.InstanceTabBarViewModel.PropertyChanged += OnInstanceTabBarPropertyChanged;
+        LoadCurrentInstanceSettings();
+    }
+
+    partial void OnAutoReadEnabledChanged(bool value)
+    {
+        if (!_isSynchronizing) CurrentInstanceConfiguration.SetValue(ConfigurationKeys.ExtensionAutoReadEnabled, value);
+    }
+
+    partial void OnAutoWarehouseSyncEnabledChanged(bool value)
+    {
+        if (!_isSynchronizing) CurrentInstanceConfiguration.SetValue(ConfigurationKeys.ExtensionAutoWarehouseSyncEnabled, value);
+    }
+
+    partial void OnReadIntervalSecondsChanged(decimal value)
+    {
+        if (_isSynchronizing) return;
+        var normalized = decimal.Clamp(decimal.Truncate(value), 1, 86400);
+        if (value != normalized) ReadIntervalSeconds = normalized;
+        CurrentInstanceConfiguration.SetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, decimal.ToInt32(normalized));
+    }
+
     partial void OnWarehouseIntervalHoursChanged(decimal value)
     {
+        if (_isSynchronizing) return;
         var normalized = decimal.Clamp(decimal.Round(value * 2, MidpointRounding.AwayFromZero) / 2, 0.5m, 24m);
         if (value != normalized) WarehouseIntervalHours = normalized;
         var seconds = decimal.ToInt32(normalized * 3600);
-        GlobalConfiguration.SetValue(WarehouseIntervalKey, seconds.ToString(CultureInfo.InvariantCulture));
+        CurrentInstanceConfiguration.SetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, seconds);
     }
 
-    private static bool ReadFlag(string key) => bool.TryParse(GlobalConfiguration.GetValue(key, "False"), out var value) && value;
+    private static InstanceConfiguration CurrentInstanceConfiguration =>
+        Instances.InstanceTabBarViewModel.ActiveTab?.Processor.InstanceConfiguration ?? ConfigurationManager.CurrentInstance;
 
-    private static decimal ReadInterval(string key, decimal fallback) =>
-        decimal.TryParse(GlobalConfiguration.GetValue(key, ""), NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
-            ? Math.Clamp(decimal.Truncate(value), 1, 86400)
-            : fallback;
-
-    private static decimal ReadWarehouseIntervalHours()
+    private void OnInstanceTabBarPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var configured = decimal.TryParse(GlobalConfiguration.GetValue(WarehouseIntervalKey, ""), NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
-            ? decimal.Truncate(value)
-            : 3600m;
-        var seconds = decimal.Clamp(decimal.Round(configured / 1800, MidpointRounding.AwayFromZero) * 1800, 1800, 86400);
-        GlobalConfiguration.SetValue(WarehouseIntervalKey, seconds.ToString(CultureInfo.InvariantCulture));
-        return seconds / 3600;
+        if (e.PropertyName == nameof(InstanceTabBarViewModel.ActiveTab))
+            LoadCurrentInstanceSettings();
     }
 
-    private static void SaveInterval(string key, decimal value) =>
-        GlobalConfiguration.SetValue(key, Math.Clamp(decimal.Truncate(value), 1, 86400).ToString(CultureInfo.InvariantCulture));
+    private void LoadCurrentInstanceSettings()
+    {
+        var config = CurrentInstanceConfiguration;
+        _isSynchronizing = true;
+        try
+        {
+            AutoReadEnabled = config.GetValue(ConfigurationKeys.ExtensionAutoReadEnabled, false);
+            ReadIntervalSeconds = decimal.Clamp(config.GetValue(ConfigurationKeys.ExtensionReadIntervalSeconds, 5), 1, 86400);
+            AutoWarehouseSyncEnabled = config.GetValue(ConfigurationKeys.ExtensionAutoWarehouseSyncEnabled, false);
+            var configuredSeconds = config.GetValue(ConfigurationKeys.ExtensionWarehouseIntervalSeconds, 3600);
+            var normalizedSeconds = decimal.Clamp(decimal.Round(configuredSeconds / 1800m, MidpointRounding.AwayFromZero) * 1800m, 1800m, 86400m);
+            WarehouseIntervalHours = normalizedSeconds / 3600m;
+        }
+        finally
+        {
+            _isSynchronizing = false;
+        }
+    }
 }

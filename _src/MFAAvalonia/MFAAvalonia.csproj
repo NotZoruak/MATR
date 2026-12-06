@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Library</OutputType>
         <AssemblyName>MFAAvalonia.Core</AssemblyName>
@@ -39,11 +39,11 @@
     <!-- Version -->
     <PropertyGroup>
         <ApplicationRevision>0</ApplicationRevision>
-        <ApplicationVersion>1.1.0.1</ApplicationVersion>
-        <Version>1.1.0-beta.1</Version>
-        <FileVersion>1.1.0.1</FileVersion>
-        <AssemblyVersion>1.1.0.0</AssemblyVersion>
-        <InformationalVersion>1.1.0-beta.1</InformationalVersion>
+        <ApplicationVersion>2.16.1.0</ApplicationVersion>
+        <Version>2.16.1</Version>
+        <FileVersion>2.16.1.0</FileVersion>
+        <AssemblyVersion>2.16.1.0</AssemblyVersion>
+        <InformationalVersion>2.16.1</InformationalVersion>
     </PropertyGroup>
 
     <ItemGroup>

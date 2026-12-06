@@ -366,9 +366,10 @@ All version numbers follow [Semantic Versioning](https://semver.org/lang/zh-CN/)
 
 ### MFAAvalonia Application
 
-- Version is defined in `ApplicationVersion` in `_src/MFAAvalonia/MFAAvalonia.csproj` and the `Version` property in `_src/MFAAvalonia/ViewModels/Windows/RootViewModel.cs`; **both must stay in sync**
-- The application itself is updated infrequently; bump manually at release time
-
+- 软件版本标识 MATR 所采用的 MFAAvalonia 上游基线及其二次开发版本，与资源版本和 MaaFramework 版本相互独立。
+- 软件版本沿用对应的 MFAAvalonia 上游版本号，例如上游 `2.16.1` 显示为 `v2.16.1`；不得与 `assets/interface.json` 中的资源版本同步。
+- `_src/MFAAvalonia/MFAAvalonia.csproj` 中的 `ApplicationVersion`、`Version`、`FileVersion`、`AssemblyVersion`、`InformationalVersion` 应与软件版本保持一致；设置页 `RootViewModel.Version` 也应同步显示该版本。
+- MFAAvalonia 上游基线升级时更新软件版本；仅资源变更时不调整软件版本。
 ### Resource Version
 
 - Version is defined in the `Version` field of `interface.json` at the resource pack root

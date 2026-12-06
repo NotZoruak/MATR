@@ -50,8 +50,11 @@ public class NaibanOutfitLogAction : IMaaCustomAction
                         $"安排内番（内番服：{string.Join("、", _state.SwordNames)}）");
                     if (json["sync_swordbook"]?.Value<bool>() == true)
                     {
+                        var processor = MaaProcessor.ResolveByTasker(context.Tasker)
+                            ?? throw new InvalidOperationException("无法确定执行内番任务的实例，已停止同步刀帐。");
+                        var honmaruId = HonmaruProfileService.GetBoundHonmaruId(processor.InstanceId);
                         var catalogPath = Path.Combine(AppPaths.ResourceDirectory, "base", "SwordBookCatalog.json");
-                        var synchronizedNames = SwordBookNaibanOutfitService.MarkOwnedOutfits(_state.SwordNames, catalogPath);
+                        var synchronizedNames = SwordBookNaibanOutfitService.MarkOwnedOutfits(_state.SwordNames, catalogPath, honmaruId);
                         if (synchronizedNames.Count > 0)
                             LoggerHelper.Info($"[后勤] 已同步刀帐内番服 {string.Join("、", synchronizedNames)}");
                         var unsynchronizedNames = _state.SwordNames.Except(synchronizedNames, StringComparer.Ordinal).ToList();

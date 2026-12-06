@@ -13,8 +13,9 @@ namespace MFAAvalonia.Services;
 public static class SwordBookNaibanOutfitService
 {
     /// <summary>从已保存刀帐中选出至多两把已拥有但尚未拥有内番服的刀剑。</summary>
-    public static IReadOnlyList<NaibanOutfitTarget> SelectMissingOutfitTargets(string catalogPath)
+    public static IReadOnlyList<NaibanOutfitTarget> SelectMissingOutfitTargets(string catalogPath, string honmaruId)
     {
+        using var scope = HonmaruProfileService.PushScope(honmaruId);
         if (!TryLoadCatalog(catalogPath, out var catalog))
             return [];
 
@@ -41,8 +42,9 @@ public static class SwordBookNaibanOutfitService
     /// <summary>
     /// 为已拥有的同名刀剑中序号最大的条目勾选内番服；没有已拥有条目时为最小序号登记拥有和内番服。
     /// </summary>
-    public static IReadOnlyList<string> MarkOwnedOutfits(IEnumerable<string> swordNames, string catalogPath)
+    public static IReadOnlyList<string> MarkOwnedOutfits(IEnumerable<string> swordNames, string catalogPath, string honmaruId)
     {
+        using var scope = HonmaruProfileService.PushScope(honmaruId);
         var names = swordNames
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => name.Trim())

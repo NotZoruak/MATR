@@ -24,10 +24,12 @@ public sealed class GameOverviewReader : MATR.GameLogReaderSdk.IGameLogReader
     private byte[] _pendingBytes = [];
     private long _offset;
     private string _prefix = "";
+    private readonly EventHandler _processExitHandler;
+    private int _disposed;
 
     public GameOverviewReader()
     {
-        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        _processExitHandler = (_, _) =>
         {
             if (!_ownsRoot) return;
             try
@@ -39,6 +41,7 @@ public sealed class GameOverviewReader : MATR.GameLogReaderSdk.IGameLogReader
             }
             catch { /* 退出时的权限清理不阻止进程结束。 */ }
         };
+        AppDomain.CurrentDomain.ProcessExit += _processExitHandler;
     }
 
     public async Task<GameOverviewSnapshot> ReadAsync(string adb, string serial, string packageName, bool keepRoot)
@@ -132,7 +135,16 @@ public sealed class GameOverviewReader : MATR.GameLogReaderSdk.IGameLogReader
         finally { _gate.Release(); }
     }
 
-    public ValueTask DisposeAsync() => new(StopAsync());
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        try { await StopAsync(); }
+        finally
+        {
+            AppDomain.CurrentDomain.ProcessExit -= _processExitHandler;
+            _gate.Dispose();
+        }
+    }
 
     private async Task ReleaseRootAsync()
     {

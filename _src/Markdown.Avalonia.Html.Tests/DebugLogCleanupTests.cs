@@ -58,31 +58,61 @@ public sealed class DebugLogCleanupTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, 12, 55)]
-    [InlineData(true, 10, 50)]
-    public void 导出容量清理应仅在总大小超过五百MiB时保留最新文件(bool exceedLimit, int expectedLogCount, int expectedImageCount)
+    [InlineData(100, 0, 100)]
+    [InlineData(101, 1, 60)]
+    public void 容量超过高水位才按时间清理到低水位(int total, int deleted, int remaining)
     {
-        var mainLog = WriteFile("maafw.log", "当前主日志");
-        for (var index = 0; index < 12; index++)
-            WriteFile($"maafw.bak.{index:D3}.log");
-        for (var index = 0; index < 55; index++)
-            WriteFile(Path.Combine("on_error", $"{index:D3}.png"));
+        var old = WriteFile("maafw.bak.old.log");
+        using (var file = File.OpenWrite(old)) file.SetLength(total - 60);
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-2));
+        var recent = WriteFile(Path.Combine("on_error", "recent.png"));
+        using (var file = File.OpenWrite(recent)) file.SetLength(60);
+        var result = DebugLogMaintenance.Cleanup(_debugDirectory, highWatermark: 100, lowWatermark: 60);
+        Assert.Equal(deleted, result.DeletedFiles);
+        Assert.Equal(remaining, result.RemainingBytes);
+        Assert.True(File.Exists(recent));
+    }
 
-        // 使用定长占位文件触发实际容量判断，不生成庞大的日志文本。
-        var payloadSize = Directory.GetFiles(_debugDirectory, "*", SearchOption.AllDirectories)
-            .Sum(file => new FileInfo(file).Length);
-        using (var padding = File.Create(Path.Combine(_debugDirectory, "padding.bin")))
-            padding.SetLength(500L * 1024 * 1024 - payloadSize + (exceedLimit ? 1 : 0));
+    [Fact]
+    public void 无法回落时保留活动日志过渡日志和业务文件并报告剩余容量()
+    {
+        foreach (var name in new[] { "maafw.log", "rotate_123/maafw.log", "config/personal.png", "logs/log-old.log" })
+        {
+            var file = WriteFile(name);
+            using (var stream = File.OpenWrite(file)) stream.SetLength(100);
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-5));
+        }
+        var result = DebugLogMaintenance.Cleanup(_debugDirectory, highWatermark: 100, lowWatermark: 60);
+        Assert.Equal(0, result.DeletedFiles);
+        Assert.Equal(400, result.RemainingBytes);
+        Assert.Equal(4, Directory.GetFiles(_debugDirectory, "*", SearchOption.AllDirectories).Length);
+    }
 
-        AppPaths.CleanupOldDebugLogs(_debugDirectory, rotateMainLog: false);
+    [Fact]
+    public void 取消维护不会删除文件()
+    {
+        var old = WriteFile("maafw.bak.old.log");
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-5));
+        using var cancellation = new System.Threading.CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() => DebugLogMaintenance.Cleanup(_debugDirectory, cancellationToken: cancellation.Token));
+        Assert.True(File.Exists(old));
+    }
 
-        Assert.Equal(expectedLogCount, Directory.GetFiles(_debugDirectory, "maafw.bak.*.log").Length);
-        Assert.Equal(expectedImageCount, Directory.GetFiles(Path.Combine(_debugDirectory, "on_error"), "*.png").Length);
-        Assert.Equal("当前主日志", File.ReadAllText(mainLog));
-        Assert.True(File.Exists(Path.Combine(_debugDirectory, "maafw.bak.011.log")));
-        Assert.True(File.Exists(Path.Combine(_debugDirectory, "on_error", "054.png")));
-        Assert.Equal(!exceedLimit, File.Exists(Path.Combine(_debugDirectory, "maafw.bak.000.log")));
-        Assert.Equal(!exceedLimit, File.Exists(Path.Combine(_debugDirectory, "on_error", "000.png")));
+    [Fact]
+    public void 文件占用失败后继续清理其他文件()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var locked = WriteFile("maafw.bak.locked.log");
+        var other = WriteFile("maafw.bak.other.log");
+        File.SetLastWriteTimeUtc(locked, DateTime.UtcNow.AddDays(-5));
+        File.SetLastWriteTimeUtc(other, DateTime.UtcNow.AddDays(-5));
+        using var stream = new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var result = DebugLogMaintenance.Cleanup(_debugDirectory);
+        Assert.Equal(1, result.FailedFiles);
+        Assert.Equal(1, result.DeletedFiles);
+        Assert.True(File.Exists(locked));
+        Assert.False(File.Exists(other));
     }
 
     private string WriteFile(string relativePath, string content = "测试日志")

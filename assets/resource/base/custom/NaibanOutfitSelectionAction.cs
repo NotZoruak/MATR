@@ -1,5 +1,6 @@
 using MaaFramework.Binding;
 using MaaFramework.Binding.Custom;
+using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Extensions.MaaFW.Custom;
 using MFAAvalonia.Helper;
 using MFAAvalonia.Services;
@@ -18,8 +19,11 @@ public class NaibanOutfitSelectionAction : IMaaCustomAction
     {
         try
         {
+            var processor = MaaProcessor.ResolveByTasker(context.Tasker)
+                ?? throw new InvalidOperationException("无法确定执行内番任务的实例，已停止读取刀帐。");
+            var honmaruId = HonmaruProfileService.GetBoundHonmaruId(processor.InstanceId);
             var catalogPath = Path.Combine(AppPaths.ResourceDirectory, "base", "SwordBookCatalog.json");
-            var targets = SwordBookNaibanOutfitService.SelectMissingOutfitTargets(catalogPath);
+            var targets = SwordBookNaibanOutfitService.SelectMissingOutfitTargets(catalogPath, honmaruId);
             NaibanOutfitSelectionContext.SetTargets(targets);
             LoggerHelper.Info(targets.Count == 0
                 ? "[后勤] 没有待刷取的内番服，将使用任意可用刀剑安排内番"

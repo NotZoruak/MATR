@@ -21,7 +21,7 @@ public readonly record struct ActivityGoalPtSettings(
     public int? DurationDays { get; init; }
 
     /// <summary>只接受完整日期时间，避免从缺少年份或多个日期中猜测。</summary>
-    public const string EndTimePattern = @"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}\s+[0-9]{2}[:：][0-9]{2}[:：][0-9]{2}(?![0-9])";
+    public const string EndTimePattern = @"(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})\s*([0-9]{2}[:：][0-9]{2}[:：][0-9]{2})(?![0-9])";
 
     public static ActivityGoalPtSettings ParseAuto(bool enabled, string? totalGoalText, string? durationText)
     {
@@ -42,7 +42,7 @@ public readonly record struct ActivityGoalPtSettings(
             return unresolved;
         var matches = Regex.Matches(text, EndTimePattern);
         if (matches.Count != 1 || !DateTime.TryParseExact(
-                Regex.Replace(matches[0].Value.Replace('：', ':'), @"\s+", " "),
+                matches[0].Groups[1].Value + " " + matches[0].Groups[2].Value.Replace('：', ':'),
                 "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end))
             return unresolved;
         if (end.Ticks <= TimeSpan.FromDays(DurationDays.Value).Ticks)

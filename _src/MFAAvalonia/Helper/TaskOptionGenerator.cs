@@ -650,6 +650,17 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     ? new WrapPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left }
                     : new StackPanel();
 
+                var checkboxOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
+
+                void FlushCheckboxOptions()
+                {
+                    if (checkboxOptions.Count == 0 || subOptions is not StackPanel stackPanel)
+                        return;
+
+                    AddOptionsWithCheckboxGrid(stackPanel, source, checkboxOptions.ToList(), inlineSubOptions: true);
+                    checkboxOptions.Clear();
+                }
+
                 foreach (var subName in caseOption.Option)
                 {
                     if (MaaProcessor.Interface?.Option?.TryGetValue(subName, out var subDefinition) != true)
@@ -661,6 +672,16 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     if (!option.SubOptions.Contains(subSelect))
                         option.SubOptions.Add(subSelect);
 
+                    // 齿轮子页面中的连续简单复选框共用自适应网格，按可用宽度排列。
+                    if (subOptions is StackPanel && subDefinition.IsCheckbox
+                        && subDefinition.Cases?.Count == 1 && !HasSubOptions(subDefinition)
+                        && string.IsNullOrWhiteSpace(GetTooltipText(subDefinition.Description, subDefinition.Document)))
+                    {
+                        checkboxOptions.Add(subSelect);
+                        continue;
+                    }
+
+                    FlushCheckboxOptions();
                     var itemBox = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
                     var savedDescription = subDefinition.Description;
                     subDefinition.Description = null;
@@ -682,6 +703,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     subOptions.Children.Add(itemBox);
                 }
 
+                FlushCheckboxOptions();
                 subPanel.Children.Add(subOptions);
             }
 

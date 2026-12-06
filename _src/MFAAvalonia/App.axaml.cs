@@ -149,6 +149,7 @@ public partial class App : Application
                 logInfo: message => LoggerHelper.Info(message),
                 logWarning: message => LoggerHelper.Warning(message));
             MaaLogRotator.Start();
+            DebugLogMaintenance.Start();
             if (!IsRuntimeMissingMode && !IsTempDirMode)
             {
                 MaaProcessor.StartInterfacePreload();
@@ -312,6 +313,7 @@ public partial class App : Application
     {
         TelemetryService.Shutdown();
         MaaLogRotator.Stop();
+        DebugLogMaintenance.Stop();
         WindowsScheduledTaskSyncService.Shutdown();
         TrayIconManager.DisposeTrayIcon(this);
 

@@ -5,6 +5,7 @@
     x:Class="MFAAvalonia.Views.Pages.ExperienceTableView"
     x:DataType="pages:DataLookupViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="clr-namespace:MFAAvalonia.Controls"
@@ -16,7 +17,7 @@
     <ScrollViewer>
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
             <!-- 计算区 -->
-            <Border Grid.Row="0" Background="{DynamicResource SukiCardBackground}"
+            <cards:GlassCard IsAnimated="False" Grid.Row="0" Background="{DynamicResource SukiGlassCardBackground}"
                     CornerRadius="8" Padding="16">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="12">
@@ -36,7 +37,7 @@
                     <TextBlock Text="{Binding ResultText}" FontWeight="Bold"
                                IsVisible="{Binding ResultText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 </StackPanel>
-            </Border>
+            </cards:GlassCard>
 
             <TextBlock Grid.Row="1" Text="完整经验表（参考）" FontSize="12"
                        Opacity="0.5" Margin="4,0,0,0" />

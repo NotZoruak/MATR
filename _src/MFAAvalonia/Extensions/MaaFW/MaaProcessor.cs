@@ -2543,7 +2543,7 @@ public class MaaProcessor
                         Config.AdbDevice.AdbPath,
                         Config.AdbDevice.AdbSerial,
                         screenCap, Config.AdbDevice.Input,
-                        !string.IsNullOrWhiteSpace(Config.AdbDevice.Config) ? Config.AdbDevice.Config : "{}",
+                        MaaAdbConnectionFallback.WithIsolatedRecovery(Config.AdbDevice.Config, Config.AdbDevice.AdbSerial),
                         agentPath
                     );
                 }
@@ -2558,7 +2558,7 @@ public class MaaProcessor
                         Config.AdbDevice.AdbPath,
                         Config.AdbDevice.AdbSerial,
                         fallbackScreenCap, Config.AdbDevice.Input,
-                        !string.IsNullOrWhiteSpace(Config.AdbDevice.Config) ? Config.AdbDevice.Config : "{}",
+                        MaaAdbConnectionFallback.WithIsolatedRecovery(Config.AdbDevice.Config, Config.AdbDevice.AdbSerial),
                         agentPath
                     );
                 }
@@ -3644,6 +3644,7 @@ public class MaaProcessor
 
     public async Task RestartAdb()
     {
+        if (await TryIsolatedAdbRecoveryAsync()) return;
         await ProcessHelper.RestartAdbAsync(Config.AdbDevice.AdbPath);
     }
 
@@ -3654,7 +3655,26 @@ public class MaaProcessor
 
     public async Task HardRestartAdb()
     {
+        if (await TryIsolatedAdbRecoveryAsync()) return;
         ProcessHelper.HardRestartAdb(Config.AdbDevice.AdbPath);
+    }
+
+    /// <summary>网络设备及存在其他连接的场景禁止重启共享 ADB 服务。</summary>
+    private async Task<bool> TryIsolatedAdbRecoveryAsync()
+    {
+        if (Config.AdbDevice.AdbSerial?.Contains(':') == true)
+        {
+            LoggerHelper.Info("ADB 恢复仅断开当前设备，不重启共享服务");
+            await ReconnectByAdb();
+            return true;
+        }
+        if (MaaProcessorManager.Instance.Instances.Any(processor => processor != this
+            && (processor.IsMainControllerConnected() || processor.IsTaskRunActive)))
+        {
+            LoggerHelper.Warning("其他实例仍在使用 ADB，跳过共享服务重启");
+            return true;
+        }
+        return false;
     }
 
     public async Task TestConnecting()

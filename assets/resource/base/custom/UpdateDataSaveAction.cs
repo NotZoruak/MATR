@@ -19,12 +19,27 @@ public sealed class UpdateDataSaveAction : IMaaCustomAction
         {
             ActionParamHelper.ThrowIfStopping(context);
             var stage = ActionParamHelper.Parse(args.ActionParam)["stage"]?.ToObject<string>();
+            var instanceId = ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default";
+            var honmaruId = HonmaruProfileService.GetBoundHonmaruId(instanceId);
+            var draftFileName = stage switch
+            {
+                "warehouse" => "warehouse_scan.json",
+                "swordbook" => "swordbook_scan.json",
+                _ => null,
+            };
+            if (draftFileName == null)
+            {
+                LoggerHelper.Error("[更新数据] 保存阶段参数无效");
+                return false;
+            }
+
+            var draftPath = HonmaruProfileService.GetDraftPath(draftFileName, instanceId);
+            // 自定义回调可能来自原生线程，不能依赖任务启动时的 AsyncLocal 上下文自动传递。
+            using var dataScope = HonmaruProfileService.PushScope(honmaruId);
             var saved = stage switch
             {
-                "warehouse" => UpdateDataPersistenceService.TrySaveWarehouseDraft(
-                    HonmaruProfileService.GetDraftPath("warehouse_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default")),
-                "swordbook" => UpdateDataPersistenceService.TrySaveSwordBookDraft(
-                    HonmaruProfileService.GetDraftPath("swordbook_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default")),
+                "warehouse" => UpdateDataPersistenceService.TrySaveWarehouseDraft(draftPath),
+                "swordbook" => UpdateDataPersistenceService.TrySaveSwordBookDraft(draftPath),
                 _ => false,
             };
             if (!saved)
