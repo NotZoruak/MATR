@@ -48,12 +48,14 @@ public class RestartGameAction : IMaaCustomAction
     private string _emulatorRecoveryFailure = "模拟器恢复未完成，请检查控制台命令和实例状态";
 
     // 模拟器重启的等待策略：挂死的实例不会响应控制命令，过长的轮询只会拖慢恢复
-    private const int AdbReadyAttemptsPerRound = 12;
+    private const int AdbReadyAttemptsPerRound = 40;
     private const int AdbReadyAttemptTimeoutMs = 3000;
     private const int AdbReadyIntervalMs = 2000;
     private const int EmulatorStartRounds = 2;
     private const int KillProcessWaitMs = 10000;
     private const int GracefulCloseWaitMs = 8000;
+    private const int AdbReadyWindowMs = 90000;
+    private const int MuMuCloseWindowMs = 45000;
 
     private CancellationToken _recoveryToken;
 
@@ -275,7 +277,7 @@ public class RestartGameAction : IMaaCustomAction
         {
             LoggerHelper.Info("[RestartGameAction] 控制命令已提交，等待旧 ADB 连接断开...");
             var oldConnectionUnavailable = WaitForAdbDisconnected(
-                AdbReadyAttemptsPerRound, AdbReadyAttemptTimeoutMs, AdbReadyIntervalMs);
+                12, AdbReadyAttemptTimeoutMs, AdbReadyIntervalMs);
             if (oldConnectionUnavailable)
             {
                 LoggerHelper.Info("[RestartGameAction] 已观察到旧 ADB 连接断开，等待模拟器重新就绪...");
@@ -287,8 +289,17 @@ public class RestartGameAction : IMaaCustomAction
                     return true;
                 }
             }
+            else if (IsAdbReady(AdbReadyAttemptTimeoutMs))
+            {
+                LoggerHelper.Info("[RestartGameAction] 未捕获重启期间的短暂断连，但目标 ADB 当前可用，继续恢复游戏");
+                return true;
+            }
 
-            LoggerHelper.Warning("[RestartGameAction] 未确认控制命令实际重启模拟器，转为强制重启");
+            // 已提交重启后，ADB 不可用不能证明模拟器没有启动，禁止再次将其关闭。
+            var state = QueryMuMuProcessState();
+            _emulatorRecoveryFailure = $"MuMu 重启命令已提交，进程状态={state?.ToString() ?? "未知"}，但 ADB {_adbSerial} 未恢复；保留实例运行状态，停止任务";
+            LoggerHelper.Error($"[RestartGameAction] {_emulatorRecoveryFailure}");
+            return false;
         }
         else
         {
@@ -312,14 +323,12 @@ public class RestartGameAction : IMaaCustomAction
             return false;
         }
         RunConsoleCommand(BuildMuMuArguments("shutdown"), 15000);
-        var deadline = Environment.TickCount64 + KillProcessWaitMs;
+        var deadline = Environment.TickCount64 + MuMuCloseWindowMs;
         var stopped = false;
         while (Environment.TickCount64 < deadline)
         {
             _recoveryToken.ThrowIfCancellationRequested();
-            var result = RunHiddenProcess(_emulatorConsoleExe,
-                $"info {(_mumuConsoleUsesVmIndexFlag ? "--vmindex" : "-v")} {_instanceIndex}", 3000);
-            if (!result.TimedOut && result.ExitCode == 0 && IsMuMuInstanceStopped(result.StandardOutput))
+            if (QueryMuMuProcessState() == false)
             {
                 stopped = true;
                 break;
@@ -337,18 +346,33 @@ public class RestartGameAction : IMaaCustomAction
 
     /// <summary>控制台必须明确报告实例进程已退出，缺失或异常数据不视为关闭成功。</summary>
     public static bool IsMuMuInstanceStopped(string json)
+        => ParseMuMuProcessState(json) == false;
+
+    /// <summary>区分运行、退出与未知，避免把查询失败当作进程仍在运行。</summary>
+    public static bool? ParseMuMuProcessState(string json)
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = JsonDocument.Parse(json.Trim().TrimStart('\uFEFF'));
             var root = document.RootElement;
-            return root.ValueKind == JsonValueKind.Object
-                && root.TryGetProperty("error_code", out var error) && error.ValueKind == JsonValueKind.Number
-                && error.TryGetInt32(out var code) && code == 0
-                && root.TryGetProperty("is_process_started", out var started)
-                && started.ValueKind == JsonValueKind.False;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("error_code", out var error) || !error.TryGetInt32(out var code) || code != 0
+                || !root.TryGetProperty("is_process_started", out var started)) return null;
+            return started.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null };
         }
-        catch (JsonException) { return false; }
+        catch (JsonException) { return null; }
+        catch (InvalidOperationException) { return null; }
+    }
+
+    private bool? QueryMuMuProcessState()
+    {
+        if (_emulatorConsoleExe == null || _instanceIndex == null) return null;
+        _recoveryToken.ThrowIfCancellationRequested();
+        var result = RunHiddenProcess(_emulatorConsoleExe,
+            $"info {(_mumuConsoleUsesVmIndexFlag ? "--vmindex" : "-v")} {_instanceIndex}", 3000);
+        var state = !result.TimedOut && result.ExitCode == 0 ? ParseMuMuProcessState(result.StandardOutput) : null;
+        LoggerHelper.Info($"[RestartGameAction] MuMu 实例 {InstanceText} 状态查询：运行={state?.ToString() ?? "未知"}，超时={result.TimedOut}，退出码={result.ExitCode}，输出={result.StandardOutput}，错误={result.StandardError}");
+        return state;
     }
 
     /// <summary>
@@ -552,7 +576,8 @@ public class RestartGameAction : IMaaCustomAction
     /// <summary>轮询 ADB 判断模拟器是否恢复响应，返回是否就绪。</summary>
     private bool WaitForAdbReady(int maxAttempts, int attemptTimeoutMs, int intervalMs)
     {
-        for (var attempt = 0; attempt < maxAttempts; attempt++)
+        var deadline = Environment.TickCount64 + AdbReadyWindowMs;
+        for (var attempt = 0; attempt < maxAttempts && Environment.TickCount64 < deadline; attempt++)
         {
             _recoveryToken.ThrowIfCancellationRequested();
 
@@ -561,7 +586,7 @@ public class RestartGameAction : IMaaCustomAction
                     _recoveryToken.ThrowIfCancellationRequested();
                     var result = RunHiddenProcess(_adbPath!, arguments, attemptTimeoutMs);
                     if (result.TimedOut || result.ExitCode != 0)
-                        LoggerHelper.Warning($"[RestartGameAction] ADB 恢复检查失败：设备={_adbSerial}，命令={arguments}，超时={result.TimedOut}，退出码={result.ExitCode}，输出={result.StandardOutput} {result.StandardError}");
+                        LoggerHelper.Info($"[RestartGameAction] ADB 恢复检查未就绪：设备={_adbSerial}，命令={arguments}，超时={result.TimedOut}，退出码={result.ExitCode}，输出={result.StandardOutput} {result.StandardError}");
                     return !result.TimedOut && result.ExitCode == 0;
                 }))
             {
@@ -583,6 +608,8 @@ public class RestartGameAction : IMaaCustomAction
             return true;
         if (!IPEndPoint.TryParse(serial, out _))
             return false;
+        // connect 对 offline 设备可能只返回已连接，先清除该设备的旧传输连接。
+        execute($"disconnect {serial}");
         execute($"connect {serial}");
         return execute(probe);
     }
@@ -816,6 +843,11 @@ public class RestartGameAction : IMaaCustomAction
                 LoggerHelper.Info("[RestartGameAction] 游戏已运行，根据设置跳过重启");
                 return;
             }
+
+            // 无回调也可能只是传输连接失效，先检查并恢复目标设备的 ADB。
+            var adbRecovered = action.IsAdbReady(AdbReadyAttemptTimeoutMs)
+                || action.WaitForAdbReady(AdbReadyAttemptsPerRound, AdbReadyAttemptTimeoutMs, AdbReadyIntervalMs);
+            emulatorUnresponsive = emulatorUnresponsive && !adbRecovered;
 
             if (emulatorUnresponsive)
             {

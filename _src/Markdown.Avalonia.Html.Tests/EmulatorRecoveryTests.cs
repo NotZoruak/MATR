@@ -16,7 +16,7 @@ public class EmulatorRecoveryTests
             return commands.Count > 1;
         });
         Assert.True(ready);
-        Assert.Equal(new[] { "-s 127.0.0.1:16416 shell echo ready", "connect 127.0.0.1:16416", "-s 127.0.0.1:16416 shell echo ready" }, commands);
+        Assert.Equal(new[] { "-s 127.0.0.1:16416 shell echo ready", "disconnect 127.0.0.1:16416", "connect 127.0.0.1:16416", "-s 127.0.0.1:16416 shell echo ready" }, commands);
     }
 
     [Theory]
@@ -35,6 +35,33 @@ public class EmulatorRecoveryTests
     [InlineData("{\"error_code\":1}", false)]
     [InlineData("{}", false)]
     [InlineData("invalid", false)]
+    [InlineData("\uFEFF{\"is_process_started\":false,\"error_code\":0}", true)]
     public void 关闭实例必须确认进程状态而非仅凭命令提交(string json, bool expected)
         => Assert.Equal(expected, RestartGameAction.IsMuMuInstanceStopped(json));
+
+    [Fact]
+    public void offline旧连接必须清理后才能恢复()
+    {
+        var disconnected = false;
+        var connected = false;
+        Assert.True(RestartGameAction.ProbeAdbRecovery("127.0.0.1:16384", command =>
+        {
+            if (command == "disconnect 127.0.0.1:16384") { disconnected = true; return true; }
+            if (command == "connect 127.0.0.1:16384") { connected = disconnected; return true; }
+            return connected;
+        }));
+    }
+
+    [Fact]
+    public void connect返回成功但设备仍offline不能判为就绪()
+        => Assert.False(RestartGameAction.ProbeAdbRecovery("127.0.0.1:16384", command => !command.Contains("shell")));
+
+    [Theory]
+    [InlineData("{\"error_code\":0,\"is_process_started\":true}", true)]
+    [InlineData("{\"error_code\":0,\"is_process_started\":false}", false)]
+    [InlineData("{\"error_code\":\"错误\",\"is_process_started\":false}", null)]
+    [InlineData("{\"error_code\":1,\"is_process_started\":false}", null)]
+    [InlineData("{\"error_code\":0}", null)]
+    public void 状态查询失败不能冒充运行或退出(string output, bool? expected)
+        => Assert.Equal(expected, RestartGameAction.ParseMuMuProcessState(output));
 }
