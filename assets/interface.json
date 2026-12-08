@@ -5654,15 +5654,12 @@
     "S_王点前撤退": {
       "name": "S_王点前撤退",
       "label": "不进王点",
-      "type": "switch",
+      "type": "checkbox",
       "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "cases": [
         {
-          "name": "No",
-          "label": "关闭"
-        },
-        {
           "name": "Yes",
+          "label": "",
           "pipeline_override": {
             "S_Boss_E2_R1": {"enabled": true},
             "S_Boss_E2_R2_1": {"enabled": true},
@@ -5703,7 +5700,7 @@
           }
         }
       ],
-      "default_case": "No"
+      "default_case": []
     },
     "S_同步远征": {
       "name": "S_同步远征",
