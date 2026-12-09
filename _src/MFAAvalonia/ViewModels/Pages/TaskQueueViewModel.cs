@@ -37,6 +37,7 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
 {
     private readonly MaaProcessor _processorField;
     private readonly DispatcherTimer _taskRunElapsedTimer;
+    private readonly StrictLaunchTargetGate _strictLaunchTargetGate = new(TimeSpan.FromSeconds(8));
     private long _taskRunId;
     private string? _savedControllerName;
     public MaaProcessor Processor => _processorField;
@@ -2011,6 +2012,15 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     {
         var devices = MaaProcessor.Toolkit.AdbDevice.Find();
         var index = CalculateAdbDeviceIndex(devices, strictLaunchTarget);
+        if (devices.Count == 0
+            && (!strictLaunchTarget || _strictLaunchTargetGate.FallbackActivated)
+            && GetSavedAdbDevice() is { } savedDevice)
+        {
+            LoggerHelper.Warning(
+                $"未扫描到 ADB 设备，主连接流程改用已保存地址：{savedDevice.AdbSerial}");
+            return (new ObservableCollection<object>([savedDevice]), 0);
+        }
+
         return (new(devices), index);
     }
 
@@ -2019,26 +2029,64 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         var preferredDeviceIndex = FindPreferredAdbDeviceIndexByLaunchConfig(devices);
         if (preferredDeviceIndex >= 0)
         {
+            _strictLaunchTargetGate.Reset();
             return preferredDeviceIndex;
         }
 
-        if (strictLaunchTarget && GetPreferredEmulatorIndexFromLaunchConfig() >= 0)
+        var preferredLaunchIndex = GetPreferredEmulatorIndexFromLaunchConfig();
+        if (strictLaunchTarget && preferredLaunchIndex >= 0)
         {
-            LoggerHelper.Info("启动阶段启用了严格多开匹配：当前未找到目标多开号设备，保持未选择状态。");
-            return -1;
+            if (_strictLaunchTargetGate.ShouldWaitForPreferredTarget(false, DateTimeOffset.UtcNow))
+            {
+                LoggerHelper.Info("启动阶段启用了严格多开匹配：当前未找到目标多开号设备，保持未选择状态。");
+                return -1;
+            }
+
+            LoggerHelper.Warning(
+                $"严格多开匹配等待已超时（多开号={preferredLaunchIndex}），改用已保存设备指纹继续连接。");
+        }
+        else
+        {
+            _strictLaunchTargetGate.Reset();
         }
 
-        if (CurrentDevice is AdbDeviceInfo info)
+        var savedDevice = strictLaunchTarget && preferredLaunchIndex >= 0
+            ? GetSavedAdbDevice()
+            : CurrentDevice as AdbDeviceInfo ?? GetSavedAdbDevice();
+        if (savedDevice != null)
         {
-            LogUiStateChange("MatchAdbDevice", $"当前设备指纹：{DescribeAdbDeviceInfo(info)}");
-            var matchedDevice = FindBestFingerprintMatchedAdbDevice(devices, info);
+            LogUiStateChange("MatchAdbDevice", $"当前设备指纹：{DescribeAdbDeviceInfo(savedDevice)}");
+            var matchedDevice = FindBestFingerprintMatchedAdbDevice(devices, savedDevice);
             if (matchedDevice != null)
             {
+                if (strictLaunchTarget && preferredLaunchIndex >= 0)
+                {
+                    LoggerHelper.Info(
+                        $"严格多开匹配超时后已回退到保存设备：{DescribeAdbDeviceInfo(matchedDevice)}");
+                }
+
                 return devices.IndexOf(matchedDevice);
             }
         }
 
+        if (strictLaunchTarget && preferredLaunchIndex >= 0)
+        {
+            LoggerHelper.Warning("严格多开匹配超时且未找到保存设备，继续保持未选择状态。");
+            return -1;
+        }
+
         return devices.Count > 0 ? 0 : -1;
+    }
+
+    private AdbDeviceInfo? GetSavedAdbDevice()
+    {
+        return Processor.InstanceConfiguration.TryGetValue(
+            ConfigurationKeys.AdbDevice,
+            out AdbDeviceInfo savedDevice,
+            new UniversalEnumConverter<AdbInputMethods>(),
+            new UniversalEnumConverter<AdbScreencapMethods>())
+            ? savedDevice
+            : null;
     }
 
     private int FindPreferredAdbDeviceIndexByLaunchConfig(IList<AdbDeviceInfo> devices)
@@ -2294,7 +2342,15 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                     Devices = devices;
                     if (CurrentController == MaaControllerTypes.Adb && _lockCurrentAdbSelectionDuringRecovery)
                     {
-                        LoggerHelper.Info("恢复已保存模拟器期间仅刷新设备列表，保留当前选中目标不变。");
+                        if (ShouldApplySavedAdbFallback(devices, index))
+                        {
+                            CurrentDevice = devices[index];
+                            LoggerHelper.Info("严格多开目标未出现，已切换到保存设备指纹。");
+                        }
+                        else
+                        {
+                            LoggerHelper.Info("恢复已保存模拟器期间仅刷新设备列表，保留当前选中目标不变。");
+                        }
                     }
                     else
                     {
@@ -2307,6 +2363,17 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                 _suppressAutoConnect = false;
             }
         });
+    }
+
+    private bool ShouldApplySavedAdbFallback(ObservableCollection<object> devices, int index)
+    {
+        if (index < 0 || index >= devices.Count || devices[index] is not AdbDeviceInfo detected)
+        {
+            return false;
+        }
+
+        var saved = GetSavedAdbDevice();
+        return saved != null && detected.MatchesFingerprint(saved);
     }
 
     /// <summary>
@@ -2343,7 +2410,11 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
             }
             SetConnected(false);
         });
-        if (Processor.InstanceConfiguration.GetValue(ConfigurationKeys.AutoDetectOnConnectionFailed, true))
+        if (IsRunning || Processor.IsTaskRunActive)
+        {
+            LoggerHelper.Info("任务连接流程正在运行，不启动独立的后台设备等待重试。");
+        }
+        else if (Processor.InstanceConfiguration.GetValue(ConfigurationKeys.AutoDetectOnConnectionFailed, true))
             StartDeviceWaitRetry(savedDevice);
         else
             LoggerHelper.Info("已关闭连接失败时自动重新搜寻可用设备，不启动后台设备等待。");

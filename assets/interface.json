@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.0-beta.1",
+  "version": "v1.1.0-beta.2",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.0-beta.1 | 刀剑乱舞小助手",
+  "custom_title": "MATR v1.1.0-beta.2 | 刀剑乱舞小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -748,7 +748,7 @@
       "group": ["常规"]
     }
   ],
-  "global_option": ["客户端类型", "远征智能调度", "卡死重启", "检测到顶号后结束任务"],
+  "global_option": ["客户端类型", "远征智能调度", "卡死重启", "检测到顶号后结束任务", "识别游戏图标"],
   "option": {
     "远征": {
       "name": "远征",
@@ -5654,15 +5654,12 @@
     "S_王点前撤退": {
       "name": "S_王点前撤退",
       "label": "不进王点",
-      "type": "switch",
+      "type": "checkbox",
       "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "cases": [
         {
-          "name": "No",
-          "label": "关闭"
-        },
-        {
           "name": "Yes",
+          "label": "",
           "pipeline_override": {
             "S_Boss_E2_R1": {"enabled": true},
             "S_Boss_E2_R2_1": {"enabled": true},
@@ -5703,7 +5700,7 @@
           }
         }
       ],
-      "default_case": "No"
+      "default_case": []
     },
     "S_同步远征": {
       "name": "S_同步远征",
@@ -8841,6 +8838,26 @@
           "inline_label": true,
           "default": "",
           "pipeline_type": "string"
+        }
+      ]
+    },
+    "识别游戏图标": {
+      "name": "识别游戏图标",
+      "label": "识别游戏图标",
+      "type": "switch",
+      "description": "识别游戏图标以判断当前是否处于游戏界面。关闭后跳过该识别，可减少主枢纽轮询耗时。",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启"
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "IsGameIcon": {"enabled": false}
+          }
         }
       ]
     },

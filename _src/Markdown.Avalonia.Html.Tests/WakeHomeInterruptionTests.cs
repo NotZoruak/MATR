@@ -35,7 +35,8 @@ public class WakeHomeInterruptionTests
             "[JumpBack]IsInGameUpdatePopup",
             "[JumpBack]IsTrainingApplication",
             "[JumpBack]IsNetworkRequestTimeout",
-            "[JumpBack]IsConnectionInterrupted"
+            "[JumpBack]IsConnectionInterrupted",
+            "IsServerMaintenance"
         };
         Assert.All(publicInterruptions, interruption => Assert.Contains(interruption, next));
 

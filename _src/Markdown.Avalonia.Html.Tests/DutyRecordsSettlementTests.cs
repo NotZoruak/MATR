@@ -31,7 +31,7 @@ public sealed class DutyRecordsSettlementTests
                 var data = new JObject { ["hp_up"] = hpTotal - 3, ["scout_up"] = scoutTotal - 1 };
                 var record = new GameOverviewDutyRecord("test", "2026-11-23 15:59:57", "耕作", "1", "3", 4, 1, true, false, data);
                 view.AddRecords("测试账号", [record]);
-                var grid = view.FindControl<StackPanel>("GroupsPanel")!.Children.OfType<StackPanel>().Single().Children.OfType<DataGrid>().Single();
+                var grid = view.FindControl<Grid>("GroupsPanel")!.Children.OfType<DataGrid>().Single();
                 Assert.Contains(grid.Columns, column => Equals(column.Header, "结算结果 1"));
                 Assert.Contains(grid.Columns, column => Equals(column.Header, "结算结果 2"));
                 var row = Assert.Single(grid.ItemsSource!.Cast<object>());

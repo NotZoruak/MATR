@@ -21,6 +21,7 @@
       "[JumpBack]IsInternalReport",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "Warehouse_ClickMenu",
       "Warehouse_ClickForge",

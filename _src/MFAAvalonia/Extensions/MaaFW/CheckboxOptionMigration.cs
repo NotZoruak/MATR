@@ -10,6 +10,7 @@ public static class CheckboxOptionMigration
 
     private static readonly Dictionary<string, int> LegacyYesIndices = new()
     {
+        ["S_王点前撤退"] = 1,
         ["远征"] = 0,
         ["派遣前校验编队"] = 0,
         ["S_记录不足时自动装备刀装"] = 0,

@@ -22,6 +22,21 @@ public class SwordNameMatcherTests
     }
 
     [Fact]
+    public void 一期一振应兼容首字一被漏识()
+    {
+        Assert.True(SwordNameMatcher.IsExactMatch("期一振", "一期一振"));
+    }
+
+    [Theory]
+    [InlineData("期振")]
+    [InlineData("一期振")]
+    [InlineData("二期一振")]
+    public void 一期一振的确认别名不应放宽其他缺字(string ocrText)
+    {
+        Assert.False(SwordNameMatcher.IsExactMatch(ocrText, "一期一振"));
+    }
+
+    [Fact]
     public void 成员复核应把漏识喰的刀名解析为唯一标准名()
     {
         var resolved = SwordNameMatcher.FindUniqueMatchedName("骨藤四郎", ["骨喰藤四郎", "骨太刀"]);

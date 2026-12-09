@@ -9,6 +9,19 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 资源点识别优先使用模板匹配再回退到文字识别()
+    {
+        var pipelinePath = FindPipelinePath();
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var anyOf = pipeline["S_IsResourcePoint"]!["recognition"]!["param"]!["any_of"]!.AsArray();
+
+        Assert.Equal("TemplateMatch", anyOf[0]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("OCR", anyOf[1]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("Common/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("获得", anyOf[1]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 常驻作战主枢纽挂载公共中断链但保留活动页专属识别()
     {
         var pipelinePath = FindPipelinePath();
@@ -36,6 +49,7 @@ public class SortiePipelineTests
             "[JumpBack]IsInternalReport",
             "[JumpBack]IsNetworkRequestTimeout",
             "[JumpBack]IsConnectionInterrupted",
+            "IsServerMaintenance"
         };
 
         Assert.All(expectedInterruptions, interruption => Assert.Contains(interruption, next));
@@ -102,12 +116,14 @@ public class SortiePipelineTests
 
         var hubAnchors = pipeline["S_DetectWhereAmI"]!["anchor"]!.AsObject();
         Assert.Equal("S_DetectWhereAmI", hubAnchors["GrindDone"]!.GetValue<string>());
-        Assert.Equal("TF_Hub", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("S_DetectWhereAmI", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
         Assert.DoesNotContain(pipeline.Select(pair => pair.Key), name => name.StartsWith("SF_", StringComparison.Ordinal));
 
         var firstJumpBack = Array.FindIndex(next, item => item.StartsWith("[JumpBack]", StringComparison.Ordinal));
         Assert.True(firstJumpBack >= 0);
-        Assert.All(next[firstJumpBack..^1], item => Assert.StartsWith("[JumpBack]", item));
+        var maintenanceIndex = Array.IndexOf(next, "IsServerMaintenance");
+        Assert.True(maintenanceIndex > firstJumpBack);
+        Assert.All(next[(maintenanceIndex + 1)..], item => Assert.StartsWith("[JumpBack]", item));
 
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Exp"));
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Title"));

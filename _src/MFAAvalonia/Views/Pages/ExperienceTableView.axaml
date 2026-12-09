@@ -25,21 +25,25 @@
                         <ComboBox ItemsSource="{x:Static pages:SwordExpCurves.SwordTypes}"
                                   SelectedIndex="{Binding SelectedSwordTypeIndex}"
                                   MinWidth="108" />
-                        <TextBlock Text="当前经验:" VerticalAlignment="Center" />
+                        <TextBlock Text="极化前经验:" VerticalAlignment="Center" />
                         <NumericUpDown Value="{Binding CurrentExp}" Minimum="0" Maximum="999999999"
                                        Increment="1000" MinWidth="150" />
-                        <TextBlock Text="目标等级:" VerticalAlignment="Center" />
+                        <TextBlock Text="目标极等级:" VerticalAlignment="Center" />
                         <NumericUpDown Value="{Binding TargetLevel}" Minimum="1" Maximum="199"
                                        MinWidth="108" />
                         <Button Content="计算" Command="{Binding CalculateExpCommand}"
                                 Classes="Accent" MinWidth="98" />
                     </StackPanel>
-                    <TextBlock Text="{Binding ResultText}" FontWeight="Bold"
-                               IsVisible="{Binding ResultText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding ResultText}" FontWeight="Bold"
+                                   IsVisible="{Binding ResultText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="经验值取自普通形态累计经验，各刀种极化时的修行扣减已计入。"
+                                   FontSize="12" Opacity="0.5" TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </cards:GlassCard>
 
-            <TextBlock Grid.Row="1" Text="完整经验表（参考）" FontSize="12"
+            <TextBlock Grid.Row="1" Text="完整经验表（极化前累计经验）" FontSize="12"
                        Opacity="0.5" Margin="4,0,0,0" />
 
             <!-- DataGrid -->
@@ -52,9 +56,9 @@
                     </Style>
                 </DataGrid.Styles>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="等级" Binding="{Binding Level}" Width="1*"
+                    <DataGridTextColumn Header="极后等级" Binding="{Binding Level}" Width="1*"
                                         FontSize="14" />
-                    <DataGridTextColumn Header="累计经验" Binding="{Binding CumulativeExp}" Width="2*"
+                    <DataGridTextColumn Header="极化前累计经验" Binding="{Binding PreKiwameCumulativeExp}" Width="2*"
                                         FontSize="14" />
                     <DataGridTextColumn Header="升级所需" Binding="{Binding RequiredExp}" Width="2*"
                                         FontSize="14" />

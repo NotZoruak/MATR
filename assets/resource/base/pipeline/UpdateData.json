@@ -41,6 +41,7 @@
       "[JumpBack]IsInternalReport",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "UD_CheckHomeBrightness1",
       "[JumpBack]FallbackWait"
@@ -227,6 +228,7 @@
       "[JumpBack]IsTrainingApplication",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],

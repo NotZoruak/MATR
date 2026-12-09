@@ -59,6 +59,7 @@
       "[JumpBack]IsInternalReport",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "[Anchor]U_MoreClick",
       "[JumpBack]FallbackWait"

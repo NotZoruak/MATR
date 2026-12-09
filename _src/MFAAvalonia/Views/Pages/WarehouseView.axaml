@@ -222,12 +222,15 @@
                                                                                          PointerPressed="ChartPoint_OnPointerPressed">
                                                                                     <ToolTip.Tip>
                                                                                         <ToolTip>
-                                                                                            <Border Padding="12,8" CornerRadius="8" Background="#FFFFFF">
+                                                                                            <Border Padding="12,8" CornerRadius="8"
+                                                                                                    Background="{DynamicResource SukiCardBackground}"
+                                                                                                    BorderBrush="{DynamicResource SukiBorderBrush}"
+                                                                                                    BorderThickness="1">
                                                                                                 <StackPanel Spacing="2">
-                                                                                                    <TextBlock Text="{Binding RecordedAtText}" Foreground="#202735" />
-                                                                                                    <TextBlock Text="{Binding CurrentText}" Foreground="#202735" />
+                                                                                                    <TextBlock Text="{Binding RecordedAtText}" Foreground="{DynamicResource SukiText}" />
+                                                                                                    <TextBlock Text="{Binding CurrentText}" Foreground="{DynamicResource SukiText}" />
                                                                                                     <StackPanel Orientation="Horizontal">
-                                                                                                        <TextBlock Text="变动：" Foreground="#202735" />
+                                                                                                        <TextBlock Text="变动：" Foreground="{DynamicResource SukiText}" />
                                                                                                         <TextBlock Text="{Binding ChangeValueText}" Foreground="{Binding ChangeBrush}" />
                                                                                                     </StackPanel>
                                                                                                 </StackPanel>
@@ -326,7 +329,7 @@
                                                                 <DataTemplate x:DataType="pages:WarehouseChartPointViewModel">
                                                                     <Ellipse Width="{Binding MarkerWidth}" Height="{Binding MarkerSize}" Fill="{Binding PointBrush}" Stroke="White" StrokeThickness="{Binding MarkerStrokeThickness}"
                                                                              Opacity="{Binding MarkerOpacity}" PointerPressed="ChartPoint_OnPointerPressed">
-                                                                        <ToolTip.Tip><ToolTip><Border Padding="12,8" CornerRadius="8" Background="#FFFFFF"><StackPanel Spacing="2"><TextBlock Text="{Binding RecordedAtText}" Foreground="#202735" /><TextBlock Text="{Binding CurrentText}" Foreground="#202735" /><StackPanel Orientation="Horizontal"><TextBlock Text="变动：" Foreground="#202735" /><TextBlock Text="{Binding ChangeValueText}" Foreground="{Binding ChangeBrush}" /></StackPanel></StackPanel></Border></ToolTip></ToolTip.Tip>
+                                                                        <ToolTip.Tip><ToolTip><Border Padding="12,8" CornerRadius="8" Background="{DynamicResource SukiCardBackground}" BorderBrush="{DynamicResource SukiBorderBrush}" BorderThickness="1"><StackPanel Spacing="2"><TextBlock Text="{Binding RecordedAtText}" Foreground="{DynamicResource SukiText}" /><TextBlock Text="{Binding CurrentText}" Foreground="{DynamicResource SukiText}" /><StackPanel Orientation="Horizontal"><TextBlock Text="变动：" Foreground="{DynamicResource SukiText}" /><TextBlock Text="{Binding ChangeValueText}" Foreground="{Binding ChangeBrush}" /></StackPanel></StackPanel></Border></ToolTip></ToolTip.Tip>
                                                                         <Ellipse.ContextMenu><ContextMenu><MenuItem Header="删除此记录点" Command="{Binding DeleteCommand}" /></ContextMenu></Ellipse.ContextMenu>
                                                                     </Ellipse>
                                                                 </DataTemplate>

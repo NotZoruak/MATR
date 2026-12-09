@@ -91,11 +91,12 @@ public sealed class HonmaruProfileTests
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         try
         {
-            var registry = new HonmaruProfileRegistry(root, _ => true);
+            var registry = new HonmaruProfileRegistry(root);
             var profile = registry.Create("运行中");
             registry.BindInstance("test", profile.Id);
-            Assert.Throws<InvalidOperationException>(() => registry.Delete(profile.Id));
-            Assert.Throws<InvalidOperationException>(() => registry.Delete("default"));
+            var runningRegistry = new HonmaruProfileRegistry(root, _ => true);
+            Assert.Throws<InvalidOperationException>(() => runningRegistry.Delete(profile.Id));
+            Assert.Throws<InvalidOperationException>(() => runningRegistry.Delete("default"));
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

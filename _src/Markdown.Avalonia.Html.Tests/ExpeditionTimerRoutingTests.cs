@@ -13,12 +13,12 @@ public class ExpeditionTimerRoutingTests
 
     public static IEnumerable<object[]> SynchronizedTaskCases()
     {
-        yield return ["Sortie", "S_同步远征", "S_IsHome", new[] { "E_CheckTimerExpired", "S_NavigateToSortie" }, new[] { "Expedition" }];
-        yield return ["RegimentBattle", "RB_同步后勤", "RB_IsTeamSelect", new[] { "RB_CloseImmediateSortiePopup", "RB_DisableAutoMarch", "RB_EnableAutoMarch", "RB_ClickAutoMarchConfirm", "RB_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["Hanapai", "HP_同步远征", "HP_IsTeamSelect", new[] { "HP_EnableAutoMarch", "HP_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["EdoCastle", "EC_同步后勤", "EC_IsTeamSelect", new[] { "EC_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["Underground", "U_同步远征", "U_CheckRoundComplete", new[] { "U_GoHomeAfterRound", "U_ContinueNextRound" }, new[] { "U_ReturnHomeAfterMarch" }];
-        yield return ["TacticalTraining", "TT_同步远征", "TT_IsTeamSelect", new[] { "TT_ClickTargetTeam" }, new[] { "E_GoHome" }];
+        yield return ["Sortie", "S_同步远征", "S_IsHome", new[] { "E_CheckTimerExpired", "S_NavigateToSortie" }, new[] { "E_CheckHomeBrightness", "E_GoHome" }];
+        yield return ["RegimentBattle", "RB_同步后勤", "RB_IsTeamSelect", new[] { "E_CheckTimerExpired", "RB_CloseImmediateSortiePopup", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "RB_CaptainHub" }, new[] { "E_GoHome" }];
+        yield return ["Hanapai", "HP_同步远征", "HP_IsTeamSelect", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "HP_CaptainHub" }, new[] { "E_GoHome" }];
+        yield return ["EdoCastle", "EC_同步后勤", "EC_IsTeamSelect", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "EC_CaptainHub" }, new[] { "E_GoHome" }];
+        yield return ["Underground", "U_同步远征", "U_CheckRoundComplete", new[] { "E_CheckTimerExpired", "U_GoHomeAfterRound", "U_ContinueNextRound" }, new[] { "U_ReturnHomeAfterMarch" }];
+        yield return ["TacticalTraining", "TT_同步远征", "TT_IsTeamSelect", new[] { "E_CheckTimerExpired", "TT_ClickTargetTeam" }, new[] { "E_GoHome" }];
     }
 
     public static IEnumerable<object[]> SmartSchedulingStates()
@@ -34,8 +34,8 @@ public class ExpeditionTimerRoutingTests
     {
         foreach (var taskCase in SynchronizedTaskCases())
         {
-            yield return [taskCase[0], taskCase[1], taskCase[2], false];
-            yield return [taskCase[0], taskCase[1], taskCase[2], true];
+            yield return [taskCase[0], taskCase[1], taskCase[2], taskCase[3], false];
+            yield return [taskCase[0], taskCase[1], taskCase[2], taskCase[3], true];
         }
     }
 
@@ -45,23 +45,20 @@ public class ExpeditionTimerRoutingTests
         string entry,
         string syncOptionName,
         string checkSourceName,
-        string[] defaultNext,
+        string[] taskSyncNext,
         string[] expirationNext,
         bool smartSchedulingEnabled)
     {
         var effective = ComposeEffectiveNodes(entry, syncOptionName, checkSourceName, true, smartSchedulingEnabled);
         var timerNode = effective[TimerNode]!;
 
-        Assert.True(timerNode["enabled"]!.GetValue<bool>());
+        Assert.Equal(smartSchedulingEnabled, timerNode["enabled"]!.GetValue<bool>());
         Assert.Equal("Custom", timerNode["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("ExpeditionTimerRecognition", timerNode["recognition"]!["param"]!["custom_recognition"]!.GetValue<string>());
         Assert.Null(timerNode["action"]);
         Assert.Equal(expirationNext, ReadStringArray(timerNode["next"]));
         Assert.Null(timerNode["on_error"]);
 
-        var expectedSourceNext = smartSchedulingEnabled
-            ? GetSmartSchedulingNext(entry, syncOptionName, defaultNext)
-            : GetSyncDisabledSmartNext(entry, syncOptionName, checkSourceName, defaultNext);
         // 选队页先检查目标部队是否仍未选中，再保留原有计时与业务候选顺序。
         var teamConfirm = checkSourceName switch
         {
@@ -70,6 +67,7 @@ public class ExpeditionTimerRoutingTests
             "EC_IsTeamSelect" => "EC_ConfirmTeam",
             _ => null,
         };
+        var expectedSourceNext = taskSyncNext;
         if (teamConfirm is not null)
             expectedSourceNext = [teamConfirm, .. expectedSourceNext];
         Assert.Equal(expectedSourceNext, ReadStringArray(effective[checkSourceName]!["next"]));
@@ -81,6 +79,7 @@ public class ExpeditionTimerRoutingTests
         string entry,
         string syncOptionName,
         string checkSourceName,
+        string[] taskSyncNext,
         bool smartSchedulingEnabled)
     {
         var effective = ComposeEffectiveNodes(entry, syncOptionName, checkSourceName, false, smartSchedulingEnabled);
@@ -89,7 +88,17 @@ public class ExpeditionTimerRoutingTests
         Assert.NotNull(timerNode["enabled"]);
         Assert.False(timerNode["enabled"]!.GetValue<bool>());
         Assert.Null(timerNode["on_error"]);
-        Assert.DoesNotContain(TimerNode, ReadStringArray(effective[checkSourceName]!["next"]));
+        var teamConfirm = checkSourceName switch
+        {
+            "RB_IsTeamSelect" => "RB_ConfirmTeam",
+            "HP_IsTeamSelect" => "HP_ConfirmTeam",
+            "EC_IsTeamSelect" => "EC_ConfirmTeam",
+            _ => null,
+        };
+        var expectedSourceNext = taskSyncNext;
+        if (teamConfirm is not null)
+            expectedSourceNext = [teamConfirm, .. expectedSourceNext];
+        Assert.Equal(expectedSourceNext, ReadStringArray(effective[checkSourceName]!["next"]));
     }
 
     private static JsonObject ComposeEffectiveNodes(
@@ -162,32 +171,6 @@ public class ExpeditionTimerRoutingTests
             else
                 target[name] = value?.DeepClone();
         }
-    }
-
-    private static string[] GetSmartSchedulingNext(string entry, string syncOptionName, string[] defaultNext)
-    {
-        if (entry == "Sortie")
-            return defaultNext;
-
-        var taskSyncContinuation = syncOptionName switch
-        {
-            "RB_同步后勤" => new[] { "RB_DisableAutoMarch", "RB_EnableAutoMarch", "RB_ClickAutoMarchConfirm", "RB_CaptainHub" },
-            "HP_同步远征" => new[] { "HP_EnableAutoMarch", "HP_CaptainHub" },
-            "EC_同步后勤" => new[] { "EC_IsTeamSelect" },
-            "U_同步远征" => new[] { "U_GoHomeAfterRound", "U_ContinueNextRound" },
-            "TT_同步远征" => new[] { "TT_ClickTargetTeam" },
-            _ => throw new ArgumentOutOfRangeException(nameof(syncOptionName), syncOptionName, "未知同步后勤 option。")
-        };
-
-        return [TimerNode, .. taskSyncContinuation];
-    }
-
-    private static string[] GetSyncDisabledSmartNext(string entry, string syncOptionName, string checkSourceName, string[] defaultNext)
-    {
-        if (entry == "Sortie" && syncOptionName == "S_同步远征" && checkSourceName == "S_IsHome")
-            return [TimerNode, "S_NavigateToSortie"];
-
-        return defaultNext;
     }
 
     private static string[] ReadStringArray(JsonNode? value)

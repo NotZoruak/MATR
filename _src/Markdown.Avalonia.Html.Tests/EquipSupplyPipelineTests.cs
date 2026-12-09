@@ -43,7 +43,12 @@ public class EquipSupplyPipelineTests
             equipmentShortage["action"]!["param"]!["target"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
-        Assert.Null(equipmentShortage["next"]);
+        Assert.Equal(
+            new[] { "VerifyEquipmentShortageTeamSelect", "ConfirmRecordEquipmentShortage" },
+            equipmentShortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
+        Assert.Equal(
+            new[] { "[Anchor]Hub" },
+            equipmentShortage["on_error"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var shortage = pipeline["ConfirmRecordShortageWithoutFallback"]!.AsObject();
         Assert.Equal("OCR", shortage["recognition"]!["type"]!.GetValue<string>());
@@ -61,7 +66,9 @@ public class EquipSupplyPipelineTests
             shortage["action"]!["param"]!["target"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
-        Assert.Equal("LeaveTroopRecordSupply", shortage["next"]![0]!.GetValue<string>());
+        Assert.Equal(
+            new[] { "LeaveTroopRecordSupply", "ConfirmRecordShortageWithoutFallback" },
+            shortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var leave = pipeline["LeaveTroopRecordSupply"]!.AsObject();
         Assert.Equal("OCR", leave["recognition"]!["type"]!.GetValue<string>());

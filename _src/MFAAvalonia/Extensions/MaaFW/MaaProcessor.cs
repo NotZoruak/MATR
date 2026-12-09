@@ -463,6 +463,21 @@ public class MaaProcessor
         _recoveryMonitor.RecordActivity(_recoveryClock.Elapsed);
     }
 
+    /// <summary>尝试占用当前队列项的一次连续自动恢复预算。</summary>
+    public bool TryConsumeRestartRecoveryBudget(out int attempt) =>
+        _restartRecoveryBudget.TryConsume(out attempt);
+
+    /// <summary>当前队列项的连续自动恢复上限。</summary>
+    public int RestartRecoveryLimit => _restartRecoveryBudget.Limit;
+
+    /// <summary>任务取得有效推进后清零连续自动恢复次数。</summary>
+    public void ResetRestartRecoveryBudget() => _restartRecoveryBudget.Reset();
+
+    /// <summary>记录连续自动恢复达到上限的停止事件。</summary>
+    public void LogRestartRecoveryLimitReached() =>
+        LogRestartEvent("自动恢复",
+            $"连续自动恢复已达上限 {_restartRecoveryBudget.Limit}，停止任务队列", true);
+
     /// <summary>记录自定义动作中的重复点击，供卡死循环监控识别。</summary>
     public void RecordCustomActionClick(string actionName, int x, int y)
     {
@@ -1395,6 +1410,7 @@ public class MaaProcessor
     private bool _screencapFailureLogged;
     private int _isConnecting;
     private readonly TaskRecoveryMonitor _recoveryMonitor = new();
+    private readonly RestartRecoveryBudget _restartRecoveryBudget = new(RestartRecoveryBudget.DefaultLimit);
     private readonly Stopwatch _recoveryClock = Stopwatch.StartNew();
     public bool IsGameRecoveryRunning { get; internal set; }
     private readonly SemaphoreSlim _connectionGate = new(1, 1);
@@ -1496,6 +1512,7 @@ public class MaaProcessor
 
     /// <summary>在途截图任务的提交时刻（TickCount64），用于识别卡住的任务。</summary>
     private long _liveViewScreencapSubmittedAt;
+    private readonly Lock _liveViewScreencapLock = new();
 
     /// <summary>实时画面截图任务多久没返回就判定卡住：正常截图在几十毫秒量级。</summary>
     private const int LiveViewScreencapStuckMs = 3000;
@@ -1509,6 +1526,14 @@ public class MaaProcessor
     /// <returns>null 表示控制器不可用；Succeeded 表示已提交或仍有正常在途截图；
     /// Failed/Invalid 表示上一帧截图失败（与 PostScreencap 的失败语义一致）。</returns>
     public MaaJobStatus? PostScreencapPipelined()
+    {
+        lock (_liveViewScreencapLock)
+        {
+            return PostScreencapPipelinedCore();
+        }
+    }
+
+    private MaaJobStatus? PostScreencapPipelinedCore()
     {
         var controller = GetScreenshotController(false);
         if (controller == null)
@@ -1590,6 +1615,38 @@ public class MaaProcessor
     public void ResetLiveViewScreencapJob()
     {
         Volatile.Write(ref _liveViewScreencapJob, null);
+    }
+
+    private void ProbeScreenshotHealth()
+    {
+        try
+        {
+            var controller = GetScreenshotController(false);
+            if (controller == null || !controller.IsConnected)
+            {
+                _recoveryMonitor.RecordScreencapResult(false, _recoveryClock.Elapsed);
+                return;
+            }
+
+            var status = PostScreencapPipelined();
+            if (status == null)
+            {
+                return;
+            }
+
+            _recoveryMonitor.RecordScreencapResult(
+                status == MaaJobStatus.Succeeded,
+                _recoveryClock.Elapsed);
+        }
+        catch (ObjectDisposedException)
+        {
+            _recoveryMonitor.RecordScreencapResult(false, _recoveryClock.Elapsed);
+        }
+        catch (Exception ex)
+        {
+            LoggerHelper.Warning($"截图健康探测失败：{ex.Message}");
+            _recoveryMonitor.RecordScreencapResult(false, _recoveryClock.Elapsed);
+        }
     }
 
     public bool IsMainControllerConnected()
@@ -2530,6 +2587,15 @@ public class MaaProcessor
                     LoggerHelper.Info($"截图模式：{Config.AdbDevice.ScreenCap}");
                     LoggerHelper.Info($"输入模式：{Config.AdbDevice.Input}");
                     LoggerHelper.Info($"控制器配置：{Config.AdbDevice.Config}");
+                }
+
+                if (!AdbControllerTargetValidator.IsReady(
+                        Config.AdbDevice.AdbPath,
+                        Config.AdbDevice.AdbSerial,
+                        out var invalidTargetReason))
+                {
+                    LoggerHelper.Warning(invalidTargetReason);
+                    throw new InvalidOperationException(invalidTargetReason);
                 }
 
                 var screenCap = Config.AdbDevice.ScreenCap;
@@ -4083,6 +4149,7 @@ public class MaaProcessor
             if (token.IsCancellationRequested) break;
 
             Volatile.Write(ref _activeQueueTask, task);
+            _restartRecoveryBudget.Reset();
             var taskStartedAt = DateTime.Now;
             var configuredRepeatCount = task.Count;
             MFATask.RunResult result;
@@ -5551,6 +5618,7 @@ public class MaaProcessor
                     await Task.WhenAny(completion, Task.Delay(TimeSpan.FromSeconds(5), token));
                     token.ThrowIfCancellationRequested();
                     if (completion.IsCompleted) break;
+                    ProbeScreenshotHealth();
                     var option = Interface?.GlobalSelectOptions?.FirstOrDefault(o => o.Name == "卡死重启");
                     // 卡死等待时间固定 180 秒，不再提供自定义选项
                     const int stallTimeoutSeconds = 180;
@@ -5573,6 +5641,7 @@ public class MaaProcessor
                             {
                                 LoggerHelper.Warning(
                                     $"MaaFramework 任务状态不一致：Wait 返回 {completionStatus}，任务详情确认成功，按成功处理。任务={task}，taskId={job.Id}");
+                                _restartRecoveryBudget.Reset();
                                 return MaaJobStatus.Succeeded;
                             }
                         }
@@ -5583,12 +5652,41 @@ public class MaaProcessor
                         }
                     }
 
+                    if (completionStatus == MaaJobStatus.Succeeded)
+                        _restartRecoveryBudget.Reset();
+
                     return completionStatus;
                 }
 
                 _recoveryMonitor.Stop();
                 token.ThrowIfCancellationRequested();
+                if (!_restartRecoveryBudget.TryConsume(out var recoveryAttempt))
+                {
+                    LogRestartRecoveryLimitReached();
+                    var limitStopping = Task.Run(() => maa.Stop().Wait());
+                    try
+                    {
+                        if (await limitStopping.WaitAsync(TimeSpan.FromSeconds(30), token) != MaaJobStatus.Succeeded)
+                            throw new InvalidOperationException("自动恢复达到上限时底层执行器未能停止。");
+                        await completion.WaitAsync(TimeSpan.FromSeconds(30), token);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogRestartEvent("自动恢复", $"停止任务失败：{ex.Message}", true);
+                    }
+
+                    Stop(MFATask.MFATaskStatus.FAILED);
+                    throw new InvalidOperationException(
+                        $"连续自动恢复已达上限 {_restartRecoveryBudget.Limit}，停止任务队列");
+                }
+
                 LogAutoRecovery(reason);
+                LogRestartEvent("自动恢复",
+                    $"第 {recoveryAttempt}/{_restartRecoveryBudget.Limit} 次连续自动恢复", false);
                 // 停止请求与外部恢复并行：模拟器挂起时不能先等待底层停止完成。
                 var stopping = Task.Run(() => maa.Stop().Wait());
                 try
@@ -6227,6 +6325,8 @@ public class MaaProcessor
         AddLogByKey(LangKeys.WaitSoftwareTime, (IBrush?)null, true, true, targetKey, Math.Ceiling(connectionWindow.TotalSeconds).ToString("0"));
 
         _suppressConnectionAttemptErrorToast = true;
+        using var countdownCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var countdownTask = ReportStartupConnectionCountdownAsync(deadline, targetKey, countdownCts.Token);
 
         try
         {
@@ -6244,6 +6344,7 @@ public class MaaProcessor
                 var tuple = await TryConnectAsync(token);
                 if (tuple.Item1)
                 {
+                    countdownCts.Cancel();
                     ViewModel?.SetConnected(true);
                     AddLogByKey(LangKeys.StartupConnectSucceededDelay, (IBrush?)null, true, true, targetKey);
                     LoggerHelper.Info($"启动后连接在第 {attempt} 次尝试时成功，继续执行前等待 5 秒。");
@@ -6253,15 +6354,12 @@ public class MaaProcessor
 
                 if (!tuple.Item3)
                 {
+                    countdownCts.Cancel();
                     LoggerHelper.Warning($"启动后连接在第 {attempt} 次尝试后停止重试，因为当前错误不可重试。");
                     return;
                 }
 
                 var remainingSeconds = Math.Max(0, (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
-                if (attempt == 1 || remainingSeconds <= 3 || remainingSeconds % 5 == 0)
-                {
-                    AddLogByKey(LangKeys.StartupConnectRetrying, (IBrush?)null, true, true, targetKey, remainingSeconds.ToString());
-                }
                 LoggerHelper.Info($"启动后连接第 {attempt} 次尝试失败，剩余重试窗口：{remainingSeconds} 秒。");
 
                 if (DateTime.UtcNow >= deadline)
@@ -6272,10 +6370,55 @@ public class MaaProcessor
         }
         finally
         {
+            countdownCts.Cancel();
+            try
+            {
+                await countdownTask.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+
             _suppressConnectionAttemptErrorToast = previousSuppressConnectionAttemptErrorToast;
         }
 
         LoggerHelper.Warning($"启动后连接等待窗口已超时：{Math.Max(0, waitTimeInSeconds):0.#} 秒。");
+    }
+
+    private Task ReportStartupConnectionCountdownAsync(
+        DateTime deadline,
+        string targetKey,
+        CancellationToken token)
+    {
+        return Task.Run(async () =>
+        {
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1), token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                if (ViewModel?.IsConnected == true)
+                {
+                    return;
+                }
+
+                var remainingSeconds = Math.Max(0, (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
+                if (remainingSeconds <= 0)
+                {
+                    return;
+                }
+
+                if (remainingSeconds % 5 == 0)
+                {
+                    AddLogByKey(
+                        LangKeys.StartupConnectRetrying,
+                        (IBrush?)null,
+                        true,
+                        true,
+                        targetKey,
+                        remainingSeconds.ToString());
+                }
+            }
+        }, token);
     }
 
     [SupportedOSPlatform("windows")]

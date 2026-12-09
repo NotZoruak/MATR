@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace MFAAvalonia.ViewModels.Pages;
@@ -34,17 +35,18 @@ public record ForgingRecipeData(
     ];
 }
 
-// 经验表
+// 极化前累计经验表；经验值已达到表中门槛即可在极化后对应到该等级。
 public record ExpTableData(
     int Level,
-    long CumulativeExp,
+    long PreKiwameCumulativeExp,
     long RequiredExp
 );
 
 // 经验值曲线数据，来源 wikiwiki.jp/toulove/経験値
 public static class SwordExpCurves
 {
-    public static string[] SwordTypes => ["短刀", "胁差", "三花打", "四花打", "太刀", "大太刀", "枪", "薙刀"];
+    public const int MaximumLevel = 199;
+    public static string[] SwordTypes => ["短刀", "胁差", "三花打", "四花打", "太刀", "大太刀", "枪", "薙刀", "剑"];
     // 从101级升至下一等级所需的经验，各刀种共用。
     private static readonly long[] PostLevel100RequiredExp =
     [
@@ -106,6 +108,104 @@ public static class SwordExpCurves
         return dict;
     }
 
+    // 极化时先从普通形态累计经验中扣除修行所需等级的经验，剩余部分再按极后曲线反查等级。
+    public static long GetKiwameTrainingExp(string swordType)
+    {
+        return swordType switch
+        {
+            "短刀" => 445_300,
+            "胁差" or "枪" or "薙刀" => 540_800,
+            "三花打" or "四花打" => 648_800,
+            "太刀" => 770_800,
+            "大太刀" or "剑" => 907_800,
+            _ => throw new ArgumentOutOfRangeException(nameof(swordType), swordType, "未知的刀种。"),
+        };
+    }
+
+    // 返回普通形态累计经验达到该数值时，极化后会对应到指定极等级。
+    public static long GetPreKiwameCumulativeExp(string swordType, int level)
+    {
+        if (level is < 1 or > MaximumLevel)
+            throw new ArgumentOutOfRangeException(nameof(level), level, "极后等级必须位于1至199之间。");
+
+        return GetKiwameTrainingExp(swordType) + GetKiwameCumulativeExp(swordType, level);
+    }
+
+    // 根据普通形态累计经验反查极化后的对应等级。
+    public static int GetKiwameLevel(string swordType, long preKiwameExp)
+    {
+        var retainedExp = Math.Max(0, preKiwameExp - GetKiwameTrainingExp(swordType));
+        return GetKiwameLevelByRetainedExp(swordType, retainedExp);
+    }
+
+    // 根据极化时保留的累计经验反查极后等级。
+    public static int GetKiwameLevelByRetainedExp(string swordType, long retainedExp)
+    {
+        var curve = GetCurve(swordType);
+        var level = 1;
+        for (var candidate = 2; candidate <= MaximumLevel; candidate++)
+        {
+            if (curve.GetValueOrDefault(candidate) > retainedExp) break;
+            level = candidate;
+        }
+        return level;
+    }
+
+    public static long GetKiwameCumulativeExp(string swordType, int level)
+    {
+        if (level is < 1 or > MaximumLevel)
+            throw new ArgumentOutOfRangeException(nameof(level), level, "极后等级必须位于1至199之间。");
+
+        return GetCurve(swordType).GetValueOrDefault(level, 0);
+    }
+
+    // 游戏静态资料以 grow_type 区分极后经验曲线。
+    public static string? GetSwordTypeByGrowType(long growType)
+    {
+        return growType switch
+        {
+            11 => "短刀",
+            12 => "胁差",
+            13 => "三花打",
+            14 => "太刀",
+            15 => "大太刀",
+            16 => "枪",
+            17 => "薙刀",
+            18 => "四花打",
+            110 => "剑",
+            _ => null,
+        };
+    }
+
+    // 尚未极化或尚未实装极化形态时，按普通形态的刀种推导极后经验曲线。
+    public static string? GetSwordTypeByPreKiwameType(long type, long typeReal)
+    {
+        return typeReal switch
+        {
+            1 => "短刀",
+            2 => "胁差",
+            3 => "三花打",
+            8 => "四花打",
+            4 => "太刀",
+            5 => "大太刀",
+            6 => "枪",
+            7 => "薙刀",
+            10 => "剑",
+            _ => type switch
+            {
+                1 => "短刀",
+                2 => "胁差",
+                3 => "三花打",
+                4 => "太刀",
+                5 => "大太刀",
+                6 => "枪",
+                7 => "薙刀",
+                10 => "剑",
+                _ => null,
+            },
+        };
+    }
+
     public static Dictionary<int, long> GetCurve(string swordType)
     {
         return swordType switch
@@ -118,6 +218,8 @@ public static class SwordExpCurves
             "大太刀" => OotachiCurve,
             "枪" => WakiYariCurve,
             "薙刀" => NaginataCurve,
+            // 当前剑极的经验曲线与大太刀一致。
+            "剑" => OotachiCurve,
             _ => WakiYariCurve,
         };
     }

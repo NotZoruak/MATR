@@ -69,6 +69,7 @@ public static class SwordNameMatcher
     /// <summary>已确认的完整刀名 OCR 误识别别名，按目标刀名精确对应。</summary>
     private static readonly Dictionary<string, string[]> ConfirmedOcrAliases = new(StringComparer.Ordinal)
     {
+        ["一期一振"] = ["期一振"],
         ["二筋樋贞宗"] = ["二筋通贞宗"],
         ["髭切"] = ["琵切"],
     };

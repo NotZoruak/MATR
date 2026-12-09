@@ -16,6 +16,7 @@ public class InterruptionPipelineTests
         var expectedNodes = new[]
         {
             "IsAnnouncementPopup",
+            "IsConfirmPopup",
             "IsTrainingLetter",
             "IsLoginReward",
             "LoginRewardClick",
@@ -31,11 +32,19 @@ public class InterruptionPipelineTests
             "IsInSortie",
             "IsInMenu",
             "IsInternalReport",
+            "IsFatigueRecoveryPage",
             "IsTrainingApplication",
             "ClickTrainingApplication",
             "CancelTrainingApplication",
             "IsNetworkRequestTimeout",
             "IsConnectionInterrupted",
+            "IsServerMaintenance",
+            "IsOtherDeviceLogin",
+            "IsOtherEventPage",
+            "IsServerSelection",
+            "IsSettlementPrompt",
+            "IsSystemErrorFeedback",
+            "IsTeamStatusPanel",
             "FallbackWait"
         };
 
@@ -66,9 +75,44 @@ public class InterruptionPipelineTests
 
         Assert.Equal("ClickTrainingApplication", pipeline["IsTrainingApplication"]!["next"]![0]!.GetValue<string>());
         Assert.Equal("CancelTrainingApplication", pipeline["ClickTrainingApplication"]!["next"]![0]!.GetValue<string>());
-        Assert.Null(pipeline["CancelTrainingApplication"]!["next"]);
+        Assert.Equal("[Anchor]Hub", pipeline["CancelTrainingApplication"]!["next"]![0]!.GetValue<string>());
+
+        var maintenanceParam = pipeline["IsServerMaintenance"]!["recognition"]!["param"]!;
+        Assert.Equal("OCR", pipeline["IsServerMaintenance"]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(480, maintenanceParam["roi"]![0]!.GetValue<int>());
+        Assert.Equal(285, maintenanceParam["roi"]![1]!.GetValue<int>());
+        Assert.Equal("服务器开始维护", maintenanceParam["expected"]!.GetValue<string>());
+        Assert.Equal("CompleteCurrentTaskAction", pipeline["IsServerMaintenance"]!["action"]!["custom_action"]!.GetValue<string>());
+        Assert.True(pipeline["IsServerMaintenance"]!["action"]!["custom_action_param"]!["stop_queue"]!.GetValue<bool>());
+        Assert.Null(pipeline["IsServerMaintenance"]!["next"]);
 
         Assert.Empty(pipeline["FallbackWait"]!.AsObject());
+    }
+
+    [Fact]
+    public void 所有公共中断链都在连接中断后挂载服务器维护终止分支()
+    {
+        var interruptionPath = FindPipelinePath();
+        var pipelineDirectory = Path.GetDirectoryName(interruptionPath)!;
+
+        foreach (var path in Directory.EnumerateFiles(pipelineDirectory, "*.json"))
+        {
+            var pipeline = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            foreach (var (nodeName, node) in pipeline)
+            {
+                if (node?["next"] is not JsonArray next)
+                    continue;
+
+                var names = next.Select(item => item!.GetValue<string>()).ToArray();
+                var connectionIndex = Array.IndexOf(names, "[JumpBack]IsConnectionInterrupted");
+                if (connectionIndex < 0)
+                    continue;
+
+                Assert.True(connectionIndex + 1 < names.Length,
+                    $"{Path.GetFileName(path)} / {nodeName} 的连接中断后缺少服务器维护分支");
+                Assert.Equal("IsServerMaintenance", names[connectionIndex + 1]);
+            }
+        }
     }
 
     private static string FindPipelinePath()
