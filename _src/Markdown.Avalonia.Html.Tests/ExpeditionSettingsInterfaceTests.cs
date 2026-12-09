@@ -36,7 +36,7 @@ public class ExpeditionSettingsInterfaceTests
         Assert.Equal("switch", expedition["type"]!.GetValue<string>());
         Assert.Equal("Yes", expedition["default_case"]!.GetValue<string>());
         Assert.Equal(
-            ["部队一", "部队二", "部队三", "部队四", "部队五", "长期远征计划"],
+            ["派遣前校验编队", "部队一", "部队二", "部队三", "部队四", "部队五", "长期远征计划"],
             expedition["cases"]!.AsArray()[0]!["option"]!.AsArray()
                 .Select(item => item!.GetValue<string>())
                 .ToArray());

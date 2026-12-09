@@ -45,7 +45,7 @@ public class FlowerBrushPipelineTests
 
         Assert.Equal("FB_ClickEquipmentSlotForUnequip", pipeline["FB_CheckCaptainFatigue"]!["next"]![0]!.GetValue<string>());
         Assert.Equal("FB_ConfirmAutoUnequip", pipeline["FB_ClickEquipmentSlotForUnequip"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal("一键卸装", pipeline["FB_ConfirmAutoUnequip"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("全部卸装", pipeline["FB_ConfirmAutoUnequip"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal(new[] { 702, 81, 96, 27 }, pipeline["FB_ConfirmAutoUnequip"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.DoesNotContain("FB_ConfirmAutoUnequip", pipeline["FB_ClickEquipmentSlot"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
         var leaveNext = pipeline["FB_LeaveEquipmentPageAfterUnequip"]!["next"]!.AsArray();
@@ -54,7 +54,9 @@ public class FlowerBrushPipelineTests
         Assert.Equal("OCR", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("部队选择", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
-        Assert.Null(pipeline["FB_IsTeamSelectAfterUnequip"]!["next"]);
+        Assert.Equal(
+            new[] { "[Anchor]FB_AfterUnequip" },
+            pipeline["FB_IsTeamSelectAfterUnequip"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
     }
 
     private static string FindRepositoryFile(params string[] pathParts)

@@ -116,15 +116,14 @@ public class SortiePipelineTests
 
         var hubAnchors = pipeline["S_DetectWhereAmI"]!["anchor"]!.AsObject();
         Assert.Equal("S_DetectWhereAmI", hubAnchors["GrindDone"]!.GetValue<string>());
-        Assert.Equal("TF_Hub", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("S_DetectWhereAmI", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
         Assert.DoesNotContain(pipeline.Select(pair => pair.Key), name => name.StartsWith("SF_", StringComparison.Ordinal));
 
         var firstJumpBack = Array.FindIndex(next, item => item.StartsWith("[JumpBack]", StringComparison.Ordinal));
         Assert.True(firstJumpBack >= 0);
         var maintenanceIndex = Array.IndexOf(next, "IsServerMaintenance");
         Assert.True(maintenanceIndex > firstJumpBack);
-        Assert.All(next[firstJumpBack..maintenanceIndex], item => Assert.StartsWith("[JumpBack]", item));
-        Assert.All(next[(maintenanceIndex + 1)..^1], item => Assert.StartsWith("[JumpBack]", item));
+        Assert.All(next[(maintenanceIndex + 1)..], item => Assert.StartsWith("[JumpBack]", item));
 
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Exp"));
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Title"));

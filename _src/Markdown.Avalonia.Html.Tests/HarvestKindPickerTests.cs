@@ -20,7 +20,7 @@ public class HarvestKindPickerTests
             {
                 window.Show();
                 window.UpdateLayout();
-                foreach (var name in new[] { "HarvestKindPicker", "SearchBox", "ClearButton", "AllTimeButton", "SummaryButton", "StartDatePicker", "EndDatePicker" })
+                foreach (var name in new[] { "HarvestKindPicker", "SearchBox", "ClearButton", "AllTimeButton", "SummaryButton", "StartDateTimeInput", "EndDateTimeInput" })
                     Assert.Equal(38, view.FindControl<Control>(name)!.Bounds.Height);
                 foreach (var name in new[] { "HarvestKindPicker", "ClearButton", "AllTimeButton", "SummaryButton" })
                     Assert.Equal(100, view.FindControl<Control>(name)!.Bounds.Width);
@@ -49,7 +49,7 @@ public class HarvestKindPickerTests
             Assert.False(duty.IsVisible);
             Assert.True(grid.IsVisible);
             Assert.True(Grid.GetColumn(view.FindControl<Button>("AllTimeButton")!) <
-                        Grid.GetColumn(view.FindControl<CalendarDatePicker>("StartDatePicker")!));
+                        Grid.GetColumn(view.FindControl<Control>("StartDateTimeInput")!));
         }, CancellationToken.None);
     }
 }

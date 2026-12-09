@@ -111,17 +111,15 @@ public class RegimentBattlePipelineTests
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         var terminateRound = pipeline["RB_TerminateRound"]!.AsObject();
-        Assert.Equal(10, terminateRound["repeat"]!.GetValue<int>());
-        Assert.Equal(800, terminateRound["repeat_delay"]!.GetValue<int>());
-        var enabledTerminateRoundOverride = enabledCase["RB_TerminateRound"]!.AsObject();
-        Assert.Equal(1, enabledTerminateRoundOverride["repeat"]!.GetValue<int>());
-        Assert.Equal(0, enabledTerminateRoundOverride["repeat_delay"]!.GetValue<int>());
+        Assert.Null(terminateRound["action"]);
+        Assert.False(terminateRound.ContainsKey("repeat"));
+        Assert.False(enabledCase.ContainsKey("RB_TerminateRound"));
 
-        var syncOption = interfaceConfig["option"]!["RB_同步后勤"]!.AsObject();
-        var timerOverride = syncOption["cases"]![0]!["pipeline_override"]!["E_CheckTimerExpired"]!.AsObject();
-        Assert.True(timerOverride["enabled"]!.GetValue<bool>());
-        Assert.Equal(new[] { "E_GoHome" }, timerOverride["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
-        Assert.Null(timerOverride["on_error"]);
+        var smartScheduling = interfaceConfig["option"]!["远征智能调度"]!.AsObject();
+        var enabledSmartCase = smartScheduling["cases"]!.AsArray()
+            .Select(item => item!.AsObject())
+            .Single(item => item["name"]!.GetValue<string>() == "Yes");
+        Assert.True(enabledSmartCase["pipeline_override"]!["E_CheckTimerExpired"]!["enabled"]!.GetValue<bool>());
     }
 
     private static string FindPipelinePath()
