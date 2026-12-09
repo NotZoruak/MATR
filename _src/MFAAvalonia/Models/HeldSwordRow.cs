@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using MFAAvalonia.ViewModels.Pages;
 using Newtonsoft.Json.Linq;
 
 namespace MFAAvalonia.Models;
@@ -22,12 +23,43 @@ public sealed class HeldSwordRow
     public string Treasure { get; init; } = "—";
     public long? EquippedMobility { get; init; }
     public string MobilityTip { get; init; } = "装备属性尚未读取";
+    public long? ProjectedKiwameLevel { get; init; }
+    public long? ProjectedExperience { get; init; }
+    public bool IsKiwame { get; init; }
     public long? Number(string key) => long.TryParse(Data[key]?.ToString(), out var value) ? value : null;
     public long? StaticNumber(string key) => long.TryParse(Definition?[key]?.ToString(), out var value) ? value : null;
     public string Protection => Number("protect") switch { 0 => "无锁", 1 => "上锁", 2 => "喜爱", _ => "未知" };
     public string Type => StaticNumber("type") switch { 1 => "短刀", 2 => "胁差", 3 => "打刀", 4 => "太刀", 5 => "大太刀", 6 => "枪", 7 => "薙刀", _ => "剑" };
     public long? NeededExperience { get; init; }
-    public string LevelTip => $"等级：{Text(Number("level"))}\n升级还需：{Text(NeededExperience)}\n累计经验：{Text(Number("exp"))}";
+    public string LevelTip
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (ProjectedKiwameLevel is { } projectedLevel)
+            {
+                if (IsKiwame)
+                {
+                    lines.Add($"等级：{Text(projectedLevel)}");
+                }
+                else
+                {
+                    lines.Add($"当前等级：{Text(Number("level"))}");
+                    lines.Add($"极化后等级：{Text(projectedLevel)}");
+                }
+                lines.Add(ProjectedKiwameLevel < SwordExpCurves.MaximumLevel
+                    ? $"升级还需：{Text(NeededExperience)}"
+                    : "升级还需：已达上限");
+            }
+            else
+            {
+                lines.Add($"等级：{Text(Number("level"))}");
+                lines.Add($"升级还需：{Text(NeededExperience)}");
+            }
+            lines.Add($"累计经验：{Text(Number("exp"))}");
+            return string.Join('\n', lines);
+        }
+    }
     public string NameTip => $"刀名：{Name}\n刀帐号：{Text(Number("sword_id"))}\n唯一 ID：{Serial}";
     public static string Text(long? value) => value?.ToString("N0", CultureInfo.InvariantCulture) ?? "—";
 

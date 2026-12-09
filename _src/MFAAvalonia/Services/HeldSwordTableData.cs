@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MFAAvalonia.Models;
+using MFAAvalonia.ViewModels.Pages;
 using Newtonsoft.Json.Linq;
 
 namespace MFAAvalonia.Services;
@@ -17,6 +18,13 @@ public static class HeldSwordTableData
     public static List<HeldSwordRow> Build(GameOverviewSnapshot snapshot, JObject catalog)
     {
         if (!snapshot.HasFullSwordPool) return [];
+        var kiwameDefinitionsByName = (catalog["swords"] as JObject)?.Properties()
+            .Select(property => property.Value as JObject)
+            .Where(definition => definition?["symbol"]?.ToString() == "2")
+            .OfType<JObject>()
+            .GroupBy(definition => definition["name"]?.ToString() ?? "")
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal)
+            ?? [];
         return snapshot.HeldSwords.Select(pair =>
         {
             var raw = pair.Value;
@@ -26,6 +34,36 @@ public static class HeldSwordTableData
             var max = definition?["max_level"]?.Value<long>() ?? 0;
             var growth = definition?["grow_type"]?.ToString();
             var next = catalog["levels"]?[growth + ":" + (level + 1)]?.Value<long>();
+            var isKiwame = definition?["symbol"]?.ToString() == "2";
+            var curveDefinition = isKiwame
+                ? definition
+                : definition?["name"]?.ToString() is { } name
+                    ? kiwameDefinitionsByName.GetValueOrDefault(name)
+                    : null;
+            var curveType = SwordExpCurves.GetSwordTypeByGrowType(curveDefinition?["grow_type"]?.Value<long>() ?? 0)
+                ?? (isKiwame
+                    ? null
+                    : SwordExpCurves.GetSwordTypeByPreKiwameType(
+                        definition?["type"]?.Value<long>() ?? 0,
+                        definition?["type_real"]?.Value<long>() ?? 0));
+            long? projectedLevel = null;
+            long? projectedExperience = null;
+            long? projectedNeededExperience = null;
+            var trainingExp = curveType == null ? 0 : SwordExpCurves.GetKiwameTrainingExp(curveType);
+            if (curveType != null && (isKiwame || experience >= trainingExp))
+            {
+                projectedExperience = isKiwame
+                    ? experience
+                    : experience - trainingExp;
+                projectedLevel = SwordExpCurves.GetKiwameLevelByRetainedExp(curveType, projectedExperience.Value);
+                if (projectedLevel < SwordExpCurves.MaximumLevel)
+                {
+                    var nextLevelExperience = isKiwame
+                        ? SwordExpCurves.GetKiwameCumulativeExp(curveType, (int)projectedLevel.Value + 1)
+                        : SwordExpCurves.GetPreKiwameCumulativeExp(curveType, (int)projectedLevel.Value + 1);
+                    projectedNeededExperience = Math.Max(0, nextLevelExperience - experience);
+                }
+            }
             string? EquippedId(string key)
             {
                 var id = raw[key]?.ToString();
@@ -77,7 +115,12 @@ public static class HeldSwordTableData
                 Treasure = treasureId == null ? "—" : treasureName ?? "未知宝物",
                 EquippedMobility = equippedMobility,
                 MobilityTip = $"本体：{HeldSwordRow.Text(baseMobility)}\n刀装：{HeldSwordRow.Text(troopMobility)}\n马匹：{HeldSwordRow.Text(horseMobility)}\n宝物：{HeldSwordRow.Text(treasureMobility)}\n装备后机动：{HeldSwordRow.Text(equippedMobility)}",
-                NeededExperience = max > 0 && level >= max ? 0 : next.HasValue ? Math.Max(0, next.Value - experience) : null
+                IsKiwame = isKiwame,
+                ProjectedKiwameLevel = projectedLevel,
+                ProjectedExperience = projectedExperience,
+                NeededExperience = projectedLevel.HasValue
+                    ? projectedNeededExperience
+                    : max > 0 && level >= max ? 0 : next.HasValue ? Math.Max(0, next.Value - experience) : null
             };
         }).ToList();
     }

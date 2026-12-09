@@ -100,6 +100,72 @@ public class HeldSwordTests
     }
 
     [Fact]
+    public void 未极化九十九级悬停显示极化后等级和下一级经验()
+    {
+        var snapshot = new GameOverviewSnapshot { HasFullSwordPool = true };
+        snapshot.HeldSwords["1"] = JObject.Parse("{\"sword_id\":3,\"level\":99,\"exp\":1927800}");
+        var catalog = JObject.Parse(
+            "{\"swords\":{" +
+            "\"3\":{\"name\":\"测试短刀\",\"symbol\":0,\"type\":1,\"grow_type\":0,\"max_level\":99}," +
+            "\"4\":{\"name\":\"测试短刀\",\"symbol\":2,\"type\":1,\"grow_type\":11,\"max_level\":99}}," +
+            "\"levels\":{\"0:99\":1927800}}");
+
+        var row = Assert.Single(HeldSwordTableData.Build(snapshot, catalog));
+
+        Assert.Equal(35, row.ProjectedKiwameLevel);
+        Assert.Equal(1_482_500, row.ProjectedExperience);
+        Assert.Equal(127_845, row.NeededExperience);
+        Assert.Contains("极化后等级：35", row.LevelTip);
+        Assert.DoesNotContain("极化后保留经验", row.LevelTip);
+        Assert.Contains("升级还需：127,845", row.LevelTip);
+    }
+
+    [Fact]
+    public void 未实装极化形态的普刀仍按刀种显示极化后等级()
+    {
+        var snapshot = new GameOverviewSnapshot { HasFullSwordPool = true };
+        snapshot.HeldSwords["1"] = JObject.Parse("{\"sword_id\":3,\"level\":90,\"exp\":1927800}");
+        var catalog = JObject.Parse(
+            "{\"swords\":{\"3\":{\"name\":\"待极化短刀\",\"symbol\":0,\"type\":1,\"type_real\":1,\"grow_type\":0,\"max_level\":99}},\"levels\":{}}");
+
+        var row = Assert.Single(HeldSwordTableData.Build(snapshot, catalog));
+
+        Assert.Equal(35, row.ProjectedKiwameLevel);
+        Assert.Contains("极化后等级：35", row.LevelTip);
+    }
+
+    [Fact]
+    public void 已极化九十九级按堆叠经验显示预计等级和下一级经验()
+    {
+        var snapshot = new GameOverviewSnapshot { HasFullSwordPool = true };
+        snapshot.HeldSwords["1"] = JObject.Parse("{\"sword_id\":4,\"level\":99,\"exp\":183145795}");
+        var catalog = JObject.Parse(
+            "{\"swords\":{\"4\":{\"name\":\"测试太刀\",\"symbol\":2,\"type\":4,\"grow_type\":14,\"max_level\":99}},\"levels\":{}}");
+
+        var row = Assert.Single(HeldSwordTableData.Build(snapshot, catalog));
+
+        Assert.Equal(197, row.ProjectedKiwameLevel);
+        Assert.Equal(868_156, row.NeededExperience);
+        Assert.Contains("等级：197", row.LevelTip);
+        Assert.DoesNotContain("当前等级", row.LevelTip);
+        Assert.Contains("升级还需：868,156", row.LevelTip);
+    }
+
+    [Fact]
+    public void 已极化刀剑达到上限时直接显示等级一九九()
+    {
+        var snapshot = new GameOverviewSnapshot { HasFullSwordPool = true };
+        snapshot.HeldSwords["1"] = JObject.Parse("{\"sword_id\":4,\"level\":99,\"exp\":185111500}");
+        var catalog = JObject.Parse(
+            "{\"swords\":{\"4\":{\"name\":\"测试太刀\",\"symbol\":2,\"type\":4,\"grow_type\":14,\"max_level\":99}},\"levels\":{}}");
+
+        var row = Assert.Single(HeldSwordTableData.Build(snapshot, catalog));
+
+        Assert.Equal(199, row.ProjectedKiwameLevel);
+        Assert.Equal("等级：199\n升级还需：已达上限\n累计经验：185,111,500", row.LevelTip);
+    }
+
+    [Fact]
     public void 保护与部队等字段不采集凭据()
     {
         var result = GameOverviewLogParser.Parse("2026-11-17 10:00:00 S->C /sally?uid=1 status:200 data: {\"status\":0,\"sword_all\":{\"11\":{\"sword_id\":3,\"secret\":\"不应保存\"}},\"party\":{\"2\":{\"slot\":{\"1\":{\"serial_id\":11}}}}}");

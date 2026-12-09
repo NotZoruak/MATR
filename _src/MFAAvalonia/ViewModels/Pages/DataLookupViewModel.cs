@@ -51,15 +51,15 @@ public partial class DataLookupViewModel : ViewModelBase
     private void RefreshExpTable()
     {
         var swordType = SwordExpCurves.SwordTypes[SelectedSwordTypeIndex];
-        var curve = SwordExpCurves.GetCurve(swordType);
-        var maxLv = 199;
 
         ExpTableItems.Clear();
-        for (int lv = 1; lv <= maxLv; lv++)
+        for (var lv = 1; lv <= SwordExpCurves.MaximumLevel; lv++)
         {
-            var cum = curve.GetValueOrDefault(lv, 0);
-            var prev = lv > 1 ? curve.GetValueOrDefault(lv - 1, 0) : 0;
-            ExpTableItems.Add(new ExpTableData(lv, cum, cum - prev));
+            var cumulative = SwordExpCurves.GetPreKiwameCumulativeExp(swordType, lv);
+            var required = lv > 1
+                ? cumulative - SwordExpCurves.GetPreKiwameCumulativeExp(swordType, lv - 1)
+                : 0;
+            ExpTableItems.Add(new ExpTableData(lv, cumulative, required));
         }
         CalculateExp();
     }
@@ -73,13 +73,16 @@ public partial class DataLookupViewModel : ViewModelBase
             ResultText = "请输入有效的目标等级";
             return;
         }
-        var need = target.CumulativeExp - CurrentExp;
+
+        var swordType = SwordExpCurves.SwordTypes[SelectedSwordTypeIndex];
+        var projectedLevel = SwordExpCurves.GetKiwameLevel(swordType, CurrentExp);
+        var need = target.PreKiwameCumulativeExp - CurrentExp;
         if (need <= 0)
         {
-            ResultText = $"当前经验已达到 Lv.{TargetLevel} 的累计经验要求，无需额外经验";
+            ResultText = $"当前极化前累计经验对应极 Lv.{projectedLevel}，已达到极 Lv.{TargetLevel} 的要求";
             return;
         }
-        ResultText = $"升至 Lv.{TargetLevel} 还需 {need:N0} 经验";
+        ResultText = $"当前极化前累计经验对应极 Lv.{projectedLevel}，升至极 Lv.{TargetLevel} 还需 {need:N0} 经验";
     }
 
     // ===== 地图收益（静态） =====
