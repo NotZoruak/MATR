@@ -463,6 +463,21 @@ public class MaaProcessor
         _recoveryMonitor.RecordActivity(_recoveryClock.Elapsed);
     }
 
+    /// <summary>尝试占用当前队列项的一次连续自动恢复预算。</summary>
+    public bool TryConsumeRestartRecoveryBudget(out int attempt) =>
+        _restartRecoveryBudget.TryConsume(out attempt);
+
+    /// <summary>当前队列项的连续自动恢复上限。</summary>
+    public int RestartRecoveryLimit => _restartRecoveryBudget.Limit;
+
+    /// <summary>任务取得有效推进后清零连续自动恢复次数。</summary>
+    public void ResetRestartRecoveryBudget() => _restartRecoveryBudget.Reset();
+
+    /// <summary>记录连续自动恢复达到上限的停止事件。</summary>
+    public void LogRestartRecoveryLimitReached() =>
+        LogRestartEvent("自动恢复",
+            $"连续自动恢复已达上限 {_restartRecoveryBudget.Limit}，停止任务队列", true);
+
     /// <summary>记录自定义动作中的重复点击，供卡死循环监控识别。</summary>
     public void RecordCustomActionClick(string actionName, int x, int y)
     {
@@ -1395,6 +1410,7 @@ public class MaaProcessor
     private bool _screencapFailureLogged;
     private int _isConnecting;
     private readonly TaskRecoveryMonitor _recoveryMonitor = new();
+    private readonly RestartRecoveryBudget _restartRecoveryBudget = new(RestartRecoveryBudget.DefaultLimit);
     private readonly Stopwatch _recoveryClock = Stopwatch.StartNew();
     public bool IsGameRecoveryRunning { get; internal set; }
     private readonly SemaphoreSlim _connectionGate = new(1, 1);
@@ -4083,6 +4099,7 @@ public class MaaProcessor
             if (token.IsCancellationRequested) break;
 
             Volatile.Write(ref _activeQueueTask, task);
+            _restartRecoveryBudget.Reset();
             var taskStartedAt = DateTime.Now;
             var configuredRepeatCount = task.Count;
             MFATask.RunResult result;
@@ -5573,6 +5590,7 @@ public class MaaProcessor
                             {
                                 LoggerHelper.Warning(
                                     $"MaaFramework 任务状态不一致：Wait 返回 {completionStatus}，任务详情确认成功，按成功处理。任务={task}，taskId={job.Id}");
+                                _restartRecoveryBudget.Reset();
                                 return MaaJobStatus.Succeeded;
                             }
                         }
@@ -5583,12 +5601,41 @@ public class MaaProcessor
                         }
                     }
 
+                    if (completionStatus == MaaJobStatus.Succeeded)
+                        _restartRecoveryBudget.Reset();
+
                     return completionStatus;
                 }
 
                 _recoveryMonitor.Stop();
                 token.ThrowIfCancellationRequested();
+                if (!_restartRecoveryBudget.TryConsume(out var recoveryAttempt))
+                {
+                    LogRestartRecoveryLimitReached();
+                    var limitStopping = Task.Run(() => maa.Stop().Wait());
+                    try
+                    {
+                        if (await limitStopping.WaitAsync(TimeSpan.FromSeconds(30), token) != MaaJobStatus.Succeeded)
+                            throw new InvalidOperationException("自动恢复达到上限时底层执行器未能停止。");
+                        await completion.WaitAsync(TimeSpan.FromSeconds(30), token);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogRestartEvent("自动恢复", $"停止任务失败：{ex.Message}", true);
+                    }
+
+                    Stop(MFATask.MFATaskStatus.FAILED);
+                    throw new InvalidOperationException(
+                        $"连续自动恢复已达上限 {_restartRecoveryBudget.Limit}，停止任务队列");
+                }
+
                 LogAutoRecovery(reason);
+                LogRestartEvent("自动恢复",
+                    $"第 {recoveryAttempt}/{_restartRecoveryBudget.Limit} 次连续自动恢复", false);
                 // 停止请求与外部恢复并行：模拟器挂起时不能先等待底层停止完成。
                 var stopping = Task.Run(() => maa.Stop().Wait());
                 try

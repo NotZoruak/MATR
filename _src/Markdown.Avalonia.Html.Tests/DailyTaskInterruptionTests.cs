@@ -26,7 +26,8 @@ public class DailyTaskInterruptionTests
             "[JumpBack]IsInternalReport",
             "[JumpBack]IsTrainingApplication",
             "[JumpBack]IsNetworkRequestTimeout",
-            "[JumpBack]IsConnectionInterrupted"
+            "[JumpBack]IsConnectionInterrupted",
+            "IsServerMaintenance"
         };
         var entryNames = new[]
         {

@@ -366,6 +366,23 @@
       }
     }
   },
+  "IsServerMaintenance": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [480, 285, 300, 55],
+        "expected": "服务器开始维护"
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {
+        "reason": "服务器维护中，停止任务队列",
+        "stop_queue": true
+      }
+    }
+  },
   "IsSettlementPrompt": {
     "recognition": {
       "type": "OCR",

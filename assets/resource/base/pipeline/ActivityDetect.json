@@ -35,6 +35,7 @@
       "[JumpBack]IsTrainingApplication",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt"
     ]
   },

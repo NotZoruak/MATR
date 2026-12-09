@@ -907,7 +907,21 @@ public class RestartGameAction : IMaaCustomAction
             var skipIfRunning = (bool?)parameters["skip_if_running"] ?? false;
             if (skipIfRunning)
                 LoggerHelper.Info("[RestartGameAction] 已启用游戏运行检测");
-            RestartAndReloadGame(logAutoRecovery, processor: _owner, skipIfRunning: skipIfRunning);
+            var processor = _owner ?? ActionParamHelper.ResolveOwnerProcessor(context);
+            if (logAutoRecovery && processor != null)
+            {
+                if (!processor.TryConsumeRestartRecoveryBudget(out var recoveryAttempt))
+                {
+                    processor.LogRestartRecoveryLimitReached();
+                    processor.RequestStopAfterActiveTask("连续自动恢复已达上限");
+                    return false;
+                }
+
+                processor.LogRestartEvent("自动恢复",
+                    $"第 {recoveryAttempt}/{processor.RestartRecoveryLimit} 次连续自动恢复", false);
+            }
+
+            RestartAndReloadGame(logAutoRecovery, processor: processor, skipIfRunning: skipIfRunning);
             return true;
         }
         catch (MaaStopException)

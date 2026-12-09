@@ -30,6 +30,7 @@
       "E_LeaveTroopRecord",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
@@ -1733,6 +1734,7 @@
       "[JumpBack]IsTrainingApplication",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
+      "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],

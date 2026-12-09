@@ -36,6 +36,7 @@ public class SortiePipelineTests
             "[JumpBack]IsInternalReport",
             "[JumpBack]IsNetworkRequestTimeout",
             "[JumpBack]IsConnectionInterrupted",
+            "IsServerMaintenance"
         };
 
         Assert.All(expectedInterruptions, interruption => Assert.Contains(interruption, next));
@@ -107,7 +108,10 @@ public class SortiePipelineTests
 
         var firstJumpBack = Array.FindIndex(next, item => item.StartsWith("[JumpBack]", StringComparison.Ordinal));
         Assert.True(firstJumpBack >= 0);
-        Assert.All(next[firstJumpBack..^1], item => Assert.StartsWith("[JumpBack]", item));
+        var maintenanceIndex = Array.IndexOf(next, "IsServerMaintenance");
+        Assert.True(maintenanceIndex > firstJumpBack);
+        Assert.All(next[firstJumpBack..maintenanceIndex], item => Assert.StartsWith("[JumpBack]", item));
+        Assert.All(next[(maintenanceIndex + 1)..^1], item => Assert.StartsWith("[JumpBack]", item));
 
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Exp"));
         Assert.False(pipeline.ContainsKey("S_IsBattleResult_Title"));

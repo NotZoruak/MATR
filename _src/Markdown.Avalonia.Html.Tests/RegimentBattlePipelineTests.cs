@@ -40,7 +40,8 @@ public class RegimentBattlePipelineTests
             "[JumpBack]IsInSortie",
             "[JumpBack]IsInternalReport",
             "[JumpBack]IsNetworkRequestTimeout",
-            "[JumpBack]IsConnectionInterrupted"
+            "[JumpBack]IsConnectionInterrupted",
+            "IsServerMaintenance"
         };
         var next = hub["next"]!.AsArray().Select(item => item!.GetValue<string>());
         Assert.All(expectedInterruptions, interruption => Assert.Contains(interruption, next));
