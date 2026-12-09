@@ -9,6 +9,19 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 资源点识别优先使用模板匹配再回退到文字识别()
+    {
+        var pipelinePath = FindPipelinePath();
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var anyOf = pipeline["S_IsResourcePoint"]!["recognition"]!["param"]!["any_of"]!.AsArray();
+
+        Assert.Equal("TemplateMatch", anyOf[0]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("OCR", anyOf[1]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("Common/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("获得", anyOf[1]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 常驻作战主枢纽挂载公共中断链但保留活动页专属识别()
     {
         var pipelinePath = FindPipelinePath();
