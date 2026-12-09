@@ -7,11 +7,16 @@ public sealed class TaskRecoveryMonitor
 {
     /// <summary>模拟器无响应（无回调）类原因的固定前缀，供恢复流程区分恢复力度。</summary>
     public const string EmulatorUnresponsiveReasonPrefix = "模拟器无响应";
+    private const int ConsecutiveScreencapFailureLimit = 3;
+    private static readonly TimeSpan SuccessfulScreencapTimeout = TimeSpan.FromSeconds(20);
 
     private readonly object _gate = new();
     private readonly LoopDetector _loopDetector = new();
     private TimeSpan _lastCallback;
     private TimeSpan _lastClick;
+    private TimeSpan _lastSuccessfulScreencap;
+    private int _consecutiveScreencapFailures;
+    private bool _hasScreencapResult;
     private bool _active;
     private string? _loopReason;
 
@@ -22,6 +27,9 @@ public sealed class TaskRecoveryMonitor
             _active = true;
             _lastCallback = now;
             _lastClick = now;
+            _lastSuccessfulScreencap = now;
+            _consecutiveScreencapFailures = 0;
+            _hasScreencapResult = false;
             _loopReason = null;
             _loopDetector.Reset();
         }
@@ -63,12 +71,58 @@ public sealed class TaskRecoveryMonitor
         }
     }
 
+    /// <summary>
+    /// 记录一次独立截图探测结果。截图连续失败时，即使 Maa 回调仍在继续也必须视为设备失联。
+    /// </summary>
+    public void RecordScreencapResult(bool succeeded, TimeSpan now)
+    {
+        lock (_gate)
+        {
+            if (!_active)
+            {
+                return;
+            }
+
+            _hasScreencapResult = true;
+            if (succeeded)
+            {
+                _lastSuccessfulScreencap = now;
+                _consecutiveScreencapFailures = 0;
+                return;
+            }
+
+            _consecutiveScreencapFailures++;
+        }
+    }
+
     public string? GetReason(TimeSpan now, TimeSpan timeout, bool enabled, bool waiting)
     {
         lock (_gate)
         {
             if (!_active) return null;
-            if (!enabled || waiting)
+            if (!enabled)
+            {
+                _lastCallback = now;
+                _lastClick = now;
+                _lastSuccessfulScreencap = now;
+                _consecutiveScreencapFailures = 0;
+                _hasScreencapResult = false;
+                _loopReason = null;
+                _loopDetector.Reset();
+                return null;
+            }
+
+            if (_consecutiveScreencapFailures >= ConsecutiveScreencapFailureLimit)
+            {
+                return $"{EmulatorUnresponsiveReasonPrefix}：连续 {_consecutiveScreencapFailures} 次截图失败";
+            }
+
+            if (_hasScreencapResult && now - _lastSuccessfulScreencap >= SuccessfulScreencapTimeout)
+            {
+                return $"{EmulatorUnresponsiveReasonPrefix}：超过 {SuccessfulScreencapTimeout.TotalSeconds:0} 秒没有成功截图";
+            }
+
+            if (waiting)
             {
                 _lastCallback = now;
                 _lastClick = now;
