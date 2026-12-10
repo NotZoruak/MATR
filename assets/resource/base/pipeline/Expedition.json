@@ -192,8 +192,6 @@
         "target": [157, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn1", "E_MarkTeam1"]
   },
   "E_ConfirmTeamBtn1": {
@@ -304,8 +302,6 @@
         "target": [276, 94, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn2", "E_MarkTeam2"]
   },
   "E_ConfirmTeamBtn2": {
@@ -416,8 +412,6 @@
         "target": [405, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn3", "E_MarkTeam3"]
   },
   "E_ConfirmTeamBtn3": {
@@ -528,8 +522,6 @@
         "target": [522, 89, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn4", "E_MarkTeam4"]
   },
   "E_ConfirmTeamBtn4": {
@@ -640,8 +632,6 @@
         "target": [638, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn5", "E_MarkTeam5"]
   },
   "E_ConfirmTeamBtn5": {

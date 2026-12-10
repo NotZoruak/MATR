@@ -467,8 +467,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTargetTeam", "TT_CaptainHub", "TT_SortieSuccess", "TT_TryTeam1", "TT_RecordStrategyEntry"],
     "on_error": ["TT_DetectWhereAmI"]
   },
@@ -539,8 +537,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTryTeam1", "TT_CaptainHub", "TT_TryTeam2"],
     "on_error": ["TT_DetectWhereAmI"]
   },
@@ -562,8 +558,6 @@
         "target": [282, 94, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTryTeam2", "TT_CaptainHub", "TT_TryTeam3"],
     "on_error": ["TT_DetectWhereAmI"]
   },
@@ -585,8 +579,6 @@
         "target": [398, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTryTeam3", "TT_CaptainHub", "TT_TryTeam4"],
     "on_error": ["TT_DetectWhereAmI"]
   },
@@ -608,8 +600,6 @@
         "target": [519, 89, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTryTeam4", "TT_CaptainHub", "TT_TryTeam5"],
     "on_error": ["TT_DetectWhereAmI"]
   },
@@ -631,8 +621,6 @@
         "target": [635, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["TT_ConfirmTryTeam5", "TT_CaptainHub", "TT_AllTeamsExhausted"],
     "on_error": ["TT_DetectWhereAmI"]
   },

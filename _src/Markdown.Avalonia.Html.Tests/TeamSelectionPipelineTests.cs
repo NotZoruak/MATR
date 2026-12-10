@@ -94,6 +94,90 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
+    public void 各任务选队入口应单击且坐标接近同一队伍位置()
+    {
+        var entries = new List<(string File, string Node, int Team)>
+        {
+            ("Sortie", "S_IsTeamSelect", 1),
+            ("Underground", "U_ClickTeam", 1),
+            ("RegimentBattle", "RB_IsTeamSelect", 1),
+            ("Hanapai", "HP_IsTeamSelect", 1),
+            ("EdoCastle", "EC_IsTeamSelect", 1),
+            ("Harvest", "HV_IsTeamSelect", 1),
+            ("Hyakki", "HK_IsTeamSelect", 1),
+            ("HyakkiEnhance", "HE_IsTeamSelect", 1),
+            ("FlowerBrush", "FB_ClickTeam", 1),
+            ("FormationConfig", "FC_ClickTeam", 1),
+            ("TaskFlowerBrush", "TF_IsTeamSelect", 1),
+            ("TaskHakusanRepair", "THR_IsTeamSelect", 1),
+            ("DailyTask", "DT_DrillSelectTeam", 1),
+            ("TacticalTraining", "TT_ClickTargetTeam", 1),
+        };
+
+        for (var team = 1; team <= 5; team++)
+        {
+            entries.Add(("Expedition", $"E_SelectTeamBtn{team}", team));
+            entries.Add(("TacticalTraining", $"TT_TryTeam{team}", team));
+        }
+
+        var expectedTargets = new[]
+        {
+            new[] { 154, 93 },
+            new[] { 282, 94 },
+            new[] { 398, 91 },
+            new[] { 519, 89 },
+            new[] { 635, 91 },
+        };
+
+        foreach (var (file, nodeName, team) in entries)
+        {
+            var node = ReadPipeline(file)[nodeName]!;
+            Assert.Equal("Click", node["action"]!["type"]!.GetValue<string>());
+            var target = Numbers(node["action"]!["param"]!["target"]!);
+            Assert.InRange(target[0], expectedTargets[team - 1][0] - 10, expectedTargets[team - 1][0] + 10);
+            Assert.InRange(target[1], expectedTargets[team - 1][1] - 10, expectedTargets[team - 1][1] + 10);
+            Assert.Null(node["repeat"]);
+            Assert.Null(node["repeat_delay"]);
+        }
+    }
+
+    [Fact]
+    public void 所有选队选项覆盖应接近同一队伍点击位置()
+    {
+        var expectedTargets = new[]
+        {
+            new[] { 154, 93, 1, 1 },
+            new[] { 282, 94, 1, 1 },
+            new[] { 398, 91, 1, 1 },
+            new[] { 519, 89, 1, 1 },
+            new[] { 635, 91, 1, 1 },
+        };
+
+        foreach (var option in ReadInterface()["option"]!.AsObject())
+        {
+            if (!option.Key.EndsWith("选择部队", StringComparison.Ordinal) && option.Key != "DT_演练部队") continue;
+
+            var cases = option.Value!["cases"]!.AsArray();
+            Assert.Equal(expectedTargets.Length, cases.Count);
+
+            for (var index = 0; index < cases.Count; index++)
+            {
+                var overrides = cases[index]!["pipeline_override"]!.AsObject();
+                foreach (var (nodeName, node) in overrides)
+                {
+                    if (!nodeName.EndsWith("_IsTeamSelect", StringComparison.Ordinal) &&
+                        !nodeName.EndsWith("_ClickTeam", StringComparison.Ordinal) &&
+                        nodeName is not "TT_ClickTargetTeam" and not "DT_DrillSelectTeam") continue;
+
+                    var target = Numbers(node!["target"]!);
+                    Assert.InRange(target[0], expectedTargets[index][0] - 10, expectedTargets[index][0] + 10);
+                    Assert.InRange(target[1], expectedTargets[index][1] - 10, expectedTargets[index][1] + 10);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void 自定编队使用独立颜色范围并先验证后判断远征状态()
     {
         var pipeline = ReadPipeline("FormationConfig");

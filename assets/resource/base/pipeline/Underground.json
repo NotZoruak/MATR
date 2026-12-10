@@ -263,8 +263,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["U_ConfirmTeam", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "U_CaptainHub"],
     "on_error": ["U_DetectWhereAmI"]
   },

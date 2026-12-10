@@ -64,7 +64,7 @@ public class SortiePipelineTests
 
         var team = pipeline["S_IsTeamSelect"]!.AsObject();
         Assert.Equal("Click", team["action"]!["type"]!.GetValue<string>());
-        Assert.Equal(2, team["repeat"]!.GetValue<int>());
+        Assert.Null(team["repeat"]);
         Assert.Contains("S_CaptainHub", team["next"]!.AsArray().Select(item => item!.GetValue<string>()));
         Assert.False(pipeline.ContainsKey("S_ClickTeam"));
 
