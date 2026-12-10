@@ -32,7 +32,9 @@ public class ExpeditionTimeTrackerTests
     [InlineData("14:04:00", 50640)]
     [InlineData("（14：04：00", 50640)]
     [InlineData("14：04：00）", 50640)]
-    public void 应从括号不完整或没有括号的内番时间中提取秒数(string text, int expectedSeconds)
+    [InlineData("00:00:00", null)]
+    [InlineData("00：00：00", null)]
+    public void 应从括号不完整或没有括号的内番时间中提取秒数(string text, int? expectedSeconds)
     {
         Assert.Equal(expectedSeconds, ExpeditionTimeTracker.ParseRemainingSeconds(text));
     }

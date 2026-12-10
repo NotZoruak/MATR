@@ -198,7 +198,9 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             int.TryParse(parts[1], out var m) &&
             int.TryParse(parts[2], out var s))
         {
-            return h * 3600 + m * 60 + s;
+            int remainingSeconds = h * 3600 + m * 60 + s;
+            // 零值通常处于完成状态切换中，按未识别处理以便十秒后复查。
+            return remainingSeconds > 0 ? remainingSeconds : null;
         }
 
         // 尝试 MM:SS
@@ -206,7 +208,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             int.TryParse(parts[0], out var m2) &&
             int.TryParse(parts[1], out var s2))
         {
-            return m2 * 60 + s2;
+            int remainingSeconds = m2 * 60 + s2;
+            return remainingSeconds > 0 ? remainingSeconds : null;
         }
 
         return null;
