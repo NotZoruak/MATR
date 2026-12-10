@@ -7,6 +7,26 @@ namespace Markdown.Avalonia.Html.Tests;
 public class WorkRecordBuilderSpecialContentTests
 {
     [Fact]
+    public void Build_内番结果记录为独立后勤明细()
+    {
+        var start = new DateTime(2026, 12, 10, 10, 0, 0);
+        var records = WorkRecordBuilder.Build(
+        [
+            new LogEntry(start, "INF", "名称=[后勤] 入口=[Expedition]"),
+            new LogEntry(start.AddSeconds(1), "INF", "开始任务：后勤"),
+            new LogEntry(start.AddSeconds(2), "INF", "[Record] [后勤] 内番结果 饲马 加州清光 防御MAX；不动行光 防御MAX"),
+            new LogEntry(start.AddSeconds(3), "INF", "停止前状态：SUCCEEDED"),
+        ]);
+
+        var record = Assert.Single(records);
+        var result = Assert.Single(record.LogisticsNaibanResults);
+
+        Assert.Equal(start.AddSeconds(2), result.Time);
+        Assert.Equal("饲马 加州清光 防御MAX；不动行光 防御MAX", result.Detail);
+        Assert.Equal(1, record.LogisticsCounts["内番结果"]);
+    }
+
+    [Fact]
     public void Build_后勤计时前缀记录倒计时结束()
     {
         var start = new DateTime(2026, 9, 20, 10, 0, 0);

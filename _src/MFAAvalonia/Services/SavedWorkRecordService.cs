@@ -92,12 +92,14 @@ public static class SavedWorkRecordService
                 result.LogisticsCounts[item.Key] = result.LogisticsCounts.GetValueOrDefault(item.Key) + item.Value;
             result.LogisticsDispatches.AddRange(record.LogisticsDispatches);
             result.LogisticsRepairs.AddRange(record.LogisticsRepairs);
+            result.LogisticsNaibanResults.AddRange(record.LogisticsNaibanResults);
             result.LogisticsNaibanOutfits.AddRange(record.LogisticsNaibanOutfits);
             result.SpecialEvents.AddRange(record.SpecialEvents);
         }
 
         result.LogisticsDispatches = result.LogisticsDispatches.OrderBy(item => item.Time).ToList();
         result.LogisticsRepairs = result.LogisticsRepairs.OrderBy(item => item.Time).ToList();
+        result.LogisticsNaibanResults = result.LogisticsNaibanResults.OrderBy(item => item.Time).ToList();
         result.LogisticsNaibanOutfits = result.LogisticsNaibanOutfits.OrderBy(item => item.Time).ToList();
         result.SpecialEvents = result.SpecialEvents.OrderBy(item => item.Time).ToList();
         return result;

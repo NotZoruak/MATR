@@ -128,7 +128,9 @@ public sealed class GoalPtCheckRecognition : IMaaCustomRecognition
         var dateSubOptions = datePlanOption?.SubOptions;
 
         var timeMode = FindBySuffix(dateSubOptions, "时间设置");
-        if (IsSwitchEnabled(datePlanOption) && timeMode?.Index != 1
+        // 百鬼迎击在难度选择页读取累计 PT，该页不显示活动结束时间，因此固定使用手动日期。
+        var isHyakki = goalOption?.Name?.StartsWith("HK_", StringComparison.Ordinal) == true;
+        if (!isHyakki && IsSwitchEnabled(datePlanOption) && timeMode?.Index != 1
             && (timeMode != null || FindBySuffix(dateSubOptions, "计划开始日期") == null))
         {
             return ActivityGoalPtSettings.ParseAuto(IsSwitchEnabled(goalOption),

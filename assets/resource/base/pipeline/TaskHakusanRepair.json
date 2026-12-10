@@ -285,8 +285,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["THR_ConfirmTeam", "THR_IsDamagedSword", "THR_LogNoDamagedSword"]
   },
   "THR_ConfirmTeam": {

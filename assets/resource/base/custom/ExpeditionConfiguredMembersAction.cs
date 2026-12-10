@@ -14,12 +14,6 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom;
 /// <summary>解散远征部队后按名单从一号位开始重新编入刀剑。</summary>
 public sealed class ExpeditionConfiguredMembersAction : IMaaCustomAction
 {
-    private static readonly int[][] MemberRois =
-    [
-        [575, 180, 217, 31], [575, 276, 217, 31], [575, 369, 218, 32],
-        [576, 464, 217, 32], [576, 558, 217, 32], [576, 654, 217, 32]
-    ];
-
     private static readonly int[][] ReplaceTargets =
     [
         [1020, 140, 33, 58], [1021, 236, 33, 57], [1020, 331, 32, 57],
@@ -240,30 +234,10 @@ public sealed class ExpeditionConfiguredMembersAction : IMaaCustomAction
 
     private static List<string>? ReadRoster<T>(T context, int team, bool stopOnError = true) where T : IMaaContext
     {
-        using var image = context.GetImage();
-        if (image == null || !IsExpeditionTeamPage(context, image))
-        {
-            if (stopOnError)
-                Fail(context, $"部队{team}当前不在远征部队选择页面，停止派遣");
-            else
-                LoggerHelper.Warning($"[远征编队] 部队{team}当前不在远征部队选择页面，无法确认解散结果");
-            return null;
-        }
-        var members = ReadMembers(context, image);
-        var unreadable = members.Where(name => !string.IsNullOrWhiteSpace(name))
-            .Where(name => FormationContext.ResolveSwordName(name) == null)
-            .ToList();
-        if (unreadable.Count > 0)
-        {
-            if (stopOnError)
-                Fail(context, $"部队{team}成员 OCR 出现刀帐外文本：{string.Join("、", unreadable)}");
-            else
-                LoggerHelper.Warning($"[远征编队] 部队{team}成员 OCR 出现无法确认的文本：{string.Join("、", unreadable)}");
-            return null;
-        }
-        return members
-            .Select(name => string.IsNullOrWhiteSpace(name) ? string.Empty : FormationContext.ResolveSwordName(name) ?? name)
-            .ToList();
+        var roster = ExpeditionRosterReader.ReadResolvedRoster(context, team);
+        if (roster == null && stopOnError)
+            Fail(context, $"部队{team}成员连续{ExpeditionRosterReader.MaxReadAttempts}次无法可靠识别");
+        return roster;
     }
 
     private static bool OpenSwordSelector<T>(T context, int[] target) where T : IMaaContext
@@ -406,10 +380,6 @@ public sealed class ExpeditionConfiguredMembersAction : IMaaCustomAction
         var title = context.GetText(564, 5, 152, 49, image) ?? string.Empty;
         return title.Contains("部队选择", StringComparison.Ordinal);
     }
-
-    private static List<string> ReadMembers<T>(T context, IMaaImageBuffer image) where T : IMaaContext
-        => MemberRois.Select(roi => (context.GetText(roi[0], roi[1], roi[2], roi[3], image) ?? string.Empty).Trim())
-            .ToList();
 
     private static bool ClickOnVerifiedPage<T>(T context, int[] roi, string title, int x, int y) where T : IMaaContext
     {

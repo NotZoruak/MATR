@@ -1755,8 +1755,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["DT_DrillConfirmTeam", "DT_DrillClickSortie", "DT_DrillBattleHub"]
   },
   "DT_DrillConfirmTeam": {

@@ -20,4 +20,13 @@
     <ProjectReference Include="../MATR.GameLogReaderSdk/MATR.GameLogReaderSdk.csproj" />
     <ProjectReference Include="../MATR.GameLogReader/MATR.GameLogReader.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersAction.cs"
+             Link="CustomActions\ExpeditionConfiguredMembersAction.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersRecognition.cs"
+             Link="CustomActions\ExpeditionConfiguredMembersRecognition.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\NaibanReportLogAction.cs"
+             Link="CustomActions\NaibanReportLogAction.cs" />
+  </ItemGroup>
 </Project>

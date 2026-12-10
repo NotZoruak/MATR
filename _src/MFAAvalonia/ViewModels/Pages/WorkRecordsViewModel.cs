@@ -72,6 +72,8 @@ public partial class WorkRecordsViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SelectedLogisticsDispatchTexts))]
     [NotifyPropertyChangedFor(nameof(SelectedHasLogisticsRepairs))]
     [NotifyPropertyChangedFor(nameof(SelectedLogisticsRepairTexts))]
+    [NotifyPropertyChangedFor(nameof(SelectedHasLogisticsNaibanResults))]
+    [NotifyPropertyChangedFor(nameof(SelectedLogisticsNaibanResultTexts))]
     [NotifyPropertyChangedFor(nameof(SelectedHasLogisticsNaibanOutfits))]
     [NotifyPropertyChangedFor(nameof(SelectedLogisticsNaibanOutfitTexts))]
     [NotifyPropertyChangedFor(nameof(SelectedHasLogistics))]
@@ -771,6 +773,15 @@ public partial class WorkRecordsViewModel : ViewModelBase
     /// <summary>是否有修刀记录。</summary>
     public bool SelectedHasLogisticsRepairs => SelectedLogisticsRepairTexts.Count > 0;
 
+    /// <summary>内番报告结算结果。</summary>
+    public IReadOnlyList<string> SelectedLogisticsNaibanResultTexts =>
+        SelectedRecord?.LogisticsNaibanResults
+            .Select(item => $"{item.Time:MM-dd HH:mm}  内番结果：{item.Detail}")
+            .ToList() ?? [];
+
+    /// <summary>是否有内番报告结算结果。</summary>
+    public bool SelectedHasLogisticsNaibanResults => SelectedLogisticsNaibanResultTexts.Count > 0;
+
     /// <summary>内番派遣与内番服结果合并显示，紧跟派遣远征组之后显示；未识别到立绘时同样留一条。</summary>
     public IReadOnlyList<string> SelectedLogisticsNaibanOutfitTexts =>
         SelectedRecord?.LogisticsNaibanOutfits
@@ -783,7 +794,12 @@ public partial class WorkRecordsViewModel : ViewModelBase
     public bool SelectedHasLogisticsNaibanOutfits => SelectedLogisticsNaibanOutfitTexts.Count > 0;
 
     /// <summary>是否有后勤记录</summary>
-    public bool SelectedHasLogistics => SelectedRecord?.LogisticsCounts.Count > 0;
+    public bool SelectedHasLogistics =>
+        (SelectedRecord?.LogisticsCounts.Count ?? 0) > 0
+        || SelectedHasLogisticsDispatch
+        || SelectedHasLogisticsRepairs
+        || SelectedHasLogisticsNaibanResults
+        || SelectedHasLogisticsNaibanOutfits;
 
     /// <summary>特殊情况文本</summary>
     public string SelectedSpecialEventsText =>

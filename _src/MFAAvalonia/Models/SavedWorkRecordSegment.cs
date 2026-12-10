@@ -28,6 +28,7 @@ public sealed class SavedWorkRecordSegment
     public Dictionary<string, int> LogisticsCounts { get; set; } = [];
     public List<LogisticsDispatch> LogisticsDispatches { get; set; } = [];
     public List<LogisticsRepair> LogisticsRepairs { get; set; } = [];
+    public List<LogisticsNaibanResult> LogisticsNaibanResults { get; set; } = [];
     public List<LogisticsNaibanOutfit> LogisticsNaibanOutfits { get; set; } = [];
     public List<SpecialEvent> SpecialEvents { get; set; } = [];
 
@@ -56,6 +57,7 @@ public sealed class SavedWorkRecordSegment
             LogisticsCounts = new Dictionary<string, int>(source.LogisticsCounts),
             LogisticsDispatches = source.LogisticsDispatches.ToList(),
             LogisticsRepairs = source.LogisticsRepairs.ToList(),
+            LogisticsNaibanResults = source.LogisticsNaibanResults.ToList(),
             LogisticsNaibanOutfits = source.LogisticsNaibanOutfits.ToList(),
             SpecialEvents = source.SpecialEvents.ToList(),
         };
@@ -90,6 +92,7 @@ public sealed class SavedWorkRecordSegment
             result.LogisticsCounts[item.Key] = item.Value;
         result.LogisticsDispatches.AddRange(LogisticsDispatches);
         result.LogisticsRepairs.AddRange(LogisticsRepairs);
+        result.LogisticsNaibanResults.AddRange(LogisticsNaibanResults);
         result.LogisticsNaibanOutfits.AddRange(LogisticsNaibanOutfits);
         result.SpecialEvents.AddRange(SpecialEvents);
         return result;

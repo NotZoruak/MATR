@@ -54,7 +54,10 @@ public readonly record struct ActivityGoalPtSettings(
         };
     }
 
-    /// <summary>在默认选项展开前，把旧的手填日期移到手动分支，保留输入对象和值。</summary>
+    /// <summary>
+    /// 在默认选项展开前整理日期计划配置：百鬼迎击固定为手动起止日期，
+    /// 其它活动把旧的手填日期移到手动分支，保留输入对象和值。
+    /// </summary>
     public static void MigrateDateOptions(MaaInterface.MaaInterfaceSelectOption option)
     {
         if (option.SubOptions != null)
@@ -63,6 +66,11 @@ public readonly record struct ActivityGoalPtSettings(
         if (option.Name?.EndsWith("_日期计划", StringComparison.Ordinal) != true || option.SubOptions == null)
             return;
         var prefix = option.Name[..^"日期计划".Length];
+        if (prefix == "HK_")
+        {
+            NormalizeHyakkiManualDates(option, prefix);
+            return;
+        }
         if (option.SubOptions.Any(item => item.Name == prefix + "时间设置"))
             return;
         var dates = option.SubOptions.Where(item => item.Name == prefix + "计划开始日期"
@@ -74,6 +82,34 @@ public readonly record struct ActivityGoalPtSettings(
         {
             Name = prefix + "时间设置", Index = 1, SubOptions = dates,
         });
+    }
+
+    /// <summary>
+    /// 百鬼迎击的累计 PT 与活动结束时间不在同一画面，不提供自动时间模式。
+    /// 把历史上可能保存的时间设置和持续天数移除，仅保留手动起止日期。
+    /// </summary>
+    private static void NormalizeHyakkiManualDates(
+        MaaInterface.MaaInterfaceSelectOption option,
+        string prefix)
+    {
+        var timeModeName = prefix + "时间设置";
+        var durationName = prefix + "活动持续天数";
+        var startName = prefix + "计划开始日期";
+        var endName = prefix + "计划截至日期";
+        var timeMode = option.SubOptions!.FirstOrDefault(item => item.Name == timeModeName);
+
+        var dates = option.SubOptions
+            .Concat(timeMode?.SubOptions ?? [])
+            .Where(item => item.Name == startName || item.Name == endName)
+            .GroupBy(item => item.Name, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .OrderBy(item => item.Name == startName ? 0 : 1)
+            .ToList();
+
+        option.SubOptions.RemoveAll(item =>
+            item.Name == timeModeName || item.Name == durationName
+            || item.Name == startName || item.Name == endName);
+        option.SubOptions.AddRange(dates);
     }
 
     /// <summary>目标总 PT 下界，避免用户填入非正数导致目标恒为达标。</summary>

@@ -143,8 +143,6 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": [
       "HE_ConfirmTeam",
       "E_CheckTimerExpired",

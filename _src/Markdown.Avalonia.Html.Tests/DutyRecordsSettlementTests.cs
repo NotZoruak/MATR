@@ -15,6 +15,73 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public sealed class DutyRecordsSettlementTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task 内番显示最大时应视为增长且不依赖成功标志(bool success)
+    {
+        await ExtensionUiTests.Session.Dispatch(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "MATR-duty-max-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var data = new JObject { ["def_up"] = 0, ["mobile_up"] = 37 };
+                var record = new GameOverviewDutyRecord("maximum", "2026-12-10 09:44:38", "饲马", "71002005", "121", 2, 0, success, true, data);
+                var view = new DutyRecordsView(directory);
+                view.AddRecords("测试账号", [record]);
+                var grid = view.FindControl<Grid>("GroupsPanel")!.Children.OfType<DataGrid>().Single();
+                var row = Assert.Single(grid.ItemsSource!.Cast<object>());
+                var first = row.GetType().GetProperty("First")!.GetValue(row)!;
+
+                Assert.Equal("防御MAX", first.GetType().GetProperty("Text")!.GetValue(first));
+                Assert.Equal(true, first.GetType().GetProperty("Increased")!.GetValue(first));
+            }
+            finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task 内番实际增长后达到最大值时保留加一与MAX()
+    {
+        await ExtensionUiTests.Session.Dispatch(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "MATR-duty-grow-max-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var data = new JObject { ["def_up"] = 0, ["mobile_up"] = 37 };
+                var record = new GameOverviewDutyRecord("growth-maximum", "2026-12-10 09:44:38", "饲马", "71002005", "121", 2, 1, true, true, data);
+                var view = new DutyRecordsView(directory);
+                view.AddRecords("测试账号", [record]);
+                var grid = view.FindControl<Grid>("GroupsPanel")!.Children.OfType<DataGrid>().Single();
+                var row = Assert.Single(grid.ItemsSource!.Cast<object>());
+                var first = row.GetType().GetProperty("First")!.GetValue(row)!;
+
+                Assert.Equal("防御+1（MAX）", first.GetType().GetProperty("Text")!.GetValue(first));
+                Assert.Equal(true, first.GetType().GetProperty("Increased")!.GetValue(first));
+            }
+            finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task 内番满值增长不应计入未增长统计()
+    {
+        await ExtensionUiTests.Session.Dispatch(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "MATR-duty-max-summary-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var data = new JObject { ["def_up"] = 0, ["mobile_up"] = 37 };
+                var record = new GameOverviewDutyRecord("maximum", "2026-12-10 09:44:38", "饲马", "71002005", "121", 2, 0, true, true, data);
+                var view = new DutyRecordsView(directory);
+                view.AddRecords("测试账号", [record]);
+
+                Assert.Equal(0, view.CreateSummary().NoGrowthCount);
+            }
+            finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        }, CancellationToken.None);
+    }
+
     [Fact]
     public async Task 内番两列分别显示变化符号与提升比例且映射六种结算类型()
     {

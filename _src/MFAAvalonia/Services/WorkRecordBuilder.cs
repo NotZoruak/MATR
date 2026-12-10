@@ -427,6 +427,13 @@ public static class WorkRecordBuilder
                 if (TryParseDispatch(detail, out var unit, out var map))
                     record.LogisticsDispatches.Add(new LogisticsDispatch(time, unit, map));
                 break;
+            case "内番结果":
+                if (prefix == "后勤" && !string.IsNullOrWhiteSpace(detail))
+                {
+                    record.LogisticsCounts[action] = record.LogisticsCounts.GetValueOrDefault(action) + 1;
+                    record.LogisticsNaibanResults.Add(new LogisticsNaibanResult(time, detail.Trim()));
+                }
+                break;
             case "内番服":
                 if (prefix == "后勤" && !string.IsNullOrWhiteSpace(detail))
                 {

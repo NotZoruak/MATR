@@ -3105,14 +3105,15 @@
           }
         }
       ],
-      "default_case": []
+      "default_case": [],
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。"
     },
     "U_自动行军": {
       "name": "U_自动行军",
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -3304,7 +3305,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -9715,30 +9716,16 @@
       "cases": [
         {
           "name": "survival",
-          "label": "生存满",
+          "label": "任一生存满",
           "pipeline_override": {
             "E_NaibanSkipSurvivalFull": {"enabled": true}
           }
         },
         {
           "name": "scouting",
-          "label": "侦察满",
+          "label": "任一侦察满",
           "pipeline_override": {
             "E_NaibanSkipScoutingFull": {"enabled": true}
-          }
-        },
-        {
-          "name": "either",
-          "label": "任一满",
-          "pipeline_override": {
-            "E_NaibanSkipEitherFull": {"enabled": true}
-          }
-        },
-        {
-          "name": "both",
-          "label": "全满",
-          "pipeline_override": {
-            "E_NaibanSkipBothFull": {"enabled": true}
           }
         }
       ]
@@ -11140,7 +11127,8 @@
           }
         }
       ],
-      "default_case": []
+      "default_case": [],
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。"
     },
     "HV_换队长": {
       "name": "HV_换队长",
@@ -11412,7 +11400,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["HK_时间设置"]
+          "option": ["HK_计划开始日期", "HK_计划截至日期"]
         }
       ]
     },
@@ -11988,7 +11976,7 @@
               "action": {
                 "type": "Click",
                 "param": {
-                  "target": [1129, 414, 18, 14]
+                  "target": [1106, 642, 10, 15]
                 }
               }
             }
@@ -12014,7 +12002,7 @@
               "action": {
                 "type": "Click",
                 "param": {
-                  "target": [1106, 642, 10, 15]
+                  "target": [1129, 414, 18, 14]
                 }
               }
             }
@@ -12967,7 +12955,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [""],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -13192,7 +13180,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [""],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -13417,7 +13405,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [""],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -13839,7 +13827,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。",
       "cases": [
         {
           "name": "",
@@ -14793,7 +14781,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
       "cases": [
         {
           "name": "",
@@ -15923,7 +15911,7 @@
         }
       ],
       "inline_sub_options": true,
-      "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。对百鬼夜行迎击作战暂需手动选择。"
+      "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。"
     },
     "RB_时间设置": {
       "name": "RB_时间设置",
@@ -16012,39 +16000,6 @@
     },
     "HE_活动持续天数": {
       "name": "HE_活动持续天数",
-      "label": "活动持续天数",
-      "type": "input",
-      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
-      "inputs": [
-        {
-          "name": "duration_days",
-          "label": "天",
-          "default": "14",
-          "pipeline_type": "int"
-        }
-      ]
-    },
-    "HK_时间设置": {
-      "name": "HK_时间设置",
-      "label": "时间设置",
-      "type": "select",
-      "inline_sub_options": true,
-      "default_case": "Auto",
-      "cases": [
-        {
-          "name": "Auto",
-          "label": "自动识别结束时间",
-          "option": ["HK_活动持续天数"]
-        },
-        {
-          "name": "Manual",
-          "label": "手动填写起止日期",
-          "option": ["HK_计划开始日期", "HK_计划截至日期"]
-        }
-      ]
-    },
-    "HK_活动持续天数": {
-      "name": "HK_活动持续天数",
       "label": "活动持续天数",
       "type": "input",
       "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",

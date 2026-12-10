@@ -1,11 +1,25 @@
+using System;
+using System.IO;
 using System.Linq;
 using MFAAvalonia.Extensions.MaaFW;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace Markdown.Avalonia.Html.Tests;
 
 public class ActivityPageCompatibilityTests
 {
+    [Fact]
+    public void 百鬼迎击活动页与当前活动使用独立模板()
+    {
+        var root = FindRepositoryRoot();
+        var hyakki = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "resource", "base", "pipeline", "Hyakki.json")));
+        var activityDetect = JObject.Parse(File.ReadAllText(Path.Combine(root, "assets", "resource", "base", "pipeline", "ActivityDetect.json")));
+
+        AssertHyakkiTemplate(hyakki["HK_IsEventPage1"]?["recognition"]);
+        AssertHyakkiTemplate(activityDetect["AD_IsHyakkiEventPage"]?["recognition"]);
+    }
+
     [Fact]
     public void 恢复独立活动时保留当前通用设置且不修改综合项()
     {
@@ -50,5 +64,24 @@ public class ActivityPageCompatibilityTests
         CheckboxOptionMigration.Apply(option, definition);
         Assert.Equal(expected, option.Index);
         Assert.Null(option.SelectedCases);
+    }
+
+    private static void AssertHyakkiTemplate(JToken? recognition)
+    {
+        var recognitionObject = Assert.IsType<JObject>(recognition);
+        Assert.Equal("TemplateMatch", recognitionObject["type"]?.Value<string>());
+        var param = Assert.IsType<JObject>(recognitionObject["param"]);
+        Assert.Equal("Activity/百鬼迎击.png", param["template"]?.Value<string>());
+        Assert.True(param["green_mask"]?.Value<bool>());
+        Assert.Equal([427, 69, 388, 52], Assert.IsType<JArray>(param["roi"]).Values<int>().ToArray());
+        Assert.Equal(0.97, Assert.IsType<JArray>(param["threshold"]).Values<double>().Single());
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "assets", "interface.json")))
+            directory = directory.Parent;
+        return directory?.FullName ?? throw new DirectoryNotFoundException("未找到项目根目录。");
     }
 }

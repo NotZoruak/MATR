@@ -16,7 +16,6 @@ public class AutoGoalPtTests
     [InlineData("RB")]
     [InlineData("HP")]
     [InlineData("HE")]
-    [InlineData("HK")]
     [InlineData("TT")]
     public void 新配置默认自动十四天且旧配置经加载仍保留手动日期(string prefix)
     {
@@ -43,6 +42,78 @@ public class AutoGoalPtTests
         var manual = Assert.Single(migrated.SubOptions!);
         Assert.Equal(1, manual.Index);
         Assert.Equal("2026-11-26", manual.SubOptions!.Single(item => item.Name == start.Name).Data!["start_date"]);
+    }
+
+    [Fact]
+    public void 百鬼迎击在单独任务和活动综合中都只提供手动日期()
+    {
+        var config = JObject.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets/interface.json")));
+        var options = config["option"]!;
+        Assert.Null(options["HK_时间设置"]);
+        Assert.Null(options["HK_活动持续天数"]);
+
+        var datePlan = options["HK_日期计划"]!;
+        var enabled = datePlan["cases"]!.Single(item => item!["name"]!.Value<string>() == "Yes")!;
+        Assert.Equal(new[] { "HK_计划开始日期", "HK_计划截至日期" },
+            enabled["option"]!.Select(item => item!.Value<string>()));
+
+        var directTask = config["task"]!.Single(item =>
+            item!["entry"]!.Value<string>() == "Hyakki")!;
+        Assert.Contains("HK_目标PT", directTask["option"]!.Select(item => item!.Value<string>()));
+
+        var activityCase = options["选择活动"]!["cases"]!
+            .Single(item => item!["name"]!.Value<string>() == "对百鬼夜行迎击作战")!;
+        Assert.Contains("HK_目标PT", activityCase["option"]!.Select(item => item!.Value<string>()));
+    }
+
+    [Fact]
+    public void 百鬼迎击旧自动配置迁回手动日期()
+    {
+        var schema = CreateSchema();
+        var automatic = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "HK_时间设置",
+            Index = 0,
+            SubOptions =
+            [
+                new()
+                {
+                    Name = "HK_活动持续天数",
+                    Data = new() { ["duration_days"] = "14" },
+                },
+            ],
+        };
+        var plan = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "HK_日期计划",
+            Index = 1,
+            SubOptions = [automatic],
+        };
+
+        TaskLoader.SetDefaultOptionValue(schema, plan);
+
+        Assert.DoesNotContain(plan.SubOptions!, item => item.Name == "HK_时间设置");
+        Assert.DoesNotContain(plan.SubOptions!, item => item.Name == "HK_活动持续天数");
+        Assert.Equal(new[] { "HK_计划开始日期", "HK_计划截至日期" },
+            plan.SubOptions!.Select(item => item.Name));
+
+        var directStart = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "HK_计划开始日期",
+            Data = new() { ["start_date"] = "2026-11-26" },
+        };
+        var directPlan = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "HK_日期计划",
+            Index = 1,
+            SubOptions = [directStart],
+        };
+
+        TaskLoader.SetDefaultOptionValue(schema, directPlan);
+
+        Assert.Same(directStart,
+            directPlan.SubOptions!.Single(item => item.Name == "HK_计划开始日期"));
+        Assert.DoesNotContain(directPlan.SubOptions!, item => item.Name == "HK_时间设置");
     }
 
     [Theory]
@@ -107,5 +178,23 @@ public class AutoGoalPtTests
         Assert.Same(start, Assert.Single(mode.SubOptions!));
         ActivityGoalPtSettings.MigrateDateOptions(option);
         Assert.Same(mode, Assert.Single(option.SubOptions!));
+    }
+
+    private static MaaInterface CreateSchema()
+    {
+        var config = JObject.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets/interface.json")));
+        return new MaaInterface
+        {
+            Option = config["option"]!.ToObject<Dictionary<string, MaaInterface.MaaInterfaceOption>>()!,
+        };
+    }
+
+    private static string FindRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "assets", "interface.json")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return dir.FullName;
     }
 }

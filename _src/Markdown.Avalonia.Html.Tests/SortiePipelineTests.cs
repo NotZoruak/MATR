@@ -19,6 +19,19 @@ public class SortiePipelineTests
         Assert.Equal("OCR", anyOf[1]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("Common/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("获得", anyOf[1]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(0.8, anyOf[0]!["recognition"]!["param"]!["threshold"]![0]!.GetValue<double>());
+        Assert.Equal(
+            [112, 594, 235, 27],
+            anyOf[1]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
+
+        var actionParam = JsonNode.Parse(
+            pipeline["S_IsResourcePoint"]!["action"]!["custom_action_param"]!.GetValue<string>())!.AsObject();
+        var actionRois = actionParam["rois"]!.AsArray()
+            .Select(item => item!.AsArray().Select(value => value!.GetValue<int>()).ToArray())
+            .ToArray();
+        Assert.Equal(
+            [[112, 594, 235, 27], [112, 621, 235, 27]],
+            actionRois);
     }
 
     [Fact]
@@ -64,7 +77,7 @@ public class SortiePipelineTests
 
         var team = pipeline["S_IsTeamSelect"]!.AsObject();
         Assert.Equal("Click", team["action"]!["type"]!.GetValue<string>());
-        Assert.Equal(2, team["repeat"]!.GetValue<int>());
+        Assert.Null(team["repeat"]);
         Assert.Contains("S_CaptainHub", team["next"]!.AsArray().Select(item => item!.GetValue<string>()));
         Assert.False(pipeline.ContainsKey("S_ClickTeam"));
 

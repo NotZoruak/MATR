@@ -18,6 +18,7 @@
   "WH_MainHub": {
     "timeout": 120000,
     "next": [
+      "WH_LeaveTeamSwitch",
       "WH_ClickRetreat",
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]WH_IsSwordDrop",
@@ -63,6 +64,19 @@
     },
     "post_delay": 200,
     "next": ["WH_ConfirmRetreat", "WH_ClickRetreat", "WH_MainHub"]
+  },
+  "WH_LeaveTeamSwitch": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [19, 3, 31, 35],
+        "template": "Activity/离开部队交替.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {"type": "Click"},
+    "next": ["WH_MainHub"]
   },
   "WH_ConfirmRetreat": {
     "enabled": true,

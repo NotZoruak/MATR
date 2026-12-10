@@ -192,8 +192,6 @@
         "target": [157, 93, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn1", "E_MarkTeam1"]
   },
   "E_ConfirmTeamBtn1": {
@@ -304,8 +302,6 @@
         "target": [276, 94, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn2", "E_MarkTeam2"]
   },
   "E_ConfirmTeamBtn2": {
@@ -416,8 +412,6 @@
         "target": [405, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn3", "E_MarkTeam3"]
   },
   "E_ConfirmTeamBtn3": {
@@ -528,8 +522,6 @@
         "target": [522, 89, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn4", "E_MarkTeam4"]
   },
   "E_ConfirmTeamBtn4": {
@@ -640,8 +632,6 @@
         "target": [638, 91, 1, 1]
       }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn5", "E_MarkTeam5"]
   },
   "E_ConfirmTeamBtn5": {
@@ -2172,12 +2162,32 @@
   "E_NaibanSkipSurvivalFull": {
     "enabled": false,
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Or",
       "param": {
-        "roi": [745, 403, 1, 136],
-        "lower": [253, 238, 186],
-        "upper": [253, 238, 186],
-        "count": 25
+        "any_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [746, 428, 55, 14],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [746, 523, 55, 15],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          }
+        ]
       }
     },
     "anchor": {"E_NaibanHub": ""},
@@ -2192,12 +2202,32 @@
   "E_NaibanSkipScoutingFull": {
     "enabled": false,
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Or",
       "param": {
-        "roi": [802, 403, 1, 137],
-        "lower": [253, 238, 186],
-        "upper": [253, 238, 186],
-        "count": 25
+        "any_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [803, 428, 58, 14],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [803, 523, 58, 15],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          }
+        ]
       }
     },
     "anchor": {"E_NaibanHub": ""},
@@ -2217,23 +2247,63 @@
         "any_of": [
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [745, 403, 1, 136],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 428, 55, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 523, 55, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [802, 403, 1, 137],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 428, 58, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 523, 58, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -2257,23 +2327,63 @@
         "all_of": [
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [745, 403, 1, 136],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 428, 55, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 523, 55, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [802, 403, 1, 137],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 428, 58, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 523, 58, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
