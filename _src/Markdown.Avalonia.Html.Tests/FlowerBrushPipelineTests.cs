@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using MFAAvalonia.Extensions.MaaFW.Custom;
 using Xunit;
 
 namespace Markdown.Avalonia.Html.Tests;
@@ -19,6 +20,7 @@ public class FlowerBrushPipelineTests
         Assert.Equal("部队选择", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal("FB_ClickSortieNow", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["next"]![1]!.GetValue<string>());
+        Assert.Equal("未找到可选的上锁刀剑", pipeline["FB_CompleteCurrentTaskAfterNoLockedSword"]!["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
     }
 
     [Fact]
@@ -57,6 +59,60 @@ public class FlowerBrushPipelineTests
         Assert.Equal(
             new[] { "[Anchor]FB_AfterUnequip" },
             pipeline["FB_IsTeamSelectAfterUnequip"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
+    }
+
+    [Fact]
+    public void 刷花选刀应跳过不可选的上锁行()
+    {
+        var lockColumn = BuildBgraColumn(
+            (109, 202, 227), (214, 220, 221),
+            (109, 202, 227), (214, 220, 221));
+        var selectButtonColumn = BuildBgraColumn(
+            (190, 190, 190), (190, 190, 190),
+            (8, 116, 211), (190, 190, 190));
+
+        Assert.Equal(2, FlowerBrushSwordSelectionAction.FindFirstSelectableLockedRow(lockColumn, selectButtonColumn));
+    }
+
+    [Fact]
+    public void 刷花选刀没有可选的上锁行时应返回空()
+    {
+        var lockColumn = BuildBgraColumn(
+            (109, 202, 227), (214, 220, 221),
+            (109, 202, 227), (214, 220, 221));
+        var selectButtonColumn = BuildBgraColumn(
+            (190, 190, 190), (190, 190, 190),
+            (190, 190, 190), (190, 190, 190));
+
+        Assert.Null(FlowerBrushSwordSelectionAction.FindFirstSelectableLockedRow(lockColumn, selectButtonColumn));
+    }
+
+    [Fact]
+    public void 刷花选刀不应把未上锁但可选的行作为目标()
+    {
+        var lockColumn = BuildBgraColumn(
+            (214, 220, 221), (214, 220, 221),
+            (109, 202, 227), (214, 220, 221));
+        var selectButtonColumn = BuildBgraColumn(
+            (8, 116, 211), (190, 190, 190),
+            (8, 116, 211), (190, 190, 190));
+
+        Assert.Equal(2, FlowerBrushSwordSelectionAction.FindFirstSelectableLockedRow(lockColumn, selectButtonColumn));
+    }
+
+    private static byte[] BuildBgraColumn(params (byte Blue, byte Green, byte Red)[] pixels)
+    {
+        var bytes = new byte[pixels.Length * 4];
+        for (var index = 0; index < pixels.Length; index++)
+        {
+            var offset = index * 4;
+            bytes[offset] = pixels[index].Blue;
+            bytes[offset + 1] = pixels[index].Green;
+            bytes[offset + 2] = pixels[index].Red;
+            bytes[offset + 3] = 255;
+        }
+
+        return bytes;
     }
 
     private static string FindRepositoryFile(params string[] pathParts)

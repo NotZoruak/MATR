@@ -22,6 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\assets\resource\base\custom\FlowerBrushSwordSelectionAction.cs"
+             Link="CustomActions\FlowerBrushSwordSelectionAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersAction.cs"
              Link="CustomActions\ExpeditionConfiguredMembersAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersRecognition.cs"
