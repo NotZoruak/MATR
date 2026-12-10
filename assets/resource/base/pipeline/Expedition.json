@@ -2162,12 +2162,32 @@
   "E_NaibanSkipSurvivalFull": {
     "enabled": false,
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Or",
       "param": {
-        "roi": [745, 403, 1, 136],
-        "lower": [253, 238, 186],
-        "upper": [253, 238, 186],
-        "count": 25
+        "any_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [746, 428, 55, 14],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [746, 523, 55, 15],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          }
+        ]
       }
     },
     "anchor": {"E_NaibanHub": ""},
@@ -2182,12 +2202,32 @@
   "E_NaibanSkipScoutingFull": {
     "enabled": false,
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Or",
       "param": {
-        "roi": [802, 403, 1, 137],
-        "lower": [253, 238, 186],
-        "upper": [253, 238, 186],
-        "count": 25
+        "any_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [803, 428, 58, 14],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [803, 523, 58, 15],
+                "lower": [170, 145, 90],
+                "upper": [255, 252, 220],
+                "count": 360
+              }
+            }
+          }
+        ]
       }
     },
     "anchor": {"E_NaibanHub": ""},
@@ -2207,23 +2247,63 @@
         "any_of": [
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [745, 403, 1, 136],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 428, 55, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 523, 55, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [802, 403, 1, 137],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 428, 58, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 523, 58, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -2247,23 +2327,63 @@
         "all_of": [
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [745, 403, 1, 136],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 428, 55, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [746, 523, 55, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "recognition": {
-              "type": "ColorMatch",
+              "type": "And",
               "param": {
-                "roi": [802, 403, 1, 137],
-                "lower": [253, 238, 186],
-                "upper": [253, 238, 186],
-                "count": 25
+                "all_of": [
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 428, 58, 14],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  },
+                  {
+                    "recognition": {
+                      "type": "ColorMatch",
+                      "param": {
+                        "roi": [803, 523, 58, 15],
+                        "lower": [170, 145, 90],
+                        "upper": [255, 252, 220],
+                        "count": 360
+                      }
+                    }
+                  }
+                ]
               }
             }
           }

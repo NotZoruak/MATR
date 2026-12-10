@@ -9716,30 +9716,16 @@
       "cases": [
         {
           "name": "survival",
-          "label": "生存满",
+          "label": "任一生存满",
           "pipeline_override": {
             "E_NaibanSkipSurvivalFull": {"enabled": true}
           }
         },
         {
           "name": "scouting",
-          "label": "侦察满",
+          "label": "任一侦察满",
           "pipeline_override": {
             "E_NaibanSkipScoutingFull": {"enabled": true}
-          }
-        },
-        {
-          "name": "either",
-          "label": "任一满",
-          "pipeline_override": {
-            "E_NaibanSkipEitherFull": {"enabled": true}
-          }
-        },
-        {
-          "name": "both",
-          "label": "全满",
-          "pipeline_override": {
-            "E_NaibanSkipBothFull": {"enabled": true}
           }
         }
       ]
