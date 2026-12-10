@@ -10,6 +10,7 @@
       "G_IsSwordDropColor",
       "[JumpBack]IsBattleResult_Exp",
       "G_GoHomeAfterBattle",
+      "G_LeaveTeamSwitch",
       "G_IsCloseablePage",
       "G_IsInMenu",
       "G_ClickMenu",
@@ -114,6 +115,19 @@
       "target": [369, 287, 546, 238]
     },
     "next": ["G_ConfirmReturnHome", "G_DetectWhereAmI"]
+  },
+  "G_LeaveTeamSwitch": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [19, 3, 31, 35],
+        "template": "Activity/离开部队交替.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {"type": "Click"},
+    "next": ["G_DetectWhereAmI"]
   },
   "G_ConfirmReturnHome": {
     "recognition": {
