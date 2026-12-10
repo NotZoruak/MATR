@@ -262,7 +262,127 @@
         "threshold": [0.97]
       }
     },
-    "action": {"type": "Click"}
+    "action": {
+      "type": "Custom",
+      "custom_action": "NaibanReportLogAction",
+      "custom_action_param": {
+        "click": [569, 322, 138, 31],
+        "gold_lower": [170, 145, 90],
+        "gold_upper": [255, 252, 220],
+        "gold_minimum_ratio": 0.55,
+        "sections": [
+          {
+            "duty_type": "饲马",
+            "rows": [
+              {
+                "name_roi": [50, 462, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "防御",
+                    "color_roi": [306, 445, 50, 8],
+                    "marker_roi": [300, 470, 65, 36]
+                  },
+                  {
+                    "attribute": "机动",
+                    "color_roi": [364, 445, 47, 8],
+                    "marker_roi": [360, 470, 60, 36]
+                  }
+                ]
+              },
+              {
+                "name_roi": [50, 562, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "防御",
+                    "color_roi": [306, 541, 50, 8],
+                    "marker_roi": [300, 566, 65, 36]
+                  },
+                  {
+                    "attribute": "机动",
+                    "color_roi": [364, 541, 47, 8],
+                    "marker_roi": [360, 566, 60, 36]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "duty_type": "耕作",
+            "rows": [
+              {
+                "name_roi": [450, 462, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "生存",
+                    "color_roi": [708, 445, 48, 8],
+                    "marker_roi": [700, 470, 62, 36]
+                  },
+                  {
+                    "attribute": "侦察",
+                    "color_roi": [764, 445, 49, 8],
+                    "marker_roi": [758, 470, 62, 36]
+                  }
+                ]
+              },
+              {
+                "name_roi": [450, 562, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "生存",
+                    "color_roi": [708, 541, 48, 8],
+                    "marker_roi": [700, 566, 62, 36]
+                  },
+                  {
+                    "attribute": "侦察",
+                    "color_roi": [764, 541, 49, 8],
+                    "marker_roi": [758, 566, 62, 36]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "duty_type": "切磋",
+            "rows": [
+              {
+                "name_roi": [850, 462, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "打击",
+                    "color_roi": [1109, 445, 48, 8],
+                    "marker_roi": [1101, 470, 64, 36]
+                  },
+                  {
+                    "attribute": "冲力",
+                    "color_roi": [1165, 445, 49, 8],
+                    "marker_roi": [1159, 470, 62, 36]
+                  }
+                ]
+              },
+              {
+                "name_roi": [850, 562, 245, 34],
+                "stats": [
+                  {
+                    "attribute": "打击",
+                    "color_roi": [1109, 541, 48, 8],
+                    "marker_roi": [1101, 566, 64, 36]
+                  },
+                  {
+                    "attribute": "冲力",
+                    "color_roi": [1165, 541, 49, 8],
+                    "marker_roi": [1159, 566, 62, 36]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [569, 322, 138, 31]
+    }
   },
   "IsFatigueRecoveryPage": {
     "recognition": {

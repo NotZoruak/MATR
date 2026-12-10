@@ -20,4 +20,9 @@
     <ProjectReference Include="../MATR.GameLogReaderSdk/MATR.GameLogReaderSdk.csproj" />
     <ProjectReference Include="../MATR.GameLogReader/MATR.GameLogReader.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\assets\resource\base\custom\NaibanReportLogAction.cs"
+             Link="CustomActions\NaibanReportLogAction.cs" />
+  </ItemGroup>
 </Project>

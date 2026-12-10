@@ -50,6 +50,7 @@
                         <CheckBox Content="后勤动态" IsChecked="{Binding IncludeLogistics}" />
                         <CheckBox Content="特殊情况" IsChecked="{Binding IncludeSpecialCases}" />
                         <CheckBox Content="刀剑掉落播报" IsChecked="{Binding IncludeSwordDropBroadcast}" />
+                        <CheckBox Content="内番结果" IsChecked="{Binding IncludeNaibanResultBroadcast}" />
                     </WrapPanel>
                 </StackPanel>
             </StackPanel>

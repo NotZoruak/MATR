@@ -87,6 +87,9 @@ public partial class ExternalNotificationSettingsUserControlModel : ViewModelBas
     [ObservableProperty] private bool _includeSwordDropBroadcast = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationIncludeSwordDropBroadcast, false);
     partial void OnIncludeSwordDropBroadcastChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationIncludeSwordDropBroadcast, value);
 
+    [ObservableProperty] private bool _includeNaibanResultBroadcast = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationIncludeNaibanResultBroadcast, false);
+    partial void OnIncludeNaibanResultBroadcastChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationIncludeNaibanResultBroadcast, value);
+
     #endregion
 
     #region 钉钉

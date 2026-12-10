@@ -82,6 +82,7 @@ public sealed class WorkRecord
         || SwordDrops.Count > 0
         || SkippedSilhouettes.Count > 0
         || LogisticsCounts.Count > 0
+        || LogisticsNaibanResults.Count > 0
         || SpecialEvents.Count > 0;
 
     /// <summary>列表行文本：08-18 12:00—13:27 地下城 (中断)</summary>
@@ -143,6 +144,9 @@ public sealed class WorkRecord
     /// <summary>内番服识别明细（时间/刀剑名）</summary>
     public List<LogisticsNaibanOutfit> LogisticsNaibanOutfits { get; } = [];
 
+    /// <summary>内番报告结算明细（时间/完整结果）</summary>
+    public List<LogisticsNaibanResult> LogisticsNaibanResults { get; } = [];
+
     /// <summary>特殊情况：[Special] 词条、Warning 词条与中断事件（时间/描述）</summary>
     public List<SpecialEvent> SpecialEvents { get; } = [];
 }
@@ -158,6 +162,9 @@ public sealed record LogisticsRepair(DateTime Time, string SwordName, int Wood, 
 
 /// <summary>内番服识别明细：SwordName 为空表示本次安排内番时没有识别到内番服立绘</summary>
 public sealed record LogisticsNaibanOutfit(DateTime Time, string SwordName);
+
+/// <summary>内番报告结算明细。</summary>
+public sealed record LogisticsNaibanResult(DateTime Time, string Detail);
 
 /// <summary>特殊事件（[Special] 词条、Warning 词条或中断事件）</summary>
 public sealed record SpecialEvent(DateTime Time, string Description);

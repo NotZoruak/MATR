@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using MFAAvalonia.Extensions.MaaFW.Custom;
 using MFAAvalonia.Helper;
 using MFAAvalonia.Services;
 using Newtonsoft.Json;
@@ -101,7 +102,7 @@ public partial class DutyRecordsView : UserControl
             .GroupBy(row => row.Record.DutyType + " · " + AttributeName(row.Record.UpType), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Sum(row => (long)row.Record.UpValue), StringComparer.Ordinal);
         var dateCount = rows.Select(row => row.Record.Time.Length >= 10 ? row.Record.Time[..10] : "日期未知").Distinct(StringComparer.Ordinal).Count();
-        return new DutySummary(rows.Length, dateCount, rows.Count(row => !row.Record.Success || row.Record.UpValue <= 0), gains);
+        return new DutySummary(rows.Length, dateCount, rows.Count(row => !row.First.Increased && !row.Second.Increased), gains);
     }
 
     private string StorePath() => Path.Combine(_directory, "duty-records-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(_account))).ToLowerInvariant() + ".json");
@@ -204,13 +205,30 @@ public partial class DutyRecordsView : UserControl
     private static Settlement BuildSettlement(GameOverviewDutyRecord record, JObject? sword, string key, string label)
     {
         var isGrowthAttribute = GrowthAttribute(record.UpType).Key == key;
-        var increased = isGrowthAttribute && record.Success && record.UpValue > 0;
+        var growthKind = !isGrowthAttribute
+            ? NaibanReportGrowthKind.None
+            : record.IsMaximum
+                ? record.UpValue > 0
+                    ? NaibanReportGrowthKind.IncreasedAndMaximum
+                    : NaibanReportGrowthKind.Maximum
+                : record.UpValue > 0
+                    ? NaibanReportGrowthKind.Increased
+                    : NaibanReportGrowthKind.None;
+        var increased = growthKind != NaibanReportGrowthKind.None;
         long? total = long.TryParse(sword?[key + "_up"]?.ToString(), out var cap) ? cap : null;
         long? remaining = long.TryParse(record.SwordData[key + "_up"]?.ToString(), out var left) ? left : null;
         var ratio = total.HasValue && remaining.HasValue && remaining >= 0 && total >= remaining
             ? $"{total - remaining}/{total}" : "—";
         var maximum = remaining == 0 || isGrowthAttribute && record.IsMaximum;
-        return new Settlement(label + (increased ? "+" + record.UpValue.ToString(CultureInfo.InvariantCulture) : "-") + "（" + ratio + "）", maximum, increased);
+        var amount = record.UpValue.ToString(CultureInfo.InvariantCulture);
+        var change = growthKind switch
+        {
+            NaibanReportGrowthKind.Increased => $"+{amount}（{ratio}）",
+            NaibanReportGrowthKind.IncreasedAndMaximum => $"+{amount}（MAX）",
+            NaibanReportGrowthKind.Maximum => "MAX",
+            _ => $"-（{ratio}）",
+        };
+        return new Settlement(label + change, maximum, increased);
     }
 
     // 客户端结算类型顺序：机动、防御、侦察、生存、打击、冲力。

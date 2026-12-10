@@ -224,6 +224,7 @@ public static class ConfigurationKeys
     public const string ExternalNotificationIncludeLogistics = "ExternalNotificationIncludeLogistics";
     public const string ExternalNotificationIncludeSpecialCases = "ExternalNotificationIncludeSpecialCases";
     public const string ExternalNotificationIncludeSwordDropBroadcast = "ExternalNotificationIncludeSwordDropBroadcast";
+    public const string ExternalNotificationIncludeNaibanResultBroadcast = "ExternalNotificationIncludeNaibanResultBroadcast";
 
     #endregion
 
