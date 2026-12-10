@@ -11414,7 +11414,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["HK_时间设置"]
+          "option": ["HK_计划开始日期", "HK_计划截至日期"]
         }
       ]
     },
@@ -16014,39 +16014,6 @@
     },
     "HE_活动持续天数": {
       "name": "HE_活动持续天数",
-      "label": "活动持续天数",
-      "type": "input",
-      "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
-      "inputs": [
-        {
-          "name": "duration_days",
-          "label": "天",
-          "default": "14",
-          "pipeline_type": "int"
-        }
-      ]
-    },
-    "HK_时间设置": {
-      "name": "HK_时间设置",
-      "label": "时间设置",
-      "type": "select",
-      "inline_sub_options": true,
-      "default_case": "Auto",
-      "cases": [
-        {
-          "name": "Auto",
-          "label": "自动识别结束时间",
-          "option": ["HK_活动持续天数"]
-        },
-        {
-          "name": "Manual",
-          "label": "手动填写起止日期",
-          "option": ["HK_计划开始日期", "HK_计划截至日期"]
-        }
-      ]
-    },
-    "HK_活动持续天数": {
-      "name": "HK_活动持续天数",
       "label": "活动持续天数",
       "type": "input",
       "description": "进入活动页面后自动识别结束时间，结合活动持续天数计算每日累计目标。每天05:00更新目标；持续天数指活动完整持续天数。识别失败时本次不判断日期目标，可切换手动模式。",
