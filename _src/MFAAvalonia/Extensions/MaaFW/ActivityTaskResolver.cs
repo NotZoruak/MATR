@@ -47,13 +47,14 @@ public static class ActivityTaskResolver
         return Entries[activityIndex];
     }
 
-    /// <summary>识别流程只接受已有可靠活动页模板的六类活动。</summary>
+    /// <summary>识别流程只接受已有可靠活动页模板的七类活动。</summary>
     public static string? GetDetectedEntry(string nodeName) => nodeName switch
     {
         "AD_IsUndergroundEventPage" => "Underground",
         "AD_IsRegimentBattleEventPage" => "RegimentBattle",
         "AD_IsHanapaiEventPage" => "Hanapai",
         "AD_IsHyakkiEnhanceEventPage" => "HyakkiEnhance",
+        "AD_IsHyakkiEventPage" => "Hyakki",
         "AD_IsEdoCastleEventPage" => "EdoCastle",
         "AD_IsTacticalTrainingEventPage" => "TacticalTraining",
         _ => null

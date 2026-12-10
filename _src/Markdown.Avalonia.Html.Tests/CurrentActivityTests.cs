@@ -25,6 +25,7 @@ public class CurrentActivityTests
     [InlineData("RegimentBattle", "RB_选择难度")]
     [InlineData("Hanapai", "HP_选择难度")]
     [InlineData("HyakkiEnhance", "HE_选择难度")]
+    [InlineData("Hyakki", "HK_防卫线难度")]
     [InlineData("EdoCastle", "EC_手动行动策略")]
     [InlineData("TacticalTraining", "TT_选择难度")]
     public void 自动识别按所选活动读取已保存设置且不改原配置(string entry, string difficultyName)
@@ -52,17 +53,18 @@ public class CurrentActivityTests
     [InlineData("AD_IsRegimentBattleEventPage", "RegimentBattle")]
     [InlineData("AD_IsHanapaiEventPage", "Hanapai")]
     [InlineData("AD_IsHyakkiEnhanceEventPage", "HyakkiEnhance")]
+    [InlineData("AD_IsHyakkiEventPage", "Hyakki")]
     [InlineData("AD_IsEdoCastleEventPage", "EdoCastle")]
     [InlineData("AD_IsTacticalTrainingEventPage", "TacticalTraining")]
-    [InlineData("AD_IsHyakkiEventPage", null)]
     [InlineData("AD_IsHome", null)]
-    public void 只接受六个活动页识别终点(string name, string? entry)
+    public void 只接受七个活动页识别终点(string name, string? entry)
     {
         Assert.Equal(entry, ActivityTaskResolver.GetDetectedEntry(name));
     }
 
     [Theory]
     [InlineData("AD_DetectCurrentActivity", "AD_IsHyakkiEnhanceEventPage", "HyakkiEnhance")]
+    [InlineData("AD_DetectCurrentActivity", "AD_IsHyakkiEventPage", "Hyakki")]
     [InlineData("AD_DetectCurrentActivity", "AD_IsRegimentBattleEventPage", "RegimentBattle")]
     [InlineData("AD_IsHyakkiEnhanceEventPage", "AD_IsHome", null)]
     public void 成功回调读取实际命中结果而非来源枢纽(string source, string hit, string? expected)
@@ -97,7 +99,8 @@ public class CurrentActivityTests
         var source = definition.Task!.Single(task => task.Entry == "Activity").Clone();
         var runtime = ActivityTaskResolver.CreateResolvedTask(source, "EdoCastle", definition);
         Assert.Contains(ActivityTaskResolver.GetActiveOptions(runtime), option => option.Name == "EC_手动行动策略" && option.Index.HasValue);
-        Assert.Throws<InvalidOperationException>(() => ActivityTaskResolver.CreateResolvedTask(source, "Hyakki", definition));
+        var hyakkiRuntime = ActivityTaskResolver.CreateResolvedTask(source, "Hyakki", definition);
+        Assert.Contains(ActivityTaskResolver.GetActiveOptions(hyakkiRuntime), option => option.Name == "HK_防卫线难度" && option.Index.HasValue);
     }
 
     [Fact]
