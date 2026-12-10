@@ -36,6 +36,16 @@ public class ResourcePointRewardTests
     public void 空格不影响奖励解析(string text) =>
         Assert.Equal(new[] { "木炭x80" }, (System.Collections.Generic.IReadOnlyList<string>)Invoke("Parse", text));
 
+    [Fact]
+    public void 多行奖励全部解析()
+    {
+        var parts = (System.Collections.Generic.IReadOnlyList<string>)Invoke(
+            "Parse",
+            "获得 木炭 × 15\n获得 天竺牡丹 × 1");
+
+        Assert.Equal(new[] { "木炭x15", "天竺牡丹x1" }, parts);
+    }
+
     [Theory]
     [InlineData("获得木炭×80", "获得木炭×8", false)]
     [InlineData("获得木炭×8", "获得木炭×80", true)]

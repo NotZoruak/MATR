@@ -287,7 +287,7 @@
         "roi": [1125, 577, 33, 26],
         "template": "Common/资源点.png",
         "green_mask": true,
-        "threshold": [0.97]
+        "threshold": [0.8]
       }
     },
     "action": {

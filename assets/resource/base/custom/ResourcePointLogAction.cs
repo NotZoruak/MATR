@@ -16,13 +16,14 @@ public class ResourcePointLogAction : IMaaCustomAction
     // 缺省等待上限与各枢纽 pipeline 的 timeout(120 秒)取齐:奖励弹窗在此期间未消失即判定卡死,
     // 动作返回 false 交给 node 的 on_error 走卡死重启,不再让主循环重复命中同一弹窗
     private const int DefaultWaitTimeout = 120000;
+    private const double ResourcePointThreshold = 0.8;
 
     public string Name { get; set; } = nameof(ResourcePointLogAction);
 
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext
     {
         var json = ActionParamHelper.Parse(args.ActionParam);
-        var roi = ParseRoi(json["roi"] as JArray ?? throw new System.Exception("资源点 OCR ROI 缺失"));
+        var rois = ParseRois(json);
         var expected = (string?)json["expected"] ?? "获得";
         var detectTimeout = Math.Max(0, (int?)json["detect_timeout"] ?? 2500);
         var timeout = Math.Max(1000, (int?)json["timeout"] ?? DefaultWaitTimeout);
@@ -32,11 +33,12 @@ public class ResourcePointLogAction : IMaaCustomAction
         var prefix = string.IsNullOrWhiteSpace(task) ? "[资源点]" : $"[{task}]";
 
         // OCR node 命中时优先保留其原始结果，避免弹窗转场导致二次截图错过文字。
-        var text = ReadRecognitionText(args);
+        // 多行奖励必须分别识别，不能复用跨行入口 OCR 的合并结果。
+        var text = rois.Count == 1 ? ReadRecognitionText(args) : string.Empty;
         if (ContainsExpected(text, expected))
             LoggerHelper.Info($"[资源点] 复用入口 OCR 结果: {text}");
         if (!ContainsExpected(text, expected))
-            text = ReadText(context, roi);
+            text = ReadText(context, rois);
 
         // 共有模板命中后，奖励文字可能稍晚出现；在限定窗口内持续 OCR。
         var detectStart = System.DateTime.UtcNow;
@@ -45,7 +47,7 @@ public class ResourcePointLogAction : IMaaCustomAction
         {
             ActionParamHelper.ThrowIfStopping(context);
             ActionParamHelper.SleepWithStopCheck(context, pollInterval);
-            text = ReadText(context, roi);
+            text = ReadText(context, rois);
         }
 
         if (!ContainsExpected(text, expected))
@@ -75,7 +77,7 @@ public class ResourcePointLogAction : IMaaCustomAction
                 ActionParamHelper.ThrowIfStopping(context);
                 ActionParamHelper.SleepWithStopCheck(context, pollInterval);
 
-                var current = ReadText(context, roi, expected, out var hasTemplate);
+                var current = ReadText(context, rois, expected, out var hasTemplate);
                 absentFrames = ResourcePointRewardParser.CountAbsentFrames(ContainsExpected(current, expected), hasTemplate, absentFrames);
                 if (absentFrames >= 2)
                 {
@@ -137,20 +139,21 @@ public class ResourcePointLogAction : IMaaCustomAction
             var token = JToken.Parse(raw);
             if (token is JArray results)
             {
+                var texts = new List<string>();
                 foreach (var result in results)
                 {
                     if (!string.Equals((string?)result["algorithm"], "OCR", StringComparison.Ordinal))
                         continue;
 
-                    var text = (string?)result.SelectToken("detail.best.text");
+                    var text = ReadOcrText(result.SelectToken("detail"));
                     if (!string.IsNullOrWhiteSpace(text))
-                        return text;
+                        texts.Add(text);
                 }
 
-                return string.Empty;
+                return string.Join("\n", texts);
             }
 
-            return (string?)token.SelectToken("best.text") ?? string.Empty;
+            return ReadOcrText(token);
         }
         catch (JsonException)
         {
@@ -177,29 +180,37 @@ public class ResourcePointLogAction : IMaaCustomAction
         }
     }
 
-    private static string ReadText<T>(T context, int[] roi) where T : IMaaContext
-        => ReadText(context, roi, null, out _);
+    private static string ReadText<T>(T context, IReadOnlyList<int[]> rois) where T : IMaaContext
+        => ReadText(context, rois, null, out _);
 
-    private static string ReadText<T>(T context, int[] roi, string? expected, out bool? hasTemplate) where T : IMaaContext
+    private static string ReadText<T>(T context, IReadOnlyList<int[]> rois, string? expected, out bool? hasTemplate) where T : IMaaContext
     {
         hasTemplate = null;
         using var image = context.GetImage();
         if (image == null)
             return string.Empty;
 
-        var taskModel = new MaaNode
+        var texts = new List<string>();
+        for (var index = 0; index < rois.Count; index++)
         {
-            Name = "ResourcePointOCR",
-            Recognition = "OCR",
-            // 奖励文字区域固定，直接识别裁剪区域，避免文字检测把奖励行漏掉。
-            OnlyRec = true,
-            Roi = roi
-        };
-        var detail = context.RunRecognition(taskModel, image);
-        var query = string.IsNullOrWhiteSpace(detail?.Detail) ? null
-            : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
-        var text = query?.Best?.Text ?? string.Empty;
-        if (expected != null && !ContainsExpected(text, expected))
+            var taskModel = new MaaNode
+            {
+                Name = rois.Count == 1 ? "ResourcePointOCR" : $"ResourcePointOCR{index + 1}",
+                Recognition = "OCR",
+                // 每一行使用独立裁剪区域，避免文字检测框跨行合并奖励。
+                OnlyRec = true,
+                Roi = rois[index]
+            };
+            var detail = context.RunRecognition(taskModel, image);
+            var query = string.IsNullOrWhiteSpace(detail?.Detail) ? null
+                : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
+            var text = ReadOcrText(query);
+            if (!string.IsNullOrWhiteSpace(text))
+                texts.Add(text);
+        }
+
+        var combinedText = string.Join("\n", texts);
+        if (expected != null && !ContainsExpected(combinedText, expected))
         {
             // 在同一张截图上核对既有资源点标志，避免 OCR 短暂空读被当成弹窗消失。
             var marker = context.RunRecognition(new MaaNode
@@ -208,7 +219,7 @@ public class ResourcePointLogAction : IMaaCustomAction
                 Recognition = "TemplateMatch",
                 Roi = new int[] { 1125, 577, 33, 26 },
                 Template = new List<string> { "Common/资源点.png" },
-                Threshold = new List<double> { 0.97 },
+                Threshold = new List<double> { ResourcePointThreshold },
                 GreenMask = true
             }, image);
             if (!string.IsNullOrWhiteSpace(marker?.Detail))
@@ -217,7 +228,49 @@ public class ResourcePointLogAction : IMaaCustomAction
                 hasTemplate = markerQuery?.Best != null;
             }
         }
-        return text;
+        return combinedText;
+    }
+
+    // 合并 OCR 的全部文本行；仅在没有逐行结果时回退到 best。
+    private static string ReadOcrText(MaaExtensions.RecognitionQuery? query)
+    {
+        if (query?.All is { Count: > 0 } results)
+        {
+            var texts = new List<string>();
+            foreach (var result in results)
+            {
+                if (!string.IsNullOrWhiteSpace(result.Text))
+                    texts.Add(result.Text);
+            }
+
+            if (texts.Count > 0)
+                return string.Join("\n", texts);
+        }
+
+        return query?.Best?.Text ?? string.Empty;
+    }
+
+    // 兼容单识别和 Or 识别详情中的 OCR 明细结构。
+    private static string ReadOcrText(JToken? token)
+    {
+        if (token == null)
+            return string.Empty;
+
+        var texts = new List<string>();
+        if (token.SelectToken("all") is JArray results)
+        {
+            foreach (var result in results)
+            {
+                var text = (string?)result["text"];
+                if (!string.IsNullOrWhiteSpace(text))
+                    texts.Add(text);
+            }
+        }
+
+        if (texts.Count > 0)
+            return string.Join("\n", texts);
+
+        return (string?)token.SelectToken("best.text") ?? string.Empty;
     }
 
     private static int[] ParseRoi(JArray roi)
@@ -225,6 +278,29 @@ public class ResourcePointLogAction : IMaaCustomAction
         if (roi.Count != 4)
             throw new System.Exception("资源点 OCR ROI 必须是 [x, y, w, h]");
         return roi.ToObject<int[]>()!;
+    }
+
+    private static IReadOnlyList<int[]> ParseRois(JObject json)
+    {
+        if (json["rois"] is JArray roiArray)
+        {
+            if (roiArray.Count == 0)
+                throw new System.Exception("资源点 OCR ROI 列表不能为空");
+
+            var rois = new List<int[]>(roiArray.Count);
+            foreach (var token in roiArray)
+            {
+                if (token is not JArray roi)
+                    throw new System.Exception("资源点 OCR ROI 列表中的每一项都必须是 [x, y, w, h]");
+                rois.Add(ParseRoi(roi));
+            }
+            return rois;
+        }
+
+        return
+        [
+            ParseRoi(json["roi"] as JArray ?? throw new System.Exception("资源点 OCR ROI 缺失"))
+        ];
     }
 }
 

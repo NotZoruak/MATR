@@ -184,7 +184,7 @@
             "recognition": {
               "type": "OCR",
               "param": {
-                "roi": [112, 594, 196, 30],
+                "roi": [112, 594, 235, 27],
                 "expected": "获得",
                 "only_rec": true
               }
@@ -197,7 +197,7 @@
                 "roi": [1125, 577, 33, 26],
                 "template": "Common/资源点.png",
                 "green_mask": true,
-                "threshold": [0.97]
+                "threshold": [0.8]
               }
             }
           }
@@ -208,7 +208,7 @@
     "action": {
       "type": "Custom",
       "custom_action": "ResourcePointLogAction",
-      "custom_action_param": "{\"roi\":[112,594,196,30],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"地下城\"}"
+      "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"地下城\"}"
     },
     "post_delay": 0,
     "next": ["IsTrainingApplication", "U_DetectWhereAmI"],
