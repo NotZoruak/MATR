@@ -4843,7 +4843,8 @@ public class MaaProcessor
                     {
                         ["custom_action_param"] = new JObject
                         {
-                            ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(definition))
+                            ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(definition)),
+                            ["sort_by_fatigue"] = CaptainSettingsHelper.IsFatigueSortEnabled(definition)
                         }
                     }
                 }

@@ -2558,7 +2558,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["S_跳过位置"],
+          "option": ["S_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "S_DragCaptain": {"enabled": true}
           }
@@ -3641,7 +3641,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["RB_跳过位置"],
+          "option": ["RB_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -4419,7 +4419,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HP_跳过位置"],
+          "option": ["HP_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -4935,7 +4935,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["EC_跳过位置"],
+          "option": ["EC_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -5505,7 +5505,7 @@
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           },
-          "option": ["TT_跳过位置"]
+          "option": ["TT_跳过位置", "按疲劳值升序重排全队"]
         }
       ],
       "default_cases": []
@@ -6419,7 +6419,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["U_跳过位置"],
+          "option": ["U_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -11137,7 +11137,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HV_跳过位置"],
+          "option": ["HV_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "HV_DragCaptain": {"enabled": true}
           }
@@ -11708,7 +11708,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HK_跳过位置"],
+          "option": ["HK_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -12425,7 +12425,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HE_跳过位置"],
+          "option": ["HE_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -14522,7 +14522,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["A_跳过位置"],
+          "option": ["A_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
             "AC_DragCaptain": {"enabled": true}
           }
@@ -16042,6 +16042,23 @@
           "label": "天",
           "default": "14",
           "pipeline_type": "int"
+        }
+      ]
+    },
+    "按疲劳值升序重排全队": {
+      "name": "按疲劳值升序重排全队",
+      "label": "按疲劳值升序重排全队",
+      "type": "switch",
+      "description": "开启后按疲劳值从低到高重排全队；跳过位置与空位不参与排序。疲劳值无法识别时按0处理。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启"
+        },
+        {
+          "name": "No",
+          "label": "关闭"
         }
       ]
     }

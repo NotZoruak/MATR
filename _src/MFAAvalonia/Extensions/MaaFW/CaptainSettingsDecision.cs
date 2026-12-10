@@ -12,7 +12,9 @@ public static class CaptainSettingsDecision
     /// </summary>
     public static string? GetDragNodeName(string? entry) => entry switch
     {
+        "Activity" => "AC_DragCaptain",
         "Sortie" => "S_DragCaptain",
+        "Harvest" => "HV_DragCaptain",
         "Underground" => "AC_DragCaptain",
         "RegimentBattle" => "AC_DragCaptain",
         "Hanapai" => "AC_DragCaptain",
@@ -30,12 +32,14 @@ public static class CaptainSettingsDecision
     {
         "Activity" => "A_跳过位置",
         "Sortie" => "S_跳过位置",
+        "Harvest" => "HV_跳过位置",
         "Underground" => "U_跳过位置",
         "RegimentBattle" => "RB_跳过位置",
         "Hanapai" => "HP_跳过位置",
         "HyakkiEnhance" => "HE_跳过位置",
         "Hyakki" => "HK_跳过位置",
         "EdoCastle" => "EC_跳过位置",
+        "TacticalTraining" => "TT_跳过位置",
         _ => null
     };
 
