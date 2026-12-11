@@ -25,12 +25,9 @@ public class ExpeditionSettingsInterfaceTests
 
         Assert.Equal("远征", topLevelOptions[0]);
         Assert.DoesNotContain("部队一", topLevelOptions);
-        Assert.Contains("远征智能调度", globalOptions);
+        Assert.DoesNotContain("远征智能调度", globalOptions);
         Assert.DoesNotContain("长期远征计划", globalOptions);
-
-        var smartScheduling = root["option"]!["远征智能调度"]!.AsObject();
-        Assert.Equal("远征智能调度", smartScheduling["name"]!.GetValue<string>());
-        Assert.Equal("后勤智能调度", smartScheduling["label"]!.GetValue<string>());
+        Assert.Null(root["option"]!["远征智能调度"]);
 
         var expedition = root["option"]!["远征"]!.AsObject();
         Assert.Equal("switch", expedition["type"]!.GetValue<string>());
@@ -40,6 +37,20 @@ public class ExpeditionSettingsInterfaceTests
             expedition["cases"]!.AsArray()[0]!["option"]!.AsArray()
                 .Select(item => item!.GetValue<string>())
                 .ToArray());
+    }
+
+    [Fact]
+    public void 独立运行的路由只在本丸后勤任务启用()
+    {
+        var root = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+        var logistics = root["task"]!.AsArray()
+            .Single(item => item!["entry"]!.GetValue<string>() == "Expedition")!.AsObject();
+        var logisticsOverride = logistics["pipeline_override"]!.AsObject();
+        Assert.True(logisticsOverride["E_StandaloneReturnHome"]!["enabled"]!.GetValue<bool>());
+        Assert.True(logisticsOverride["E_StandaloneOpenDirectory"]!["enabled"]!.GetValue<bool>());
+        Assert.True(logisticsOverride["E_StandaloneWaitMenu"]!["enabled"]!.GetValue<bool>());
+        Assert.True(logisticsOverride["E_StandaloneFinishHub"]!["enabled"]!.GetValue<bool>());
+        Assert.True(logisticsOverride["E_StandaloneClosePanel"]!["enabled"]!.GetValue<bool>());
     }
 
     [Fact]

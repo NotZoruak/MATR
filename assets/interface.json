@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.0-beta.2",
+  "version": "v1.1.0-beta.4",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.0-beta.2 | 刀剑乱舞小助手",
+  "custom_title": "MATR v1.1.0-beta.4 | 刀剑乱舞小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -105,6 +105,7 @@
         "S_选择阵形",
         "S_重伤处理",
         "S_疲劳处理",
+        "S_允许无刀装出阵",
         "S_补充刀装",
         "S_刀装保护",
         "S_疲劳撤退",
@@ -743,12 +744,17 @@
         "E_StandaloneOpenDirectory": {"enabled": true},
         "E_StandaloneWaitMenu": {"enabled": true},
         "E_StandaloneFinishHub": {"enabled": true},
-        "E_StandaloneClosePanel": {"enabled": true}
+        "E_StandaloneClosePanel": {"enabled": true},
+        "E_AllTeamsBusy": {
+          "action": "DoNothing",
+          "next": ["E_TrackerOCR"]
+        },
+        "E_TrackerOCR": {"enabled": true}
       },
       "group": ["常规"]
     }
   ],
-  "global_option": ["客户端类型", "远征智能调度", "卡死重启", "检测到顶号后结束任务", "识别游戏图标"],
+  "global_option": ["客户端类型", "卡死重启", "检测到顶号后结束任务", "识别游戏图标"],
   "option": {
     "远征": {
       "name": "远征",
@@ -2541,7 +2547,6 @@
         }
       ],
       "pipeline_override": {
-        "E_WaitRefresh": {"post_delay": "{seconds}000"},
         "E_SmartWait": {
           "action": {
             "type": "Custom",
@@ -3270,6 +3275,29 @@
       ],
       "default_case": "No"
     },
+    "S_允许无刀装出阵": {
+      "name": "S_允许无刀装出阵",
+      "label": "允许无刀装出阵",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "IgnoreEquipmentPopup": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "IgnoreEquipmentPopup": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "No",
+      "description": "刀装不足时忽略出阵警告并继续出阵。"
+    },
     "S_刀装保护": {
       "name": "S_刀装保护",
       "label": "刀装保护",
@@ -3806,12 +3834,14 @@
               "next": ["RB_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["RB_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             }
           }
@@ -4535,12 +4565,14 @@
               "on_error": ["HP_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["HP_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             },
             "HP_WaitRefresh": {"enabled": true}
@@ -5051,12 +5083,14 @@
               "on_error": ["EC_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["EC_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             },
             "EC_WaitRefresh": {"enabled": true}
@@ -5710,6 +5744,7 @@
           "name": "",
           "pipeline_override": {
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_CheckHomeBrightness", "E_GoHome"]
             },
             "E_SelectMap1": {
@@ -5783,6 +5818,7 @@
               "on_error": ["S_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
@@ -8325,12 +8361,14 @@
               "on_error": ["U_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["U_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["U_ReturnHomeAfterMarch"]
             },
             "U_ReturnHomeAfterMarch": {"enabled": true},
@@ -8423,12 +8461,14 @@
               "on_error": ["TT_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["TT_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             },
             "TT_WaitRefresh": {"enabled": true}
@@ -8769,36 +8809,6 @@
                   "reason": "检测到账号已在其它设备登录，停止整个任务队列"
                 }
               }
-            }
-          }
-        },
-        {
-          "name": "No",
-          "label": "关闭"
-        }
-      ]
-    },
-    "远征智能调度": {
-      "name": "远征智能调度",
-      "label": "后勤智能调度",
-      "type": "switch",
-      "description": "后勤智能调度。开启后，按刷新间隔、最早远征归队时间和（若开启内番）内番剩余时间中的最短值检查远征状态并补派。对启用了「同步后勤」的其他任务同样适用。",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "开启",
-          "pipeline_override": {
-            "E_CheckTimerExpired": {"enabled": true},
-            "E_AllTeamsBusy": {
-              "action": "DoNothing",
-              "next": ["E_TrackerOCR"]
-            },
-            "E_TrackerOCR": {"enabled": true},
-            "E_WaitRefresh": {"enabled": false},
-            "E_SmartWait": {"enabled": true},
-            "E_ClickBackToHome": {
-              "next": ["E_SmartWait"]
             }
           }
         },
@@ -11893,12 +11903,14 @@
               "on_error": ["HK_DetectWhereAmI"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["HK_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             },
             "HK_WaitRefresh": {"enabled": true}
@@ -12572,12 +12584,14 @@
               "next": ["HE_WaitRefresh"]
             },
             "E_AllTeamsBusy": {
+              "action": "DoNothing",
               "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["HE_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
+              "enabled": true,
               "next": ["E_GoHome"]
             },
             "HE_WaitRefresh": {"enabled": true}
@@ -14860,7 +14874,12 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_SyncLogistics": {"enabled": true}
+            "AC_SyncLogistics": {"enabled": true},
+            "E_AllTeamsBusy": {
+              "action": "DoNothing",
+              "next": ["E_TimerStart"]
+            },
+            "E_CheckTimerExpired": {"enabled": true}
           }
         }
       ],
@@ -15049,9 +15068,6 @@
               "next": ["U_WaitRefresh", "E_VerifyMenuDir"],
               "on_error": ["U_DetectWhereAmI"]
             },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
-            },
             "E_TimerStart": {
               "next": ["U_NavigateToActivity"]
             },
@@ -15203,9 +15219,6 @@
               },
               "next": ["RB_DetectWhereAmI"]
             },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
-            },
             "E_TimerStart": {
               "next": ["RB_NavigateToActivity"]
             },
@@ -15356,9 +15369,6 @@
               "next": ["HP_WaitRefresh"],
               "on_error": ["HP_DetectWhereAmI"]
             },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
-            },
             "E_TimerStart": {
               "next": ["HP_NavigateToActivity"]
             },
@@ -15493,9 +15503,6 @@
                 }
               },
               "next": ["HE_WaitRefresh"]
-            },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["HE_NavigateToActivity"]
@@ -15648,9 +15655,6 @@
               "next": ["HK_WaitRefresh"],
               "on_error": ["HK_DetectWhereAmI"]
             },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
-            },
             "E_TimerStart": {
               "next": ["HK_NavigateToActivity"]
             },
@@ -15778,9 +15782,6 @@
               },
               "next": ["EC_WaitRefresh"],
               "on_error": ["EC_DetectWhereAmI"]
-            },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["EC_NavigateToActivity"]
@@ -15930,9 +15931,6 @@
               },
               "next": ["TT_WaitRefresh"],
               "on_error": ["TT_DetectWhereAmI"]
-            },
-            "E_AllTeamsBusy": {
-              "next": ["E_TimerStart"]
             },
             "E_TimerStart": {
               "next": ["TT_NavigateToActivity"]

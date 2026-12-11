@@ -763,7 +763,7 @@
         "target": [1037, 169, 110, 44]
       }
     },
-    "next": ["E_WaitRefresh"]
+    "next": ["E_SmartWait"]
   },
   "E_ClickRetreat": {
     "enabled": true,
@@ -876,14 +876,10 @@
         "expected": "目录"
       }
     },
-    "next": ["E_SmartWait", "E_WaitRefresh"]
-  },
-  "E_WaitRefresh": {
-    "post_delay": 60000,
-    "next": ["Expedition"]
+    "next": ["E_SmartWait"]
   },
   "E_SmartWait": {
-    "enabled": false,
+    "enabled": true,
     "action": {
       "type": "Custom",
       "custom_action": "SmartWaitAction"
