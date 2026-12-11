@@ -54,6 +54,59 @@ public class CheckboxOptionMigrationTests
         Assert.Null(option.SelectedCases);
     }
 
+    [Theory]
+    [InlineData("S_王点前撤退", "Yes", true)]
+    [InlineData("S_王点前撤退", "No", false)]
+    [InlineData("王点前撤退", "Yes", true)]
+    [InlineData("不进王点", "No", false)]
+    [InlineData("S_不进王点", "Yes", true)]
+    public void 旧王点选项名称和开关选择迁移为当前复选框(string legacyName, string legacyCase, bool expected)
+    {
+        var option = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = legacyName,
+            SelectedCases = [legacyCase]
+        };
+        var definition = new MaaInterface.MaaInterfaceOption
+        {
+            Type = "checkbox",
+            Cases = [new() { Name = "Yes" }]
+        };
+
+        CheckboxOptionMigration.Apply(option, definition);
+
+        Assert.Equal("S_王点前撤退", option.Name);
+        if (expected) Assert.Equal(["Yes"], option.SelectedCases);
+        else Assert.Empty(option.SelectedCases!);
+        Assert.Null(option.Index);
+    }
+
+    [Fact]
+    public void 旧王点选项名称经过默认值加载后仍能匹配当前资源定义()
+    {
+        var schema = new MaaInterface
+        {
+            Option = new()
+            {
+                ["S_王点前撤退"] = new()
+                {
+                    Type = "checkbox",
+                    Cases = [new() { Name = "Yes" }]
+                }
+            }
+        };
+        var option = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "王点前撤退",
+            SelectedCases = ["No"]
+        };
+
+        TaskLoader.SetDefaultOptionValue(schema, option);
+
+        Assert.Equal("S_王点前撤退", option.Name);
+        Assert.Empty(option.SelectedCases!);
+    }
+
     [Fact]
     public void 已保存复选框选择不被旧索引覆盖()
     {

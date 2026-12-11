@@ -5,6 +5,16 @@ namespace MFAAvalonia.Extensions.MaaFW;
 /// <summary>将旧开关索引转换为资源声明的复选框选择，保留开关实际状态。</summary>
 public static class CheckboxOptionMigration
 {
+    private static readonly Dictionary<string, string> LegacyNames = new()
+    {
+        ["王点前撤退"] = "S_王点前撤退",
+        ["不进王点"] = "S_王点前撤退",
+        ["S_不进王点"] = "S_王点前撤退",
+    };
+
+    public static string? NormalizeName(string? name)
+        => name != null && LegacyNames.TryGetValue(name, out var normalized) ? normalized : name;
+
     public static bool IsEnabled(MaaInterface.MaaInterfaceSelectOption? option, int legacyYesIndex)
         => option?.SelectedCases != null ? option.SelectedCases.Contains("Yes") : option?.Index == legacyYesIndex;
 
@@ -25,7 +35,6 @@ public static class CheckboxOptionMigration
         ["D_OnlyAllowedSwords"] = 0,
         ["卡死重启"] = 0,
         ["检测到顶号后结束任务"] = 0,
-        ["远征智能调度"] = 0,
         ["长期远征计划"] = 1,
         ["修刀"] = 1,
         ["内番"] = 1,
@@ -57,7 +66,9 @@ public static class CheckboxOptionMigration
 
     public static void Apply(MaaInterface.MaaInterfaceSelectOption option, MaaInterface.MaaInterfaceOption definition)
     {
-        if (definition.IsSwitch && option.Name != null && (LegacyYesIndices.ContainsKey(option.Name) || option.Name == "S_王点前撤退") && option.SelectedCases != null)
+        option.Name = NormalizeName(option.Name);
+
+        if (definition.IsSwitch && option.Name != null && LegacyYesIndices.ContainsKey(option.Name) && option.SelectedCases != null)
         {
             var name = option.SelectedCases.Contains("Yes") || option.SelectedCases.Contains("") ? "Yes" : "No";
             option.Index = definition.Cases?.FindIndex(item => item.Name == name);
@@ -65,8 +76,15 @@ public static class CheckboxOptionMigration
             return;
         }
         if (!definition.IsCheckbox || option.Name == null || !LegacyYesIndices.TryGetValue(option.Name, out var yesIndex)) return;
-        if (option.SelectedCases == null && option.Index.HasValue)
+        if (option.SelectedCases != null)
+        {
+            var enabled = option.SelectedCases.Contains("Yes") || option.SelectedCases.Contains("");
+            option.SelectedCases = enabled ? ["Yes"] : [];
+        }
+        else if (option.Index.HasValue)
+        {
             option.SelectedCases = option.Index.Value == yesIndex ? ["Yes"] : [];
+        }
         option.Index = null;
     }
 }
