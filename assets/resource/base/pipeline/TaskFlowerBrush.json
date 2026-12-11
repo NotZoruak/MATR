@@ -171,7 +171,7 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TF_ConfirmTeam", "TF_DissolveHub"]
+    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_DissolveHub"]
   },
   "TF_ConfirmTeam": {
     "recognition": {
@@ -183,6 +183,59 @@
       }
     },
     "next": ["TF_IsTeamSelect"],
+    "on_error": ["TF_Hub"]
+  },
+  "TF_EnableAutoMarch": {
+    "enabled": true,
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1176, 390, 1, 2],
+        "lower": [221, 107, 14],
+        "upper": [223, 109, 16]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1176, 390, 1, 2]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [1176, 390, 1, 2]
+    },
+    "next": ["TF_ClickAutoMarchDelegate"],
+    "on_error": ["TF_Hub"]
+  },
+  "TF_ClickAutoMarchDelegate": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [713, 580, 150, 50],
+        "expected": ["委托"]
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [713, 580, 150, 50]
+    },
+    "next": ["TF_ReturnFromAutoMarch"],
+    "on_error": ["TF_Hub"]
+  },
+  "TF_ReturnFromAutoMarch": {
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1024, 30, 35, 36]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 100,
+      "target": [1024, 30, 35, 36]
+    },
+    "next": ["TF_DissolveHub"],
     "on_error": ["TF_Hub"]
   },
   "TF_DissolveHub": {

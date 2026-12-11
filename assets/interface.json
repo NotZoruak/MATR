@@ -4402,14 +4402,13 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "inline_sub_options": true,
       "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
     },
     "HP_换队长": {
@@ -5604,7 +5603,6 @@
     "S_疲劳处理": {
       "name": "S_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -5622,7 +5620,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "S_FatigueCheck": {"enabled": true},
             "S_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -6499,7 +6497,6 @@
     "U_疲劳处理": {
       "name": "U_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -6509,7 +6506,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -9306,7 +9303,62 @@
     },
     "疲劳处理刷花阈值": {
       "name": "疲劳处理刷花阈值",
-      "label": "疲劳阈值",
+      "label": "刷花阈值",
+      "type": "input",
+      "default_case": "30",
+      "inputs": [
+        {
+          "name": "threshold",
+          "label": "疲劳阈值",
+          "inline_label": true,
+          "default": "30",
+          "pipeline_type": "int",
+          "verify": "^(100|[1-9][0-9]?)$",
+          "pattern_msg": "请输入 1–100 之间的整数"
+        }
+      ],
+      "pipeline_override": {
+        "AC_FatigueCheck": {
+          "recognition": {
+            "type": "Custom",
+            "param": {
+              "custom_recognition": "FatigueCheckRecognition",
+              "custom_recognition_param": {
+                "mode": "check_sortie_first",
+                "threshold": "{threshold}"
+              }
+            }
+          }
+        },
+        "S_FatigueCheck": {
+          "recognition": {
+            "type": "Custom",
+            "param": {
+              "custom_recognition": "FatigueCheckRecognition",
+              "custom_recognition_param": {
+                "mode": "check_sortie_first",
+                "threshold": "{threshold}"
+              }
+            }
+          }
+        },
+        "HV_FatigueCheck": {
+          "recognition": {
+            "type": "Custom",
+            "param": {
+              "custom_recognition": "FatigueCheckRecognition",
+              "custom_recognition_param": {
+                "mode": "check_sortie_first",
+                "threshold": "{threshold}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "疲劳处理停止阈值": {
+      "name": "疲劳处理停止阈值",
+      "label": "停止阈值",
       "type": "input",
       "default_case": "30",
       "inputs": [
@@ -11001,7 +11053,6 @@
     "HV_疲劳处理": {
       "name": "HV_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -11019,7 +11070,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "HV_FatigueCheck": {"enabled": true},
             "HV_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -11240,7 +11291,6 @@
     "RB_疲劳处理": {
       "name": "RB_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -11258,7 +11308,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -11270,7 +11320,6 @@
     "TT_疲劳处理": {
       "name": "TT_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -11288,7 +11337,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -11300,7 +11349,6 @@
     "EC_疲劳处理": {
       "name": "EC_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -11318,7 +11366,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
@@ -11691,14 +11739,13 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "inline_sub_options": true,
       "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
     },
     "HK_换队长": {
@@ -12408,14 +12455,13 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "inline_sub_options": true,
       "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
     },
     "HE_换队长": {
@@ -14548,7 +14594,6 @@
     "A_疲劳处理": {
       "name": "A_疲劳处理",
       "label": "疲劳处理",
-      "inline_sub_options": true,
       "default_case": "无",
       "cases": [
         {
@@ -14566,7 +14611,7 @@
         {
           "name": "停止",
           "DisplayName": "停止",
-          "option": ["疲劳处理刷花阈值"],
+          "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
             "AC_FatigueCheck": {"enabled": true},
             "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
