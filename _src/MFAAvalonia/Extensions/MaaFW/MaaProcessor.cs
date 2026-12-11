@@ -4715,7 +4715,7 @@ public class MaaProcessor
 
         // PI v2.3.0 合并顺序：global_option < resource.option < controller.option < task.option
         // 1. 合并全局选项（global_option，最低优先级）
-        MergeGlobalOptionParams(ref taskModels, definition);
+        MergeGlobalOptionParams(ref taskModels);
 
         // 2. 合并当前资源的全局选项参数（resource.option）
         MergeResourceOptionParams(ref taskModels);
@@ -5067,36 +5067,11 @@ public class MaaProcessor
     /// 合并全局选项参数（global_option，最低优先级）
     /// </summary>
     /// <param name="taskModels">任务参数</param>
-    /// <param name="task">当前任务；为 null 时不做过滤（保持原行为）</param>
-    private void MergeGlobalOptionParams(ref MaaToken taskModels, MaaInterface.MaaInterfaceTask? task = null)
+    private void MergeGlobalOptionParams(ref MaaToken taskModels)
     {
         var globalSelectOptions = Interface?.GlobalSelectOptions;
         if (globalSelectOptions == null || globalSelectOptions.Count == 0)
             return;
-
-        // 「远征智能调度」仅对远征任务自身与开启同步后勤的任务生效。
-        // 对未开启同步后勤的任务注入其 override 会劫持队伍选择流程；
-        // 计时检查 node 默认禁用，但过滤仍可避免未关联的候选路由。
-        if (task != null)
-        {
-            var syncExpEnabled = task.Option
-                ?.FirstOrDefault(o => (o.Name ?? string.Empty).EndsWith("同步远征")
-                    || (o.Name ?? string.Empty).EndsWith("同步后勤"))
-                ?.SelectedCases?.Contains(string.Empty) == true;
-            if (task.Entry != "Expedition" && !syncExpEnabled)
-            {
-                taskModels.Merge(new Dictionary<string, JToken>
-                {
-                    ["E_CheckTimerExpired"] = new JObject { ["enabled"] = false }
-                });
-
-                globalSelectOptions = globalSelectOptions
-                    .Where(o => o.Name != "远征智能调度")
-                    .ToList();
-                if (globalSelectOptions.Count == 0)
-                    return;
-            }
-        }
 
         ProcessOptions(ref taskModels, globalSelectOptions);
     }
@@ -5593,9 +5568,7 @@ public class MaaProcessor
             DefaultValueHandling = DefaultValueHandling.Ignore
         })!.ToMaaToken();
 
-        // 传入 Entry 为 GoHome 的空任务，使「远征智能调度」等仅对特定任务生效的选项被排除
-        var goHomeTask = new MaaInterface.MaaInterfaceTask { Entry = "GoHome" };
-        MergeGlobalOptionParams(ref taskModels, goHomeTask);
+        MergeGlobalOptionParams(ref taskModels);
         return SerializeTaskParams(taskModels);
     }
 

@@ -6,7 +6,6 @@ using MFAAvalonia.Helper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
@@ -50,7 +49,12 @@ public class DragCaptainAction : IMaaCustomAction
             var sortByFatigue = bool.TryParse(actionParam["sort_by_fatigue"]?.ToString(), out var enabled) && enabled;
 
             if (sortByFatigue)
-                return SortTeamByFatigue(context, skipPositions);
+            {
+                var sorted = SortTeamByFatigue(context, skipPositions);
+                if (!sorted)
+                    StopAfterSortFailure(context);
+                return sorted;
+            }
 
             // OCR 六个位置的疲劳值，空槽位标记为不可用
             var fatigueValues = new int?[6];
@@ -120,65 +124,119 @@ public class DragCaptainAction : IMaaCustomAction
         catch (Exception e)
         {
             LoggerHelper.Error($"[DragCaptain] 错误: {e.Message}");
+            StopAfterSortFailure(context);
             return false;
         }
     }
 
+    private static void StopAfterSortFailure(IMaaContext context)
+    {
+        // 仅返回失败会沿 pipeline 的错误分支再次进入重排；异步请求停止，避免阻塞动作回调。
+        ActionParamHelper.ResolveOwnerProcessor(context)?.Stop(MFAAvalonia.Helper.ValueType.MFATask.MFATaskStatus.STOPPED);
+        context.Tasker.Stop();
+    }
+
     private static bool SortTeamByFatigue<T>(T context, HashSet<int> skipPositions) where T : IMaaContext
     {
-        var occupiedSlots = new List<int>();
-        var fatigueValues = new Dictionary<int, int>();
-        using (var image = context.GetImage())
+        for (var attempt = 0; ; attempt++)
         {
-            if (image == null)
+            var state = ReadFatigueState(context, skipPositions);
+            if (state == null)
             {
                 LoggerHelper.Warning("[DragCaptain] 无法获取编队截图，跳过疲劳排序");
                 return true;
             }
 
-            for (int i = 0; i < 6; i++)
+            var occupiedSlots = state.Value.Positions;
+            var currentValues = state.Value.Values;
+
+            if (occupiedSlots.Count < 2)
             {
-                if (skipPositions.Contains(i)) continue;
-
-                var fatigueRoi = FatigueRois[i];
-                var text = context.GetText(fatigueRoi[0], fatigueRoi[1], fatigueRoi[2], fatigueRoi[3], image);
-                var normalizedText = text?.Trim().Replace(" ", string.Empty)
-                    .Replace('O', '0').Replace('I', '1').Replace('l', '1');
-                var parsedFatigue = FatigueRecognitionHelper.ParseFatigueValue(text);
-                if (parsedFatigue == null && normalizedText?.Contains("100", StringComparison.Ordinal) != true)
-                {
-                    LoggerHelper.Info($"[DragCaptain] 位置{i + 1}未识别到疲劳上限，按空位排除");
-                    continue;
-                }
-
-                var fatigue = parsedFatigue ?? 0;
-                occupiedSlots.Add(i);
-                fatigueValues[i] = fatigue;
-                LoggerHelper.Info($"[DragCaptain] 位置{i + 1} 疲劳文本='{text}'，排序值={fatigue}");
+                LoggerHelper.Info("[DragCaptain] 可排序刀剑不足两把，跳过重排");
+                return true;
             }
-        }
 
-        if (occupiedSlots.Count < 2)
+            var swaps = FindMinimumSwaps(currentValues);
+            foreach (var (leftIndex, rightIndex) in swaps)
+            {
+                ActionParamHelper.ThrowIfStopping(context);
+                var leftPosition = occupiedSlots[leftIndex];
+                var rightPosition = occupiedSlots[rightIndex];
+                var leftPoint = DragPoints[leftPosition];
+                var rightPoint = DragPoints[rightPosition];
+                LoggerHelper.Info($"[DragCaptain] 疲劳升序交换：位置{leftPosition + 1} ↔ 位置{rightPosition + 1}");
+                DragSword(context, leftPoint[0], leftPoint[1], rightPoint[0], rightPoint[1]);
+                (currentValues[leftIndex], currentValues[rightIndex]) = (currentValues[rightIndex], currentValues[leftIndex]);
+            }
+
+            if (swaps.Count == 0)
+                return true;
+
+            ActionParamHelper.SleepWithStopCheck(context, 500);
+            var verifiedValues = ReadFatigueValues(context, occupiedSlots);
+            if (verifiedValues != null && verifiedValues.SequenceEqual(currentValues))
+                return true;
+
+            LoggerHelper.Warning($"[DragCaptain] 疲劳升序重排结果未确认，第{attempt + 1}次实际=[{(verifiedValues == null ? "无法识别" : string.Join(",", verifiedValues))}]");
+            if (!SortRetryPolicy.ShouldRetry(attempt))
+            {
+                LoggerHelper.Warning("[DragCaptain] 疲劳升序重排重试后仍未确认，停止继续出阵");
+                return false;
+            }
+
+            LoggerHelper.Info("[DragCaptain] 将重新读取当前队伍并重试疲劳升序重排");
+        }
+    }
+
+    private static (List<int> Positions, List<int> Values)? ReadFatigueState<T>(T context, HashSet<int> skipPositions) where T : IMaaContext
+    {
+        var occupiedSlots = new List<int>();
+        var fatigueValues = new List<int>();
+        using var image = context.GetImage();
+        if (image == null)
+            return null;
+
+        for (int i = 0; i < 6; i++)
         {
-            LoggerHelper.Info("[DragCaptain] 可排序刀剑不足两把，跳过重排");
-            return true;
+            if (skipPositions.Contains(i)) continue;
+
+            var fatigueRoi = FatigueRois[i];
+            var text = context.GetText(fatigueRoi[0], fatigueRoi[1], fatigueRoi[2], fatigueRoi[3], image);
+            var normalizedText = text?.Trim().Replace(" ", string.Empty)
+                .Replace('O', '0').Replace('I', '1').Replace('l', '1');
+            var parsedFatigue = FatigueRecognitionHelper.ParseFatigueValue(text);
+            if (parsedFatigue == null && normalizedText?.Contains("100", StringComparison.Ordinal) != true)
+            {
+                LoggerHelper.Info($"[DragCaptain] 位置{i + 1}未识别到疲劳上限，按空位排除");
+                continue;
+            }
+
+            occupiedSlots.Add(i);
+            fatigueValues.Add(parsedFatigue ?? 0);
+            LoggerHelper.Info($"[DragCaptain] 位置{i + 1} 疲劳文本='{text}'，排序值={parsedFatigue ?? 0}");
         }
 
-        var currentValues = occupiedSlots.Select(position => fatigueValues[position]).ToList();
-        var swaps = FindMinimumSwaps(currentValues);
-        foreach (var (leftIndex, rightIndex) in swaps)
+        return (occupiedSlots, fatigueValues);
+    }
+
+    private static List<int>? ReadFatigueValues<T>(T context, IReadOnlyList<int> positions) where T : IMaaContext
+    {
+        using var image = context.GetImage();
+        if (image == null)
+            return null;
+
+        var values = new List<int>(positions.Count);
+        foreach (var position in positions)
         {
-            ActionParamHelper.ThrowIfStopping(context);
-            var leftPosition = occupiedSlots[leftIndex];
-            var rightPosition = occupiedSlots[rightIndex];
-            var leftPoint = DragPoints[leftPosition];
-            var rightPoint = DragPoints[rightPosition];
-            LoggerHelper.Info($"[DragCaptain] 疲劳升序交换：位置{leftPosition + 1} ↔ 位置{rightPosition + 1}");
-            DragSword(context, leftPoint[0], leftPoint[1], rightPoint[0], rightPoint[1]);
-            (currentValues[leftIndex], currentValues[rightIndex]) = (currentValues[rightIndex], currentValues[leftIndex]);
+            var roi = FatigueRois[position];
+            var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image);
+            var value = FatigueRecognitionHelper.ParseFatigueValue(text);
+            if (value == null)
+                return null;
+            values.Add(value.Value);
         }
 
-        return true;
+        return values;
     }
 
     private static List<(int Left, int Right)> FindMinimumSwaps(IReadOnlyList<int> currentValues)
@@ -230,9 +288,46 @@ public class DragCaptainAction : IMaaCustomAction
 
     private static void DragSword<T>(T context, int sourceX, int sourceY, int targetX, int targetY) where T : IMaaContext
     {
-        context.TouchDownWithProgress(0, sourceX, sourceY, 1);
-        Thread.Sleep(1000);
-        context.SwipeWithProgress(sourceX, sourceY, targetX, targetY, 500);
+        var pressed = false;
+        try
+        {
+            foreach (var gestureEvent in DragGesture.Build(sourceX, sourceY, targetX, targetY))
+            {
+                ActionParamHelper.ThrowIfStopping(context);
+                switch (gestureEvent.Type)
+                {
+                    case DragGestureEventType.TouchDown:
+                        pressed = true;
+                        context.TouchDownWithProgress(0, gestureEvent.X, gestureEvent.Y, 1);
+                        ActionParamHelper.SleepWithStopCheck(context, 1000);
+                        break;
+                    case DragGestureEventType.TouchMove:
+                        context.TouchMoveWithProgress(0, gestureEvent.X, gestureEvent.Y, 1);
+                        ActionParamHelper.SleepWithStopCheck(context, DragGesture.MoveIntervalMilliseconds);
+                        break;
+                    case DragGestureEventType.TouchUp:
+                        context.TouchUpWithProgress(0);
+                        pressed = false;
+                        break;
+                }
+            }
+        }
+        finally
+        {
+            if (pressed)
+            {
+                // 停止时常规扩展会跳过输入，必须释放已经按下的触点。
+                context.Tasker.Controller.TouchUp(0).Wait();
+                ActionParamHelper.ResolveOwnerProcessor(context)?.RecordCustomActionActivity();
+            }
+        }
+
+        // 抬手只代表输入完成，交换动画结束前不能开始下一次长按。
+        using var box = new MaaRectBuffer();
+        if (!context.WaitFreezes(400, box,
+                "{\"target\":[70,125,850,560],\"threshold\":0.99,\"timeout\":5000}"))
+            throw new InvalidOperationException("拖拽后队伍画面未稳定，停止后续交换");
+        ActionParamHelper.ThrowIfStopping(context);
     }
 
     /// <summary>从任务 action 参数读取跳过位置配置，返回零基索引集合。</summary>
@@ -241,4 +336,37 @@ public class DragCaptainAction : IMaaCustomAction
         var actionParamJson = ActionParamHelper.Parse(actionParam ?? string.Empty);
         return CaptainSettingsDecision.ParseSkipPositions(actionParamJson["skip_positions"]?.Values<string>());
     }
+}
+
+public enum DragGestureEventType
+{
+    TouchDown,
+    TouchMove,
+    TouchUp,
+}
+
+public readonly record struct DragGestureEvent(DragGestureEventType Type, int X, int Y);
+
+public static class DragGesture
+{
+    public const int MoveIntervalMilliseconds = 25;
+
+    public static IReadOnlyList<DragGestureEvent> Build(int sourceX, int sourceY, int targetX, int targetY)
+    {
+        const int steps = 20;
+        var events = new List<DragGestureEvent> { new(DragGestureEventType.TouchDown, sourceX, sourceY) };
+        for (var step = 1; step <= steps; step++)
+        {
+            events.Add(new(DragGestureEventType.TouchMove,
+                sourceX + (int)Math.Round((targetX - sourceX) * (double)step / steps),
+                sourceY + (int)Math.Round((targetY - sourceY) * (double)step / steps)));
+        }
+        events.Add(new(DragGestureEventType.TouchUp, 0, 0));
+        return events;
+    }
+}
+
+public static class SortRetryPolicy
+{
+    public static bool ShouldRetry(int attempt) => attempt < 1;
 }

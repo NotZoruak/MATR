@@ -4,7 +4,6 @@ using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
@@ -135,20 +134,6 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         }
 
         return earliest;
-    }
-
-    /// <summary>检查全局开关"远征智能调度"是否开启</summary>
-    public static bool IsSmartSchedulingEnabled()
-    {
-        try
-        {
-            var iface = MaaProcessor.Interface;
-            var globalOpts = iface?.GlobalSelectOptions;
-            var smartOpt = globalOpts?.FirstOrDefault(o => o.Name == "远征智能调度");
-            // 新复选框读取勾选状态，同时兼容旧开关索引。
-            return CheckboxOptionMigration.IsEnabled(smartOpt, 0);
-        }
-        catch { return false; }
     }
 
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext

@@ -1,0 +1,20 @@
+{
+  "task": [
+    {
+      "name": "唤醒本丸",
+      "label": "唤醒本丸",
+      "description": "启动全局设置中选择的游戏客户端，并沿用 MATR 现有识别流程进入本丸。",
+      "entry": "MatrAndroidSettings",
+      "controller": ["Android"],
+      "default_check": false,
+      "pipeline_override": {
+        "WH_RestartGame": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "MatrRestartGame"
+          }
+        }
+      }
+    }
+  ]
+}

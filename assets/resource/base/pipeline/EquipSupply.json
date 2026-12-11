@@ -1,4 +1,26 @@
 {
+  "IgnoreEquipmentPopup": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [423, 484, 145, 56],
+        "template": "Common/整备刀装.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [684, 479, 200, 66]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [427, 269, 426, 130]
+    }
+  },
   "IsEquipmentShortagePopup": {
     "recognition": {
       "type": "TemplateMatch",

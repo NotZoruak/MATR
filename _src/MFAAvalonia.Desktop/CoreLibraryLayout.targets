@@ -6,6 +6,7 @@
         <ParameterGroup>
             <OutputDirectories ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
             <CoreLibraries ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+            <CleanRootNative ParameterType="System.Boolean" />
         </ParameterGroup>
         <Task>
             <Reference Include="$(PkgNewtonsoft_Json)/lib/netstandard2.0/Newtonsoft.Json.dll" />
@@ -54,7 +55,16 @@
                                         File.Copy(relocatedNative, nativeDestination, true);
                                     }
                                     if (File.Exists(nativeDestination))
+                                    {
                                         asset.Value["localPath"] = asset.Name;
+                                        // 仅发布时移除内容一致的根目录副本，防止同步时再次带入。
+                                        var rootNative = Path.Combine(directory, Path.GetFileName(nativePath));
+                                        if (CleanRootNative
+                                            && !string.Equals(Path.GetFullPath(rootNative), Path.GetFullPath(nativeDestination), StringComparison.Ordinal)
+                                            && File.Exists(rootNative)
+                                            && File.ReadAllBytes(rootNative).SequenceEqual(File.ReadAllBytes(nativeDestination)))
+                                            File.Delete(rootNative);
+                                    }
                                 }
                             }
 
@@ -122,6 +132,6 @@
     <!-- 发布工具会重写依赖清单，必须等其处理完成后再应用发布规则。 -->
     <Target Name="ApplyCoreLibraryPublishLayout" AfterTargets="Publish"
             DependsOnTargets="NetBeautyOnPublish;CollectCoreLibrarySource">
-        <ConfigureCoreLibraryLayout OutputDirectories="$(PublishDir)" CoreLibraries="@(_CoreLibrarySource)" />
+        <ConfigureCoreLibraryLayout OutputDirectories="$(PublishDir)" CoreLibraries="@(_CoreLibrarySource)" CleanRootNative="true" />
     </Target>
 </Project>

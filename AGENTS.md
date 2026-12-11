@@ -273,6 +273,8 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS。Windows 是�
 
 ## Build & Common Commands
 
+Windows 发布产物同步至开发区根目录时使用 `pwsh tools/sync_win_publish.ps1`，禁止整目录复制发布目录；同步脚本仅复制固定程序清单及约定的运行时目录，避免原生 DLL 和 `MaaAgentBinary` 出现在根目录。
+
 | Command | Purpose |
 |---|---|
 | `dotnet build _src/MFAAvalonia.sln` | Build the whole solution |

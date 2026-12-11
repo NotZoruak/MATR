@@ -8,8 +8,8 @@ using System.Threading;
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
 /// <summary>
-/// 智能等待：读取 ExpeditionReturnTracker 的最早后勤完成时间与全局 RefreshInterval，
-/// 取较小值 sleep 后继续流水线。替代固定 post_delay 的 E_WaitRefresh。
+/// 智能等待：比较最早后勤完成时间的剩余秒数与任务刷新间隔，
+/// 等待两者中的较短时间后继续运行。
 /// </summary>
 public class SmartWaitAction : IMaaCustomAction
 {

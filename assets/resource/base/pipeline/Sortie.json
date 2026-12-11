@@ -203,6 +203,7 @@
       "IsPreDamage",
       "THR_IsPreDamage",
       "S_StopOnDamagePopup",
+      "[JumpBack]IgnoreEquipmentPopup",
       "IsEquipmentShortagePopup",
       "S_StopOnEquipmentPopup",
       "S_IsIsekaiTicketConfirm",

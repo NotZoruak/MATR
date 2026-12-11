@@ -1,0 +1,18 @@
+{
+  "MatrAndroidSettings": {
+    "desc": "MATR 安卓端应用级设置，由每个任务读取。",
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrApplySettings"
+    },
+    "next": ["MatrAndroidStartApp"]
+  },
+  "MatrAndroidStartApp": {
+    "desc": "通过 MaaFW 安卓控制器启动全局设置中选择的游戏客户端。",
+    "action": {
+      "type": "StartApp",
+      "param": {"package": "com.youzu.djlw"}
+    },
+    "next": ["WH_MainHub"]
+  }
+}
