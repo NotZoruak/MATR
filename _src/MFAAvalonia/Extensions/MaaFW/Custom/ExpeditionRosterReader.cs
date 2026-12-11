@@ -15,6 +15,8 @@ public static class ExpeditionRosterReader
 {
     public const int MaxReadAttempts = 4;
 
+    internal const int SuppressedOcrFailureAttempts = 3;
+
     internal const int RetryDelayMilliseconds = 250;
 
     private static readonly int[][] MemberRois =
@@ -57,8 +59,11 @@ public static class ExpeditionRosterReader
                         out var unreadableMembers))
                     return resolvedMembers;
 
-                LoggerHelper.Warning(
-                    $"[远征编队] 部队{team}成员第{attempt + 1}/{MaxReadAttempts}次 OCR 不完整：{string.Join("、", unreadableMembers)}");
+                if (ShouldReportOcrFailure(attempt))
+                {
+                    LoggerHelper.Warning(
+                        $"[远征编队] 部队{team}成员第{attempt + 1}/{MaxReadAttempts}次 OCR 不完整：{string.Join("、", unreadableMembers)}");
+                }
                 return null;
             },
             _ => ActionParamHelper.SleepWithStopCheck(context, RetryDelayMilliseconds));
@@ -124,6 +129,10 @@ public static class ExpeditionRosterReader
 
         return null;
     }
+
+    /// <summary>判断当前 OCR 失败是否已经达到需要写入 Warning 的重试次数。</summary>
+    internal static bool ShouldReportOcrFailure(int attempt)
+        => attempt + 1 > SuppressedOcrFailureAttempts;
 
     private static bool IsExpeditionTeamPage<T>(T context, IMaaImageBuffer image) where T : IMaaContext
     {
