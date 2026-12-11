@@ -16,7 +16,7 @@ public enum NaibanReportGrowthKind
 public static class NaibanReportResultParser
 {
     private static readonly Regex IncreaseRegex = new(
-        @"\+\s*(?<value>[1-9]\d*|[lI])",
+        @"\+\s*(?<value>[1-9]\d*|[lI])?",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     /// <summary>结合下方增长标记与数值格背景，判定四种结算状态。</summary>
@@ -33,8 +33,8 @@ public static class NaibanReportResultParser
             || normalized.Contains("满", StringComparison.Ordinal)
             || normalized.Contains("MAX", StringComparison.OrdinalIgnoreCase);
 
-        // OCR 漏读“最大”时，金色背景仍足以确认该属性已达到最大值。
-        return hasMaximumLabel || goldenBackground
+        // 金色只是数值格的样式，不能在 OCR 没读到“最大”时单独推断 MAX。
+        return hasMaximumLabel
             ? NaibanReportGrowthKind.Maximum
             : NaibanReportGrowthKind.None;
     }
@@ -45,12 +45,13 @@ public static class NaibanReportResultParser
         var kind = Classify(marker, goldenBackground);
         var normalized = Normalize(marker);
         var increase = IncreaseRegex.Match(normalized);
-        var amount = increase.Success
-            ? increase.Groups["value"].Value.Equals("l", StringComparison.OrdinalIgnoreCase)
-                || increase.Groups["value"].Value.Equals("I", StringComparison.Ordinal)
+        var value = increase.Groups["value"].Value;
+        var amount = !increase.Success || string.IsNullOrEmpty(value)
+            ? "1"
+            : value.Equals("l", StringComparison.OrdinalIgnoreCase)
+                || value.Equals("I", StringComparison.Ordinal)
                 ? "1"
-                : increase.Groups["value"].Value
-            : "1";
+                : value;
 
         return kind switch
         {
@@ -62,6 +63,16 @@ public static class NaibanReportResultParser
     }
 
     /// <summary>统一全角符号与空白，降低 OCR 排版差异造成的误判。</summary>
-    private static string Normalize(string? text) =>
-        Regex.Replace((text ?? string.Empty).Replace('＋', '+'), @"\s+", string.Empty);
+    private static string Normalize(string? text)
+    {
+        var normalized = Regex.Replace(text ?? string.Empty, @"\s+", string.Empty)
+            .Replace('＋', '+')
+            .Replace('十', '+')
+            .Replace('±', '+')
+            .Replace("[", string.Empty)
+            .Replace("]", string.Empty);
+
+        // OCR 可能把增长值 1 识别成中文“一”、竖线或感叹号；仅在加号后归一化，避免影响其它文本。
+        return Regex.Replace(normalized, @"(?<=\+)[一丨|!]", "1");
+    }
 }
