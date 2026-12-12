@@ -157,154 +157,75 @@
         "only_rec": true
       }
     },
-    "next": [
-      "FindEquipmentShortageSword1",
-      "FindEquipmentShortageSword2",
-      "FindEquipmentShortageSword3",
-      "FindEquipmentShortageSword4",
-      "FindEquipmentShortageSword5",
-      "FindEquipmentShortageSword6",
-      "LogSupplyDone"
-    ],
+    "next": ["FindEquipmentShortageSword", "LogSupplyDone"],
     "on_error": ["[Anchor]Hub"]
   },
-  "FindEquipmentShortageSword1": {
+  "FindEquipmentShortageSword": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [424, 125, 183, 81],
+        "roi": [423, 123, 185, 560],
         "template": "Common/刀装不足.png",
         "green_mask": false,
         "threshold": [0.9]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [952, 137, 29, 59]
-      }
-    },
+    "action": {"type": "Click"},
     "post_wait_freezes": {
       "time": 200,
       "target": [941, 132, 117, 542]
     },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
+    "next": ["EnsureRangedEquipmentEnabled", "EnsureRangedEquipmentDisabled", "ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
     "on_error": ["[Anchor]Hub"]
   },
-  "FindEquipmentShortageSword2": {
+  "EnsureRangedEquipmentEnabled": {
+    "enabled": false,
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "ColorMatch",
       "param": {
-        "roi": [423, 220, 183, 82],
-        "template": "Common/刀装不足.png",
-        "green_mask": false,
-        "threshold": [0.9]
+        "roi": [434, 84, 24, 24],
+        "method": 4,
+        "lower": [175, 30, 29],
+        "upper": [181, 36, 35],
+        "count": 1
       }
     },
+    "inverse": true,
     "action": {
       "type": "Click",
       "param": {
-        "target": [953, 233, 29, 59]
+        "target": [476, 93, 27, 9]
       }
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [941, 132, 117, 542]
+      "target": [476, 93, 27, 9]
     },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
+    "next": ["ConfirmAutoEquip"]
   },
-  "FindEquipmentShortageSword3": {
+  "EnsureRangedEquipmentDisabled": {
+    "enabled": false,
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "ColorMatch",
       "param": {
-        "roi": [423, 315, 183, 81],
-        "template": "Common/刀装不足.png",
-        "green_mask": false,
-        "threshold": [0.9]
+        "roi": [434, 84, 24, 24],
+        "method": 4,
+        "lower": [175, 30, 29],
+        "upper": [181, 36, 35],
+        "count": 1
       }
     },
     "action": {
       "type": "Click",
       "param": {
-        "target": [951, 328, 29, 59]
+        "target": [476, 93, 27, 9]
       }
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [941, 132, 117, 542]
+      "target": [476, 93, 27, 9]
     },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
-  },
-  "FindEquipmentShortageSword4": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [423, 410, 183, 81],
-        "template": "Common/刀装不足.png",
-        "green_mask": false,
-        "threshold": [0.9]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [952, 422, 29, 59]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [941, 132, 117, 542]
-    },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
-  },
-  "FindEquipmentShortageSword5": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [424, 504, 183, 82],
-        "template": "Common/刀装不足.png",
-        "green_mask": false,
-        "threshold": [0.9]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [952, 517, 29, 58]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [941, 132, 117, 542]
-    },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
-  },
-  "FindEquipmentShortageSword6": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [424, 599, 182, 81],
-        "template": "Common/刀装不足.png",
-        "green_mask": false,
-        "threshold": [0.9]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [952, 612, 29, 58]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [941, 132, 117, 542]
-    },
-    "next": ["ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
+    "next": ["ConfirmAutoEquip"]
   },
   "ConfirmAutoEquip": {
     "recognition": {

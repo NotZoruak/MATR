@@ -2215,10 +2215,12 @@
       "name": "S_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["S_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
@@ -2226,12 +2228,35 @@
         {
           "name": "No",
           "label": "关闭",
+          "option": ["S_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
         }
       ],
       "default_case": "No"
+    },
+    "S_使用远程刀装": {
+      "name": "S_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "S_允许无刀装出阵": {
       "name": "S_允许无刀装出阵",
@@ -5200,10 +5225,12 @@
       "name": "U_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["U_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
@@ -5211,12 +5238,35 @@
         {
           "name": "No",
           "label": "关闭",
+          "option": ["U_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
         }
       ],
       "default_case": "No"
+    },
+    "U_使用远程刀装": {
+      "name": "U_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "U_刀装保护": {
       "name": "U_刀装保护",
@@ -9673,10 +9723,12 @@
       "name": "HV_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["HV_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
@@ -9684,12 +9736,35 @@
         {
           "name": "No",
           "label": "关闭",
+          "option": ["HV_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
         }
       ],
       "default_case": "No"
+    },
+    "HV_使用远程刀装": {
+      "name": "HV_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "HV_疲劳撤退": {
       "name": "HV_疲劳撤退",
@@ -11228,10 +11303,12 @@
       "name": "RB_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["RB_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -11239,12 +11316,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["RB_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "RB_使用远程刀装": {
+      "name": "RB_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "HP_重伤处理": {
       "name": "HP_重伤处理",
@@ -11425,10 +11525,12 @@
       "name": "HP_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["HP_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -11436,12 +11538,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["HP_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "HP_使用远程刀装": {
+      "name": "HP_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "HP_自动行军": {
       "name": "HP_自动行军",
@@ -11650,10 +11775,12 @@
       "name": "HE_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["HE_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -11661,12 +11788,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["HE_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "HE_使用远程刀装": {
+      "name": "HE_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "HE_自动行军": {
       "name": "HE_自动行军",
@@ -11875,10 +12025,12 @@
       "name": "HK_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["HK_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -11886,12 +12038,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["HK_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "HK_使用远程刀装": {
+      "name": "HK_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "HK_自动行军": {
       "name": "HK_自动行军",
@@ -12100,10 +12275,12 @@
       "name": "EC_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["EC_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -12111,12 +12288,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["EC_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "EC_使用远程刀装": {
+      "name": "EC_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "TT_重伤处理": {
       "name": "TT_重伤处理",
@@ -12297,10 +12497,12 @@
       "name": "TT_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["TT_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -12308,12 +12510,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["TT_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "TT_使用远程刀装": {
+      "name": "TT_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "TT_自动行军": {
       "name": "TT_自动行军",
@@ -13250,10 +13475,12 @@
       "name": "A_记录不足时自动装备刀装",
       "label": "记录中刀装不足时使用自动装备刀装",
       "type": "switch",
+      "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
+          "option": ["A_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false}
           }
@@ -13261,12 +13488,35 @@
         {
           "name": "Yes",
           "label": "开启",
+          "option": ["A_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": true}
           }
         }
       ],
       "default_case": "No"
+    },
+    "A_使用远程刀装": {
+      "name": "A_使用远程刀装",
+      "label": "使用远程刀装",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EnsureRangedEquipmentDisabled": {"enabled": true}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EnsureRangedEquipmentEnabled": {"enabled": true}
+          }
+        }
+      ]
     },
     "A_自动行军": {
       "name": "A_自动行军",
