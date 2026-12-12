@@ -88,4 +88,17 @@ public static class ExpeditionOptionResolver
         string teamOptionName)
         => GetExpeditionOptionsForSync(logisticsTask)
             .FirstOrDefault(option => option.Name == teamOptionName);
+
+    /// <summary>读取指定队伍当前选择的必需成员名单。</summary>
+    public static string? FindTeamMembers(
+        MaaInterface.MaaInterfaceTask? logisticsTask,
+        string teamOptionName)
+    {
+        var mapOption = FindTeamMapOption(logisticsTask, teamOptionName);
+        var membersOptionName = $"远征{teamOptionName}成员名单";
+        return mapOption?.SubOptions?
+            .FirstOrDefault(option => option.Name == membersOptionName)?
+            .Data?
+            .GetValueOrDefault("members");
+    }
 }

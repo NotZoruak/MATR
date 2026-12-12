@@ -4621,6 +4621,12 @@ public class MaaProcessor
         return option?.Index;
     }
 
+    /// <summary>读取指定队伍当前配置的必需成员名单。</summary>
+    public string? GetLogisticsTeamMembers(string teamOptionName)
+        => ExpeditionOptionResolver.FindTeamMembers(
+            FindLogisticsTask(GetSavedTaskItems()),
+            teamOptionName);
+
     /// <summary>把五支部队的地图序号整理成一行诊断文本，序号缺失时明确标注。</summary>
     private static string DescribeTeamIndexes(MaaInterface.MaaInterfaceTask? logisticsTask)
     {
@@ -4746,7 +4752,7 @@ public class MaaProcessor
                 var expTask = FindLogisticsTask(GetSavedTaskItems());
 
                 // 诊断日志：同步后勤合并到的后勤任务与五支部队的地图序号。
-                // 选图动作（ExpeditionMapSelectAction）读取同一份数据，回归时可据此对齐两侧来源。
+                // 批量选图动作读取同一份数据，回归时可据此对齐两侧来源。
                 LoggerHelper.Info(
                     // 日志工具会把中文消息里的半角括号与冒号转成全角并吃掉后续空格，
                     // 这里统一用逗号分隔，保证拼接结果可读。

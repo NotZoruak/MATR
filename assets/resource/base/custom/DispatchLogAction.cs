@@ -27,6 +27,8 @@ public class DispatchLogAction : IMaaCustomAction
         if (mode == "mark")
         {
             int team = (int?)json["team"] ?? 0;
+            if (team == 0)
+                team = MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState.Batch.CurrentTeam ?? 0;
             _markedTeam = team;
             if (team > 0)
                 FlowerStateTracker.BeginTeam(team);
@@ -35,7 +37,10 @@ public class DispatchLogAction : IMaaCustomAction
 
         if (mode == "log")
         {
-            int team = _markedTeam ?? 0;
+            var processor = MaaProcessor.ResolveByTasker(context.Tasker);
+            int team = _markedTeam
+                ?? processor?.LogisticsState.Batch.CurrentTeam
+                ?? 0;
             _markedTeam = null;
             string message;
 
@@ -51,7 +56,8 @@ public class DispatchLogAction : IMaaCustomAction
                 message = $"[远征派遣] {teamLabel} → {mapLabel}";
                 // 文件日志保留词表格式，供工作记录解析器识别。
                 Log(context, message, $"[后勤] 派遣远征 {teamLabel}已派遣至 {mapLabel}");
-                MaaProcessor.ResolveByTasker(context.Tasker)?.RecordExternalNotificationEvent("远征", mapLabel);
+                processor?.RecordExternalNotificationEvent("远征", mapLabel);
+                processor?.LogisticsState.Batch.CompleteCurrent();
             }
 
             return true;

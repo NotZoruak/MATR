@@ -6,4 +6,5 @@ public sealed class LogisticsRuntimeState
     public ExpeditionTimerRecognition Timer { get; } = new();
     public ExpeditionReturnTracker Returns { get; } = new();
     public SmartWaitTracker Wait { get; } = new();
+    public ExpeditionBatchState Batch { get; } = new();
 }

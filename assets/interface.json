@@ -780,16 +780,7 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "E_CheckTeam1": {"enabled": false},
-            "E_CheckTeam2": {"enabled": false},
-            "E_CheckTeam3": {"enabled": false},
-            "E_CheckTeam4": {"enabled": false},
-            "E_CheckTeam5": {"enabled": false},
-            "E_CheckConfiguredMembers1": {"enabled": false},
-            "E_CheckConfiguredMembers2": {"enabled": false},
-            "E_CheckConfiguredMembers3": {"enabled": false},
-            "E_CheckConfiguredMembers4": {"enabled": false},
-            "E_CheckConfiguredMembers5": {"enabled": false}
+            "E_BatchCheckConfiguredMembers": {"enabled": false}
           }
         }
       ]
@@ -805,22 +796,14 @@
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "E_CheckConfiguredMembers1": {"enabled": true},
-            "E_CheckConfiguredMembers2": {"enabled": true},
-            "E_CheckConfiguredMembers3": {"enabled": true},
-            "E_CheckConfiguredMembers4": {"enabled": true},
-            "E_CheckConfiguredMembers5": {"enabled": true}
+            "E_BatchCheckConfiguredMembers": {"enabled": true}
           }
         },
         {
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "E_CheckConfiguredMembers1": {"enabled": false},
-            "E_CheckConfiguredMembers2": {"enabled": false},
-            "E_CheckConfiguredMembers3": {"enabled": false},
-            "E_CheckConfiguredMembers4": {"enabled": false},
-            "E_CheckConfiguredMembers5": {"enabled": false}
+            "E_BatchCheckConfiguredMembers": {"enabled": false}
           }
         }
       ]
@@ -836,29 +819,7 @@
           "default": "",
           "pipeline_type": "string"
         }
-      ],
-      "pipeline_override": {
-        "E_CheckConfiguredMembers1": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-              "custom_recognition_param": {
-                "team": 1,
-                "members": "{members}"
-              }
-            }
-          },
-          "action": {
-            "type": "Custom",
-            "custom_action": "ExpeditionConfiguredMembersAction",
-            "custom_action_param": {
-              "team": 1,
-              "members": "{members}"
-            }
-          }
-        }
-      }
+      ]
     },
     "远征部队二成员名单": {
       "name": "远征部队二成员名单",
@@ -871,29 +832,7 @@
           "default": "",
           "pipeline_type": "string"
         }
-      ],
-      "pipeline_override": {
-        "E_CheckConfiguredMembers2": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-              "custom_recognition_param": {
-                "team": 2,
-                "members": "{members}"
-              }
-            }
-          },
-          "action": {
-            "type": "Custom",
-            "custom_action": "ExpeditionConfiguredMembersAction",
-            "custom_action_param": {
-              "team": 2,
-              "members": "{members}"
-            }
-          }
-        }
-      }
+      ]
     },
     "远征部队三成员名单": {
       "name": "远征部队三成员名单",
@@ -906,29 +845,7 @@
           "default": "",
           "pipeline_type": "string"
         }
-      ],
-      "pipeline_override": {
-        "E_CheckConfiguredMembers3": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-              "custom_recognition_param": {
-                "team": 3,
-                "members": "{members}"
-              }
-            }
-          },
-          "action": {
-            "type": "Custom",
-            "custom_action": "ExpeditionConfiguredMembersAction",
-            "custom_action_param": {
-              "team": 3,
-              "members": "{members}"
-            }
-          }
-        }
-      }
+      ]
     },
     "远征部队四成员名单": {
       "name": "远征部队四成员名单",
@@ -941,29 +858,7 @@
           "default": "",
           "pipeline_type": "string"
         }
-      ],
-      "pipeline_override": {
-        "E_CheckConfiguredMembers4": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-              "custom_recognition_param": {
-                "team": 4,
-                "members": "{members}"
-              }
-            }
-          },
-          "action": {
-            "type": "Custom",
-            "custom_action": "ExpeditionConfiguredMembersAction",
-            "custom_action_param": {
-              "team": 4,
-              "members": "{members}"
-            }
-          }
-        }
-      }
+      ]
     },
     "远征部队五成员名单": {
       "name": "远征部队五成员名单",
@@ -976,29 +871,7 @@
           "default": "",
           "pipeline_type": "string"
         }
-      ],
-      "pipeline_override": {
-        "E_CheckConfiguredMembers5": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-              "custom_recognition_param": {
-                "team": 5,
-                "members": "{members}"
-              }
-            }
-          },
-          "action": {
-            "type": "Custom",
-            "custom_action": "ExpeditionConfiguredMembersAction",
-            "custom_action_param": {
-              "team": 5,
-              "members": "{members}"
-            }
-          }
-        }
-      }
+      ]
     },
     "部队一": {
       "name": "部队一",
@@ -1007,289 +880,106 @@
       "cases": [
         {
           "name": "休息",
-          "DisplayName": "休息",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": false}
-          }
+          "DisplayName": "休息"
         },
         {
           "name": "1-1",
           "DisplayName": "1-1",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap1": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "1-2",
           "DisplayName": "1-2",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap1": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "1-3",
           "DisplayName": "1-3",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap1": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "1-4",
           "DisplayName": "1-4",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap1": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "2-1",
           "DisplayName": "2-1",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap1": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "2-2",
           "DisplayName": "2-2",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap1": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "2-3",
           "DisplayName": "2-3",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap1": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "2-4",
           "DisplayName": "2-4",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap1": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "3-1",
           "DisplayName": "3-1",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap1": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "3-2",
           "DisplayName": "3-2",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap1": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "3-3",
           "DisplayName": "3-3",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap1": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "3-4",
           "DisplayName": "3-4",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap1": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "4-1",
           "DisplayName": "4-1",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap1": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "4-2",
           "DisplayName": "4-2",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap1": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "4-3",
           "DisplayName": "4-3",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap1": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "4-4",
           "DisplayName": "4-4",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap1": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "5-1",
           "DisplayName": "5-1",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap1": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "5-2",
           "DisplayName": "5-2",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap1": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "5-3",
           "DisplayName": "5-3",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap1": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队一成员名单"]
         },
         {
           "name": "5-4",
           "DisplayName": "5-4",
-          "pipeline_override": {
-            "E_CheckTeam1": {"enabled": true},
-            "E_SelectMap1": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap1": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队一成员名单"]
         }
       ],
@@ -1302,289 +992,106 @@
       "cases": [
         {
           "name": "休息",
-          "DisplayName": "休息",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": false}
-          }
+          "DisplayName": "休息"
         },
         {
           "name": "1-1",
           "DisplayName": "1-1",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap2": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "1-2",
           "DisplayName": "1-2",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap2": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "1-3",
           "DisplayName": "1-3",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap2": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "1-4",
           "DisplayName": "1-4",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap2": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "2-1",
           "DisplayName": "2-1",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap2": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "2-2",
           "DisplayName": "2-2",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap2": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "2-3",
           "DisplayName": "2-3",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap2": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "2-4",
           "DisplayName": "2-4",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap2": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "3-1",
           "DisplayName": "3-1",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap2": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "3-2",
           "DisplayName": "3-2",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap2": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "3-3",
           "DisplayName": "3-3",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap2": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "3-4",
           "DisplayName": "3-4",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap2": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "4-1",
           "DisplayName": "4-1",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap2": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "4-2",
           "DisplayName": "4-2",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap2": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "4-3",
           "DisplayName": "4-3",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap2": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "4-4",
           "DisplayName": "4-4",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap2": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "5-1",
           "DisplayName": "5-1",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap2": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "5-2",
           "DisplayName": "5-2",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap2": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "5-3",
           "DisplayName": "5-3",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap2": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队二成员名单"]
         },
         {
           "name": "5-4",
           "DisplayName": "5-4",
-          "pipeline_override": {
-            "E_CheckTeam2": {"enabled": true},
-            "E_SelectMap2": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap2": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队二成员名单"]
         }
       ],
@@ -1597,289 +1104,106 @@
       "cases": [
         {
           "name": "休息",
-          "DisplayName": "休息",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": false}
-          }
+          "DisplayName": "休息"
         },
         {
           "name": "1-1",
           "DisplayName": "1-1",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap3": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "1-2",
           "DisplayName": "1-2",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap3": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "1-3",
           "DisplayName": "1-3",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap3": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "1-4",
           "DisplayName": "1-4",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap3": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "2-1",
           "DisplayName": "2-1",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap3": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "2-2",
           "DisplayName": "2-2",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap3": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "2-3",
           "DisplayName": "2-3",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap3": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "2-4",
           "DisplayName": "2-4",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap3": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "3-1",
           "DisplayName": "3-1",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap3": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "3-2",
           "DisplayName": "3-2",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap3": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "3-3",
           "DisplayName": "3-3",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap3": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "3-4",
           "DisplayName": "3-4",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap3": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "4-1",
           "DisplayName": "4-1",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap3": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "4-2",
           "DisplayName": "4-2",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap3": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "4-3",
           "DisplayName": "4-3",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap3": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "4-4",
           "DisplayName": "4-4",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap3": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "5-1",
           "DisplayName": "5-1",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap3": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "5-2",
           "DisplayName": "5-2",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap3": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "5-3",
           "DisplayName": "5-3",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap3": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队三成员名单"]
         },
         {
           "name": "5-4",
           "DisplayName": "5-4",
-          "pipeline_override": {
-            "E_CheckTeam3": {"enabled": true},
-            "E_SelectMap3": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap3": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队三成员名单"]
         }
       ],
@@ -1892,289 +1216,106 @@
       "cases": [
         {
           "name": "休息",
-          "DisplayName": "休息",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": false}
-          }
+          "DisplayName": "休息"
         },
         {
           "name": "1-1",
           "DisplayName": "1-1",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap4": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "1-2",
           "DisplayName": "1-2",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap4": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "1-3",
           "DisplayName": "1-3",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap4": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "1-4",
           "DisplayName": "1-4",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap4": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "2-1",
           "DisplayName": "2-1",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap4": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "2-2",
           "DisplayName": "2-2",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap4": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "2-3",
           "DisplayName": "2-3",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap4": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "2-4",
           "DisplayName": "2-4",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap4": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "3-1",
           "DisplayName": "3-1",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap4": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "3-2",
           "DisplayName": "3-2",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap4": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "3-3",
           "DisplayName": "3-3",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap4": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "3-4",
           "DisplayName": "3-4",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap4": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "4-1",
           "DisplayName": "4-1",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap4": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "4-2",
           "DisplayName": "4-2",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap4": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "4-3",
           "DisplayName": "4-3",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap4": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "4-4",
           "DisplayName": "4-4",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap4": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "5-1",
           "DisplayName": "5-1",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap4": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "5-2",
           "DisplayName": "5-2",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap4": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "5-3",
           "DisplayName": "5-3",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap4": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队四成员名单"]
         },
         {
           "name": "5-4",
           "DisplayName": "5-4",
-          "pipeline_override": {
-            "E_CheckTeam4": {"enabled": true},
-            "E_SelectMap4": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap4": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队四成员名单"]
         }
       ],
@@ -2187,289 +1328,106 @@
       "cases": [
         {
           "name": "休息",
-          "DisplayName": "休息",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": false}
-          }
+          "DisplayName": "休息"
         },
         {
           "name": "1-1",
           "DisplayName": "1-1",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap5": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "1-2",
           "DisplayName": "1-2",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap5": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "1-3",
           "DisplayName": "1-3",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap5": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "1-4",
           "DisplayName": "1-4",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [276, 188, 37, 39]
-            },
-            "E_ClickSmallMap5": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "2-1",
           "DisplayName": "2-1",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap5": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "2-2",
           "DisplayName": "2-2",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap5": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "2-3",
           "DisplayName": "2-3",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap5": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "2-4",
           "DisplayName": "2-4",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [469, 178, 50, 40]
-            },
-            "E_ClickSmallMap5": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "3-1",
           "DisplayName": "3-1",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap5": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "3-2",
           "DisplayName": "3-2",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap5": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "3-3",
           "DisplayName": "3-3",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap5": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "3-4",
           "DisplayName": "3-4",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [661, 183, 50, 35]
-            },
-            "E_ClickSmallMap5": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "4-1",
           "DisplayName": "4-1",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap5": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "4-2",
           "DisplayName": "4-2",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap5": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "4-3",
           "DisplayName": "4-3",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap5": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "4-4",
           "DisplayName": "4-4",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [891, 190, 50, 36]
-            },
-            "E_ClickSmallMap5": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "5-1",
           "DisplayName": "5-1",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap5": {
-              "target": [173, 365, 97, 96]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "5-2",
           "DisplayName": "5-2",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap5": {
-              "target": [487, 373, 84, 113]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "5-3",
           "DisplayName": "5-3",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap5": {
-              "target": [767, 370, 81, 115]
-            }
-          },
           "option": ["远征部队五成员名单"]
         },
         {
           "name": "5-4",
           "DisplayName": "5-4",
-          "pipeline_override": {
-            "E_CheckTeam5": {"enabled": true},
-            "E_SelectMap5": {
-              "target": [1078, 191, 45, 34]
-            },
-            "E_ClickSmallMap5": {
-              "target": [1098, 368, 67, 79]
-            }
-          },
           "option": ["远征部队五成员名单"]
         }
       ],
@@ -3764,66 +2722,6 @@
             "RB_IsHome": {
               "next": ["Expedition"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -4494,66 +3392,6 @@
             "HP_IsHome": {
               "next": ["Expedition"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -5011,66 +3849,6 @@
           "pipeline_override": {
             "EC_IsHome": {
               "next": ["Expedition"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -5746,66 +4524,6 @@
             "E_CheckTimerExpired": {
               "enabled": true,
               "next": ["E_CheckHomeBrightness", "E_GoHome"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -8290,66 +7008,6 @@
             "U_IsHome": {
               "next": ["Expedition"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -8389,66 +7047,6 @@
           "pipeline_override": {
             "TT_IsHome": {
               "next": ["Expedition"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -9877,66 +8475,6 @@
         {
           "name": "",
           "pipeline_override": {
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -11832,66 +10370,6 @@
             "HK_IsHome": {
               "next": ["Expedition"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -12529,51 +11007,6 @@
             "HE_IsHome": {
               "next": ["Expedition"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -14998,66 +13431,6 @@
             "U_IsHome": {
               "next": ["AC_SyncLogistics", "U_NavigateToActivity", "U_DetectWhereAmI"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -15150,66 +13523,6 @@
             "RB_IsHome": {
               "next": ["AC_SyncLogistics", "RB_NavigateToActivity", "RB_DetectWhereAmI"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -15298,66 +13611,6 @@
             },
             "HP_IsHome": {
               "next": ["AC_SyncLogistics", "HP_NavigateToActivity", "HP_DetectWhereAmI"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -15450,51 +13703,6 @@
             "HE_IsHome": {
               "next": ["AC_SyncLogistics", "HE_NavigateToActivity", "HE_DetectWhereAmI"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -15585,66 +13793,6 @@
             "HK_IsHome": {
               "next": ["AC_SyncLogistics", "HK_NavigateToActivity", "HK_DetectWhereAmI"]
             },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
             "E_ClickBackToHome": {
               "action": {
                 "type": "Click",
@@ -15712,66 +13860,6 @@
             },
             "EC_IsHome": {
               "next": ["AC_SyncLogistics", "EC_NavigateToActivity", "EC_DetectWhereAmI"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -15861,66 +13949,6 @@
             },
             "TT_IsHome": {
               "next": ["AC_SyncLogistics", "TT_NavigateToActivity", "TT_DetectWhereAmI"]
-            },
-            "E_SelectMap1": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 1}
-              },
-              "next": ["E_ConfirmDispatch1"]
-            },
-            "E_ClickSmallMap1": {"enabled": false},
-            "E_SelectMap2": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 2}
-              },
-              "next": ["E_ConfirmDispatch2"]
-            },
-            "E_ClickSmallMap2": {"enabled": false},
-            "E_SelectMap3": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 3}
-              },
-              "next": ["E_ConfirmDispatch3"]
-            },
-            "E_ClickSmallMap3": {"enabled": false},
-            "E_SelectMap4": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 4}
-              },
-              "next": ["E_ConfirmDispatch4"]
-            },
-            "E_ClickSmallMap4": {"enabled": false},
-            "E_SelectMap5": {
-              "action": {
-                "type": "Custom",
-                "custom_action": "ExpeditionMapSelectAction",
-                "custom_action_param": {"team": 5}
-              },
-              "next": ["E_ConfirmDispatch5"]
-            },
-            "E_ClickSmallMap5": {"enabled": false},
-            "E_VerifyScreen1": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen2": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen3": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen4": {
-              "on_error": ["E_CheckTeamStatus"]
-            },
-            "E_VerifyScreen5": {
-              "on_error": ["E_CheckTeamStatus"]
             },
             "E_ClickBackToHome": {
               "action": {

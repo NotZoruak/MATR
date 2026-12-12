@@ -43,7 +43,12 @@ public sealed class ExpeditionConfiguredMembersAction : IMaaCustomAction
             ActionParamHelper.ThrowIfStopping(context);
             var param = ActionParamHelper.Parse(args.ActionParam);
             int team = param["team"]?.ToObject<int>() ?? 0;
-            var configured = SplitNames((string?)param["members"]);
+            var processor = MaaProcessor.ResolveByTasker(context.Tasker);
+            if (team == 0)
+                team = processor?.LogisticsState.Batch.CurrentTeam ?? 0;
+            var configured = SplitNames(
+                (string?)param["members"]
+                ?? processor?.GetLogisticsTeamMembers(TeamToConfigName(team)));
             if (team is < 1 or > 5 || configured.Count == 0)
                 return true;
             if (configured.Count > 6)
@@ -374,6 +379,16 @@ public sealed class ExpeditionConfiguredMembersAction : IMaaCustomAction
         => (value ?? string.Empty).Split(new[] { '，', ',' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Distinct(StringComparer.Ordinal)
             .ToList();
+
+    private static string TeamToConfigName(int team) => team switch
+    {
+        1 => "部队一",
+        2 => "部队二",
+        3 => "部队三",
+        4 => "部队四",
+        5 => "部队五",
+        _ => $"部队{team}"
+    };
 
     private static bool IsExpeditionTeamPage<T>(T context, IMaaImageBuffer image) where T : IMaaContext
     {
