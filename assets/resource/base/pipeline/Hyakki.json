@@ -224,7 +224,8 @@
       "type": "OCR",
       "param": {
         "roi": [513, 204, 78, 25],
-        "expected": "低难度"
+        "expected": "低难度",
+        "only_rec": true
       }
     },
     "action": {
@@ -241,7 +242,8 @@
       "type": "OCR",
       "param": {
         "roi": [513, 204, 78, 25],
-        "expected": ["中难度", "高难度"]
+        "expected": ["中难度", "高难度"],
+        "only_rec": true
       }
     },
     "action": {
