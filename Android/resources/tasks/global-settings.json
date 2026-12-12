@@ -1,7 +1,6 @@
 {
   "global_option": [
     "客户端类型",
-    "刀解/合成许可名单",
     "无响应时自动重启",
     "检测到顶号后结束任务",
     "识别游戏图标",
@@ -14,7 +13,6 @@
       "description": "这些选项由本应用中的所有运行配置共用。",
       "option": [
         "客户端类型",
-        "刀解/合成许可名单",
         "无响应时自动重启",
         "检测到顶号后结束任务",
         "识别游戏图标",
@@ -57,23 +55,6 @@
       "pipeline_override": {
         "MatrAndroidSettings": {
           "attach": {"client_package": "{package_name}"}
-        }
-      }
-    },
-    "刀解/合成许可名单": {
-      "type": "input",
-      "description": "填写允许作为刀解或合成材料的刀剑名称，用顿号或逗号分隔。空名单时跳过相关操作。",
-      "inputs": [
-        {
-          "name": "allowed_swords",
-          "label": "刀剑名称",
-          "default": "",
-          "pipeline_type": "string"
-        }
-      ],
-      "pipeline_override": {
-        "MatrAndroidSettings": {
-          "attach": {"allowed_swords": "{allowed_swords}"}
         }
       }
     },
@@ -156,7 +137,7 @@
         {
           "name": "Yes",
           "label": "开启",
-          "option": ["掉落播报名单"],
+          "option": [],
           "pipeline_override": {
             "MatrAndroidSettings": {
               "attach": {"sword_drop_notification": true}
@@ -173,23 +154,6 @@
           }
         }
       ]
-    },
-    "掉落播报名单": {
-      "type": "input",
-      "description": "填写要播报的刀剑名称，用顿号或逗号分隔。",
-      "inputs": [
-        {
-          "name": "drop_swords",
-          "label": "刀剑名称",
-          "default": "",
-          "pipeline_type": "string"
-        }
-      ],
-      "pipeline_override": {
-        "MatrAndroidSettings": {
-          "attach": {"drop_swords": "{drop_swords}"}
-        }
-      }
     }
   }
 }

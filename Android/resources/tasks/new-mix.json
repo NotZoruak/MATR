@@ -1,0 +1,11 @@
+{
+  "task": [
+    {
+      "name": "习合搓糖（只读预演）",
+      "entry": "MatrAndroidNewMix",
+      "controller": ["Android"],
+      "description": "请手动打开习合目标页或素材页，再运行预演。读取目标锁状态与乱舞等级，或用固定许可名单核对目标刀名并估算素材需求。预演只读取截图。",
+      "default_check": false
+    }
+  ]
+}

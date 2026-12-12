@@ -1,0 +1,44 @@
+{
+  "MatrAndroidFlowerBrush": {
+    "next": ["MatrAndroidFlowerBrushPreDamage", "MatrAndroidFlowerBrushMarchingDamage", "MatrAndroidFlowerBrushSelect"]
+  },
+  "MatrAndroidFlowerBrushPreDamage": {
+    "desc": "沿用桌面出阵前重伤识别，停在警告画面",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [233, 128, 71, 549],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.9]
+      }
+    },
+    "focus": {"Node.Action.Succeeded": "刷花选刀：发现重伤警告，已停止"}
+  },
+  "MatrAndroidFlowerBrushMarchingDamage": {
+    "desc": "沿用桌面行军重伤识别，保留画面供手动撤退",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [229, 116, 90, 569],
+        "template": "Common/重伤.png",
+        "green_mask": true,
+        "threshold": [0.85]
+      }
+    },
+    "focus": {"Node.Action.Succeeded": "刷花选刀：发现行军重伤，请手动撤退"}
+  },
+  "MatrAndroidFlowerBrushSelect": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [530, 6, 224, 45],
+        "expected": "刀剑男士选择"
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrAndroidFlowerBrushSelect"
+    }
+  }
+}

@@ -20,6 +20,15 @@ internal static unsafe partial class Program
         {
             if (MaaAgentServerRegisterCustomAction("MatrApplySettings", &ApplySettings, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("MatrRestartGame", &RestartGame, 0) == 0 ||
+                MaaAgentServerRegisterCustomAction("RestartGameAction", &RestartGame, 0) == 0 ||
+                !RegisterDisassembleActions() ||
+                !RegisterLogisticsCallbacks() ||
+                !RegisterFatigueCallbacks() ||
+                !RegisterDailyCallbacks() ||
+                !RegisterDragCaptainCallbacks() ||
+                !RegisterDungeonActions() ||
+                !RegisterFlowerBrushActions() ||
+                !RegisterNewMixPreviewActions() ||
                 MaaAgentServerStartUp(args[^1]) == 0)
             {
                 Console.Error.WriteLine("C# 回调注册或 Agent 启动失败。");

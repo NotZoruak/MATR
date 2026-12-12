@@ -12,12 +12,14 @@ namespace MFAAvalonia.Services;
 /// <summary>统一许可名单的默认值、旧名单恢复与实例持久化。</summary>
 public static class SwordAllowListService
 {
-    private static readonly string[] DefaultSwords =
-    [
-        "加州清光", "歌仙兼定", "陆奥守吉行", "山姥切国广", "蜂须贺虎彻",
-        "前田藤四郎", "秋田藤四郎", "乱藤四郎", "五虎退", "药研藤四郎", "爱染国俊", "小夜左文字",
-        "笑面青江", "鲶尾藤四郎", "骨喰藤四郎", "堀川国广",
-    ];
+    private static readonly Lazy<List<string>> DefaultSwords = new(() =>
+    {
+        using var stream = typeof(SwordAllowListService).Assembly
+            .GetManifestResourceStream("MFAAvalonia.SwordAllowListDefaults.json")
+            ?? throw new InvalidOperationException("缺少默认刀剑许可名单");
+        using var reader = new StreamReader(stream);
+        return Normalize(JsonConvert.DeserializeObject<List<string>>(reader.ReadToEnd()));
+    });
 
     /// <summary>名单缺失或为空时初始化；已存在的非空实例名单始终优先。</summary>
     public static List<string> GetOrInitialize(InstanceConfiguration configuration)
@@ -26,7 +28,7 @@ public static class SwordAllowListService
             && Normalize(saved) is { Count: > 0 } names)
             return names;
 
-        var defaults = DefaultSwords.ToList();
+        var defaults = DefaultSwords.Value.ToList();
         configuration.SetValue(ConfigurationKeys.AllowListSwords, defaults);
         LoggerHelper.Info($"[许可名单] 实例={configuration.InstanceId}，名单缺失或为空，已使用默认名单");
         return defaults;

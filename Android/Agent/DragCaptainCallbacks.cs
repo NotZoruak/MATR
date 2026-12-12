@@ -1,0 +1,112 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+internal static unsafe partial class Program
+{
+    private static readonly int[][] DragFatigueRois =
+    [
+        [340, 187, 80, 22], [340, 282, 80, 22], [340, 376, 80, 22],
+        [340, 471, 80, 22], [340, 565, 80, 22], [340, 660, 80, 22]
+    ];
+
+    private static readonly int[][] DragPoints =
+    [
+        [477, 163], [477, 258], [477, 353], [477, 447], [477, 542], [477, 637]
+    ];
+
+    internal static bool RegisterDragCaptainCallbacks() =>
+        DragRegisterAction("DragCaptainAction", &DragCaptain, 0) != 0;
+
+    [UnmanagedCallersOnly]
+    private static byte DragCaptain(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data)
+    {
+        try
+        {
+            var tasker = MaaContextGetTasker(context);
+            var controller = tasker == 0 ? 0 : MaaTaskerGetController(tasker);
+            var image = MaaImageBufferCreate();
+            var detail = MaaStringBufferCreate();
+            if (tasker == 0 || controller == 0 || image == 0 || detail == 0)
+                return 0;
+
+            try
+            {
+                var capture = MaaControllerPostScreencap(controller);
+                if (capture <= 0 || MaaControllerWait(controller, capture) != MaaStatusSucceeded ||
+                    MaaControllerCachedImage(controller, image) == 0)
+                    return 0;
+
+                var best = -1;
+                var lowest = int.MaxValue;
+                for (var index = 0; index < DragFatigueRois.Length; index++)
+                {
+                    var r = DragFatigueRois[index];
+                    var id = MaaContextRunRecognitionDirect(context, "OCR", $$"""{"roi":[{{r[0]}},{{r[1]}},{{r[2]}},{{r[3]}}],"only_rec":true}""", image);
+                    byte hit = 0;
+                    if (id <= 0 || MaaTaskerGetRecognitionDetail(tasker, id, 0, 0, &hit, null, detail, 0, 0) == 0 || hit == 0)
+                        continue;
+                    var value = DragReadValue(detail);
+                    if (value.HasValue && value.Value < lowest)
+                    {
+                        lowest = value.Value;
+                        best = index;
+                    }
+                }
+
+                if (best <= 0)
+                    return 1;
+
+                var from = DragPoints[best];
+                var to = DragPoints[0];
+                var down = MaaControllerPostTouchDown(controller, 0, from[0], from[1], 100);
+                if (down <= 0 || MaaControllerWait(controller, down) != MaaStatusSucceeded)
+                    return 0;
+                Thread.Sleep(500);
+                for (var step = 1; step <= 20; step++)
+                {
+                    var x = from[0] + (to[0] - from[0]) * step / 20;
+                    var y = from[1] + (to[1] - from[1]) * step / 20;
+                    var move = MaaControllerPostTouchMove(controller, 0, x, y, 100);
+                    if (move <= 0 || MaaControllerWait(controller, move) != MaaStatusSucceeded)
+                        return 0;
+                    Thread.Sleep(25);
+                }
+                var up = MaaControllerPostTouchUp(controller, 0);
+                return up > 0 && MaaControllerWait(controller, up) == MaaStatusSucceeded ? (byte)1 : (byte)0;
+            }
+            finally
+            {
+                if (detail != 0) MaaStringBufferDestroy(detail);
+                if (image != 0) MaaImageBufferDestroy(image);
+            }
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"[安卓换队长] 执行失败：{error.Message}");
+            return 0;
+        }
+    }
+
+    private static int? DragReadValue(nint detail)
+    {
+        using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(MaaStringBufferGet(detail)) ?? "{}");
+        if (!document.RootElement.TryGetProperty("best", out var best) || !best.TryGetProperty("text", out var text))
+            return null;
+        var value = text.GetString()?.Trim().Replace('B', '8').Replace('O', '0').Replace('S', '5');
+        return int.TryParse(value, out var parsed) ? parsed : null;
+    }
+
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaAgentServerRegisterCustomAction", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial byte DragRegisterAction(string name,
+        delegate* unmanaged<nint, long, nint, nint, nint, long, TargetBox*, nint, byte> callback, nint data);
+
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaControllerPostTouchDown")]
+    private static partial long MaaControllerPostTouchDown(nint controller, int contact, int x, int y, int pressure);
+
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaControllerPostTouchMove")]
+    private static partial long MaaControllerPostTouchMove(nint controller, int contact, int x, int y, int pressure);
+
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaControllerPostTouchUp")]
+    private static partial long MaaControllerPostTouchUp(nint controller, int contact);
+}

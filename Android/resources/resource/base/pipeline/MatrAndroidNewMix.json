@@ -1,0 +1,9 @@
+{
+  "MatrAndroidNewMix": {
+    "desc": "读取习合目标或素材页的同一帧，记录可以核实的目标与用量。预演只读取截图。",
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrAndroidNewMixInspect"
+    }
+  }
+}

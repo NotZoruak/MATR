@@ -224,8 +224,8 @@ public partial class DutyRecordsView : UserControl
         var change = growthKind switch
         {
             NaibanReportGrowthKind.Increased => $"+{amount}（{ratio}）",
-            NaibanReportGrowthKind.IncreasedAndMaximum => $"+{amount}（MAX）",
-            NaibanReportGrowthKind.Maximum => "MAX",
+            NaibanReportGrowthKind.IncreasedAndMaximum => $"+{amount}（{ratio}）",
+            NaibanReportGrowthKind.Maximum => $"MAX（{ratio}）",
             _ => $"-（{ratio}）",
         };
         return new Settlement(label + change, maximum, increased);

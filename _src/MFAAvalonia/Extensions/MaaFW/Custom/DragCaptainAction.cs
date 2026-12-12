@@ -177,10 +177,10 @@ public class DragCaptainAction : IMaaCustomAction
             if (verifiedValues != null && verifiedValues.SequenceEqual(currentValues))
                 return true;
 
-            LoggerHelper.Warning($"[DragCaptain] 疲劳升序重排结果未确认，第{attempt + 1}次实际=[{(verifiedValues == null ? "无法识别" : string.Join(",", verifiedValues))}]");
+            LoggerHelper.Info($"[DragCaptain] 疲劳升序重排结果未确认，第{attempt + 1}次实际=[{(verifiedValues == null ? "无法识别" : string.Join(",", verifiedValues))}]");
             if (!SortRetryPolicy.ShouldRetry(attempt))
             {
-                LoggerHelper.Warning("[DragCaptain] 疲劳升序重排重试后仍未确认，停止继续出阵");
+                LoggerHelper.Info("[DragCaptain] 疲劳升序重排重试后仍未确认，停止继续出阵");
                 return false;
             }
 
