@@ -9,7 +9,7 @@
 )
 
 $ErrorActionPreference = 'Stop'
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $pinned = Get-Content -Raw (Join-Path $PSScriptRoot 'upstream.json') | ConvertFrom-Json
 $upstreamPath = (Resolve-Path -LiteralPath $MaaFwAppPath).Path
 $gradleWrapper = Join-Path $upstreamPath 'gradlew.bat'
@@ -705,7 +705,7 @@ $env:PI_PROFILE = $profilePath
 $originalJavaHome = $env:JAVA_HOME
 $gradleUserHomePath = $GradleUserHome
 if ([string]::IsNullOrWhiteSpace($gradleUserHomePath)) {
-    $bundledGradleHome = Join-Path $repoRoot 'temp/android-csharp-probe/toolchain/gradle'
+    $bundledGradleHome = Join-Path $repoRoot 'temp/android-csharp-probe/toolchain/gradle-home'
     if (Test-Path -LiteralPath $bundledGradleHome) {
         $gradleUserHomePath = $bundledGradleHome
     } else {
@@ -742,7 +742,7 @@ try {
 $builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/debug/app-debug.apk'
 if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK。' }
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    $OutputPath = Join-Path $buildRoot 'dist/MATR-Android-arm64-debug.apk'
+    $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-debug.apk"
 }
 $resolvedOutput = [IO.Path]::GetFullPath($OutputPath)
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $resolvedOutput) | Out-Null

@@ -67,6 +67,8 @@ desktop.ini
 /_reference/
 
 # 打包产物
+/dist/
+/MATR-*.apk
 /MATR-*.zip
 /MATR-*/
 /MATR.app/

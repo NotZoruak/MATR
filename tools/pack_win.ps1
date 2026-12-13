@@ -6,10 +6,12 @@
 $ErrorActionPreference = 'Stop'
 
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$TempBase = "$Root\_temp_zip"
+$TempBase = Join-Path $Root 'temp/pack/windows'
 $TempDir = "$TempBase\MATR"
 $Platform = "win-x64"
-$ZipFile = "$Root\MATR-$Version-$Platform.zip"
+$DistDir = Join-Path $Root 'dist'
+New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+$ZipFile = Join-Path $DistDir "MATR-$Version-$Platform.zip"
 $SourceDir = if ([string]::IsNullOrWhiteSpace($PublishDir)) { $Root } else { (Resolve-Path $PublishDir).Path }
 $CpuPatchRuntime = Join-Path $Root 'runtimes\patches\win-x64\native'
 $LegacyCpuPatchRuntime = Join-Path $Root 'runtimes\win-x64\native'

@@ -10,9 +10,9 @@
   <ItemGroup>
     <Compile Include="../../Agent/Activity/PortableActivityBindings.cs" Link="PortableActivityBindings.cs" />
     <Compile Include="../../Agent/Mix/PortableMixBindings.cs" Link="PortableMixBindings.cs" />
-    <Compile Include="../../../assets/resource/base/custom/NewMixTargetSelectionAction.cs" Link="NewMixTargetSelectionAction.cs" />
-    <Compile Include="../../../assets/resource/base/custom/MixGreedySelectionAction.cs" Link="MixGreedySelectionAction.cs" />
-    <Compile Include="../../../_src/MFAAvalonia/Extensions/MaaFW/Custom/NewMixTargetSelectionDecision.cs" Link="NewMixTargetSelectionDecision.cs" />
-    <Compile Include="../../../_src/MFAAvalonia/Extensions/MaaFW/Custom/MixGreedySelectionDecision.cs" Link="MixGreedySelectionDecision.cs" />
+    <Compile Include="../../../../assets/resource/base/custom/NewMixTargetSelectionAction.cs" Link="NewMixTargetSelectionAction.cs" />
+    <Compile Include="../../../../assets/resource/base/custom/MixGreedySelectionAction.cs" Link="MixGreedySelectionAction.cs" />
+    <Compile Include="../../../MFAAvalonia/Extensions/MaaFW/Custom/NewMixTargetSelectionDecision.cs" Link="NewMixTargetSelectionDecision.cs" />
+    <Compile Include="../../../MFAAvalonia/Extensions/MaaFW/Custom/MixGreedySelectionDecision.cs" Link="MixGreedySelectionDecision.cs" />
   </ItemGroup>
 </Project>

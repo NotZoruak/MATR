@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[3]
 work = root / 'temp/sortie-repeat-regression'
 (work / 'pipeline').mkdir(parents=True, exist_ok=True)
 os.add_dll_directory(str(root / 'runtimes/win-x64/native'))
@@ -50,7 +50,7 @@ destroy_tasker = bind('MaaTaskerDestroy', None, ptr)
 destroy_resource = bind('MaaResourceDestroy', None, ptr)
 destroy_controller = bind('MaaControllerDestroy', None, ptr)
 
-fragment = json.loads((root / 'Android/resources/tasks/sortie.json').read_text(encoding='utf-8'))
+fragment = json.loads((root / '_src/MATR.Android/resources/tasks/sortie.json').read_text(encoding='utf-8'))
 for count in (1, 3, 7):
     overrides = fragment['task'][0]['pipeline_override']
     names = ('MatrAndroidSortieEntry', 'MatrAndroidSortieRunRound', 'MatrAndroidSortieFinish', 'S_CompleteRound')
