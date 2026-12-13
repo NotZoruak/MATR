@@ -104,7 +104,7 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchOpenExpedition"]
+    "next": ["E_BatchOpenExpedition", "Expedition"]
   },
   "E_BatchOpenExpedition": {
     "recognition": {
@@ -121,7 +121,8 @@
       "time": 100,
       "target": [374, 42, 39, 108]
     },
-    "next": ["E_BatchVerifyScreen", "E_BatchOpenExpedition"]
+    "next": ["E_BatchVerifyScreen", "E_BatchOpenExpedition"],
+    "on_error": ["Expedition"]
   },
   "E_BatchVerifyScreen": {
     "recognition": {
@@ -131,7 +132,8 @@
         "expected": "远征目的地选择"
       }
     },
-    "next": ["E_BatchSelectMap", "E_DetectHome"]
+    "next": ["E_BatchSelectMap", "E_BatchOpenExpedition"],
+    "on_error": ["Expedition"]
   },
   "E_BatchSelectMap": {
     "pre_delay": 0,
@@ -153,7 +155,8 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchConfirmDispatch"]
+    "next": ["E_BatchConfirmDispatch"],
+    "on_error": ["Expedition"]
   },
   "E_BatchConfirmDispatch": {
     "recognition": {
@@ -169,7 +172,8 @@
         "target": [1199, 636, 1, 1]
       }
     },
-    "next": ["E_BatchSelectTeam", "E_BatchConfirmDispatch"]
+    "next": ["E_BatchSelectTeam", "E_BatchConfirmDispatch"],
+    "on_error": ["E_GoHome"]
   },
   "E_BatchSelectTeam": {
     "recognition": {
@@ -185,7 +189,8 @@
       "custom_action": "ExpeditionBatchAction",
       "custom_action_param": {"stage": "team"}
     },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_BatchVerifyTeam", "E_BatchSelectTeam"]
+    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_BatchVerifyTeam", "E_BatchSelectTeam"],
+    "on_error": ["E_GoHome"]
   },
   "E_BatchVerifyTeam": {
     "recognition": {
@@ -205,7 +210,8 @@
       "custom_action": "DispatchLogAction",
       "custom_action_param": {"mode": "mark"}
     },
-    "next": ["E_BatchCheckConfiguredMembers", "E_CheckDispatchFatigue", "E_StartExpedition"]
+    "next": ["E_BatchCheckConfiguredMembers", "E_CheckDispatchFatigue", "E_StartExpedition"],
+    "on_error": ["E_GoHome"]
   },
   "E_BatchCheckConfiguredMembers": {
     "enabled": false,
@@ -218,7 +224,8 @@
       "type": "Custom",
       "custom_action": "ExpeditionConfiguredMembersAction"
     },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
+    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"],
+    "on_error": ["E_GoHome"]
   },
   "E_BatchHasPending": {
     "recognition": {
