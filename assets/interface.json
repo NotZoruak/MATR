@@ -3257,14 +3257,16 @@
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -6453,14 +6455,16 @@
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -11079,14 +11083,16 @@
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -12740,14 +12746,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -12937,14 +12945,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -13162,14 +13172,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -13387,14 +13399,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -13612,14 +13626,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -13809,14 +13825,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -14763,14 +14781,16 @@
           "name": "No",
           "label": "关闭",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
           "name": "Yes",
           "label": "开启",
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
