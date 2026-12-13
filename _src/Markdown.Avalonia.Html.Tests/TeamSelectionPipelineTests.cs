@@ -94,7 +94,7 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
-    public void 各任务选队入口应单击且坐标接近同一队伍位置()
+    public void 普通任务的直接选队入口应单击且坐标接近同一队伍位置()
     {
         var entries = new List<(string File, string Node, int Team)>
         {
@@ -116,7 +116,6 @@ public class TeamSelectionPipelineTests
 
         for (var team = 1; team <= 5; team++)
         {
-            entries.Add(("Expedition", $"E_SelectTeamBtn{team}", team));
             entries.Add(("TacticalTraining", $"TT_TryTeam{team}", team));
         }
 
@@ -198,9 +197,19 @@ public class TeamSelectionPipelineTests
             var check = pipeline[$"E_FlowerConfirmTeam{team}"]!;
             Assert.Equal(new[] { "E_FlowerTeamSelect" }, Strings(check["next"]!));
             Assert.Equal(new[] { "E_FlowerBattleHub" }, Strings(check["on_error"]!));
-            Assert.Equal(new[] { "E_GoHome" }, Strings(pipeline[$"E_ConfirmTeamBtn{team}"]!["on_error"]!));
+            Assert.Null(pipeline[$"E_ConfirmTeamBtn{team}"]);
             Assert.Equal(ExpectedRoi(team - 1), Numbers(check["recognition"]!["param"]!["roi"]!));
         }
+
+        // 派遣改由批次选队与识别确认推进，刷花仍保留独立的五队验证分支。
+        var selectTeam = pipeline["E_BatchSelectTeam"]!;
+        Assert.Equal("ExpeditionBatchAction", selectTeam["action"]!["custom_action"]!.GetValue<string>());
+        Assert.Equal("team", selectTeam["action"]!["custom_action_param"]!["stage"]!.GetValue<string>());
+        Assert.Contains("E_BatchVerifyTeam", Strings(selectTeam["next"]!));
+        var verifyTeam = pipeline["E_BatchVerifyTeam"]!;
+        Assert.Equal("ExpeditionBatchRecognition", verifyTeam["recognition"]!["param"]!["custom_recognition"]!.GetValue<string>());
+        Assert.Equal("team", verifyTeam["recognition"]!["param"]!["custom_recognition_param"]!["mode"]!.GetValue<string>());
+        Assert.Equal(new[] { "E_BatchMarkTeam" }, Strings(verifyTeam["next"]!));
     }
 
     private static int[] ExpectedRoi(int index) => new[] { new[] { 89, 109, 1, 1 }, new[] { 210, 109, 1, 1 }, new[] { 332, 109, 1, 1 }, new[] { 453, 109, 1, 1 }, new[] { 576, 109, 1, 1 } }[index];
