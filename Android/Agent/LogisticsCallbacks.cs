@@ -46,10 +46,26 @@ internal static unsafe partial class Program
         using var options = LogisticsReadOptions(parameters);
         var interval = LogisticsReadInterval(options.RootElement);
         var state = LogisticsReadState(context);
-        var deadline = LogisticsWaitDeadline(state.Completion, Environment.TickCount64, interval);
+        var deadline = state.NextCheck > 0 ? state.NextCheck : LogisticsWaitDeadline(state.Completion, Environment.TickCount64, interval);
         var seconds = Math.Max(0, (int)Math.Ceiling((deadline - Environment.TickCount64) / 1000d));
-        Console.Error.WriteLine($"[后勤计时] 倒计时开始：{LogisticsFormatDuration(seconds)}。到期后继续检查远征。");
-        return LogisticsWaitUntil(tasker, deadline);
+        var message = $"[后勤计时] 倒计时开始：{LogisticsFormatDuration(seconds)}";
+        // 同步远征在关闭面板的动作完成后显示开始消息。
+        if (options.RootElement.TryGetProperty("wait", out var wait) && wait.ValueKind == JsonValueKind.False)
+        {
+            var patch = new System.Text.Json.Nodes.JsonObject
+            {
+                ["MatrAndroidBattleCloseExpedition"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["focus"] = new System.Text.Json.Nodes.JsonObject { ["Node.Action.Succeeded"] = message }
+                }
+            };
+            return LogisticsOverridePipeline(context, patch.ToJsonString());
+        }
+        LogisticsGuiLog(context, message);
+        var result = LogisticsWaitUntil(tasker, deadline);
+        if (result != 0)
+            LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+        return result;
     }
 
     private static byte LogisticsScan(nint context, nint parameters, bool armTimer)
@@ -96,8 +112,8 @@ internal static unsafe partial class Program
                     return 0;
                 if (earliest is not int seconds)
                 {
-                    Console.Error.WriteLine("[安卓后勤] 未读到有效倒计时，交回任务流程处理。");
-                    return 1;
+                    Console.Error.WriteLine("[安卓后勤] 未读到有效倒计时，10 秒后复查。");
+                    return armTimer ? (LogisticsWriteState(context, 0, capturedAt + 10_000) ? (byte)1 : (byte)0) : (byte)1;
                 }
 
                 var completion = capturedAt + seconds * 1000L;
@@ -132,7 +148,12 @@ internal static unsafe partial class Program
             var interval = LogisticsReadInterval(options.RootElement);
             var state = LogisticsReadState(context);
             var deadline = LogisticsWaitDeadline(state.Completion, Environment.TickCount64, interval);
-            return LogisticsWaitUntil(tasker, deadline);
+            var seconds = Math.Max(0, (int)Math.Ceiling((deadline - Environment.TickCount64) / 1000d));
+            LogisticsGuiLog(context, $"[后勤计时] 倒计时开始：{LogisticsFormatDuration(seconds)}");
+            var result = LogisticsWaitUntil(tasker, deadline);
+            if (result != 0)
+                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+            return result;
         }
         catch (Exception error)
         {
@@ -152,6 +173,13 @@ internal static unsafe partial class Program
                 LogisticsReadState(context).NextCheck > Environment.TickCount64 || LogisticsIsStopping(tasker))
                 return 0;
 
+            var state = LogisticsReadState(context);
+            if (state.NextCheck > 0)
+            {
+                if (!LogisticsWriteState(context, state.Completion, 0))
+                    return 0;
+                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+            }
             *outBox = *roi;
             return LogisticsSetString(outDetail, "{}");
         }
@@ -241,14 +269,13 @@ internal static unsafe partial class Program
     private static bool LogisticsIsStopping(nint tasker) => tasker == 0 || LogisticsStopping(tasker) != 0;
 
     private static JsonDocument LogisticsReadOptions(nint parameters)
-    {
-        var json = Marshal.PtrToStringUTF8(parameters);
-        return JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
-    }
+        => ReadCallbackOptions(parameters);
 
     private static int LogisticsReadInterval(JsonElement options)
     {
-        if (!options.TryGetProperty("interval", out var interval))
+        if (options.ValueKind != JsonValueKind.Object ||
+            !options.TryGetProperty("interval", out var interval) ||
+            interval.ValueKind == JsonValueKind.Null)
             return LogisticsDefaultInterval;
         if (!interval.TryGetInt32(out var seconds) || seconds <= 0)
             throw new ArgumentException("后勤刷新间隔须为正整数秒。");
@@ -307,5 +334,19 @@ internal static unsafe partial class Program
         {
             LogisticsDestroyString(buffer);
         }
+    }
+    private static void LogisticsGuiLog(nint context, string message)
+    {
+        // 使用框架日志事件送到界面，不依赖 Agent 的控制台输出。
+        var node = new System.Text.Json.Nodes.JsonObject
+        {
+            ["pre_delay"] = 0,
+            ["post_delay"] = 0,
+            ["focus"] = new System.Text.Json.Nodes.JsonObject { ["Node.Action.Succeeded"] = message },
+            ["next"] = new System.Text.Json.Nodes.JsonArray()
+        };
+        var patch = new System.Text.Json.Nodes.JsonObject { ["MatrAndroidLogisticsMessage"] = node };
+        if (LogisticsRunTask(context, "MatrAndroidLogisticsMessage", patch.ToJsonString()) <= 0)
+            Console.Error.WriteLine($"[安卓后勤] 界面日志提交失败：{message}");
     }
 }

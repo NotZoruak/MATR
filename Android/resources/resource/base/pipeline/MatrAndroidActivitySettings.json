@@ -1,0 +1,16 @@
+{
+  "MatrAndroidActivitySettings": {
+    "attach": {
+      "prefix": "RB_",
+      "goal_enabled": false,
+      "total_goal": 300000,
+      "date_plan": false,
+      "time_mode": "Auto",
+      "duration_days": 14,
+      "start_date": "",
+      "end_date": "",
+      "target_filter": false,
+      "target_swords": "[]"
+    }
+  }
+}

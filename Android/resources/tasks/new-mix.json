@@ -1,11 +1,23 @@
 {
   "task": [
     {
-      "name": "习合搓糖（只读预演）",
-      "entry": "MatrAndroidNewMix",
+      "name": "习合搓糖",
+      "entry": "NewMix",
       "controller": ["Android"],
-      "description": "请手动打开习合目标页或素材页，再运行预演。读取目标锁状态与乱舞等级，或用固定许可名单核对目标刀名并估算素材需求。预演只读取截图。",
-      "default_check": false
+      "description": "自动习合操作。请提前勾选“隐藏无法习合的刀剑”，并先自行处理要保留的刀剑！仅按搓糖规则处理：未上锁刀剑达到乱舞等级7级后跳过，上锁刀剑不受等级限制。前6把可见未上锁刀剑均达到乱舞等级7级时任务自动停止。邮箱为空时任务自动停止。但是当选择不筛选，且邮箱内存在无法收取的物品（如刀装位已满时的刀装）时，会陷入循环，需手动停止任务。",
+      "default_check": false,
+      "option": [
+        "NM_NoFilter",
+        "NM_ShortSword",
+        "NM_Wakizashi",
+        "NM_Uchigatana",
+        "NM_Tachi",
+        "NM_Odachi",
+        "NM_Spear",
+        "NM_Naginata"
+      ],
+      "pipeline_override": {}
     }
-  ]
+  ],
+  "option": {}
 }

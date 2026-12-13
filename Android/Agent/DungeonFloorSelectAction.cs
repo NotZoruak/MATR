@@ -13,7 +13,7 @@ internal static unsafe partial class Program
     {
         try
         {
-            using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(actionParam) ?? "{}");
+            using var document = ReadCallbackOptions(actionParam);
             var parameters = document.RootElement;
             var target = 51;
             if (parameters.TryGetProperty("target_floor", out var value))

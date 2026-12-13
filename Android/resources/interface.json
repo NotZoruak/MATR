@@ -22,12 +22,9 @@
   "import": [
     "tasks/global-settings.json",
     "tasks/wake-home.json",
-    "tasks/daily-task.json",
     "tasks/disassemble.json",
-    "tasks/logistics.json",
     "tasks/sortie.json",
     "tasks/activity.json",
-    "tasks/flower-brush.json",
     "tasks/new-mix.json"
   ],
   "agent": [

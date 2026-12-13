@@ -91,7 +91,9 @@ internal static unsafe partial class Program
     private static int? DragReadValue(nint detail)
     {
         using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(MaaStringBufferGet(detail)) ?? "{}");
-        if (!document.RootElement.TryGetProperty("best", out var best) || !best.TryGetProperty("text", out var text))
+        if (document.RootElement.ValueKind != JsonValueKind.Object ||
+            !document.RootElement.TryGetProperty("best", out var best) || best.ValueKind != JsonValueKind.Object ||
+            !best.TryGetProperty("text", out var text) || text.ValueKind != JsonValueKind.String)
             return null;
         var value = text.GetString()?.Trim().Replace('B', '8').Replace('O', '0').Replace('S', '5');
         return int.TryParse(value, out var parsed) ? parsed : null;

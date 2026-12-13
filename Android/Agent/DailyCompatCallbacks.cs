@@ -57,13 +57,13 @@ internal static unsafe partial class Program
     }
 
     private static JsonDocument DailyReadOptions(nint parameters) =>
-        JsonDocument.Parse(string.IsNullOrWhiteSpace(Marshal.PtrToStringUTF8(parameters)) ? "{}" : Marshal.PtrToStringUTF8(parameters)!);
+        ReadCallbackOptions(parameters);
 
     private static string? DailyString(JsonElement value, string name) =>
         value.TryGetProperty(name, out var result) && result.ValueKind == JsonValueKind.String ? result.GetString() : null;
 
     private static int DailyInt(JsonElement value, string name, int fallback) =>
-        value.TryGetProperty(name, out var result) && result.TryGetInt32(out var number) ? number : fallback;
+        value.TryGetProperty(name, out var result) && result.ValueKind == JsonValueKind.Number && result.TryGetInt32(out var number) ? number : fallback;
 
     [LibraryImport(AgentLibrary, EntryPoint = "MaaAgentServerRegisterCustomAction", StringMarshalling = StringMarshalling.Utf8)]
     private static partial byte DailyRegisterAction(string name,

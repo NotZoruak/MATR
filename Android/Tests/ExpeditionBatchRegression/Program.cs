@@ -1,0 +1,122 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+
+internal static unsafe partial class Program
+{
+    private const int MaaStatusSucceeded = 3000;
+    private const int LogisticsStopPollMs = 0;
+    [StructLayout(LayoutKind.Sequential, Size = 16)]
+    private struct TargetBox { }
+    private static bool RecognitionHit;
+    private static string LastPipelinePatch = "";
+    private static readonly List<(int, int)> Clicks = [];
+    private static readonly List<string> Requests = [];
+
+    private static void Main()
+    {
+        var syncPlan = CreateExpeditionPlanPatch(default, true);
+        Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["wait"].GetValue<bool>() == false,
+            "同步远征只设置检查时间，不能等待倒计时后才关闭面板");
+        var standalonePlan = CreateExpeditionPlanPatch(default, false);
+        Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
+            "独立后勤保留等待行为");
+        // 重现日志中的配置：只派部队二去二之一。
+        ExpeditionBatchCandidates = [2];
+        ExpeditionBatchIndex = 0;
+        ExpeditionBatchEras[1] = 2;
+        ExpeditionBatchRegions[1] = 1;
+        RecognitionHit = false;
+        Check(VerifyExpeditionBatch(1, 1, false) == 0, "未选中部队二时必须拒绝派遣");
+        Check(VerifyExpeditionBatch(1, 1, true) == 0, "地图未匹配时必须拒绝继续");
+        Check(VerifyExpeditionBatch(1, 0, true) == 0, "没有回调画面时不能校验通过");
+        RecognitionHit = true;
+        Check(VerifyExpeditionBatch(1, 1, false) == 1, "部队二选中颜色匹配后允许继续");
+        Check(VerifyExpeditionBatch(1, 1, true) == 1, "地图两个文字匹配后允许继续");
+        Check(RunRecognitionCallback("map") == 1, "地图识别入口必须传递框架提供的画面");
+        Check(RunRecognitionCallback("team") == 1, "队伍识别入口必须传递框架提供的画面");
+        Check(Requests.Any(s => s.Contains("210,109,1,1")), "检查部队二的选中位置");
+        Check(Requests.Any(s => s.Contains("1022,87,30,31")), "校验地域而非仅校验时代");
+        RunAction("team");
+        Check(Clicks.SequenceEqual(new[] { (276, 94) }), "只点击配置部队一次，避免连续点击打开弹窗");
+        Check(HasPendingExpeditionBatch(), "选择部队后仍保留当前批次");
+        using var patch = JsonDocument.Parse(LastPipelinePatch);
+        Check(patch.RootElement.GetProperty("E_FlowerTeamSelect").GetProperty("next")[0].GetString() == "E_FlowerConfirmTeam2", "疲劳刷花必须绑定实际远征队伍的颜色验证分支");
+        Check(patch.RootElement.GetProperty("E_FlowerTeamSelect").GetProperty("action").GetProperty("type").GetString() == "Click", "选队不能使用空成功的兼容动作");
+        Check(patch.RootElement.GetProperty("E_LogDispatch").GetProperty("focus").GetProperty("Node.Action.Succeeded").GetString() == "[远征派遣] 部队2 → 2-1", "界面派遣日志必须包含配置队伍和地图");
+        RunAction("complete");
+        Check(!HasPendingExpeditionBatch(), "派遣完成后移出批次，不能再次派同一队");
+        Check(VerifyExpeditionBatch(1, 1, false) == 0, "空批次不能通过队伍校验");
+        Console.WriteLine("远征回归检查全部通过。");
+    }
+
+    private static void Check(bool value, string message)
+    {
+        if (!value) throw new Exception(message);
+    }
+    private static byte RunRecognitionCallback(string mode)
+    {
+        var json = Marshal.StringToCoTaskMemUTF8($$"""{"mode":"{{mode}}"}""");
+        try
+        {
+            delegate* unmanaged<nint, long, nint, nint, nint, nint, TargetBox*, nint, TargetBox*, nint, byte> recognition = &ExpeditionBatchRecognition;
+            return recognition(1, 1, 0, 0, json, 1, null, 0, null, 0);
+        }
+        finally { Marshal.FreeCoTaskMem(json); }
+    }
+    private static void RunAction(string stage)
+    {
+        var json = Marshal.StringToCoTaskMemUTF8($$"""{"stage":"{{stage}}"}""");
+        try
+        {
+            delegate* unmanaged<nint, long, nint, nint, nint, long, TargetBox*, nint, byte> action = &ExpeditionBatchAction;
+            Check(action(1, 1, 0, 0, json, 0, null, 0) == 1, "远征动作执行成功");
+        }
+        finally { Marshal.FreeCoTaskMem(json); }
+    }
+    private const int LogisticsImageWidth = 1280;
+    private const int LogisticsImageHeight = 720;
+    private static bool LogisticsIsStopping(nint tasker) => false;
+    private static nint MaaStringBufferCreate() => 1;
+    private static void MaaStringBufferDestroy(nint buffer) { }
+    private static nint MaaStringBufferGet(nint buffer) => 0;
+    private static byte MaaContextGetNodeData(nint context, string name, nint buffer) => 0;
+    private static byte MaaContextOverridePipeline(nint context, string patch) => 1;
+    private static JsonDocument LogisticsReadOptions(nint parameters) => JsonDocument.Parse("{}");
+    private static int LogisticsReadInterval(JsonElement options) => 600;
+    private static byte LogisticsOverridePipeline(nint context, string patch)
+    {
+        LastPipelinePatch = patch;
+        return 1;
+    }
+    private static nint LogisticsGetTasker(nint context) => 1;
+    private static nint LogisticsGetController(nint tasker) => 1;
+    private static nint LogisticsCreateImage() => 1;
+    private static nint LogisticsCreateString() => 1;
+    private static void LogisticsDestroyImage(nint image) { }
+    private static void LogisticsDestroyString(nint text) { }
+    private static bool LogisticsCapture(nint tasker, nint controller, nint image) => throw new Exception("识别回调必须使用框架传入的画面，不能再次截图");
+    private static nint LogisticsGetString(nint text) => 0;
+    private static byte LogisticsGetNodeData(nint context, string name, nint buffer) => 0;
+    private static long LogisticsRunRecognition(nint context, string type, string parameters, nint image)
+    {
+        Check(image == 1, "识别必须使用框架传入的画面");
+        Requests.Add(parameters);
+        return 1;
+    }
+    private static byte LogisticsGetRecognitionDetail(nint tasker, long id, nint name, nint algorithm,
+        byte* hit, TargetBox* box, nint detail, nint raw, nint draws)
+    {
+        *hit = RecognitionHit ? (byte)1 : (byte)0;
+        return 1;
+    }
+    private static long LogisticsPostClick(nint controller, int x, int y)
+    {
+        Clicks.Add((x, y));
+        return 1;
+    }
+    private static int LogisticsControllerStatus(nint controller, long id) => MaaStatusSucceeded;
+    private static byte LogisticsRegisterAction(string name,
+        delegate* unmanaged<nint, long, nint, nint, nint, long, TargetBox*, nint, byte> callback, nint data) => 1;
+    private static byte LogisticsRegisterRecognition(string name,
+        delegate* unmanaged<nint, long, nint, nint, nint, nint, TargetBox*, nint, TargetBox*, nint, byte> callback, nint data) => 1;
+}

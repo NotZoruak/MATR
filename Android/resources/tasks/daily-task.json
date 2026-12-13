@@ -6,7 +6,16 @@
       "controller": ["Android"],
       "description": "在已打开的游戏中领取任务奖励和指定类别的邮件。可在「唤醒本丸」之后运行。",
       "default_check": false,
-      "option": ["安卓日课同步远征", "DT_登录奖励", "DT_暖心礼包", "DT_合成", "DT_刀解锻刀", "DT_演练", "DT_收取奖励", "DT_领取邮件"],
+      "option": [
+        "安卓日课同步远征",
+        "DT_登录奖励",
+        "DT_暖心礼包",
+        "DT_合成",
+        "DT_刀解锻刀",
+        "DT_演练",
+        "DT_收取奖励",
+        "DT_领取邮件"
+      ],
       "pipeline_override": {
         "DailyTask": {
           "anchor": {
@@ -60,7 +69,7 @@
     "安卓日课同步远征": {
       "type": "switch",
       "label": "同步远征",
-      "description": "领取奖励之前按全局远征设置检查并派遣一次。",
+      "description": "领取奖励之前按全局后勤设置检查并派遣一次。",
       "default_case": "No",
       "cases": [
         {

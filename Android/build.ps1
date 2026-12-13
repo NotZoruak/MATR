@@ -37,6 +37,19 @@ if (Test-Path -LiteralPath $gitDirectory) {
     }
 }
 
+# 外壳保持固定上游源码，构建配方不得向其注入源码补丁。
+if (Test-Path -LiteralPath $gitDirectory) {
+    $sourceChanges = @(git -C $upstreamPath diff --name-only HEAD -- app/src build-logic)
+    if ($LASTEXITCODE -ne 0) { throw '无法检查 MaaFwApp 上游源码。' }
+    $sourceAdditions = @(git -C $upstreamPath ls-files --others --exclude-standard -- app/src build-logic)
+    if ($LASTEXITCODE -ne 0) { throw '无法检查 MaaFwApp 新增源码。' }
+    if ($sourceChanges.Count -gt 0 -or $sourceAdditions.Count -gt 0) {
+        throw 'MaaFwApp 外壳源码必须保持上游原样；请先处理 app/src 或 build-logic 下的改动。'
+    }
+}
+
+# 每次测试包使用独立版本，确保覆盖安装时重新解包资源，也便于从日志核对安装结果。
+$androidBuildVersionCode = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $buildRoot = Join-Path $repoRoot (Join-Path 'temp/android-build' ([guid]::NewGuid().ToString('N')))
 $piRoot = Join-Path $buildRoot 'pi'
 $agentOutput = Join-Path $buildRoot 'agent/arm64-v8a/jniLibs'
@@ -50,6 +63,14 @@ Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Destination $sha
 # 安卓 Agent 不依赖桌面端日志回调；把日志和任务结束动作转换为 MaaFW 原生动作，避免运行到日课、刀解等公共流程时寻找桌面回调。
 foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourcePath 'pipeline') -Filter '*.json') {
     $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
+    if ($pipelinePath.Name -eq 'Sortie.json') {
+        foreach ($quietNode in @('S_SortieSuccess', 'S_IsMarchingGone')) {
+            $pipeline[$quietNode].Remove('focus')
+        }
+    }
+    if ($pipelinePath.Name -eq 'Expedition.json') {
+        $pipeline.E_IsTeamStatusPanel.Remove('focus')
+    }
     foreach ($entry in $pipeline.GetEnumerator()) {
         if ($entry.Value -isnot [System.Collections.IDictionary]) { continue }
         $action = $entry.Value.action
@@ -117,10 +138,14 @@ $wakePipeline | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $wakePipelin
 # 复用桌面任务声明中的选项与覆盖数据，由安卓任务片段决定开放哪些选项。
 $desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/interface.json') | ConvertFrom-Json -AsHashtable
 
-function Convert-AndroidOptionDefinition([System.Collections.IDictionary]$definition) {
+function Convert-AndroidOptionDefinition([System.Collections.IDictionary]$definition, [bool]$convertNamedSingleCase = $false) {
+    if ($definition.type -eq 'input' -and @($definition.inputs).Count -eq 1 -and
+        $definition.inputs[0].label -eq $definition.label) {
+        $definition.inputs[0].label = ''
+    }
     if ($definition.type -ne 'checkbox' -or @($definition.cases).Count -ne 1) { return $definition }
     $case = $definition.cases[0]
-    if ($case.name -notin @('', 'Yes')) { return $definition }
+    if (!$convertNamedSingleCase -and $case.name -notin @('', 'Yes')) { return $definition }
 
     $definition.type = 'switch'
     $definition.default_case = 'No'
@@ -143,6 +168,41 @@ function Convert-AndroidOptionDefinition([System.Collections.IDictionary]$defini
     return $definition
 }
 
+function Connect-AndroidActivityOptions([System.Collections.IDictionary]$fragment) {
+    $inputFields = @{
+        '目标总PT' = 'total_goal'; '活动持续天数' = 'duration_days'
+        '计划开始日期' = 'start_date'; '计划截至日期' = 'end_date'; '目标刀剑' = 'target_swords'
+    }
+    foreach ($name in @($fragment.option.Keys)) {
+        $definition = $fragment.option[$name]
+        $suffix = $name -replace '^[^_]+_', ''
+        if ($inputFields.ContainsKey($suffix)) {
+            $fieldInput = $definition.inputs[0]
+            $fieldInput.pipeline_type = if ($suffix -in @('目标总PT', '活动持续天数')) { 'int' } else { 'string' }
+            if ($suffix -eq '目标总PT') {
+                $fieldInput.verify = '[1-9][0-9]*'
+                $fieldInput.pattern_msg = '请输入正整数目标 PT。'
+            }
+            if (!$definition.pipeline_override) { $definition.pipeline_override = @{} }
+            $definition.pipeline_override.MatrAndroidActivitySettings = @{
+                attach = @{ $inputFields[$suffix] = "{$($fieldInput.name)}" }
+            }
+        }
+        $field = switch ($suffix) {
+            '目标PT' { 'goal_enabled' }
+            '日期计划' { 'date_plan' }
+            '筛选目标刀剑' { 'target_filter' }
+            '时间设置' { 'time_mode' }
+        }
+        if (!$field) { continue }
+        foreach ($case in $definition.cases) {
+            if (!$case.pipeline_override) { $case.pipeline_override = @{} }
+            $value = if ($field -eq 'time_mode') { $case.name } else { $case.name -eq 'Yes' }
+            $case.pipeline_override.MatrAndroidActivitySettings = @{ attach = @{ $field = $value } }
+        }
+    }
+}
+
 $dailyTaskPath = Join-Path $piRoot 'tasks/daily-task.json'
 $dailyTasks = Get-Content -Raw -LiteralPath $dailyTaskPath | ConvertFrom-Json -AsHashtable
 $pendingOptions = [Collections.Generic.Queue[string]]::new()
@@ -152,7 +212,7 @@ while ($pendingOptions.Count -gt 0) {
     if ($dailyTasks.option.Contains($optionName)) { continue }
     $definition = $desktopInterface.option[$optionName]
     if (!$definition) { throw "桌面任务缺少选项：$optionName" }
-    $definition = Convert-AndroidOptionDefinition $definition
+    $definition = Convert-AndroidOptionDefinition $definition $true
     $dailyTasks.option[$optionName] = $definition
     foreach ($case in @($definition.cases)) {
         if ($case.option) {
@@ -177,12 +237,20 @@ foreach ($nodeName in $logisticsTask.pipeline_override.Keys) {
         }
     }
 }
+$syncLogisticsOverrides.E_LogDispatch = @{
+    action = @{
+        type = 'Custom'
+        custom_action = 'ExpeditionBatchAction'
+        custom_action_param = @{ stage = 'complete' }
+    }
+}
+$syncEnabled.pipeline_override.E_LogDispatch = $syncLogisticsOverrides.E_LogDispatch
 $dailyTasks | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $dailyTaskPath -Encoding utf8NoBOM
 foreach ($nodeName in $desktopLogistics.pipeline_override.Keys) {
     $logisticsTask.pipeline_override[$nodeName] = $desktopLogistics.pipeline_override[$nodeName]
 }
 $logistics.option = [ordered]@{}
-$globalExpeditionOptionNames = @('部队一', '部队二', '部队三', '部队四', '部队五', 'RefreshInterval')
+$globalExpeditionOptionNames = @('部队一', '部队二', '部队三', '部队四', '部队五', 'RefreshInterval', '长期远征计划')
 $pendingOptions = [Collections.Generic.Queue[string]]::new()
 foreach ($name in $logisticsTask.option) { $pendingOptions.Enqueue($name) }
 while ($pendingOptions.Count -gt 0) {
@@ -204,13 +272,13 @@ $logisticsOptionNames = [Collections.Generic.HashSet[string]]::new([StringCompar
 foreach ($name in $logistics.option.Keys) { $logisticsOptionNames.Add($name) | Out-Null }
 
 # 只把计划数据写入全局配置，派遣入口才会把数据应用到本次任务的 node。
-$expeditionOptions = $globalExpeditionOptionNames
-$globalSettings.global_option += $expeditionOptions
+$expeditionOptions = @($globalExpeditionOptionNames | Select-Object -Unique)
+$globalSettings.global_option = @($globalSettings.global_option + $expeditionOptions | Select-Object -Unique)
 $globalSettings.setting += @{
     name = 'matr_expedition_settings'
-    label = '远征设置'
-    description = '本丸后勤和开启同步远征的任务共用。所有运行配置使用同一份远征设置。'
-    option = $expeditionOptions
+    label = '后勤设置'
+    description = '本丸后勤和开启同步远征的任务共用。所有运行配置使用同一份后勤设置。'
+    option = @($expeditionOptions | Select-Object -Unique)
 }
 for ($team = 1; $team -le 5; $team++) {
     $name = $expeditionOptions[$team - 1]
@@ -265,6 +333,7 @@ for ($team = 1; $team -le 5; $team++) {
     }
 }
 $refresh = $desktopInterface.option['RefreshInterval'].inputs[0]
+$refresh.label = ''
 $refresh.verify = '[1-9][0-9]{0,4}'
 $refresh.pattern_msg = '请输入 1 至 99999 秒。'
 $globalSettings.option['RefreshInterval'] = @{
@@ -273,12 +342,55 @@ $globalSettings.option['RefreshInterval'] = @{
     inputs = @($refresh)
     pipeline_override = @{ MatrAndroidExpeditionPlan = @{ attach = @{ interval = '{seconds}' } } }
 }
+$pendingOptions = [Collections.Generic.Queue[string]]::new()
+$pendingOptions.Enqueue('长期远征计划')
+while ($pendingOptions.Count -gt 0) {
+    $optionName = $pendingOptions.Dequeue()
+    if ($globalSettings.option.Contains($optionName)) { continue }
+    $definition = $desktopInterface.option[$optionName]
+    if (!$definition) { throw "桌面远征设置缺少选项：$optionName" }
+    $definition = Convert-AndroidOptionDefinition $definition
+    $globalSettings.option[$optionName] = $definition
+    foreach ($case in @($definition.cases)) {
+        if ($case.option) {
+            foreach ($nestedOption in $case.option) { $pendingOptions.Enqueue($nestedOption) }
+        }
+    }
+}
+$fatigueThresholdOption = $globalSettings.option['疲劳阈值']
+if (!$fatigueThresholdOption) { throw '桌面长期远征计划缺少疲劳阈值选项。' }
+$fatigueThresholdOption.inputs[0].verify = '^(100|[1-9][0-9]?)$'
+$fatigueThresholdOption.inputs[0].pattern_msg = '请输入 1 至 100 之间的整数。'
+$fatigueThresholdOption.pipeline_override = @{
+    E_CheckDispatchFatigue = @{
+        recognition = @{
+            type = 'Custom'
+            param = @{
+                custom_recognition = 'FatigueCheckRecognition'
+                custom_recognition_param = @{ threshold = '{threshold}' }
+            }
+        }
+    }
+}
+$globalSettings.setting[-1].option += @('内番')
+$globalSettings.global_option = @($globalSettings.global_option + '内番' | Select-Object -Unique)
+$naibanDefinition = $desktopInterface.option['内番']
+if (!$naibanDefinition) { throw '桌面后勤缺少选项：内番' }
+$naibanDefinition = Convert-AndroidOptionDefinition $naibanDefinition
+$naibanYes = @($naibanDefinition.cases) | Where-Object name -eq 'Yes' | Select-Object -First 1
+if (!$naibanYes) { throw '桌面后勤选项“内番”缺少开启分支。' }
+$naibanYes.option = @('自动使用堆肥')
+$globalSettings.option['内番'] = $naibanDefinition
+$compostDefinition = $desktopInterface.option['自动使用堆肥']
+if (!$compostDefinition) { throw '桌面后勤缺少选项：自动使用堆肥' }
+$globalSettings.option['自动使用堆肥'] = Convert-AndroidOptionDefinition $compostDefinition
 $globalSettings | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $globalSettingsPath -Encoding utf8NoBOM
 
 # 作战与活动保留各自的出阵参数，只在本丸或一轮战斗结束后检查远征计时。
 foreach ($battle in @(
     @{ file = 'sortie'; prefix = 'S'; route = 'S_NavigateToSortie'; sync = '安卓作战同步远征'; sources = @('Sortie') },
     @{ file = 'activity'; prefix = 'U'; route = 'U_NavigateToActivity'; sync = $null; sources = @('ActivityCommon', 'Underground', 'RegimentBattle', 'Hanapai', 'HyakkiEnhance', 'Hyakki', 'EdoCastle', 'TacticalTraining') },
+    @{ file = 'new-mix'; prefix = 'NM'; sources = @('NewMix') },
     @{ file = 'flower-brush'; prefix = 'FB'; sources = @('FlowerBrush') }
 )) {
     $path = Join-Path $piRoot "tasks/$($battle.file).json"
@@ -320,6 +432,12 @@ foreach ($battle in @(
             $activityCase.pipeline_override = [ordered]@{
                 Activity = @{ next = @($desktopTask.entry) }
             }
+            $goalOptionName = @($desktopTask.option | Where-Object { $_ -match '_目标PT$' }) | Select-Object -First 1
+            if ($goalOptionName) {
+                $activityCase.pipeline_override.MatrAndroidActivitySettings = @{
+                    attach = @{ prefix = $goalOptionName -replace '目标PT$', '' }
+                }
+            }
             foreach ($name in $desktopTask.pipeline_override.Keys) {
                 $activityCase.pipeline_override[$name] = $desktopTask.pipeline_override[$name]
             }
@@ -352,12 +470,16 @@ foreach ($battle in @(
             $existingDefinition = $fragment.option[$optionName]
             foreach ($case in @($existingDefinition.cases)) {
                 if ($case.option) {
-                    foreach ($nestedOption in $case.option) { $pendingOptions.Enqueue($nestedOption) }
+                    foreach ($nestedOption in $case.option) {
+                        if ($battle.file -eq 'activity' -and $sortieOptionNames.Contains($nestedOption)) { continue }
+                        $pendingOptions.Enqueue($nestedOption)
+                    }
                 }
             }
             continue
         }
-        if ($battle.file -ne 'logistics' -and $logisticsOptionNames.Contains($optionName)) { continue }
+        if ($battle.file -ne 'logistics' -and
+            ($logisticsOptionNames.Contains($optionName) -or $optionName -in $globalExpeditionOptionNames)) { continue }
         $definition = $desktopInterface.option[$optionName]
         if (!$definition) { throw "桌面任务缺少作战选项：$optionName" }
         $definition = Convert-AndroidOptionDefinition $definition
@@ -392,7 +514,8 @@ foreach ($battle in @(
     }
     $task.pipeline_override.IsInternalReport = $syncLogisticsOverrides.IsInternalReport
     $task.pipeline_override.IsServerMaintenance = $syncLogisticsOverrides.IsServerMaintenance
-    if ($battle.file -eq 'activity') {
+    if ($battle.file -in @('activity', 'new-mix')) {
+        if ($battle.file -eq 'activity') { Connect-AndroidActivityOptions $fragment }
         $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
         continue
     }
@@ -524,12 +647,41 @@ try {
 
 $assetsPath = $piRoot.Replace('\', '/')
 $agentPath = (Join-Path $buildRoot 'agent').Replace('\', '/')
+$iconPath = (Resolve-Path (Join-Path $repoRoot 'assets/resource/logo/MATR.png')).Path.Replace('\', '/')
+$brandingResPath = Join-Path $buildRoot 'branding-res'
+# 通知使用独立资源编号；同时覆盖旧启动图标的全部限定版本，避免品牌包仍携带上游角色图。
+$launcherXml = @'
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@mipmap/ic_profile_launcher"
+    android:gravity="fill"
+    android:filter="true" />
+'@
+foreach ($density in @('anydpi', 'mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi')) {
+    $directory = Join-Path $brandingResPath "mipmap-$density"
+    New-Item -ItemType Directory -Force -Path $directory | Out-Null
+    foreach ($name in @('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground')) {
+        [IO.File]::WriteAllText((Join-Path $directory "$name.xml"), $launcherXml, [Text.UTF8Encoding]::new($false))
+    }
+}
+$notificationDirectory = Join-Path $brandingResPath 'drawable'
+New-Item -ItemType Directory -Force -Path $notificationDirectory | Out-Null
+# 系统按透明度绘制通知小图标，用白色着色保留 MATR 图标的轮廓。
+$notificationXml = @'
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@mipmap/ic_profile_launcher"
+    android:tint="#FFFFFFFF"
+    android:filter="true" />
+'@
+[IO.File]::WriteAllText((Join-Path $notificationDirectory 'ic_notification.xml'), $notificationXml, [Text.UTF8Encoding]::new($false))
 $profilePath = Join-Path $buildRoot 'profile.yaml'
 $profile = @"
 assets: "$assetsPath"
 app:
   id: matrandroid
   label: MATR 安卓测试
+  icon: "$iconPath"
 display:
   foreground: true
   presets:
@@ -573,7 +725,7 @@ if (Test-Path -LiteralPath $localPropertiesPath) {
 }
 Push-Location $upstreamPath
 try {
-    $gradleArguments = @('--no-daemon', "-Ppi.profile=$profilePath", ':app:assembleDebug')
+    $gradleArguments = @('--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'), '-Pkotlin.compiler.execution.strategy=in-process', "-Pmatr.versionCode=$androidBuildVersionCode", "-Pmatr.brandingRes=$brandingResPath", "-Ppi.profile=$profilePath", ':app:assembleDebug')
     if ($GradleOffline) { $gradleArguments += '--offline' }
     & $gradleCommand @gradleArguments
     if ($LASTEXITCODE -ne 0) { throw 'MaaFwApp ARM64 APK 构建失败。' }

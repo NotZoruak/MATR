@@ -4,9 +4,9 @@
       "name": "本丸后勤",
       "entry": "MatrAndroidLogisticsEntry",
       "controller": ["Android"],
-      "description": "按「全局设置 → 远征设置」派遣已编成的部队，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。",
+      "description": "按「全局设置 → 后勤设置」执行远征和内番，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。",
       "default_check": false,
-      "option": ["远征", "修刀", "内番", "RefreshInterval"],
+      "option": [],
       "pipeline_override": {
         "Expedition": {
           "anchor": {"Hub": "E_GoHome"}
@@ -32,7 +32,11 @@
           "action": {"type": "DoNothing"}
         },
         "E_LogDispatch": {
-          "action": {"type": "DoNothing"},
+          "action": {
+            "type": "Custom",
+            "custom_action": "ExpeditionBatchAction",
+            "custom_action_param": {"stage": "complete"}
+          },
           "focus": {"Node.Action.Succeeded": "远征派遣操作结束"}
         },
         "E_RestartGame": {"enabled": false},

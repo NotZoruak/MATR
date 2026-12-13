@@ -28,6 +28,9 @@ internal static unsafe partial class Program
     [LibraryImport(AgentLibrary, EntryPoint = "MaaControllerCachedImage")]
     private static partial byte LogisticsCachedImage(nint controller, nint image);
 
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaControllerPostClick")]
+    private static partial long LogisticsPostClick(nint controller, int x, int y);
+
     [LibraryImport(AgentLibrary, EntryPoint = "MaaImageBufferCreate")]
     private static partial nint LogisticsCreateImage();
 
@@ -64,4 +67,6 @@ internal static unsafe partial class Program
 
     [LibraryImport(AgentLibrary, EntryPoint = "MaaContextOverridePipeline", StringMarshalling = StringMarshalling.Utf8)]
     private static partial byte LogisticsOverridePipeline(nint context, string pipelineOverride);
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaContextRunTask", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial long LogisticsRunTask(nint context, string entry, string pipelineOverride);
 }

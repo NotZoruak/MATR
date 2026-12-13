@@ -37,12 +37,15 @@ internal static unsafe partial class Program
 
             using var options = LogisticsReadOptions(parameters);
             var root = options.RootElement;
-            var mode = root.TryGetProperty("mode", out var modeValue) ? modeValue.GetString() : null;
-            var threshold = root.TryGetProperty("threshold", out var thresholdValue) && thresholdValue.TryGetInt32(out var configured)
+            var hasOptions = root.ValueKind == JsonValueKind.Object;
+            var mode = hasOptions && root.TryGetProperty("mode", out var modeValue) && modeValue.ValueKind == JsonValueKind.String
+                ? modeValue.GetString() : null;
+            var threshold = hasOptions && root.TryGetProperty("threshold", out var thresholdValue) &&
+                thresholdValue.ValueKind == JsonValueKind.Number && thresholdValue.TryGetInt32(out var configured)
                 ? Math.Clamp(configured, 1, 100)
                 : string.Equals(mode, "check_sortie_first", StringComparison.Ordinal) ? 30 : 91;
             var rois = string.Equals(mode, "check_sortie_first", StringComparison.Ordinal)
-                ? FatigueSortieRois
+                ? FatigueSortieRois[..1]
                 : FatigueExpeditionRois;
             var tasker = LogisticsGetTasker(context);
             var detail = LogisticsCreateString();
@@ -85,10 +88,7 @@ internal static unsafe partial class Program
 
     private static string? FatigueReadBestText(nint detail)
     {
-        using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(LogisticsGetString(detail)) ?? "{}");
-        if (!document.RootElement.TryGetProperty("best", out var best) || best.ValueKind != JsonValueKind.Object)
-            return null;
-        return best.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+        return ReadCallbackBestText(Marshal.PtrToStringUTF8(LogisticsGetString(detail)) ?? "{}");
     }
 
     private static bool FatigueTryParseValue(string? text, out int value)
