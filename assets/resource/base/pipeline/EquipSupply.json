@@ -90,7 +90,7 @@
       }
     },
     "post_delay": 500,
-    "next": ["ConfirmRecordEquipmentShortage", "ConfirmRecordShortageWithoutFallback", "LogSupplyDone", "ConfirmEquipmentSupply"],
+    "next": ["ConfirmRecordEquipmentShortage", "ConfirmRecordShortageWithoutFallback", "VerifyEquipmentShortageTeamSelect", "ConfirmEquipmentSupply"],
     "on_error": ["[Anchor]Hub"]
   },
   "ConfirmRecordEquipmentShortage": {
@@ -136,6 +136,7 @@
       }
     },
     "next": [
+      "StopOnRemainingShortage",
       "FindEquipmentShortageSword1",
       "FindEquipmentShortageSword2",
       "FindEquipmentShortageSword3",
@@ -322,6 +323,34 @@
     },
     "next": ["VerifyEquipmentShortageTeamSelect", "IsEquipmentPanelVisible"],
     "on_error": ["[Anchor]Hub"]
+  },
+  "StopOnRemainingShortage": {
+    "desc": "使用部队记录后仍有刀剑刀装不足，且未开启自动装备刀装时停止任务，避免反复使用记录",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [423, 125, 184, 556],
+        "template": "Common/刀装不足.png",
+        "green_mask": false,
+        "threshold": [0.9]
+      }
+    },
+    "next": ["LogStopOnRemainingShortage"],
+    "on_error": ["[Anchor]Hub"]
+  },
+  "LogStopOnRemainingShortage": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装不足"}
+    },
+    "on_error": ["[Anchor]Hub"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[刀装补充] 使用部队记录后仍刀装不足，停止任务",
+        "display": ["log", "notification"]
+      }
+    }
   },
   "ConfirmRecordShortageWithoutFallback": {
     "recognition": {
