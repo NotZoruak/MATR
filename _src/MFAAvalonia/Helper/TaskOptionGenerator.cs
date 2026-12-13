@@ -1675,9 +1675,12 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
         if (input.InlineLabel && !isExpeditionInlineSetting && inputControl is TextBox)
         {
-            // 短值保持自然宽度，长文本仍受剩余列宽约束，不拉伸占满整行。
-            inputControl.HorizontalAlignment = HorizontalAlignment.Left;
-            inputControl.MinWidth = 120;
+            // 与普通下拉框使用相同的比例列，输入框位于右侧并随面板宽度调整。
+            grid.ColumnDefinitions.Clear();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6, GridUnitType.Star) });
+            inputControl.HorizontalAlignment = HorizontalAlignment.Stretch;
+            inputControl.MinWidth = inlineSubOption ? 0 : 120;
         }
 
         // Icon (Show only if single input WITHOUT header, because header already has icon)

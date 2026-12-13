@@ -38,7 +38,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 | `runtimes/` | 本地部署依赖与原生运行库，保留现有加载布局 |
 | `config/`、`backup/`、`debug/`、`plugins/` | 程序运行数据，按现有程序约定生成，不混入源码目录 |
 
-- 根目录保留仓库说明、配置和当前桌面调试运行所需文件。`MATR.exe`、宿主程序集及依赖清单属于开发运行环境，继续使用 `tools/sync_win_publish.ps1` 同步，不能当作杂物直接搬走。
+- 根目录保留仓库说明与开发配置，不再部署桌面运行环境。桌面构建直接发布到 `_src/bin/AnyCPU/Release/win-x64/publish/` 后打包，最终 ZIP 位于 `dist/`；默认不执行 `tools/sync_win_publish.ps1`。
 - 三平台最终发布包默认输出到 `dist/`；Android 的显式 `-OutputPath` 仍可指定其它交付位置。不要再通过根目录或随机构建目录保存默认交付包。
 - Windows/macOS 打包暂存分别位于 `temp/pack/windows/`、`temp/pack/macos/`；安卓每次构建暂存位于 `temp/android-build/<构建标识>/`。
 - 新的诊断资料建议放在 `temp/diagnostics/<日期>-<问题>/`，一次性验证放在 `temp/experiments/<主题>/`，工作记录放在 `docs/worklogs/`。可复用脚本整理到 `tools/` 或对应平台的测试目录后再提交。

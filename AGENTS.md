@@ -276,7 +276,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS。Windows 是�
 
 ## Build & Common Commands
 
-Windows 发布产物同步至开发区根目录时使用 `pwsh tools/sync_win_publish.ps1`，禁止整目录复制发布目录；同步脚本仅复制固定程序清单及约定的运行时目录，避免原生 DLL 和 `MaaAgentBinary` 出现在根目录。
+默认不再向开发区根目录同步 Windows 发布产物；仅在用户明确要求恢复根目录运行环境时使用 `pwsh tools/sync_win_publish.ps1`，禁止整目录复制发布目录；同步脚本仅复制固定程序清单及约定的运行时目录，避免原生 DLL 和 `MaaAgentBinary` 出现在根目录。
 
 | Command | Purpose |
 |---|---|
@@ -456,7 +456,7 @@ pwsh tools/pack_win.ps1 -Version vX.Y.Z
 ### Development and Test Runtime Boundaries
 
 - `D:\Claude_Workspace\MATR` is the development area. Build, publish, packaging, and artifact-copy operations are performed here.
-- “发布拷贝”特指：先将当前版本发布到 `_src/bin/AnyCPU/Release/win-x64/publish`，再把发布产物同步到开发区根目录 `D:\Claude_Workspace\MATR`，供用户直接启动检查；不指向测试运行区，也不包含向测试运行区同步。
+- 以下“发布拷贝”规则仅在用户明确要求恢复根目录运行环境时适用，默认直接从发布目录打包，不进行发布拷贝。“发布拷贝”特指：先将当前版本发布到 `_src/bin/AnyCPU/Release/win-x64/publish`，再把发布产物同步到开发区根目录 `D:\Claude_Workspace\MATR`，供用户直接启动检查；不指向测试运行区，也不包含向测试运行区同步。
 - 开发区发布同步至少包括 `MATR.exe`、`MATR.dll`、`MATR.deps.json`、`MATR.runtimeconfig.json`、`libloader.dll` 和当前发布生成的 `runtimes` 内容。核心程序集只同步到 `runtimes/libs/MFAAvalonia.Core.dll`，与当前发布目录中的同路径文件核对 SHA-256；同步时清理开发区根目录的历史核心 DLL，禁止继续创建根目录副本。
 - `D:\Apps\小只工具\MATR` 是测试运行区，默认严格只读。AI 只能读取该目录中的文件、目录和运行状态，禁止创建、修改、覆盖、复制、同步、移动、重命名、删除、启动、停止或以其他方式操作其中的任何内容。
 - 只有用户明确指定测试运行区中的具体文件地址和具体操作时，AI 才可以执行该项操作；用户未明确指定时，不得以发布验证、运行测试、同步程序或任何其他理由写入或操作测试运行区。
