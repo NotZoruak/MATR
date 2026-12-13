@@ -218,6 +218,6 @@ if (Test-Path -LiteralPath $AnnouncementDir) {
 Compress-Archive -Path "$TempDir\*" -DestinationPath $ZipFile -Force
 
 # Cleanup
-Remove-Item -Recurse -Force "$Root\_temp_zip"
+Remove-Item -LiteralPath $TempBase -Recurse -Force
 
 Write-Host "打包完成: $ZipFile"
