@@ -115,11 +115,16 @@ public class RegimentBattlePipelineTests
         Assert.False(terminateRound.ContainsKey("repeat"));
         Assert.False(enabledCase.ContainsKey("RB_TerminateRound"));
 
-        var smartScheduling = interfaceConfig["option"]!["远征智能调度"]!.AsObject();
-        var enabledSmartCase = smartScheduling["cases"]!.AsArray()
+        var syncOption = interfaceConfig["option"]!["RB_同步后勤"]!.AsObject();
+        var enabledSyncCase = syncOption["cases"]!.AsArray()
             .Select(item => item!.AsObject())
-            .Single(item => item["name"]!.GetValue<string>() == "Yes");
-        Assert.True(enabledSmartCase["pipeline_override"]!["E_CheckTimerExpired"]!["enabled"]!.GetValue<bool>());
+            .Single(item => item["name"]!.GetValue<string>() == "");
+        Assert.True(enabledSyncCase["pipeline_override"]!["E_CheckTimerExpired"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal("DoNothing", enabledSyncCase["pipeline_override"]!["E_AllTeamsBusy"]!["action"]!.GetValue<string>());
+        Assert.Equal(
+            ["E_TimerStart"],
+            enabledSyncCase["pipeline_override"]!["E_AllTeamsBusy"]!["next"]!.AsArray()
+                .Select(item => item!.GetValue<string>()).ToArray());
     }
 
     private static string FindPipelinePath()

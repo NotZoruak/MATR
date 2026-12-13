@@ -1,0 +1,23 @@
+{
+  "MatrAndroidExpeditionPlan": {
+    "attach": {"interval": 600}
+  },
+  "MatrAndroidLogisticsEntry": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrApplyExpeditionPlan"
+    },
+    "next": ["Expedition"]
+  },
+  "MatrAndroidDailySyncExpedition": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrApplyExpeditionPlan"
+    },
+    "anchor": {
+      "Hub": "E_GoHome",
+      "MatrAndroidDailyAfterTeamPanel": "DT_SyncLogisticsSkipCurrentRun"
+    },
+    "next": ["Expedition"]
+  }
+}

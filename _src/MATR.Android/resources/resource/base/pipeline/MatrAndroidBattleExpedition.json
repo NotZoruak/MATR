@@ -1,0 +1,40 @@
+{
+  "MatrAndroidBattleExpeditionDue": {
+    "enabled": false,
+    "recognition": {
+      "type": "Custom",
+      "param": {"custom_recognition": "ExpeditionTimerRecognition"}
+    },
+    "next": ["MatrAndroidBattleExpeditionStart"]
+  },
+  "MatrAndroidBattleExpeditionStart": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrApplyExpeditionPlan",
+      "custom_action_param": {"arm_timer": true}
+    },
+    "anchor": {"Hub": "E_GoHome"},
+    "next": ["Expedition"]
+  },
+  "MatrAndroidBattleCloseExpedition": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [374, 42, 39, 108],
+        "template": "Common/本丸远征.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [230, 12, 71, 19]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [0, 610, 148, 110]
+    }
+  }
+}

@@ -170,6 +170,58 @@ public class SortiePipelineTests
     }
 
     [Fact]
+    public void 疲劳处理刷花与停止使用独立阈值()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var interfaceConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "interface.json")))!.AsObject();
+        var options = interfaceConfig["option"]!.AsObject();
+
+        Assert.True(options.ContainsKey("疲劳处理刷花阈值"));
+        Assert.True(options.ContainsKey("疲劳处理停止阈值"));
+        Assert.Equal(
+            options["疲劳处理刷花阈值"]!["pipeline_override"]!.ToJsonString(),
+            options["疲劳处理停止阈值"]!["pipeline_override"]!.ToJsonString());
+
+        var fatigueOptions = options
+            .Where(pair => pair.Key.EndsWith("_疲劳处理", StringComparison.Ordinal))
+            .Select(pair => (Name: pair.Key, Option: pair.Value!.AsObject()))
+            .ToArray();
+        Assert.NotEmpty(fatigueOptions);
+
+        foreach (var (_, option) in fatigueOptions)
+        {
+            Assert.Null(option["inline_sub_options"]);
+            var cases = option["cases"]!.AsArray()
+                .Select(item => item!.AsObject())
+                .ToDictionary(item => item["name"]!.GetValue<string>());
+            Assert.Contains("疲劳处理刷花阈值", cases["刷花"]["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            Assert.DoesNotContain("疲劳处理停止阈值", cases["刷花"]["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            Assert.Contains("疲劳处理停止阈值", cases["停止"]["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            Assert.DoesNotContain("疲劳处理刷花阈值", cases["停止"]["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+        }
+    }
+
+    [Fact]
+    public void 单骑刷花强制开启自动行军()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var flowerPath = Path.Combine(repositoryRoot, "assets", "resource", "base", "pipeline", "TaskFlowerBrush.json");
+        var pipeline = JsonNode.Parse(File.ReadAllText(flowerPath))!.AsObject();
+
+        Assert.Equal(
+            ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_DissolveHub"],
+            pipeline["TF_IsTeamSelect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.True(pipeline["TF_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal(
+            [713, 580, 150, 50],
+            pipeline["TF_ClickAutoMarchDelegate"]!["recognition"]!["param"]!["roi"]!.AsArray()
+                .Select(item => item!.GetValue<int>()));
+        Assert.Equal("TF_DissolveHub", pipeline["TF_ReturnFromAutoMarch"]!["next"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 任务中刷花出阵后遇到重伤或刀装不足时停止任务()
     {
         var pipelinePath = FindPipelinePath();

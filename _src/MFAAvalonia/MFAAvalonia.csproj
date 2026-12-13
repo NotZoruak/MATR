@@ -163,6 +163,7 @@
         </EmbeddedResource>
         <EmbeddedResource Remove="%(_MaaFrameworkRuntime.DestinationFolder)AnyCPU\**" />
         <EmbeddedResource Include="Assets/GameItemCatalog.json" LogicalName="MFAAvalonia.GameItemCatalog.json" />
+        <EmbeddedResource Include="../../assets/resource/base/SwordAllowListDefaults.json" LogicalName="MFAAvalonia.SwordAllowListDefaults.json" />
         <EmbeddedResource Include="Assets/GameSwordBookCatalog.json" LogicalName="MFAAvalonia.Assets.GameSwordBookCatalog.json" />
         <EmbeddedResource Include="Assets/GameSwordCatalog.json" LogicalName="MFAAvalonia.Assets.GameSwordCatalog.json" />
         <EmbeddedResource Include="Assets/GameEventCatalog.json" LogicalName="MFAAvalonia.Assets.GameEventCatalog.json" />

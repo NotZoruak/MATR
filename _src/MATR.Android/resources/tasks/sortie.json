@@ -1,0 +1,100 @@
+{
+  "task": [
+    {
+      "name": "常驻作战",
+      "entry": "MatrAndroidSortieEntry",
+      "controller": ["Android"],
+      "description": "在合战场过去地图出阵。重伤时停止，行军中检测到重伤、疲劳或刀装异常时撤退。",
+      "default_check": false,
+      "option": [
+        "安卓常驻作战次数",
+        "过去/异去",
+        "S_选择时代",
+        "S_选择地域",
+        "S_选择部队",
+        "S_部队记录",
+        "S_选择阵形",
+        "S_重伤处理",
+        "S_疲劳处理",
+        "S_允许无刀装出阵",
+        "S_补充刀装",
+        "S_刀装保护",
+        "S_疲劳撤退",
+        "S_自动行军",
+        "S_换队长",
+        "安卓作战同步远征"
+      ],
+      "pipeline_override": {
+        "S_CheckHomeBrightness": {
+          "next": ["[Anchor]S_RoundDone", "S_IsHome", "S_DetectWhereAmI"]
+        },
+        "S_LogMarchingDamageWord": {
+          "anchor": {"S_RoundDone": "S_CompleteCurrentTaskAfterDamage"}
+        },
+        "S_StopOnDamagePopup": {"enabled": true},
+        "IsPreDamage": {"enabled": false},
+        "THR_IsPreDamage": {"enabled": false},
+        "IgnoreEquipmentPopup": {"enabled": false},
+        "IsEquipmentShortagePopup": {"enabled": false},
+        "S_StopOnEquipmentPopup": {"enabled": true},
+        "S_FatigueDetect": {"enabled": true},
+        "S_EqCheck": {"enabled": true},
+        "S_RestartGame": {"enabled": false},
+        "MatrAndroidSortieEntry": {
+          "next": ["MatrAndroidSortieRunRound", "MatrAndroidSortieFinish"]
+        },
+        "MatrAndroidSortieRunRound": {
+          "max_hit": 3,
+          "next": ["Sortie"]
+        },
+        "MatrAndroidSortieFinish": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Action.Starting": "[常驻作战] 已完成配置的重复次数"}
+        },
+        "S_CompleteRound": {
+          "next": ["MatrAndroidSortieEntry"],
+          "focus": {"Node.Action.Succeeded": "完成一圈"}
+        },
+        "IsTrainingApplication": {
+          "repeat": 1,
+          "next": ["ClickTrainingApplication", "CancelTrainingApplication", "S_DetectWhereAmI"]
+        }
+      }
+    }
+  ],
+  "option": {
+    "安卓作战同步远征": {
+      "type": "switch",
+      "label": "同步远征",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启"
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "安卓常驻作战次数": {
+      "type": "input",
+      "label": "重复次数",
+      "description": "每圈返回本丸后计数，达到配置次数后结束。",
+      "inputs": [
+        {
+          "name": "count",
+          "label": "",
+          "default": "3",
+          "verify": "[1-9][0-9]*",
+          "pattern_msg": "请输入至少为 1 的整数。",
+          "pipeline_type": "int"
+        }
+      ],
+      "pipeline_override": {
+        "MatrAndroidSortieRunRound": {"max_hit": "{count}"}
+      }
+    }
+  }
+}

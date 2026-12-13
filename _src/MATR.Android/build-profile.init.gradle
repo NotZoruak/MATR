@@ -1,0 +1,12 @@
+// 构建号在外部配方中设置，不修改 MaaFwApp 或其构建插件源码。
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { androidDsl ->
+            androidDsl.defaultConfig.versionCode = project.providers.gradleProperty('matr.versionCode').get().toInteger()
+            // 品牌资源从 MATR 构建目录叠加，保持外壳源码和资源文件原样。
+            def brandingRes = project.providers.gradleProperty('matr.brandingRes').get()
+            androidDsl.sourceSets.getByName('debug').res.srcDir(brandingRes)
+            androidDsl.sourceSets.getByName('release').res.srcDir(brandingRes)
+        }
+    }
+}

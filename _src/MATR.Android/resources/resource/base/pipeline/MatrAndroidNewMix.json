@@ -1,0 +1,6 @@
+{
+  "MatrAndroidNewMix": {
+    "desc": "兼容旧入口，转入桌面共用习合流程。",
+    "next": ["NewMix"]
+  }
+}

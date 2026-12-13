@@ -22,6 +22,30 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 
 技术栈为 .NET 10.0、C# 14、Avalonia 与 MaaFramework。
 
+## 项目文件放置规范
+
+| 目录 | 放置内容 |
+|---|---|
+| `_src/` | 桌面应用源码、项目文件及其 `bin/`、`obj/` 构建输出 |
+| `assets/` | 共享任务、pipeline、图像、模型与公告；不放测试日志或发布压缩包 |
+| `_src/MATR.Android/` | 安卓资源适配、Agent、测试和构建配方；共享游戏资源仍从 `assets/` 复制 |
+| `tools/` | 可重复使用的开发、校验、同步与打包脚本 |
+| `screenshots/` | README、使用说明所引用的项目截图；问题现场截图随对应诊断资料保存 |
+| `dist/` | 最终可交付的 Windows/macOS ZIP 和安卓 APK，保留带版本或构建号的完整文件名 |
+| `temp/` | 构建暂存、解包日志、实验脚本及本地验证输出；按任务分目录，不向根目录散放 |
+| `docs/` | 本地设计、排查记录和工作笔记；当前不纳入 Git，团队需要的规则写入本贡献指南 |
+| `_reference/` | 只读参考仓库，不作为项目源码或构建产物目录 |
+| `runtimes/` | 本地部署依赖与原生运行库，保留现有加载布局 |
+| `config/`、`backup/`、`debug/`、`plugins/` | 程序运行数据，按现有程序约定生成，不混入源码目录 |
+
+- 根目录保留仓库说明、配置和当前桌面调试运行所需文件。`MATR.exe`、宿主程序集及依赖清单属于开发运行环境，继续使用 `tools/sync_win_publish.ps1` 同步，不能当作杂物直接搬走。
+- 三平台最终发布包默认输出到 `dist/`；Android 的显式 `-OutputPath` 仍可指定其它交付位置。不要再通过根目录或随机构建目录保存默认交付包。
+- Windows/macOS 打包暂存分别位于 `temp/pack/windows/`、`temp/pack/macos/`；安卓每次构建暂存位于 `temp/android-build/<构建标识>/`。
+- 新的诊断资料建议放在 `temp/diagnostics/<日期>-<问题>/`，一次性验证放在 `temp/experiments/<主题>/`，工作记录放在 `docs/worklogs/`。可复用脚本整理到 `tools/` 或对应平台的测试目录后再提交。
+- 任务计划、发现记录、进度日志统一放在 `docs/worklogs/<日期>-<主题>/`，同一任务的 `task_plan.md`、`findings.md`、`progress.md` 放在同一目录，根目录不新增这些临时文档。根目录保留 `README.md`、`CONTRIBUTING.md`、`AGENTS.md` 三份入口文件。
+- `temp/` 中现有工具链、NuGet/Gradle 缓存及固定路径的上游检出仍被构建脚本使用，清理或迁移前须先检查引用；不能把整个目录视为可随意删除的缓存。
+- `dist/`、`temp/` 和运行数据不提交 Git；也不复制进发布包。目录迁移须同步修改构建脚本、说明文档及已知调用方。
+
 ## 分支与 Pull Request
 
 完整的分支模型、命令和常见误区见 [docs/分支流程.md](docs/分支流程.md)。贡献者需要知道的是：

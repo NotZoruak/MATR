@@ -33,7 +33,7 @@ public sealed class DutyRecordsSettlementTests
                 var row = Assert.Single(grid.ItemsSource!.Cast<object>());
                 var first = row.GetType().GetProperty("First")!.GetValue(row)!;
 
-                Assert.Equal("防御MAX", first.GetType().GetProperty("Text")!.GetValue(first));
+                Assert.Equal("防御MAX（38/38）", first.GetType().GetProperty("Text")!.GetValue(first));
                 Assert.Equal(true, first.GetType().GetProperty("Increased")!.GetValue(first));
             }
             finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
@@ -56,7 +56,7 @@ public sealed class DutyRecordsSettlementTests
                 var row = Assert.Single(grid.ItemsSource!.Cast<object>());
                 var first = row.GetType().GetProperty("First")!.GetValue(row)!;
 
-                Assert.Equal("防御+1（MAX）", first.GetType().GetProperty("Text")!.GetValue(first));
+                Assert.Equal("防御+1（38/38）", first.GetType().GetProperty("Text")!.GetValue(first));
                 Assert.Equal(true, first.GetType().GetProperty("Increased")!.GetValue(first));
             }
             finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }

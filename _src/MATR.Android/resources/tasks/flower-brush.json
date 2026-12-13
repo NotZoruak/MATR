@@ -1,0 +1,41 @@
+{
+  "task": [
+    {
+      "name": "刷花回气",
+      "entry": "FlowerBrush",
+      "controller": ["Android"],
+      "description": "请先设置队长选刀页的筛选，按樱吹雪升序排列并回到列表顶部。任务会整理选定部队并使用上锁的可选刀剑在 1-1 刷花；重伤时撤退并停止。",
+      "default_check": false,
+      "option": ["FB_选择部队", "FB_重伤处理", "FB_最大滑动次数", "FB_刀剑筛选"],
+      "pipeline_override": {
+        "FlowerBrush": {
+          "anchor": {
+            "MatrAndroidFlowerAfterRetreat": "",
+            "FB_AfterUnequip": "FB_ClickCaptainSlot"
+          }
+        },
+        "FB_IsSwordSelect": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "MatrAndroidFlowerBrushSelect"
+          },
+          "on_error": ["FB_CompleteCurrentTaskAfterNoLockedSword"]
+        },
+        "FB_IsMarchingDamage": {
+          "anchor": {"MatrAndroidFlowerAfterRetreat": "FB_CompleteCurrentTaskAfterDamage"}
+        },
+        "FB_IsHome": {
+          "next": ["[Anchor]MatrAndroidFlowerAfterRetreat", "FB_NavigateToSortie"]
+        },
+        "IsPreDamage": {"enabled": false},
+        "THR_IsPreDamage": {"enabled": false},
+        "FB_StopOnDamagePopup": {"enabled": true},
+        "FB_RestartGame": {"enabled": false},
+        "E_AllTeamsBusy": {
+          "next": ["FB_DetectWhereAmI"]
+        }
+      }
+    }
+  ],
+  "option": {}
+}

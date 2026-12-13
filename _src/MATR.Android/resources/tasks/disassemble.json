@@ -1,0 +1,195 @@
+{
+  "task": [
+    {
+      "name": "刀解清仓",
+      "entry": "Disassemble",
+      "controller": ["Android"],
+      "default_check": false,
+      "description": "在已打开的游戏中按所选刀种筛选，只刀解固定许可名单内未上锁的刀剑，并在有空刀位时继续领取刀剑邮件。",
+      "option": [
+        "刀解清仓·短刀",
+        "刀解清仓·胁差",
+        "刀解清仓·打刀",
+        "刀解清仓·太刀",
+        "刀解清仓·大太刀",
+        "刀解清仓·枪",
+        "刀解清仓·薙刀"
+      ],
+      "pipeline_override": {
+        "D_SelectSwordsHub": {
+          "next": ["D_SelectAllowedSwords"]
+        },
+        "D_SelectAllowedSwords": {
+          "enabled": true,
+          "action": {
+            "type": "Custom",
+            "custom_action": "ForgeDisassembleSelectAction",
+            "custom_action_param": {"mode": "clearance"}
+          },
+          "next": []
+        },
+        "D_CompleteClearance": {
+          "action": {"type": "DoNothing"},
+          "focus": {"Node.Action.Succeeded": "刀解清仓已无可继续处理的刀剑"}
+        },
+        "D_ClickDisassembleSelectAll": {
+          "enabled": false,
+          "action": {"type": "DoNothing"},
+          "next": []
+        },
+        "D_ClickDisassembleButton": {
+          "next": ["D_ConfirmDisassemble"],
+          "on_error": []
+        },
+        "D_ConfirmDisassemble": {
+          "next": ["D_WaitDisassembleFinish"],
+          "on_error": []
+        },
+        "D_WaitDisassembleFinish": {
+          "on_error": []
+        },
+        "D_RestartGame": {"enabled": false},
+        "IsInternalReport": {
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [569, 322, 138, 31]
+            }
+          }
+        },
+        "IsServerMaintenance": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        }
+      }
+    }
+  ],
+  "option": {
+    "刀解清仓·短刀": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword1": {"enabled": true},
+            "D_FilterSword1ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·胁差": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword2": {"enabled": true},
+            "D_FilterSword2ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·打刀": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword3": {"enabled": true},
+            "D_FilterSword3ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·太刀": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword4": {"enabled": true},
+            "D_FilterSword4ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·大太刀": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword5": {"enabled": true},
+            "D_FilterSword5ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·枪": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword6": {"enabled": true},
+            "D_FilterSword6ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
+    "刀解清仓·薙刀": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "D_FilterSword7": {"enabled": true},
+            "D_FilterSword7ForMailbox": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    }
+  }
+}

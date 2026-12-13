@@ -4,7 +4,6 @@ using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
@@ -137,20 +136,6 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         return earliest;
     }
 
-    /// <summary>检查全局开关"远征智能调度"是否开启</summary>
-    public static bool IsSmartSchedulingEnabled()
-    {
-        try
-        {
-            var iface = MaaProcessor.Interface;
-            var globalOpts = iface?.GlobalSelectOptions;
-            var smartOpt = globalOpts?.FirstOrDefault(o => o.Name == "远征智能调度");
-            // 新复选框读取勾选状态，同时兼容旧开关索引。
-            return CheckboxOptionMigration.IsEnabled(smartOpt, 0);
-        }
-        catch { return false; }
-    }
-
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext
     {
         try
@@ -198,7 +183,9 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             int.TryParse(parts[1], out var m) &&
             int.TryParse(parts[2], out var s))
         {
-            return h * 3600 + m * 60 + s;
+            int remainingSeconds = h * 3600 + m * 60 + s;
+            // 零值通常处于完成状态切换中，按未识别处理以便十秒后复查。
+            return remainingSeconds > 0 ? remainingSeconds : null;
         }
 
         // 尝试 MM:SS
@@ -206,7 +193,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             int.TryParse(parts[0], out var m2) &&
             int.TryParse(parts[1], out var s2))
         {
-            return m2 * 60 + s2;
+            int remainingSeconds = m2 * 60 + s2;
+            return remainingSeconds > 0 ? remainingSeconds : null;
         }
 
         return null;

@@ -8,13 +8,15 @@ namespace Markdown.Avalonia.Html.Tests;
 public class ExpeditionSmartSchedulingTests
 {
     [Fact]
-    public void 本丸后勤刷新间隔应同时注入智能等待动作()
+    public void 本丸后勤刷新间隔只注入智能等待动作()
     {
         var interfaceRoot = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
         var refreshInterval = interfaceRoot["option"]!["RefreshInterval"]!.AsObject();
-        var smartWaitParam = refreshInterval["pipeline_override"]!["E_SmartWait"]!["action"]!["custom_action_param"]!.AsObject();
+        var pipelineOverride = refreshInterval["pipeline_override"]!.AsObject();
+        var smartWaitParam = pipelineOverride["E_SmartWait"]!["action"]!["custom_action_param"]!.AsObject();
 
-        Assert.Equal("SmartWaitAction", refreshInterval["pipeline_override"]!["E_SmartWait"]!["action"]!["custom_action"]!.GetValue<string>());
+        Assert.Null(pipelineOverride["E_WaitRefresh"]);
+        Assert.Equal("SmartWaitAction", pipelineOverride["E_SmartWait"]!["action"]!["custom_action"]!.GetValue<string>());
         Assert.Equal("{seconds}", smartWaitParam["interval"]!.GetValue<string>());
     }
 

@@ -121,6 +121,8 @@ public class NaibanReportLogAction : IMaaCustomAction
             // 只输出一条聚合词表行，确保同一份报告不会被工作记录拆成重复条目。
             LoggerHelper.Info("[后勤] 内番结果 " + summary);
             var processor = ActionParamHelper.ResolveOwnerProcessor(context);
+            // 文件日志保留词表格式；右侧日志面板显示普通级别的可读结果，但不再次写入文件。
+            processor?.AddLog("[内番结果] " + summary, writeToFileLog: false);
             processor?.RecordExternalNotificationEvent("内番", "内番结果", message);
 
             ToastNotification.Show(message);

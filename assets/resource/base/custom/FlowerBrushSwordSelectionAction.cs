@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
-/// <summary>刷花时按筛选条件选择最上方已上锁的刀剑。</summary>
+/// <summary>刷花时按筛选条件选择最上方已上锁且可选的刀剑。</summary>
 public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
 {
     private static readonly (string Key, int X, int Y)[] SwordTypeButtons =
@@ -27,6 +27,10 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
     private const int ClickWaitMilliseconds = 500;
     private const int ConfirmFreezeMilliseconds = 200;
     private const int ScreenTransitionAttempts = 30;
+    private const int SwordListTop = 126;
+    private const int SwordListHeight = 563;
+    private const int LockMarkerSampleX = 59;
+    private const int SelectButtonSampleX = 1191;
     private static readonly int[] FilterConfirmButtonRoi = [540, 592, 200, 66];
     private static readonly int[] FilterTitleRoi = [480, 48, 140, 55];
 
@@ -46,14 +50,14 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
             for (var swipe = 0; swipe <= maxSwipes; swipe++)
             {
                 ActionParamHelper.ThrowIfStopping(context);
-                var lockedSwordY = FindTopLockedSword(context);
+                var lockedSwordY = FindTopLockedSelectableSword(context);
                 if (lockedSwordY.HasValue)
                 {
-                    LoggerHelper.Info($"[刷花选刀] 第 {swipe} 次滑动后命中上锁刀剑，点击 (1208,{lockedSwordY.Value})");
+                    LoggerHelper.Info($"[刷花选刀] 第 {swipe} 次滑动后命中可选的上锁刀剑，点击 (1208,{lockedSwordY.Value})");
                     ClickAndWait(context, 1208, lockedSwordY.Value);
                     if (!WaitForSwordSelectionExit(context))
                     {
-                        LoggerHelper.Warning("[刷花选刀] 点击上锁刀剑后仍停留在刀剑选择页面，停止重复筛选");
+                        LoggerHelper.Warning("[刷花选刀] 点击可选的上锁刀剑后仍停留在刀剑选择页面，停止重复筛选");
                         return true;
                     }
                     return true;
@@ -62,12 +66,12 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
                 if (swipe == maxSwipes)
                     break;
 
-                LoggerHelper.Info($"[刷花选刀] 当前画面没有上锁刀剑，执行 L 形滑动 {swipe + 1}/{maxSwipes}");
+                LoggerHelper.Info($"[刷花选刀] 当前画面没有可选的上锁刀剑，执行 L 形滑动 {swipe + 1}/{maxSwipes}");
                 ScrollList(context);
                 ActionParamHelper.SleepWithStopCheck(context, 150);
             }
 
-            LoggerHelper.Warning($"[刷花选刀] 已检查初始画面及 {maxSwipes} 次滑动，仍未找到上锁刀剑");
+            LoggerHelper.Warning($"[刷花选刀] 已检查初始画面及 {maxSwipes} 次滑动，仍未找到可选的上锁刀剑");
             return false;
         }
         catch (MaaStopException)
@@ -254,7 +258,7 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
             && result.Box is { Count: >= 4 });
     }
 
-    private static int? FindTopLockedSword<T>(T context) where T : IMaaContext
+    private static int? FindTopLockedSelectableSword<T>(T context) where T : IMaaContext
     {
         using var image = context.GetImage();
         if (image is not MaaImageBuffer imageBuffer)
@@ -264,9 +268,42 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
         if (bitmap == null || bitmap.PixelSize.Width < 1209 || bitmap.PixelSize.Height < 689)
             return null;
 
-        const int x = 59;
-        const int top = 126;
-        const int height = 563;
+        var lockColumn = ReadColumnPixels(bitmap, LockMarkerSampleX, SwordListTop, SwordListHeight);
+        var selectButtonColumn = ReadColumnPixels(bitmap, SelectButtonSampleX, SwordListTop, SwordListHeight);
+        if (lockColumn == null || selectButtonColumn == null)
+            return null;
+
+        var rowOffset = FindFirstSelectableLockedRow(lockColumn, selectButtonColumn);
+        return rowOffset.HasValue ? SwordListTop + rowOffset.Value : null;
+    }
+
+    /// <summary>检查 BGRA 列中的上锁行，返回第一行右侧按钮不是灰色的行偏移；测试可直接调用。</summary>
+    public static int? FindFirstSelectableLockedRow(ReadOnlySpan<byte> lockColumn, ReadOnlySpan<byte> selectButtonColumn)
+    {
+        var pixelCount = Math.Min(lockColumn.Length, selectButtonColumn.Length) / 4;
+        var rowStart = -1;
+        for (var index = 0; index < pixelCount; index++)
+        {
+            var offset = index * 4;
+            if (IsLockedMarkerPixel(lockColumn.Slice(offset, 4)))
+            {
+                if (rowStart < 0)
+                    rowStart = index;
+                continue;
+            }
+
+            if (rowStart >= 0 && IsSelectableButtonPixel(selectButtonColumn.Slice(rowStart * 4, 4)))
+                return rowStart;
+            rowStart = -1;
+        }
+
+        return rowStart >= 0 && IsSelectableButtonPixel(selectButtonColumn.Slice(rowStart * 4, 4))
+            ? rowStart
+            : null;
+    }
+
+    private static byte[]? ReadColumnPixels(Avalonia.Media.Imaging.Bitmap bitmap, int x, int top, int height)
+    {
         var bytes = new byte[height * 4];
         var handle = System.Runtime.InteropServices.GCHandle.Alloc(bytes, System.Runtime.InteropServices.GCHandleType.Pinned);
         try
@@ -278,14 +315,17 @@ public sealed class FlowerBrushSwordSelectionAction : IMaaCustomAction
             handle.Free();
         }
 
-        for (var offset = 0; offset < height; offset++)
-        {
-            var index = offset * 4;
-            if (bytes[index + 2] == 227 && bytes[index + 1] == 202 && bytes[index] == 109)
-                return top + offset;
-        }
+        return bytes;
+    }
 
-        return null;
+    private static bool IsLockedMarkerPixel(ReadOnlySpan<byte> bgra)
+    {
+        return bgra[2] == 227 && bgra[1] == 202 && bgra[0] == 109;
+    }
+
+    private static bool IsSelectableButtonPixel(ReadOnlySpan<byte> bgra)
+    {
+        return !(bgra[2] == 190 && bgra[1] == 190 && bgra[0] == 190);
     }
 
     private static void ScrollList<T>(T context) where T : IMaaContext

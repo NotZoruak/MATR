@@ -1,0 +1,3 @@
+<Project>
+  <!-- MaaFwApp Agent 使用独立构建配方，不继承桌面工程的 Packaging.Targets 依赖。 -->
+</Project>

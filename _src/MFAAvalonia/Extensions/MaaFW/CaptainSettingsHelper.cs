@@ -67,10 +67,27 @@ public static class CaptainSettingsHelper
             ?.SelectedCases?.ToList() ?? [];
     }
 
+    /// <summary>
+    /// 判断当前任务是否启用了按疲劳值升序重排全队。
+    /// </summary>
+    public static bool IsFatigueSortEnabled(MaaInterface.MaaInterfaceTask? task)
+    {
+        if (task == null)
+            return false;
+
+        var captainOption = task.Option?.FirstOrDefault(option => option.Name == GetCaptainOptionName(task.Entry));
+        if (captainOption?.SelectedCases?.Contains(string.Empty) != true)
+            return false;
+
+        var sortOption = captainOption.SubOptions?.FirstOrDefault(option => option.Name == "按疲劳值升序重排全队");
+        return sortOption?.SelectedCases?.Contains("Yes") == true || sortOption?.Index == 0;
+    }
+
     private static string? GetCaptainOptionName(string? entry) => entry switch
     {
         "Activity" => "A_换队长",
         "Sortie" => "S_换队长",
+        "Harvest" => "HV_换队长",
         "Underground" => "U_换队长",
         "RegimentBattle" => "RB_更换队长",
         "Hanapai" => "HP_换队长",

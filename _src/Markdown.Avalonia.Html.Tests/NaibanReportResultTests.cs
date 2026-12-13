@@ -38,10 +38,14 @@ public sealed class NaibanReportResultTests
     [Theory]
     [InlineData("", false, NaibanReportGrowthKind.None)]
     [InlineData("+1", false, NaibanReportGrowthKind.Increased)]
+    [InlineData("+", false, NaibanReportGrowthKind.Increased)]
+    [InlineData("[+", false, NaibanReportGrowthKind.Increased)]
     [InlineData("+1", true, NaibanReportGrowthKind.IncreasedAndMaximum)]
     [InlineData("最大", true, NaibanReportGrowthKind.Maximum)]
     [InlineData("最大", false, NaibanReportGrowthKind.Maximum)]
-    [InlineData("", true, NaibanReportGrowthKind.Maximum)]
+    [InlineData("", true, NaibanReportGrowthKind.None)]
+    [InlineData("+一", false, NaibanReportGrowthKind.Increased)]
+    [InlineData("十丨", false, NaibanReportGrowthKind.Increased)]
     public void 应根据增长标记与金色背景区分四种状态(
         string marker,
         bool goldenBackground,
@@ -53,8 +57,12 @@ public sealed class NaibanReportResultTests
     [Theory]
     [InlineData("防御", "", false, "防御-")]
     [InlineData("防御", "+1", false, "防御+1")]
+    [InlineData("防御", "+", false, "防御+1")]
+    [InlineData("生存", "[+", false, "生存+1")]
     [InlineData("防御", "+1", true, "防御+1（MAX）")]
     [InlineData("防御", "最大", true, "防御MAX")]
+    [InlineData("防御", "", true, "防御-")]
+    [InlineData("生存", "十丨", false, "生存+1")]
     public void 应使用不同文本展示四种内番状态(
         string attribute,
         string marker,

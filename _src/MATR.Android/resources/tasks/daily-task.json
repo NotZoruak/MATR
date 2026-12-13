@@ -1,0 +1,89 @@
+{
+  "task": [
+    {
+      "name": "一键日课",
+      "entry": "DailyTask",
+      "controller": ["Android"],
+      "description": "在已打开的游戏中领取任务奖励和指定类别的邮件。可在「唤醒本丸」之后运行。",
+      "default_check": false,
+      "option": [
+        "安卓日课同步远征",
+        "DT_登录奖励",
+        "DT_暖心礼包",
+        "DT_合成",
+        "DT_刀解锻刀",
+        "DT_演练",
+        "DT_收取奖励",
+        "DT_领取邮件"
+      ],
+      "pipeline_override": {
+        "DailyTask": {
+          "anchor": {
+            "Hub": "DT_ReturnHomeHub",
+            "DT_RouteSyncLogistics": "DT_StepSyncLogistics",
+            "MatrAndroidDailyAfterTeamPanel": "DT_ReturnHomeHub",
+            "DT_RouteReward": "DT_StepReward",
+            "DT_RouteMail": "DT_StepMail"
+          }
+        },
+        "DT_ProjectRouter": {
+          "next": ["[Anchor]DT_RouteSyncLogistics", "[Anchor]DT_RouteReward", "[Anchor]DT_RouteMail", "DT_Finish"]
+        },
+        "DT_StepSyncLogistics": {
+          "recognition": {"type": "DirectHit"},
+          "next": ["MatrAndroidDailySyncExpedition"]
+        },
+        "DT_SyncLogisticsSkipCurrentRun": {
+          "anchor": {
+            "Hub": "DT_ReturnHomeHub",
+            "DT_RouteSyncLogistics": "",
+            "MatrAndroidDailyAfterTeamPanel": "DT_ReturnHomeHub"
+          },
+          "next": ["DT_ReturnHomeHub"]
+        },
+        "DT_StepReward": {
+          "recognition": {"type": "DirectHit"}
+        },
+        "DT_StepMail": {
+          "recognition": {"type": "DirectHit"}
+        },
+        "E_AllTeamsBusy": {
+          "next": ["[Anchor]MatrAndroidDailyAfterTeamPanel"]
+        },
+        "IsInternalReport": {
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [569, 322, 138, 31]
+            }
+          }
+        },
+        "IsServerMaintenance": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        }
+      }
+    }
+  ],
+  "option": {
+    "安卓日课同步远征": {
+      "type": "switch",
+      "label": "同步远征",
+      "description": "领取奖励之前按全局后勤设置检查并派遣一次。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "DT_StepSyncLogistics": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    }
+  }
+}

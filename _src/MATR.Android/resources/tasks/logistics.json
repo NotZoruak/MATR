@@ -1,0 +1,58 @@
+{
+  "task": [
+    {
+      "name": "本丸后勤",
+      "entry": "MatrAndroidLogisticsEntry",
+      "controller": ["Android"],
+      "description": "按「全局设置 → 后勤设置」执行远征和内番，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。",
+      "default_check": false,
+      "option": [],
+      "pipeline_override": {
+        "Expedition": {
+          "anchor": {"Hub": "E_GoHome"}
+        },
+        "E_SkipTeam1": {"enabled": false},
+        "E_SkipTeam2": {"enabled": false},
+        "E_SkipTeam3": {"enabled": false},
+        "E_SkipTeam4": {"enabled": false},
+        "E_SkipTeam5": {"enabled": false},
+        "E_MarkTeam1": {
+          "action": {"type": "DoNothing"}
+        },
+        "E_MarkTeam2": {
+          "action": {"type": "DoNothing"}
+        },
+        "E_MarkTeam3": {
+          "action": {"type": "DoNothing"}
+        },
+        "E_MarkTeam4": {
+          "action": {"type": "DoNothing"}
+        },
+        "E_MarkTeam5": {
+          "action": {"type": "DoNothing"}
+        },
+        "E_LogDispatch": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "ExpeditionBatchAction",
+            "custom_action_param": {"stage": "complete"}
+          },
+          "focus": {"Node.Action.Succeeded": "远征派遣操作结束"}
+        },
+        "E_RestartGame": {"enabled": false},
+        "IsInternalReport": {
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [569, 322, 138, 31]
+            }
+          }
+        },
+        "IsServerMaintenance": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        }
+      }
+    }
+  ]
+}

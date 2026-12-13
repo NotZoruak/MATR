@@ -1,0 +1,159 @@
+{
+  "global_option": [
+    "客户端类型",
+    "无响应时自动重启",
+    "检测到顶号后结束任务",
+    "识别游戏图标",
+    "刀剑掉落播报"
+  ],
+  "setting": [
+    {
+      "name": "matr_global_settings",
+      "label": "全局设置",
+      "description": "这些选项由本应用中的所有运行配置共用。",
+      "option": [
+        "客户端类型",
+        "无响应时自动重启",
+        "检测到顶号后结束任务",
+        "识别游戏图标",
+        "刀剑掉落播报"
+      ]
+    }
+  ],
+  "option": {
+    "客户端类型": {
+      "type": "select",
+      "default_case": "官方服",
+      "cases": [
+        {
+          "name": "官方服",
+          "label": "官服",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"client_package": "com.youzu.djlw"}
+            }
+          }
+        },
+        {
+          "name": "其它",
+          "option": ["其它客户端包名"]
+        }
+      ]
+    },
+    "其它客户端包名": {
+      "type": "input",
+      "inputs": [
+        {
+          "name": "package_name",
+          "label": "包名",
+          "default": "",
+          "verify": "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+",
+          "pattern_msg": "请输入完整的安卓应用包名。",
+          "pipeline_type": "string"
+        }
+      ],
+      "pipeline_override": {
+        "MatrAndroidSettings": {
+          "attach": {"client_package": "{package_name}"}
+        }
+      }
+    },
+    "无响应时自动重启": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"restart_on_timeout": true}
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"restart_on_timeout": false}
+            }
+          }
+        }
+      ]
+    },
+    "检测到顶号后结束任务": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"stop_on_other_login": true}
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"stop_on_other_login": false}
+            }
+          }
+        }
+      ]
+    },
+    "识别游戏图标": {
+      "type": "switch",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"recognize_game_icon": true}
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"recognize_game_icon": false}
+            }
+          }
+        }
+      ]
+    },
+    "刀剑掉落播报": {
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": [],
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"sword_drop_notification": true}
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "MatrAndroidSettings": {
+              "attach": {"sword_drop_notification": false}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

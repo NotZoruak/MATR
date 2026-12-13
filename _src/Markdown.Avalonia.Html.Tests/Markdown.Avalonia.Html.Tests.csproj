@@ -22,10 +22,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\assets\resource\base\custom\FlowerBrushSwordSelectionAction.cs"
+             Link="CustomActions\FlowerBrushSwordSelectionAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersAction.cs"
              Link="CustomActions\ExpeditionConfiguredMembersAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\ExpeditionConfiguredMembersRecognition.cs"
              Link="CustomActions\ExpeditionConfiguredMembersRecognition.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\ExpeditionBatchAction.cs"
+             Link="CustomActions\ExpeditionBatchAction.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\ExpeditionBatchRecognition.cs"
+             Link="CustomActions\ExpeditionBatchRecognition.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\DispatchLogAction.cs"
+             Link="CustomActions\DispatchLogAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\NaibanReportLogAction.cs"
              Link="CustomActions\NaibanReportLogAction.cs" />
   </ItemGroup>

@@ -57,7 +57,7 @@ public class ExpeditionTimerRecognition : IMaaCustomRecognition
                 return true;
             }
             var expired = owner.LogisticsState.Timer.IsExpired();
-            if (expired && ExpeditionTimeTracker.IsSmartSchedulingEnabled())
+            if (expired)
                 Log(context, "[后勤计时] 倒计时结束");
 
             return expired;

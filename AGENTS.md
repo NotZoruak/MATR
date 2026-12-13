@@ -1,3 +1,5 @@
+- 任务计划、发现记录和进度日志统一放在 `docs/worklogs/<日期>-<主题>/`，同一任务三份记录放在同一目录；禁止在根目录新增 `task_plan.md`、`findings.md`、`progress.md`。`AGENTS.md` 保留在根目录供工具自动读取。
+
 # MATR Project (Touken Ranbu Automation Assistant)
 
 ## Project Structure
@@ -17,7 +19,8 @@ MATR/
 ├── _src/                        # C# source code (Avalonia desktop app)
 │   ├── MFAAvalonia/             #   Core library: Models, ViewModels, Views, Services, Controls, etc.
 │   ├── MFAAvalonia.Desktop/     #   Desktop host project (MATR.exe entry)
-│   └── MFAAvalonia.Android/     #   Android host project
+│   ├── MFAAvalonia.Android/     #   Avalonia 安卓宿主
+│   └── MATR.Android/           #   当前 MaaFwApp 资源、Agent、测试和构建配方
 ├── docs/                        # Project docs (task design, usage conventions, dev logs, etc.)
 ├── tools/                       # Build/release scripts (clean_build.ps1, compress_json.py, pack_all.ps1, pack_win.ps1, pack_mac.ps1)
 ├── runtimes/                    # .NET native runtime libraries (multi-platform, multi-arch; distributed locally, not committed to git)
@@ -273,6 +276,8 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS。Windows 是�
 
 ## Build & Common Commands
 
+Windows 发布产物同步至开发区根目录时使用 `pwsh tools/sync_win_publish.ps1`，禁止整目录复制发布目录；同步脚本仅复制固定程序清单及约定的运行时目录，避免原生 DLL 和 `MaaAgentBinary` 出现在根目录。
+
 | Command | Purpose |
 |---|---|
 | `dotnet build _src/MFAAvalonia.sln` | Build the whole solution |
@@ -420,9 +425,9 @@ All version numbers follow [Semantic Versioning](https://semver.org/lang/zh-CN/)
 pwsh tools/pack_all.ps1 -Version vX.Y.Z
 ```
 
-This produces both zips in the repo root:
-- `MATR-vX.Y.Z-win-x64.zip` — framework-dependent (~104 MB); users need .NET 10 installed
-- `MATR-vX.Y.Z-macos-arm64.zip` — self-contained (~127 MB); macOS users can run out of the box
+This produces both zips in dist/:
+- `dist/MATR-vX.Y.Z-win-x64.zip` — framework-dependent (~104 MB); users need .NET 10 installed
+- `dist/MATR-vX.Y.Z-macos-arm64.zip` — self-contained (~127 MB); macOS users can run out of the box
 
 Key points:
 - The macOS package is **cross-published on Windows**: run `dotnet restore -r osx-arm64` before `dotnet publish -r osx-arm64`. After any csproj change the old assets file lacks the RID target and publish fails with NETSDK1047.

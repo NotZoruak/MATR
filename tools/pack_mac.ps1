@@ -9,11 +9,13 @@ $ErrorActionPreference = 'Stop'
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Platform = "macos-arm64"
-$StagingDir = Join-Path $Root '_temp_macos'
+$StagingDir = Join-Path $Root 'temp/pack/macos'
 $AppDir = Join-Path $StagingDir 'MATR.app'
 $MacOsDir = Join-Path $AppDir "Contents\MacOS"
 $ResourcesDir = Join-Path $AppDir "Contents\Resources"
-$ZipFile = Join-Path $Root "MATR-$Version-$Platform.zip"
+$DistDir = Join-Path $Root 'dist'
+New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+$ZipFile = Join-Path $DistDir "MATR-$Version-$Platform.zip"
 
 function Get-BundleVersion([string]$SourceVersion) {
     $value = $SourceVersion.TrimStart('v', 'V') -replace '[-+].*$', ''

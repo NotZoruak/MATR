@@ -1673,6 +1673,13 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             inputControl.MinWidth = 0;
         }
 
+        if (input.InlineLabel && !isExpeditionInlineSetting && inputControl is TextBox)
+        {
+            // 短值保持自然宽度，长文本仍受剩余列宽约束，不拉伸占满整行。
+            inputControl.HorizontalAlignment = HorizontalAlignment.Left;
+            inputControl.MinWidth = 120;
+        }
+
         // Icon (Show only if single input WITHOUT header, because header already has icon)
         if (!needsHeader)
         {

@@ -653,8 +653,13 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
     {
         if (newItem.Option != null)
         {
-            var existingDict = oldItem.InterfaceItem?.Option?.ToDictionary(t => t.Name ?? string.Empty)
-                ?? new Dictionary<string, MaaInterface.MaaInterfaceSelectOption>();
+            var existingDict = new Dictionary<string, MaaInterface.MaaInterfaceSelectOption>(StringComparer.Ordinal);
+            foreach (var existingOption in oldItem.InterfaceItem?.Option ?? [])
+            {
+                var normalizedName = CheckboxOptionMigration.NormalizeName(existingOption.Name) ?? string.Empty;
+                if (!existingDict.ContainsKey(normalizedName) || existingOption.Name == normalizedName)
+                    existingDict[normalizedName] = existingOption;
+            }
 
             var newOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
 
@@ -768,6 +773,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         MaaInterface.MaaInterfaceSelectOption option,
         HashSet<string> optionPath)
     {
+        option.Name = CheckboxOptionMigration.NormalizeName(option.Name);
         if (!(@interface?.Option?.TryGetValue(option.Name ?? string.Empty, out var io) ?? false)) return;
         var hasName = !string.IsNullOrEmpty(option.Name);
         if (hasName && !optionPath.Add(option.Name!))

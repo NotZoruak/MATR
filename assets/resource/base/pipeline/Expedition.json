@@ -94,21 +94,19 @@
     "action": {"type": "Click"},
     "next": ["E_IsTeamStatusPanel", "Expedition"]
   },
-  "E_CheckTeam1": {
-    "enabled": false,
+  "E_BatchScan": {
     "recognition": {
-      "type": "OCR",
+      "type": "Custom",
       "param": {
-        "roi": [166, 38, 159, 31],
-        "expected": ["机", "队员"]
+        "custom_recognition": "ExpeditionBatchRecognition",
+        "custom_recognition_param": {"mode": "scan"}
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_SelectTeam1"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchOpenExpedition"]
   },
-  "E_SelectTeam1": {
+  "E_BatchOpenExpedition": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
@@ -123,10 +121,9 @@
       "time": 100,
       "target": [374, 42, 39, 108]
     },
-    "next": ["E_VerifyScreen1", "E_SelectTeam1"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchVerifyScreen", "E_BatchOpenExpedition"]
   },
-  "E_VerifyScreen1": {
+  "E_BatchVerifyScreen": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -134,139 +131,31 @@
         "expected": "远征目的地选择"
       }
     },
-    "next": ["E_SelectMap1", "E_DetectHome"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchSelectMap", "E_DetectHome"]
   },
-  "E_SelectMap1": {
+  "E_BatchSelectMap": {
+    "pre_delay": 0,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [676, 200, 1, 1]
-      }
+      "type": "Custom",
+      "custom_action": "ExpeditionBatchAction",
+      "custom_action_param": {"stage": "map"}
     },
-    "next": ["E_ClickSmallMap1"]
+    "post_delay": 0,
+    "next": ["E_BatchVerifyMap", "E_BatchSelectMap"]
   },
-  "E_ClickSmallMap1": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [775, 451, 1, 1]
-      }
-    },
-    "next": ["E_ConfirmDispatch1"],
-    "on_error": ["Expedition"]
-  },
-  "E_ConfirmDispatch1": {
+  "E_BatchVerifyMap": {
     "recognition": {
-      "type": "OCR",
+      "type": "Custom",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1199, 636, 1, 1]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [516, 57, 250, 47]
-    },
-    "next": ["E_SelectTeamBtn1", "E_ConfirmDispatch1"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeamBtn1": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [157, 93, 1, 1]
-      }
-    },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn1", "E_MarkTeam1"]
-  },
-  "E_ConfirmTeamBtn1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [179, 179, 179],
-        "upper": [199, 199, 199]
-      }
-    },
-    "inverse": true,
-    "next": ["E_SelectTeamBtn1"],
-    "on_error": ["E_GoHome"]
-  },
-  "E_CheckTeam2": {
-    "enabled": false,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [166, 152, 159, 31],
-        "expected": ["机", "队员"]
+        "custom_recognition": "ExpeditionBatchRecognition",
+        "custom_recognition_param": {"mode": "map"}
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_SelectTeam2"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchConfirmDispatch"]
   },
-  "E_SelectTeam2": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["E_VerifyScreen2", "E_SelectTeam2"],
-    "on_error": ["Expedition"]
-  },
-  "E_VerifyScreen2": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "next": ["E_SelectMap2", "E_DetectHome"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectMap2": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [691, 205, 1, 1]
-      }
-    },
-    "next": ["E_ClickSmallMap2"]
-  },
-  "E_ClickSmallMap2": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [499, 477, 1, 1]
-      }
-    },
-    "next": ["E_ConfirmDispatch2"],
-    "on_error": ["Expedition"]
-  },
-  "E_ConfirmDispatch2": {
+  "E_BatchConfirmDispatch": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -280,14 +169,9 @@
         "target": [1199, 636, 1, 1]
       }
     },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [516, 57, 250, 47]
-    },
-    "next": ["E_SelectTeamBtn2", "E_ConfirmDispatch2"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchSelectTeam", "E_BatchConfirmDispatch"]
   },
-  "E_SelectTeamBtn2": {
+  "E_BatchSelectTeam": {
     "recognition": {
       "type": "OCR",
       "param": {
@@ -297,355 +181,56 @@
     },
     "pre_delay": 100,
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [276, 94, 1, 1]
-      }
+      "type": "Custom",
+      "custom_action": "ExpeditionBatchAction",
+      "custom_action_param": {"stage": "team"}
     },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn2", "E_MarkTeam2"]
+    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_BatchVerifyTeam", "E_BatchSelectTeam"]
   },
-  "E_ConfirmTeamBtn2": {
+  "E_BatchVerifyTeam": {
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Custom",
       "param": {
-        "roi": [210, 109, 1, 1],
-        "lower": [179, 179, 179],
-        "upper": [199, 199, 199]
-      }
-    },
-    "inverse": true,
-    "next": ["E_SelectTeamBtn2"],
-    "on_error": ["E_GoHome"]
-  },
-  "E_CheckTeam3": {
-    "enabled": false,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [166, 268, 159, 31],
-        "expected": ["机", "队员"]
+        "custom_recognition": "ExpeditionBatchRecognition",
+        "custom_recognition_param": {"mode": "team"}
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_SelectTeam3"],
-    "on_error": ["Expedition"]
+    "next": ["E_BatchMarkTeam"]
   },
-  "E_SelectTeam3": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["E_VerifyScreen3", "E_SelectTeam3"],
-    "on_error": ["Expedition"]
-  },
-  "E_VerifyScreen3": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "next": ["E_SelectMap3", "E_DetectHome"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectMap3": {
+  "E_BatchMarkTeam": {
     "action": {
-      "type": "Click",
-      "param": {
-        "target": [675, 190, 1, 1]
-      }
+      "type": "Custom",
+      "custom_action": "DispatchLogAction",
+      "custom_action_param": {"mode": "mark"}
     },
-    "next": ["E_ClickSmallMap3"]
+    "next": ["E_BatchCheckConfiguredMembers", "E_CheckDispatchFatigue", "E_StartExpedition"]
   },
-  "E_ClickSmallMap3": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1148, 436, 1, 1]
-      }
-    },
-    "next": ["E_ConfirmDispatch3"],
-    "on_error": ["Expedition"]
-  },
-  "E_ConfirmDispatch3": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1199, 636, 1, 1]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [516, 57, 250, 47]
-    },
-    "next": ["E_SelectTeamBtn3", "E_ConfirmDispatch3"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeamBtn3": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [405, 91, 1, 1]
-      }
-    },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn3", "E_MarkTeam3"]
-  },
-  "E_ConfirmTeamBtn3": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [332, 109, 1, 1],
-        "lower": [179, 179, 179],
-        "upper": [199, 199, 199]
-      }
-    },
-    "inverse": true,
-    "next": ["E_SelectTeamBtn3"],
-    "on_error": ["E_GoHome"]
-  },
-  "E_CheckTeam4": {
+  "E_BatchCheckConfiguredMembers": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "Custom",
+      "param": {"custom_recognition": "ExpeditionConfiguredMembersRecognition"}
+    },
+    "inverse": true,
+    "action": {
+      "type": "Custom",
+      "custom_action": "ExpeditionConfiguredMembersAction"
+    },
+    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
+  },
+  "E_BatchHasPending": {
+    "recognition": {
+      "type": "Custom",
       "param": {
-        "roi": [166, 383, 159, 31],
-        "expected": ["机", "队员"]
+        "custom_recognition": "ExpeditionBatchRecognition",
+        "custom_recognition_param": {"mode": "pending"}
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_SelectTeam4"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeam4": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["E_VerifyScreen4", "E_SelectTeam4"],
-    "on_error": ["Expedition"]
-  },
-  "E_VerifyScreen4": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "next": ["E_SelectMap4", "E_DetectHome"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectMap4": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [928, 210, 1, 1]
-      }
-    },
-    "next": ["E_ClickSmallMap4"]
-  },
-  "E_ClickSmallMap4": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [536, 385, 1, 1]
-      }
-    },
-    "next": ["E_ConfirmDispatch4"],
-    "on_error": ["Expedition"]
-  },
-  "E_ConfirmDispatch4": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1199, 636, 1, 1]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [516, 57, 250, 47]
-    },
-    "next": ["E_SelectTeamBtn4", "E_ConfirmDispatch4"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeamBtn4": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [522, 89, 1, 1]
-      }
-    },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn4", "E_MarkTeam4"]
-  },
-  "E_ConfirmTeamBtn4": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [453, 109, 1, 1],
-        "lower": [179, 179, 179],
-        "upper": [199, 199, 199]
-      }
-    },
-    "inverse": true,
-    "next": ["E_SelectTeamBtn4"],
-    "on_error": ["E_GoHome"]
-  },
-  "E_CheckTeam5": {
-    "enabled": false,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [166, 498, 159, 31],
-        "expected": ["机", "队员"]
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_SelectTeam5"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeam5": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["E_VerifyScreen5"],
-    "on_error": ["Expedition"]
-  },
-  "E_VerifyScreen5": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "next": ["E_SelectMap5", "E_DetectHome"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectMap5": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [903, 206, 1, 1]
-      }
-    },
-    "next": ["E_ClickSmallMap5"]
-  },
-  "E_ClickSmallMap5": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1157, 427, 1, 1]
-      }
-    },
-    "next": ["E_ConfirmDispatch5"],
-    "on_error": ["Expedition"]
-  },
-  "E_ConfirmDispatch5": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1199, 636, 1, 1]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [516, 57, 250, 47]
-    },
-    "next": ["E_SelectTeamBtn5", "E_ConfirmDispatch5"],
-    "on_error": ["Expedition"]
-  },
-  "E_SelectTeamBtn5": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [638, 91, 1, 1]
-      }
-    },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_ConfirmTeamBtn5", "E_MarkTeam5"]
-  },
-  "E_ConfirmTeamBtn5": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [576, 109, 1, 1],
-        "lower": [179, 179, 179],
-        "upper": [199, 199, 199]
-      }
-    },
-    "inverse": true,
-    "next": ["E_SelectTeamBtn5"],
-    "on_error": ["E_GoHome"]
+    "next": ["E_BatchSelectMap"]
   },
   "E_AllTeamsBusy": {
     "action": {
@@ -763,7 +348,7 @@
         "target": [1037, 169, 110, 44]
       }
     },
-    "next": ["E_WaitRefresh"]
+    "next": ["E_SmartWait"]
   },
   "E_ClickRetreat": {
     "enabled": true,
@@ -876,14 +461,10 @@
         "expected": "目录"
       }
     },
-    "next": ["E_SmartWait", "E_WaitRefresh"]
-  },
-  "E_WaitRefresh": {
-    "post_delay": 60000,
-    "next": ["Expedition"]
+    "next": ["E_SmartWait"]
   },
   "E_SmartWait": {
-    "enabled": false,
+    "enabled": true,
     "action": {
       "type": "Custom",
       "custom_action": "SmartWaitAction"
@@ -903,109 +484,12 @@
     "post_wait_freezes": {"time": 200},
     "next": ["E_GoHome"]
   },
-  "E_ExpSubHub1": {
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_SkipTeam1", "E_CheckTeam1", "E_ExpSubHub2"]
-  },
-  "E_ExpSubHub2": {
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_SkipTeam2", "E_CheckTeam2", "E_ExpSubHub3"]
-  },
-  "E_ExpSubHub3": {
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_SkipTeam3", "E_CheckTeam3", "E_ExpSubHub4"]
-  },
-  "E_ExpSubHub4": {
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_SkipTeam4", "E_CheckTeam4", "E_ExpSubHub5"]
-  },
-  "E_ExpSubHub5": {
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": [
-      "E_NaibanAnchorInit",
-      "E_SkipTeam5",
-      "E_CheckTeam5",
-      "E_WorkshopHub",
-      "[Anchor]E_NaibanHub",
-      "E_AllTeamsBusy"
-    ]
-  },
   "E_NaibanAnchorInit": {
     "max_hit": 1,
     "pre_delay": 0,
     "anchor": {"E_NaibanHub": "E_NaibanHub"},
     "post_delay": 0,
-    "next": ["E_SkipTeam5", "E_CheckTeam5", "E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"]
-  },
-  "E_SkipTeam1": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionTeamRestRecognition",
-        "custom_recognition_param": {"team_label": "部队一"}
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_ExpSubHub2"],
-    "on_error": ["E_ExpSubHub2"]
-  },
-  "E_SkipTeam2": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionTeamRestRecognition",
-        "custom_recognition_param": {"team_label": "部队二"}
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_ExpSubHub3"],
-    "on_error": ["E_ExpSubHub3"]
-  },
-  "E_SkipTeam3": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionTeamRestRecognition",
-        "custom_recognition_param": {"team_label": "部队三"}
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_ExpSubHub4"],
-    "on_error": ["E_ExpSubHub4"]
-  },
-  "E_SkipTeam4": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionTeamRestRecognition",
-        "custom_recognition_param": {"team_label": "部队四"}
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_ExpSubHub5"],
-    "on_error": ["E_ExpSubHub5"]
-  },
-  "E_SkipTeam5": {
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionTeamRestRecognition",
-        "custom_recognition_param": {"team_label": "部队五"}
-      }
-    },
-    "pre_delay": 0,
-    "post_delay": 0,
-    "next": ["E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": ["E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"]
   },
   "E_IsSwordDropColor": {
     "recognition": {
@@ -1047,7 +531,7 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_ExpSubHub1"],
+    "next": ["E_BatchScan", "E_NaibanAnchorInit", "E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[后勤] 检查队伍状况",
@@ -1065,181 +549,6 @@
     },
     "next": ["E_StandaloneReturnHome", "E_ClickBackToHome"]
   },
-  "E_CheckConfiguredMembers1": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-        "custom_recognition_param": {
-          "team": 1,
-          "members": ""
-        }
-      }
-    },
-    "inverse": true,
-    "action": {
-      "type": "Custom",
-      "custom_action": "ExpeditionConfiguredMembersAction",
-      "custom_action_param": {
-        "team": 1,
-        "members": ""
-      }
-    },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
-  },
-  "E_CheckConfiguredMembers2": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-        "custom_recognition_param": {
-          "team": 2,
-          "members": ""
-        }
-      }
-    },
-    "inverse": true,
-    "action": {
-      "type": "Custom",
-      "custom_action": "ExpeditionConfiguredMembersAction",
-      "custom_action_param": {
-        "team": 2,
-        "members": ""
-      }
-    },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
-  },
-  "E_CheckConfiguredMembers3": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-        "custom_recognition_param": {
-          "team": 3,
-          "members": ""
-        }
-      }
-    },
-    "inverse": true,
-    "action": {
-      "type": "Custom",
-      "custom_action": "ExpeditionConfiguredMembersAction",
-      "custom_action_param": {
-        "team": 3,
-        "members": ""
-      }
-    },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
-  },
-  "E_CheckConfiguredMembers4": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-        "custom_recognition_param": {
-          "team": 4,
-          "members": ""
-        }
-      }
-    },
-    "inverse": true,
-    "action": {
-      "type": "Custom",
-      "custom_action": "ExpeditionConfiguredMembersAction",
-      "custom_action_param": {
-        "team": 4,
-        "members": ""
-      }
-    },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
-  },
-  "E_CheckConfiguredMembers5": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "ExpeditionConfiguredMembersRecognition",
-        "custom_recognition_param": {
-          "team": 5,
-          "members": ""
-        }
-      }
-    },
-    "inverse": true,
-    "action": {
-      "type": "Custom",
-      "custom_action": "ExpeditionConfiguredMembersAction",
-      "custom_action_param": {
-        "team": 5,
-        "members": ""
-      }
-    },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"]
-  },
-  "E_MarkTeam1": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "DispatchLogAction",
-      "custom_action_param": {
-        "mode": "mark",
-        "team": 1
-      }
-    },
-    "next": ["E_CheckConfiguredMembers1", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["Expedition"]
-  },
-  "E_MarkTeam2": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "DispatchLogAction",
-      "custom_action_param": {
-        "mode": "mark",
-        "team": 2
-      }
-    },
-    "next": ["E_CheckConfiguredMembers2", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["Expedition"]
-  },
-  "E_MarkTeam3": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "DispatchLogAction",
-      "custom_action_param": {
-        "mode": "mark",
-        "team": 3
-      }
-    },
-    "next": ["E_CheckConfiguredMembers3", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["Expedition"]
-  },
-  "E_MarkTeam4": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "DispatchLogAction",
-      "custom_action_param": {
-        "mode": "mark",
-        "team": 4
-      }
-    },
-    "next": ["E_CheckConfiguredMembers4", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["Expedition"]
-  },
-  "E_MarkTeam5": {
-    "action": {
-      "type": "Custom",
-      "custom_action": "DispatchLogAction",
-      "custom_action_param": {
-        "mode": "mark",
-        "team": 5
-      }
-    },
-    "next": ["E_CheckConfiguredMembers5", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["Expedition"]
-  },
   "E_LogDispatch": {
     "recognition": {
       "type": "OCR",
@@ -1253,7 +562,8 @@
       "custom_action": "DispatchLogAction",
       "custom_action_param": {"mode": "log"}
     },
-    "next": ["E_GoHome"]
+    "post_delay": 2000,
+    "next": ["E_BatchHasPending", "E_GoHome"]
   },
   "E_CheckDispatchFatigue": {
     "enabled": false,

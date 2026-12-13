@@ -241,7 +241,7 @@
     "action": {
       "type": "Custom",
       "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "未找到上锁刀剑"}
+      "custom_action_param": {"reason": "未找到可选的上锁刀剑"}
     }
   },
   "FB_ClickSortieNow": {

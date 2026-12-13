@@ -78,6 +78,15 @@ public class ExpeditionRosterReaderTests
         Assert.Null(result);
     }
 
+    [Fact]
+    public void 前三次OCR失败不应写入警告第四次才写入()
+    {
+        Assert.False(ExpeditionRosterReader.ShouldReportOcrFailure(0));
+        Assert.False(ExpeditionRosterReader.ShouldReportOcrFailure(1));
+        Assert.False(ExpeditionRosterReader.ShouldReportOcrFailure(2));
+        Assert.True(ExpeditionRosterReader.ShouldReportOcrFailure(3));
+    }
+
     private static Func<string, string?> CreateResolver(params (string Text, string Name)[] entries)
     {
         var names = new Dictionary<string, string>(StringComparer.Ordinal);

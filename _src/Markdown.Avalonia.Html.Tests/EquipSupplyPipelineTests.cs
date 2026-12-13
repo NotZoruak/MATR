@@ -9,6 +9,19 @@ namespace Markdown.Avalonia.Html.Tests;
 public class EquipSupplyPipelineTests
 {
     [Fact]
+    public void 合并远程修复后保留停止分支和本地自动装备入口()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var next = pipeline["IsEquipmentPanelVisible"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Equal(new[] { "StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone" }, next);
+        Assert.Equal("LogStopOnRemainingShortage", pipeline["StopOnRemainingShortage"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("CompleteCurrentTaskAction", pipeline["LogStopOnRemainingShortage"]!["action"]!["custom_action"]!.GetValue<string>());
+        Assert.Contains("EnsureRangedEquipmentEnabled", pipeline["FindEquipmentShortageSword"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>()));
+    }
+
+    [Fact]
     public void 确认部队记录后处理记录刀装不足弹窗()
     {
         var pipelinePath = FindPipelinePath();
@@ -104,6 +117,82 @@ public class EquipSupplyPipelineTests
             log["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
     }
 
+    [Fact]
+    public void 自动装备前按配置同步远战勾选状态()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var enabled = pipeline["EnsureRangedEquipmentEnabled"]!.AsObject();
+        var disabled = pipeline["EnsureRangedEquipmentDisabled"]!.AsObject();
+
+        Assert.False(enabled["enabled"]!.GetValue<bool>());
+        Assert.True(enabled["inverse"]!.GetValue<bool>());
+        Assert.Equal("ColorMatch", enabled["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(new[] { 434, 84, 24, 24 }, Numbers(enabled["recognition"]!["param"]!["roi"]!));
+        Assert.Equal(new[] { 476, 93, 27, 9 }, Numbers(enabled["action"]!["param"]!["target"]!));
+
+        Assert.False(disabled["enabled"]!.GetValue<bool>());
+        Assert.Null(disabled["inverse"]);
+        Assert.Equal("ColorMatch", disabled["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(new[] { 434, 84, 24, 24 }, Numbers(disabled["recognition"]!["param"]!["roi"]!));
+        Assert.Equal(new[] { 476, 93, 27, 9 }, Numbers(disabled["action"]!["param"]!["target"]!));
+    }
+
+    [Fact]
+    public void 缺少刀装检查合并为大区域匹配并点击命中位置()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var panel = pipeline["IsEquipmentPanelVisible"]!.AsObject();
+        Assert.Equal(
+            new[] { "StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone" },
+            panel["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
+
+        var shortage = pipeline["FindEquipmentShortageSword"]!.AsObject();
+        Assert.Equal("TemplateMatch", shortage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 423, 123, 185, 560 },
+            Numbers(shortage["recognition"]!["param"]!["roi"]!));
+        Assert.Equal("Common/刀装不足.png", shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
+        Assert.Null(shortage["action"]!["param"]);
+        Assert.Equal(
+            new[] { "EnsureRangedEquipmentEnabled", "EnsureRangedEquipmentDisabled", "ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect" },
+            shortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
+        Assert.Equal(
+            new[] { "[Anchor]Hub" },
+            shortage["on_error"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
+    }
+
+    [Fact]
+    public void 记录刀装不足开关包含远程刀装内联子选项()
+    {
+        var root = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+        var options = root["option"]!.AsObject();
+
+        foreach (var prefix in new[] { "S", "U", "HV", "RB", "HP", "HE", "HK", "EC", "TT", "A" })
+        {
+            var recordOption = options[$"{prefix}_记录不足时自动装备刀装"]!.AsObject();
+            Assert.True(recordOption["inline_sub_options"]!.GetValue<bool>());
+
+            var rangedOption = options[$"{prefix}_使用远程刀装"]!.AsObject();
+            Assert.Equal("switch", rangedOption["type"]!.GetValue<string>());
+            Assert.Equal("No", rangedOption["default_case"]!.GetValue<string>());
+            var noCase = rangedOption["cases"]!.AsArray()
+                .Single(item => item!["name"]!.GetValue<string>() == "No");
+            var yesCase = rangedOption["cases"]!.AsArray()
+                .Single(item => item!["name"]!.GetValue<string>() == "Yes");
+            Assert.True(noCase!["pipeline_override"]!["EnsureRangedEquipmentDisabled"]!["enabled"]!.GetValue<bool>());
+            Assert.True(yesCase!["pipeline_override"]!["EnsureRangedEquipmentEnabled"]!["enabled"]!.GetValue<bool>());
+
+            foreach (var @case in recordOption["cases"]!.AsArray())
+            {
+                Assert.Contains($"{prefix}_使用远程刀装", @case!["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            }
+        }
+    }
+
+    private static int[] Numbers(JsonNode node)
+        => node.AsArray().Select(item => item!.GetValue<int>()).ToArray();
+
     private static string FindPipelinePath()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
@@ -114,5 +203,17 @@ public class EquipSupplyPipelineTests
         }
 
         throw new DirectoryNotFoundException("找不到 EquipSupply.json 所在的仓库根目录。");
+    }
+
+    private static string FindInterfacePath()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var interfacePath = Path.Combine(directory.FullName, "assets", "interface.json");
+            if (Directory.Exists(Path.Combine(directory.FullName, ".git")))
+                return interfacePath;
+        }
+
+        throw new DirectoryNotFoundException("找不到 assets/interface.json 所在的仓库根目录。");
     }
 }
