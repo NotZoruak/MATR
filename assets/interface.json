@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.0-beta.5",
+  "version": "v1.1.0-beta.6",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.0-beta.5 | 刀剑乱舞小助手",
+  "custom_title": "MATR v1.1.0-beta.6 | 刀剑乱舞小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -2292,11 +2292,392 @@
           "name": "",
           "pipeline_override": {
             "S_EqCheck": {"enabled": true}
-          }
+          },
+          "option": ["S_刀装破坏撤退", "S_刀装近破坏撤退"]
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀装被破坏或接近被破坏时撤退。"
+      "description": "行军时按齿轮中的设置检查刀装，满足任一已开启的条件时撤退。"
+    },
+    "S_刀装破坏撤退": {
+      "name": "S_刀装破坏撤退",
+      "label": "刀装破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "S_EqCheckTemplate": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "S_EqCheckTemplate": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes"
+    },
+    "S_刀装近破坏撤退": {
+      "name": "S_刀装近破坏撤退",
+      "label": "刀装近破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "S_EqCheckNearDamage": {"enabled": true}
+          },
+          "option": ["S_刀装剩余兵力阈值"]
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "S_EqCheckNearDamage": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes",
+      "inline_sub_options": true
+    },
+    "S_刀装剩余兵力阈值": {
+      "name": "S_刀装剩余兵力阈值",
+      "label": "剩余兵力阈值",
+      "type": "input",
+      "description": "兵力条全长为 45 像素。默认值 15 表示剩余兵力低于三分之一时撤退。数值越大，撤退越早。",
+      "inputs": [
+        {
+          "name": "threshold",
+          "default": "15",
+          "pipeline_type": "int",
+          "control": "slider",
+          "minimum": 1,
+          "maximum": 44,
+          "tick_frequency": 1
+        }
+      ],
+      "pipeline_override": {
+        "S_EqCheckNearDamage": {
+          "recognition": {
+            "type": "Or",
+            "param": {
+              "any_of": [
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 183, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 277, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 371, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 465, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 559, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 653, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "S_疲劳撤退": {
       "name": "S_疲劳撤退",
@@ -5281,11 +5662,392 @@
           "name": "",
           "pipeline_override": {
             "U_EqCheck": {"enabled": true}
-          }
+          },
+          "option": ["U_刀装破坏撤退", "U_刀装近破坏撤退"]
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀装被破坏或接近被破坏时撤退。"
+      "description": "行军时按齿轮中的设置检查刀装，满足任一已开启的条件时撤退。"
+    },
+    "U_刀装破坏撤退": {
+      "name": "U_刀装破坏撤退",
+      "label": "刀装破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "U_EqCheckTemplate": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "U_EqCheckTemplate": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes"
+    },
+    "U_刀装近破坏撤退": {
+      "name": "U_刀装近破坏撤退",
+      "label": "刀装近破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "U_EqCheckNearDamage": {"enabled": true}
+          },
+          "option": ["U_刀装剩余兵力阈值"]
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "U_EqCheckNearDamage": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes",
+      "inline_sub_options": true
+    },
+    "U_刀装剩余兵力阈值": {
+      "name": "U_刀装剩余兵力阈值",
+      "label": "剩余兵力阈值",
+      "type": "input",
+      "description": "兵力条全长为 45 像素。默认值 15 表示剩余兵力低于三分之一时撤退。数值越大，撤退越早。",
+      "inputs": [
+        {
+          "name": "threshold",
+          "default": "15",
+          "pipeline_type": "int",
+          "control": "slider",
+          "minimum": 1,
+          "maximum": 44,
+          "tick_frequency": 1
+        }
+      ],
+      "pipeline_override": {
+        "U_EqCheckNearDamage": {
+          "recognition": {
+            "type": "Or",
+            "param": {
+              "any_of": [
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 183, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 277, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 371, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 465, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 559, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 653, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "U_疲劳撤退": {
       "name": "U_疲劳撤退",
@@ -9717,11 +10479,392 @@
           "name": "",
           "pipeline_override": {
             "HV_EqCheck": {"enabled": true}
-          }
+          },
+          "option": ["HV_刀装破坏撤退", "HV_刀装近破坏撤退"]
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀装被破坏或接近被破坏时撤退。"
+      "description": "行军时按齿轮中的设置检查刀装，满足任一已开启的条件时撤退。"
+    },
+    "HV_刀装破坏撤退": {
+      "name": "HV_刀装破坏撤退",
+      "label": "刀装破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "HV_EqCheckTemplate": {"enabled": true}
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "HV_EqCheckTemplate": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes"
+    },
+    "HV_刀装近破坏撤退": {
+      "name": "HV_刀装近破坏撤退",
+      "label": "刀装近破坏撤退",
+      "type": "switch",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "HV_EqCheckNearDamage": {"enabled": true}
+          },
+          "option": ["HV_刀装剩余兵力阈值"]
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "HV_EqCheckNearDamage": {"enabled": false}
+          }
+        }
+      ],
+      "default_case": "Yes",
+      "inline_sub_options": true
+    },
+    "HV_刀装剩余兵力阈值": {
+      "name": "HV_刀装剩余兵力阈值",
+      "label": "剩余兵力阈值",
+      "type": "input",
+      "description": "兵力条全长为 45 像素。默认值 15 表示剩余兵力低于三分之一时撤退。数值越大，撤退越早。",
+      "inputs": [
+        {
+          "name": "threshold",
+          "default": "15",
+          "pipeline_type": "int",
+          "control": "slider",
+          "minimum": 1,
+          "maximum": 44,
+          "tick_frequency": 1
+        }
+      ],
+      "pipeline_override": {
+        "HV_EqCheckNearDamage": {
+          "recognition": {
+            "type": "Or",
+            "param": {
+              "any_of": [
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 183, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 182, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 277, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 276, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 371, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 370, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 465, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 464, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 559, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 558, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [576, 653, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [635, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "recognition": {
+                    "type": "ColorMatch",
+                    "param": {
+                      "roi": [693, 652, 1, 5],
+                      "lower": [182, 181, 181],
+                      "upper": [184, 183, 183],
+                      "count": 1,
+                      "roi_offset": [
+                        "{threshold}",
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "HV_记录不足时自动装备刀装": {
       "name": "HV_记录不足时自动装备刀装",
@@ -13655,7 +14798,7 @@
     "选择活动": {
       "name": "选择活动",
       "type": "select",
-      "default_case": "沉眠于地下的千两箱",
+      "default_case": "当前活动",
       "cases": [
         {
           "name": "沉眠于地下的千两箱",
@@ -13725,6 +14868,7 @@
           }
         },
         {
+          "label": "联队战 / 联队战 海边之阵",
           "name": "联队战",
           "option": ["RB_选择难度", "RB_目标PT", "RB_部队交替", "RB_购买门票", "RB_攒彩虹贝"],
           "pipeline_override": {

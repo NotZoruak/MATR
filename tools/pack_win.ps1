@@ -12,7 +12,11 @@ $Platform = "win-x64"
 $DistDir = Join-Path $Root 'dist'
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 $ZipFile = Join-Path $DistDir "MATR-$Version-$Platform.zip"
-$SourceDir = if ([string]::IsNullOrWhiteSpace($PublishDir)) { $Root } else { (Resolve-Path $PublishDir).Path }
+$SourceDir = if ([string]::IsNullOrWhiteSpace($PublishDir)) {
+    (Resolve-Path (Join-Path $Root '_src/bin/AnyCPU/Release/win-x64/publish')).Path
+} else {
+    (Resolve-Path $PublishDir).Path
+}
 $CpuPatchRuntime = Join-Path $Root 'runtimes\patches\win-x64\native'
 $LegacyCpuPatchRuntime = Join-Path $Root 'runtimes\win-x64\native'
 $ExpectedCpuPatchHashes = [ordered]@{

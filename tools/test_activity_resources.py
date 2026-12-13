@@ -120,25 +120,30 @@ class ActivityResourcesTests(unittest.TestCase):
             if case['name'] == '当前活动':
                 continue
             entry = case['pipeline_override']['Activity']['next'][0]
-            self.assertNotIn('label', case)
+            if entry == 'RegimentBattle':
+                self.assertEqual('联队战 / 联队战 海边之阵', case['label'])
+            else:
+                self.assertNotIn('label', case)
             for key in case.get('option', []):
                 self.assertTrue(key.startswith(ACTIVITIES[entry]), key)
 
     def test_current_activity_reuses_recognition_without_sortie_actions(self):
         option = self.interface['option']['选择活动']
+        self.assertEqual('当前活动', option['default_case'])
         automatic = next(case for case in option['cases'] if case['name'] == '当前活动')
         self.assertFalse(automatic.get('option'))
         self.assertEqual(['ActivityDetect'], automatic['pipeline_override']['Activity']['next'])
-        detectable = {entry: prefix for entry, prefix in ACTIVITIES.items() if entry != 'Hyakki'}
+
         candidates = self.nodes['AD_DetectCurrentActivity']['next']
-        for entry, prefix in detectable.items():
+        for entry, prefix in ACTIVITIES.items():
             name = 'AD_Is' + entry + 'EventPage'
             self.assertIn(name, candidates)
             node = self.nodes[name]
-            self.assertEqual(self.nodes[prefix + 'IsEventPage']['recognition'], node['recognition'])
+            source = 'HK_IsEventPage1' if entry == 'Hyakki' else prefix + 'IsEventPage'
+            self.assertEqual(self.nodes[source]['recognition'], node['recognition'])
             self.assertNotIn('action', node)
             self.assertFalse(node.get('next'))
-        self.assertNotIn('AD_IsHyakkiEventPage', self.nodes)
+
         self.assertIn('[JumpBack]IsInMenu', candidates)
         self.assertIn('[JumpBack]IsInSortie', candidates)
 
