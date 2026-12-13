@@ -732,29 +732,7 @@
   },
   "U_EqCheck": {
     "enabled": false,
-    "next": [
-      "U_EqCheckTemplate",
-      "U_EqCheckC_R0C0",
-      "U_EqCheckC_R0C1",
-      "U_EqCheckC_R0C2",
-      "U_EqCheckC_R1C0",
-      "U_EqCheckC_R1C1",
-      "U_EqCheckC_R1C2",
-      "U_EqCheckC_R2C0",
-      "U_EqCheckC_R2C1",
-      "U_EqCheckC_R2C2",
-      "U_EqCheckC_R3C0",
-      "U_EqCheckC_R3C1",
-      "U_EqCheckC_R3C2",
-      "U_EqCheckC_R4C0",
-      "U_EqCheckC_R4C1",
-      "U_EqCheckC_R4C2",
-      "U_EqCheckC_R5C0",
-      "U_EqCheckC_R5C1",
-      "U_EqCheckC_R5C2",
-      "U_CheckRoundComplete",
-      "U_ClickMarching"
-    ],
+    "next": ["U_EqCheckTemplate", "U_EqCheckNearDamage", "U_CheckRoundComplete", "U_ClickMarching"],
     "on_error": ["U_DetectWhereAmI"]
   },
   "U_EqCheckTemplate": {
@@ -782,439 +760,210 @@
       }
     }
   },
-  "U_EqCheckC_R0C0": {
+  "U_EqCheckNearDamage": {
     "recognition": {
-      "type": "ColorMatch",
+      "type": "Or",
       "param": {
-        "roi": [591, 183, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R0C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 182, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R0C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 182, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R1C0": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [591, 277, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R1C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 276, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R1C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 276, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R2C0": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [591, 371, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R2C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 370, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R2C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 370, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R3C0": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [591, 465, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R3C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 464, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R3C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 464, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R4C0": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [591, 559, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R4C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 558, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R4C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 558, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R5C0": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [591, 653, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R5C1": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [650, 652, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [763, 446, 48, 44]
-      }
-    },
-    "next": ["U_ReturnHomeAfterMarch"],
-    "on_error": ["U_DetectWhereAmI"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[大阪挖地] 刀装近破坏撤退",
-        "display": "log"
-      }
-    }
-  },
-  "U_EqCheckC_R5C2": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [708, 652, 1, 5],
-        "lower": [182, 181, 181],
-        "upper": [184, 183, 183],
-        "count": 1
+        "any_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 183, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 182, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 182, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 277, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 276, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 276, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 371, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 370, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 370, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 465, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 464, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 464, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 559, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 558, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 558, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [591, 653, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [650, 652, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [708, 652, 1, 5],
+                "lower": [182, 181, 181],
+                "upper": [184, 183, 183],
+                "count": 1
+              }
+            }
+          }
+        ]
       }
     },
     "action": {
