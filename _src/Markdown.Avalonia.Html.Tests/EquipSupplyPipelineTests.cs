@@ -9,6 +9,19 @@ namespace Markdown.Avalonia.Html.Tests;
 public class EquipSupplyPipelineTests
 {
     [Fact]
+    public void 合并远程修复后保留停止分支和本地自动装备入口()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var next = pipeline["IsEquipmentPanelVisible"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Equal(new[] { "StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone" }, next);
+        Assert.Equal("LogStopOnRemainingShortage", pipeline["StopOnRemainingShortage"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("CompleteCurrentTaskAction", pipeline["LogStopOnRemainingShortage"]!["action"]!["custom_action"]!.GetValue<string>());
+        Assert.Contains("EnsureRangedEquipmentEnabled", pipeline["FindEquipmentShortageSword"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>()));
+    }
+
+    [Fact]
     public void 确认部队记录后处理记录刀装不足弹窗()
     {
         var pipelinePath = FindPipelinePath();
@@ -130,7 +143,7 @@ public class EquipSupplyPipelineTests
         var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
         var panel = pipeline["IsEquipmentPanelVisible"]!.AsObject();
         Assert.Equal(
-            new[] { "FindEquipmentShortageSword", "LogSupplyDone" },
+            new[] { "StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone" },
             panel["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var shortage = pipeline["FindEquipmentShortageSword"]!.AsObject();

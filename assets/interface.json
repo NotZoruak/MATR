@@ -2222,7 +2222,8 @@
           "label": "开启",
           "option": ["S_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
@@ -2230,7 +2231,8 @@
           "label": "关闭",
           "option": ["S_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -5232,7 +5234,8 @@
           "label": "开启",
           "option": ["U_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
@@ -5240,7 +5243,8 @@
           "label": "关闭",
           "option": ["U_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -9730,7 +9734,8 @@
           "label": "开启",
           "option": ["HV_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         },
         {
@@ -9738,7 +9743,8 @@
           "label": "关闭",
           "option": ["HV_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         }
       ],
@@ -11310,7 +11316,8 @@
           "label": "关闭",
           "option": ["RB_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -11318,7 +11325,8 @@
           "label": "开启",
           "option": ["RB_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -11532,7 +11540,8 @@
           "label": "关闭",
           "option": ["HP_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -11540,7 +11549,8 @@
           "label": "开启",
           "option": ["HP_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -11782,7 +11792,8 @@
           "label": "关闭",
           "option": ["HE_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -11790,7 +11801,8 @@
           "label": "开启",
           "option": ["HE_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -12032,7 +12044,8 @@
           "label": "关闭",
           "option": ["HK_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -12040,7 +12053,8 @@
           "label": "开启",
           "option": ["HK_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -12282,7 +12296,8 @@
           "label": "关闭",
           "option": ["EC_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -12290,7 +12305,8 @@
           "label": "开启",
           "option": ["EC_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -12504,7 +12520,8 @@
           "label": "关闭",
           "option": ["TT_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -12512,7 +12529,8 @@
           "label": "开启",
           "option": ["TT_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
@@ -13482,7 +13500,8 @@
           "label": "关闭",
           "option": ["A_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": false}
+            "ConfirmRecordEquipmentShortage": {"enabled": false},
+            "StopOnRemainingShortage": {"enabled": true}
           }
         },
         {
@@ -13490,7 +13509,8 @@
           "label": "开启",
           "option": ["A_使用远程刀装"],
           "pipeline_override": {
-            "ConfirmRecordEquipmentShortage": {"enabled": true}
+            "ConfirmRecordEquipmentShortage": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
           }
         }
       ],
