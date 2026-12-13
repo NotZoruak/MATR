@@ -13655,7 +13655,7 @@
     "选择活动": {
       "name": "选择活动",
       "type": "select",
-      "default_case": "沉眠于地下的千两箱",
+      "default_case": "当前活动",
       "cases": [
         {
           "name": "沉眠于地下的千两箱",
@@ -13725,6 +13725,7 @@
           }
         },
         {
+          "label": "联队战 / 联队战 海边之阵",
           "name": "联队战",
           "option": ["RB_选择难度", "RB_目标PT", "RB_部队交替", "RB_购买门票", "RB_攒彩虹贝"],
           "pipeline_override": {

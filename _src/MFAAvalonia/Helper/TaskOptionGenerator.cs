@@ -1999,13 +1999,31 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         interfaceOption.Cases?.ForEach(c => c.InitializeDisplayName());
         interfaceOption.InitializeIcon();
 
+        // 仅调整下拉框顺序，配置和下级选项继续使用资源中的原始索引。
+        var displayCases = interfaceOption.Cases;
+        var initialIndex = option.Index ?? 0;
+        var displayIndex = initialIndex;
+        if (option.Name == "选择活动" && displayCases != null)
+        {
+            string[] order = [ActivityTaskResolver.CurrentActivityName, "沉眠于地下的千两箱", "江户城潜入调查", "秘宝之里",
+                "联队战", "战术强化训练", "对大规模作战强化计划", "对百鬼夜行迎击作战"];
+            initialIndex = option.Index ?? displayCases.FindIndex(item => item.Name == interfaceOption.DefaultCase);
+            var selected = displayCases.ElementAtOrDefault(initialIndex);
+            displayCases = displayCases.OrderBy(item =>
+            {
+                var rank = Array.IndexOf(order, item.Name);
+                return rank < 0 ? int.MaxValue : rank;
+            }).ToList();
+            displayIndex = selected == null ? -1 : displayCases.IndexOf(selected);
+        }
+
         var comboBox = new ComboBox
         {
             MinWidth = 120,
             Classes = { "LimitWidth" },
             Margin = new Thickness(0, 2, 0, 2),
-            ItemsSource = interfaceOption.Cases,
-            SelectedIndex = option.Index ?? 0,
+            ItemsSource = displayCases,
+            SelectedIndex = displayIndex,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
         
@@ -2052,7 +2070,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             saveConfigurationAction();
         };
         
-        UpdateSubOptions(option.Index ?? 0);
+        UpdateSubOptions(initialIndex);
         ComboBoxExtensions.SetDisableNavigationOnLostFocus(comboBox, true);
         ComboBoxExtensions.SetCanSearch(comboBox, interfaceOption.IsSearchable);
         ComboBoxExtensions.SetSearchMemberPath(comboBox, "DisplayName");

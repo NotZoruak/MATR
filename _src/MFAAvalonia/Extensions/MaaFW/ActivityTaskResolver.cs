@@ -31,7 +31,7 @@ public static class ActivityTaskResolver
             if (option.SelectedCases.Count != 1) throw new InvalidOperationException("活动只能选择一项，请重新选择活动。");
             return option.SelectedCases[0];
         }
-        return ActivityNames[0];
+        return CurrentActivityName;
     }
 
     public static bool IsAutomatic(MaaInterface.MaaInterfaceTask? task, MaaInterface? definition = null)

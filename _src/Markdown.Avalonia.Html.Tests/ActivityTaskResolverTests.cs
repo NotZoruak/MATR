@@ -35,10 +35,10 @@ public class ActivityTaskResolverTests
     }
 
     [Fact]
-    public void 未知活动拒绝运行而空白新任务使用大阪()
+    public void 未知活动拒绝运行而空白新任务使用当前活动()
     {
         var task = new MaaInterface.MaaInterfaceTask { Entry = "Activity" };
-        Assert.Equal("Underground", ActivityTaskResolver.ResolveEntry(task));
+        Assert.Null(ActivityTaskResolver.ResolveEntry(task));
         task.Option = [new() { Name = "选择活动", SelectedCases = ["未知"] }];
         Assert.Throws<InvalidOperationException>(() => ActivityTaskResolver.ResolveEntry(task));
         Assert.Throws<InvalidOperationException>(() => ActivityTaskResolver.GetActiveOptions(task));
