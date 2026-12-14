@@ -498,8 +498,20 @@
       "time": 200,
       "target": [603, 603, 75, 43]
     },
-    "next": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
+    "next": ["NM_WaitFilterLoadingForMail", "NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
     "on_error": ["NM_DetectWhereAmI"]
+  },
+  "NM_WaitFilterLoadingForMail": {
+    "desc": "护栏：筛选确认后左下角樱花（加载中）仍在时稍等再领取；最多等待10秒，超时按原流程继续",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["IsLoadingFlower"]
+      }
+    },
+    "timeout": 10000,
+    "next": ["NM_WaitFilterLoadingForMail", "NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
+    "on_error": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_DetectWhereAmI"]
   },
   "NM_ClaimMailboxForMail": {
     "recognition": {
@@ -513,8 +525,44 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["NM_CloseClaimMailboxPopup"],
+    "timeout": 20000,
+    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
     "on_error": ["NM_DetectWhereAmI"]
+  },
+  "NM_WaitClaimLoadingForMail": {
+    "desc": "护栏：一键领取后左下角樱花（加载中）仍在时继续等待；最多等待10秒，超时按原流程继续",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["IsLoadingFlower"]
+      }
+    },
+    "timeout": 10000,
+    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
+    "on_error": ["NM_IsClaimMailboxPopup", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup", "NM_DetectWhereAmI"]
+  },
+  "NM_RetryClaimMailboxForMail": {
+    "desc": "一键领取后既无「奖励确认」也不在加载，且按钮仍可点，说明点击未生效，重新领取",
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1147, 612, 19, 14],
+        "lower": [127, 167, 18],
+        "upper": [133, 173, 24]
+      }
+    },
+    "action": {"type": "Click"},
+    "repeat": 2,
+    "repeat_delay": 500,
+    "timeout": 20000,
+    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
+    "on_error": ["NM_DetectWhereAmI"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[新习合] 一键领取未生效，重新领取",
+        "display": "log"
+      }
+    }
   },
   "NM_IsClaimMailboxPopup": {
     "recognition": {
@@ -524,7 +572,27 @@
         "expected": "奖励确认"
       }
     },
-    "next": ["NM_CloseClaimMailboxPopup"]
+    "next": ["NM_CloseClaimRewardPopup", "NM_CloseClaimMailboxPopup"],
+    "on_error": ["NM_DetectWhereAmI"]
+  },
+  "NM_CloseClaimRewardPopup": {
+    "desc": "关闭「奖励确认」弹窗自身的关闭按钮；弹窗打开时收件箱右上角的关闭按钮被遮罩压暗",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [1112, 12, 68, 64],
+        "template": ["Common/黑色关闭按钮1.png"],
+        "green_mask": true,
+        "threshold": [0.8]
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [1112, 12, 68, 64]
+    },
+    "next": ["NM_CloseClaimMailboxPopup"],
+    "on_error": ["NM_DetectWhereAmI"]
   },
   "NM_CloseClaimMailboxPopup": {
     "recognition": {

@@ -571,6 +571,19 @@
       }
     }
   },
+  "IsLoadingFlower": {
+    "desc": "公共识别：左下角樱花加载标志（白色花瓣连成一片）。可用 [JumpBack]IsLoadingFlower 在加载时原地等待，或在 And/Or 中按节点名引用。目前只在收件箱验证过，其他页面使用前请先确认左下角没有其他成片白色元素；建议只作为等待护栏，不作为流程分支的唯一依据",
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [4, 655, 60, 60],
+        "lower": [240, 240, 240],
+        "upper": [255, 255, 255],
+        "connected": true,
+        "count": 100
+      }
+    }
+  },
   "FallbackWait": {},
   "IsOtherEventPage": {
     "recognition": {
