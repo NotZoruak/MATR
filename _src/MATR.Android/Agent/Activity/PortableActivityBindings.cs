@@ -5,14 +5,24 @@ namespace Newtonsoft.Json.Linq
     // 仅实现共享识别器读取的参数字段，不引入反射序列化。
     public class JToken(JsonElement value)
     {
-        protected JsonElement Value = value;
-        public static explicit operator string?(JToken? token) => token?.Value.ValueKind == JsonValueKind.String ? token.Value.GetString() : null;
-        public static explicit operator int?(JToken? token) => token?.Value.ValueKind == JsonValueKind.Number && token.Value.TryGetInt32(out var number) ? number : null;
-        public T ToObject<T>() => typeof(T) == typeof(int[]) && Value.ValueKind == JsonValueKind.Array
-            ? (T)(object)Value.EnumerateArray().Select(item => item.GetInt32()).ToArray()
+        protected JsonElement Element = value;
+        public static explicit operator string?(JToken? token) => token?.Element.ValueKind == JsonValueKind.String ? token.Element.GetString() : null;
+        public static explicit operator int?(JToken? token) => token?.Element.ValueKind == JsonValueKind.Number && token.Element.TryGetInt32(out var number) ? number : null;
+        public static explicit operator bool?(JToken? token) => token?.Element.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => null
+        };
+        public T Value<T>() => ToObject<T>();
+        public T ToObject<T>() => typeof(T) == typeof(bool) ? (T)(object)Element.GetBoolean()
+            : typeof(T) == typeof(int) ? (T)(object)Element.GetInt32()
+            : typeof(T) == typeof(byte[]) ? (T)(object)Element.EnumerateArray().Select(item => item.GetByte()).ToArray()
+            : typeof(T) == typeof(int[]) && Element.ValueKind == JsonValueKind.Array
+            ? (T)(object)Element.EnumerateArray().Select(item => item.GetInt32()).ToArray()
             : throw new NotSupportedException("仅支持识别区域整数数组。");
     }
-    public sealed class JArray(JsonElement value) : JToken(value) { public int Count => Value.GetArrayLength(); }
+    public sealed class JArray(JsonElement value) : JToken(value) { public int Count => Element.GetArrayLength(); }
     public sealed class JObject : JToken
     {
         public JObject(string? json) : base(Read(json)) { }
@@ -22,7 +32,7 @@ namespace Newtonsoft.Json.Linq
             if (document.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException("识别参数必须是对象。");
             return document.RootElement.Clone();
         }
-        public JToken? this[string key] => Value.TryGetProperty(key, out var field)
+        public JToken? this[string key] => Element.TryGetProperty(key, out var field)
             ? field.ValueKind == JsonValueKind.Array ? new JArray(field) : new JToken(field) : null;
     }
 }

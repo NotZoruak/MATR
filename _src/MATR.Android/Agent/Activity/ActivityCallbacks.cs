@@ -14,9 +14,27 @@ internal static unsafe partial class Program
     private static bool RegisterActivityRecognitions()
     {
         PortableImageCodec.Decode = DecodeActivityImage;
-        return LogisticsRegisterRecognition("GoalPtCheckRecognition", &RecognizeActivityGoal, 0) != 0 &&
+        return MaaAgentServerRegisterCustomAction("EdoActionSelectAction", &ExecuteEdoAction, 0) != 0 &&
+            MaaAgentServerRegisterCustomAction("TeamSwitchCheckAction", &ExecuteTeamSwitch, 0) != 0 &&
+            LogisticsRegisterRecognition("EdoLastActionRetreatRecognition", &RecognizeEdoRetreat, 0) != 0 &&
+            LogisticsRegisterRecognition("GoalPtCheckRecognition", &RecognizeActivityGoal, 0) != 0 &&
             LogisticsRegisterRecognition("TacticalTargetSwordRecognition", &RecognizeTacticalTarget, 0) != 0;
     }
+
+    [UnmanagedCallersOnly]
+    private static byte ExecuteEdoAction(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data)
+        => ExecuteDesktopAction(new EdoActionSelectAction(), context, parameters);
+
+    [UnmanagedCallersOnly]
+    private static byte ExecuteTeamSwitch(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data)
+        => ExecuteDesktopAction(new TeamSwitchCheckAction(), context, parameters);
+
+    [UnmanagedCallersOnly]
+    private static byte RecognizeEdoRetreat(nint context, long taskId, nint node, nint name,
+        nint parameters, nint image, TargetBox* roi, nint data, TargetBox* outBox, nint outDetail)
+        => AnalyzeDesktopActivity(new EdoLastActionRetreatRecognition(), context, parameters, image, roi, outBox);
 
     [UnmanagedCallersOnly]
     private static byte RecognizeActivityGoal(nint context, long taskId, nint node, nint name,
