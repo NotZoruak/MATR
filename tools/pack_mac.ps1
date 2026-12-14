@@ -68,13 +68,17 @@ $SourceResource = Join-Path $Root 'assets\resource'
 $TargetInterface = Join-Path $MacOsDir 'assets\interface.json'
 $TargetResource = Join-Path $MacOsDir 'assets\resource'
 Copy-Item -LiteralPath $SourceInterface -Destination $TargetInterface -Force
-Copy-Item -LiteralPath $SourceResource -Destination $TargetResource -Recurse -Force
+New-Item -ItemType Directory -Force -Path $TargetResource | Out-Null
+$desktopResources = Get-ChildItem -LiteralPath $SourceResource -Force | Where-Object Name -ne 'android'
+$desktopResources | Copy-Item -Destination $TargetResource -Recurse -Force
 # 白山修刀随完整资源原样发布，不再替换为普通修刀流程。
 if (-not (Test-Path -LiteralPath $TargetInterface)) {
     throw "macOS 打包未复制资源接口文件: $TargetInterface"
 }
 
-$SourceResourceFileCount = @(Get-ChildItem -LiteralPath $SourceResource -Recurse -File).Count
+$SourceResourceFileCount = @(Get-ChildItem -LiteralPath $SourceResource -Recurse -File | Where-Object {
+    ![IO.Path]::GetRelativePath($SourceResource, $_.FullName).StartsWith('android' + [IO.Path]::DirectorySeparatorChar)
+}).Count
 $TargetResourceFileCount = @(Get-ChildItem -LiteralPath $TargetResource -Recurse -File).Count
 if ($TargetResourceFileCount -ne $SourceResourceFileCount) {
     throw "macOS 打包资源文件数量不一致: 源=$SourceResourceFileCount, 目标=$TargetResourceFileCount"

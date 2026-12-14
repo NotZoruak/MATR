@@ -199,7 +199,9 @@ if (Test-Path -LiteralPath $NestedNative) {
     }
 }
 
-Copy-Item "$Root\assets\resource" -Recurse -Destination "$TempDir\assets\resource"
+New-Item -ItemType Directory -Force -Path "$TempDir\assets\resource" | Out-Null
+Get-ChildItem -LiteralPath "$Root\assets\resource" -Force | Where-Object Name -ne 'android' |
+    Copy-Item -Recurse -Destination "$TempDir\assets\resource" -Force
 # 白山修刀随完整资源原样发布，不再替换为普通修刀流程。
 
 # 发布包不包含运行时配置和刀帐个人数据；这些文件只存在于开发区的 config/ 中。
