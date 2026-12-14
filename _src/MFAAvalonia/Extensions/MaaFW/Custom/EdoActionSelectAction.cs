@@ -335,6 +335,13 @@ public sealed class EdoActionSelectAction : IMaaCustomAction
             yellow ? EdoPointColorClassifier.RequiredPixels : 0);
     }
 
+#if MATR_ANDROID_AGENT
+    // 安卓仅在当前 Agent 会话中保存路线，避免在只读资源目录写入桌面配置。
+    private static EdoRuntimeState? _sessionState;
+    private static EdoRuntimeState LoadState() => _sessionState ?? new EdoRuntimeState();
+    private static void SaveState(EdoRuntimeState state) => _sessionState = state;
+    internal static void ClearState() => _sessionState = null;
+#else
     private static EdoRuntimeState LoadState()
     {
         try
@@ -377,6 +384,7 @@ public sealed class EdoActionSelectAction : IMaaCustomAction
     private static string StatePath => Path.Combine(
         AppPaths.ConfigDirectory,
         "edo_castle_state.json");
+#endif
 
     private sealed class EdoRuntimeState
     {

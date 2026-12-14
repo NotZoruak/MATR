@@ -5,6 +5,7 @@
     [string]$GradleUserHome,
     [string]$GradleExecutable,
     [switch]$GradleOffline,
+    [switch]$ResourcesOnly,
     [string]$OutputPath
 )
 
@@ -55,36 +56,87 @@ $piRoot = Join-Path $buildRoot 'pi'
 $agentOutput = Join-Path $buildRoot 'agent/arm64-v8a/jniLibs'
 New-Item -ItemType Directory -Force -Path $piRoot, $agentOutput | Out-Null
 
-Copy-Item -Path (Join-Path $PSScriptRoot 'resources/*') -Destination $piRoot -Recurse -Force
+$androidResources = Join-Path $repoRoot 'assets/resource/android'
+$desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/interface.json') | ConvertFrom-Json -AsHashtable
+$tasksPath = New-Item -ItemType Directory -Path (Join-Path $piRoot 'tasks')
+$interface = Get-Content -Raw (Join-Path $androidResources 'interface.json') | ConvertFrom-Json -AsHashtable
+# 安卓与桌面共用资源版本，应用版本按固定的上游提交单独维护。
+$interface.version = $desktopInterface.version
+if (!$interface.version -or !$pinned.maafwapp_version) { throw '缺少 MATR 资源版本或 MaaFwApp 应用版本。' }
+$interface | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath (Join-Path $piRoot 'interface.json') -Encoding utf8NoBOM
+foreach ($fragmentPath in $interface.import) {
+    Copy-Item -LiteralPath (Join-Path $androidResources $fragmentPath) -Destination $tasksPath.FullName
+}
 $sharedResourcePath = Join-Path $piRoot 'resource/base'
 New-Item -ItemType Directory -Force -Path $sharedResourcePath | Out-Null
 Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Destination $sharedResourcePath -Recurse -Force
 
-# 安卓 Agent 不依赖桌面端日志回调；把日志和任务结束动作转换为 MaaFW 原生动作，避免运行到日课、刀解等公共流程时寻找桌面回调。
+Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Join-Path $sharedResourcePath 'pipeline')
+
+# 仅处理安卓副本。收集超时重启入口，保留规避检非等业务主动重启。
+$timeoutRestarts = [Collections.Generic.List[string]]::new()
 foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourcePath 'pipeline') -Filter '*.json') {
     $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
-    if ($pipelinePath.Name -eq 'Sortie.json') {
-        foreach ($quietNode in @('S_SortieSuccess', 'S_IsMarchingGone')) {
-            $pipeline[$quietNode].Remove('focus')
-        }
+    if ($pipelinePath.Name -eq 'Interruption.json') {
+        # 安卓由控制器按包名启动游戏，保留共享引用但跳过全屏图标匹配。
+        $pipeline.IsGameIcon.enabled = $false
+    }
+    if ($pipelinePath.Name -eq 'Hyakki.json') {
+        # 即刻出阵的小块纯色区域无法稳定比较，直接识别后续画面。
+        $pipeline.HK_ClickSortieNow.Remove('post_wait_freezes')
     }
     if ($pipelinePath.Name -eq 'Expedition.json') {
-        $pipeline.E_IsTeamStatusPanel.Remove('focus')
+        # 所有任务共用同一批次游标。只有确认派遣后回到目的地页，才消费当前队伍。
+        $pipeline.E_BatchMarkTeam.Remove('action')
+        $pipeline.E_LogDispatch.action = [ordered]@{
+            type = 'Custom'
+            custom_action = 'ExpeditionBatchAction'
+            custom_action_param = @{ stage = 'complete' }
+        }
+        $pipeline.E_LogDispatch.post_delay = 0
+        # 目的地标题在转场期间仍可见，点击后只等待部队选择页。
+        $pipeline.E_BatchConfirmDispatch.next = @('E_BatchSelectTeam')
     }
     foreach ($entry in $pipeline.GetEnumerator()) {
         if ($entry.Value -isnot [System.Collections.IDictionary]) { continue }
+        # 上游将不支持的 file 渠道回退到界面日志。逐条移除，保留同一处的其它事件。
+        $focus = $entry.Value.focus
+        if ($focus -is [System.Collections.IDictionary]) {
+            foreach ($eventName in @($focus.Keys)) {
+                $message = $focus[$eventName]
+                if ($message -isnot [System.Collections.IDictionary]) { continue }
+                $channels = @($message.display)
+                if ($channels -notcontains 'file') { continue }
+                # 完成时由 Agent 读取本任务实际轮次，避免静态提示与动态日志重复。
+                if ($message.content -like '*完成一圈*' -and $eventName -eq 'Node.Action.Succeeded') {
+                    if ($entry.Value.action) { throw "不能覆盖已有动作：$($entry.Key)" }
+                    $counter = if ($pipelinePath.Name -eq 'Sortie.json') { 'MatrAndroidSortieRunRound' } else { 'MatrAndroidActivityRound' }
+                    $entry.Value.action = @{
+                        type = 'Custom'
+                        custom_action = 'MatrReportRound'
+                        custom_action_param = @{ counter = $counter; message = $message.content }
+                    }
+                    $focus.Remove($eventName)
+                    continue
+                }
+                $remaining = @($channels | Where-Object { $_ -ne 'file' })
+                if ($remaining.Count) { $message.display = $remaining }
+                else { $focus.Remove($eventName) }
+            }
+            if (!$focus.Count) { $entry.Value.Remove('focus') }
+        }
         $action = $entry.Value.action
         if ($action -isnot [System.Collections.IDictionary]) { continue }
+        if ($entry.Key -like '*_RestartGame' -and $action.custom_action -in 'RestartGameAction', 'MatrRestartGame') {
+            $timeoutRestarts.Add($entry.Key)
+        }
         switch ($action.custom_action) {
             'CompleteCurrentTaskAction' {
                 $entry.Value.action = @{ type = 'StopTask' }
-                $entry.Value.focus = @{ 'Node.Recognition.Succeeded' = $action.custom_action_param.reason }
+                $entry.Value.focus ??= @{ 'Node.Recognition.Succeeded' = $action.custom_action_param.reason }
             }
             'ResourcePointLogAction' {
                 $entry.Value.action = @{ type = 'DoNothing' }
-            }
-            'SwordDropLogAction' {
-                $entry.Value.action = @{ type = 'Click'; param = @{ target = $action.custom_action_param.click } }
             }
         }
     }
@@ -93,6 +145,11 @@ foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourceP
 
 $globalSettingsPath = Join-Path $piRoot 'tasks/global-settings.json'
 $globalSettings = Get-Content -Raw $globalSettingsPath | ConvertFrom-Json -AsHashtable
+foreach ($case in $globalSettings.option['无响应时自动重启'].cases) {
+    foreach ($nodeName in $timeoutRestarts) {
+        $case.pipeline_override[$nodeName] = @{ enabled = ($case.name -eq 'Yes') }
+    }
+}
 $catalog = Get-Content -Raw (Join-Path $sharedResourcePath 'SwordBookCatalog.json') | ConvertFrom-Json
 $swordTypes = @('短刀', '胁差', '打刀', '太刀', '大太刀', '枪', '薙刀', '剑')
 $seenNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -104,39 +161,36 @@ foreach ($sword in $catalog) {
     $swordsByType[$sword.type].Add($sword.name)
 }
 
-$dropOption = $globalSettings.option['刀剑掉落播报'].cases | Where-Object name -eq 'Yes'
-foreach ($type in $swordTypes) {
-    if ($swordsByType[$type].Count -eq 0) { continue }
-    $optionName = "掉落播报：$type"
-    $dropOption.option += $optionName
-    $globalSettings.option[$optionName] = [ordered]@{
-        type = 'checkbox'
-        label = $type
-        cases = @(
-            foreach ($name in $swordsByType[$type]) {
-                [ordered]@{
-                    name = $name
-                    pipeline_override = @{
-                        MatrAndroidSettings = @{ attach = @{ "drop_sword:$name" = $true } }
-                    }
-                }
-            }
-        )
-    }
-}
-
 $defaultAllowList = @(Get-Content -Raw (Join-Path $sharedResourcePath 'SwordAllowListDefaults.json') | ConvertFrom-Json)
 if ($defaultAllowList.Count -eq 0 -or @($defaultAllowList | Where-Object { !$seenNames.Contains($_) }).Count -gt 0) {
     throw '默认刀剑许可名单为空或含有刀剑名册中不存在的刀名。'
 }
-$wakePipelinePath = Join-Path $sharedResourcePath 'pipeline/MatrAndroidWakeHome.json'
-$wakePipeline = Get-Content -Raw (Join-Path $PSScriptRoot 'resources/resource/base/pipeline/MatrAndroidWakeHome.json') |
-    ConvertFrom-Json -AsHashtable
-$wakePipeline.MatrAndroidSettings.attach = @{ allowed_swords = $defaultAllowList }
-$wakePipeline | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $wakePipelinePath -Encoding utf8NoBOM
+$dropOption = $globalSettings.option['刀剑掉落播报'].cases | Where-Object name -eq 'Yes'
+$allowSection = $globalSettings.setting | Where-Object name -eq 'matr_allow'
+foreach ($type in $swordTypes) {
+    $names = $swordsByType[$type]
+    if (!$names.Count) { throw "刀种缺少候选刀剑：$type" }
+    foreach ($prefix in 'allow_sword', 'drop_sword') {
+        $isAllow = $prefix -eq 'allow_sword'
+        $key = if ($isAllow) { "许可名单：$type" } else { "掉落播报：$type" }
+        if ($isAllow) { $allowSection.option += $key } else { $dropOption.option += $key }
+        $globalSettings.option[$key] = [ordered]@{
+            type = 'checkbox'
+            label = $type
+            default_case = @($names | Where-Object { $isAllow -and $_ -in $defaultAllowList })
+            cases = @(
+                foreach ($name in $names) {
+                    @{ name = $name; pipeline_override = @{
+                        MatrAndroidSettings = @{ attach = @{ "${prefix}:$name" = $true } }
+                    } }
+                }
+            )
+        }
+    }
+}
+$globalSettings.global_option = @($globalSettings.setting | ForEach-Object { $_.option })
 
 # 复用桌面任务声明中的选项与覆盖数据，由安卓任务片段决定开放哪些选项。
-$desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/interface.json') | ConvertFrom-Json -AsHashtable
 
 function Convert-AndroidOptionDefinition([System.Collections.IDictionary]$definition, [bool]$convertNamedSingleCase = $false) {
     if ($definition.type -eq 'input' -and @($definition.inputs).Count -eq 1 -and
@@ -176,6 +230,22 @@ function Connect-AndroidActivityOptions([System.Collections.IDictionary]$fragmen
     foreach ($name in @($fragment.option.Keys)) {
         $definition = $fragment.option[$name]
         $suffix = $name -replace '^[^_]+_', ''
+        if ($suffix -in '同步后勤', '同步远征') {
+            $prefix = $name.Split('_')[0]
+            $enabled = $definition.cases | Where-Object name -eq 'Yes'
+            $patch = $enabled.pipeline_override
+            $homeNode = "${prefix}_IsHome"
+            if (!$patch.Contains($homeNode) -or !$patch.E_TimerStart.next) {
+                throw "活动同步后勤缺少本丸入口或返回目标：$name"
+            }
+            # 沿用各活动的计时触发条件，进入后勤时应用安卓计划，计时后关面板返回原活动。
+            $patch[$homeNode].next = @('MatrAndroidBattleExpeditionStart')
+            $patch.MatrAndroidBattleCloseExpedition = @{
+                anchor = @{ Hub = "${prefix}_DetectWhereAmI" }
+                next = @($patch.E_TimerStart.next)
+            }
+            $patch.E_TimerStart.next = @('MatrAndroidBattleCloseExpedition')
+        }
         if ($inputFields.ContainsKey($suffix)) {
             $fieldInput = $definition.inputs[0]
             $fieldInput.pipeline_type = if ($suffix -in @('目标总PT', '活动持续天数')) { 'int' } else { 'string' }
@@ -203,83 +273,38 @@ function Connect-AndroidActivityOptions([System.Collections.IDictionary]$fragmen
     }
 }
 
-$dailyTaskPath = Join-Path $piRoot 'tasks/daily-task.json'
-$dailyTasks = Get-Content -Raw -LiteralPath $dailyTaskPath | ConvertFrom-Json -AsHashtable
-$pendingOptions = [Collections.Generic.Queue[string]]::new()
-foreach ($name in $dailyTasks.task[0].option) { $pendingOptions.Enqueue($name) }
-while ($pendingOptions.Count -gt 0) {
-    $optionName = $pendingOptions.Dequeue()
-    if ($dailyTasks.option.Contains($optionName)) { continue }
-    $definition = $desktopInterface.option[$optionName]
-    if (!$definition) { throw "桌面任务缺少选项：$optionName" }
-    $definition = Convert-AndroidOptionDefinition $definition $true
-    $dailyTasks.option[$optionName] = $definition
-    foreach ($case in @($definition.cases)) {
-        if ($case.option) {
-            foreach ($nestedOption in $case.option) { $pendingOptions.Enqueue($nestedOption) }
-        }
-    }
-}
-$dailyTasks.option['DT_收取奖励'].default_case = @('领取奖励')
-$dailyTasks.option['DT_邮件类别'].min_count = 1
-# 远征识别与派遣流程共用，独立任务额外进入智能等待。
 $logisticsPath = Join-Path $piRoot 'tasks/logistics.json'
 $logistics = Get-Content -Raw -LiteralPath $logisticsPath | ConvertFrom-Json -AsHashtable
 $logisticsTask = $logistics.task[0]
 $desktopLogistics = $desktopInterface.task | Where-Object entry -eq 'Expedition'
 $syncLogisticsOverrides = [ordered]@{}
-$syncEnabled = $dailyTasks.option['安卓日课同步远征'].cases | Where-Object name -eq 'Yes'
 foreach ($nodeName in $logisticsTask.pipeline_override.Keys) {
     if ($nodeName -ne 'Expedition') {
         $syncLogisticsOverrides[$nodeName] = $logisticsTask.pipeline_override[$nodeName]
-        if (!$dailyTasks.task[0].pipeline_override.Contains($nodeName)) {
-            $syncEnabled.pipeline_override[$nodeName] = $syncLogisticsOverrides[$nodeName]
-        }
     }
 }
-$syncLogisticsOverrides.E_LogDispatch = @{
-    action = @{
-        type = 'Custom'
-        custom_action = 'ExpeditionBatchAction'
-        custom_action_param = @{ stage = 'complete' }
-    }
-}
-$syncEnabled.pipeline_override.E_LogDispatch = $syncLogisticsOverrides.E_LogDispatch
-$dailyTasks | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $dailyTaskPath -Encoding utf8NoBOM
 foreach ($nodeName in $desktopLogistics.pipeline_override.Keys) {
     $logisticsTask.pipeline_override[$nodeName] = $desktopLogistics.pipeline_override[$nodeName]
 }
 $logistics.option = [ordered]@{}
 $globalExpeditionOptionNames = @('部队一', '部队二', '部队三', '部队四', '部队五', 'RefreshInterval', '长期远征计划')
-$pendingOptions = [Collections.Generic.Queue[string]]::new()
-foreach ($name in $logisticsTask.option) { $pendingOptions.Enqueue($name) }
-while ($pendingOptions.Count -gt 0) {
-    $optionName = $pendingOptions.Dequeue()
-    if ($logistics.option.Contains($optionName)) { continue }
-    if ($optionName -in $globalExpeditionOptionNames) { continue }
-    $definition = $desktopInterface.option[$optionName]
-    if (!$definition) { throw "桌面后勤缺少选项：$optionName" }
-    $definition = Convert-AndroidOptionDefinition $definition
-    $logistics.option[$optionName] = $definition
-    foreach ($case in @($definition.cases)) {
-        if ($case.option) {
-            foreach ($nestedOption in $case.option) { $pendingOptions.Enqueue($nestedOption) }
-        }
-    }
-}
 $logistics | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $logisticsPath -Encoding utf8NoBOM
-$logisticsOptionNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-foreach ($name in $logistics.option.Keys) { $logisticsOptionNames.Add($name) | Out-Null }
-
-# 只把计划数据写入全局配置，派遣入口才会把数据应用到本次任务的 node。
-$expeditionOptions = @($globalExpeditionOptionNames | Select-Object -Unique)
-$globalSettings.global_option = @($globalSettings.global_option + $expeditionOptions | Select-Object -Unique)
-$globalSettings.setting += @{
-    name = 'matr_expedition_settings'
-    label = '后勤设置'
-    description = '本丸后勤和开启同步远征的任务共用。所有运行配置使用同一份后勤设置。'
-    option = @($expeditionOptions | Select-Object -Unique)
+$expeditionOptions = $globalExpeditionOptionNames
+$expedition = $desktopInterface.option['远征']
+($expedition.cases | Where-Object name -eq 'Yes').option = $expeditionOptions
+$expedition.description = '为各部队设置远征目的地和长期远征计划。'
+foreach ($case in $expedition.cases) {
+    $case.pipeline_override ??= @{}
+    $case.pipeline_override.MatrAndroidExpeditionPlan = @{ attach = @{ expedition_enabled = ($case.name -eq 'Yes') } }
 }
+$globalSettings.option['远征'] = $expedition
+$naiban = $desktopInterface.option['内番']
+($naiban.cases | Where-Object name -eq 'Yes').option = @('自动使用堆肥', '耕作加成满值时跳过内番')
+foreach ($case in $naiban.cases) {
+    $case.pipeline_override ??= @{}
+    $case.pipeline_override.MatrAndroidExpeditionPlan = @{ attach = @{ naiban_enabled = ($case.name -eq 'Yes') } }
+}
+$naiban.description = '在内番空闲时自动安排，可设置堆肥和耕作跳过条件。'
 for ($team = 1; $team -le 5; $team++) {
     $name = $expeditionOptions[$team - 1]
     $definition = $desktopInterface.option[$name]
@@ -325,7 +350,7 @@ for ($team = 1; $team -le 5; $team++) {
                         region = $regionTargets[$regionIndex - 1]
                     }
                 }
-                @{ name = $case.name; pipeline_override = @{
+                @{ name = $case.name; label = ($case.label ?? $case.name); pipeline_override = @{
                     MatrAndroidExpeditionPlan = @{ attach = @{ "team$team" = $destination } }
                 } }
             }
@@ -343,7 +368,7 @@ $globalSettings.option['RefreshInterval'] = @{
     pipeline_override = @{ MatrAndroidExpeditionPlan = @{ attach = @{ interval = '{seconds}' } } }
 }
 $pendingOptions = [Collections.Generic.Queue[string]]::new()
-$pendingOptions.Enqueue('长期远征计划')
+foreach ($root in '长期远征计划', '修刀', '内番') { $pendingOptions.Enqueue($root) }
 while ($pendingOptions.Count -gt 0) {
     $optionName = $pendingOptions.Dequeue()
     if ($globalSettings.option.Contains($optionName)) { continue }
@@ -372,26 +397,15 @@ $fatigueThresholdOption.pipeline_override = @{
         }
     }
 }
-$globalSettings.setting[-1].option += @('内番')
-$globalSettings.global_option = @($globalSettings.global_option + '内番' | Select-Object -Unique)
-$naibanDefinition = $desktopInterface.option['内番']
-if (!$naibanDefinition) { throw '桌面后勤缺少选项：内番' }
-$naibanDefinition = Convert-AndroidOptionDefinition $naibanDefinition
-$naibanYes = @($naibanDefinition.cases) | Where-Object name -eq 'Yes' | Select-Object -First 1
-if (!$naibanYes) { throw '桌面后勤选项“内番”缺少开启分支。' }
-$naibanYes.option = @('自动使用堆肥')
-$globalSettings.option['内番'] = $naibanDefinition
-$compostDefinition = $desktopInterface.option['自动使用堆肥']
-if (!$compostDefinition) { throw '桌面后勤缺少选项：自动使用堆肥' }
-$globalSettings.option['自动使用堆肥'] = Convert-AndroidOptionDefinition $compostDefinition
 $globalSettings | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $globalSettingsPath -Encoding utf8NoBOM
 
 # 作战与活动保留各自的出阵参数，只在本丸或一轮战斗结束后检查远征计时。
 foreach ($battle in @(
-    @{ file = 'sortie'; prefix = 'S'; route = 'S_NavigateToSortie'; sync = '安卓作战同步远征'; sources = @('Sortie') },
-    @{ file = 'activity'; prefix = 'U'; route = 'U_NavigateToActivity'; sync = $null; sources = @('ActivityCommon', 'Underground', 'RegimentBattle', 'Hanapai', 'HyakkiEnhance', 'Hyakki', 'EdoCastle', 'TacticalTraining') },
-    @{ file = 'new-mix'; prefix = 'NM'; sources = @('NewMix') },
-    @{ file = 'flower-brush'; prefix = 'FB'; sources = @('FlowerBrush') }
+    @{ file = 'sortie'; prefix = 'S'; route = 'S_NavigateToSortie'; sync = '安卓作战同步远征' },
+    @{ file = 'activity'; prefix = 'U'; route = 'U_NavigateToActivity'; sync = $null },
+    @{ file = 'new-mix'; prefix = 'NM' },
+    @{ file = 'flower-brush'; prefix = 'FB' }
+    @{ file = 'disassemble'; prefix = 'D' }
 )) {
     $path = Join-Path $piRoot "tasks/$($battle.file).json"
     $fragment = Get-Content -Raw -LiteralPath $path | ConvertFrom-Json -AsHashtable
@@ -478,8 +492,7 @@ foreach ($battle in @(
             }
             continue
         }
-        if ($battle.file -ne 'logistics' -and
-            ($logisticsOptionNames.Contains($optionName) -or $optionName -in $globalExpeditionOptionNames)) { continue }
+        if ($globalSettings.option.Contains($optionName)) { continue }
         $definition = $desktopInterface.option[$optionName]
         if (!$definition) { throw "桌面任务缺少作战选项：$optionName" }
         $definition = Convert-AndroidOptionDefinition $definition
@@ -491,40 +504,15 @@ foreach ($battle in @(
         }
     }
 
-    foreach ($source in $battle.sources) {
-        $nodes = Get-Content -Raw -LiteralPath (Join-Path $sharedResourcePath "pipeline/$source.json") | ConvertFrom-Json -AsHashtable
-        foreach ($entry in $nodes.GetEnumerator()) {
-            $action = $entry.Value.action
-            if ($action -isnot [System.Collections.IDictionary]) { continue }
-            switch ($action.custom_action) {
-                'CompleteCurrentTaskAction' {
-                    $task.pipeline_override[$entry.Key] = @{
-                        action = @{ type = 'StopTask' }
-                        focus = @{ 'Node.Recognition.Succeeded' = $action.custom_action_param.reason }
-                    }
-                }
-                'ResourcePointLogAction' {
-                    $task.pipeline_override[$entry.Key] = @{ action = @{ type = 'DoNothing' } }
-                }
-                'SwordDropLogAction' {
-                    $task.pipeline_override[$entry.Key] = @{ action = @{ type = 'Click'; param = @{ target = $action.custom_action_param.click } } }
-                }
-            }
-        }
-    }
     $task.pipeline_override.IsInternalReport = $syncLogisticsOverrides.IsInternalReport
     $task.pipeline_override.IsServerMaintenance = $syncLogisticsOverrides.IsServerMaintenance
-    if ($battle.file -in @('activity', 'new-mix')) {
+    if (!$battle.sync) {
         if ($battle.file -eq 'activity') { Connect-AndroidActivityOptions $fragment }
         $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
         continue
     }
     $battleHub = "$($battle.prefix)_DetectWhereAmI"
     $task.pipeline_override.E_AllTeamsBusy = @{ next = @($battleHub) }
-    if (!$battle.sync) {
-        $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
-        continue
-    }
     $enabled = $fragment.option[$battle.sync].cases | Where-Object name -eq 'Yes'
     $existingSyncOverrides = $enabled.pipeline_override
     $enabled.pipeline_override = [ordered]@{}
@@ -542,30 +530,12 @@ foreach ($battle in @(
     $patch.MatrAndroidBattleCloseExpedition = @{ anchor = @{ Hub = $battleHub }; next = @($battle.route) }
     $patch.E_ClickBackToHome = @{ next = @('Expedition') }
 
-    if ($battle.prefix -eq 'U') {
-        $sourceNodes = Get-Content -Raw -LiteralPath (Join-Path $sharedResourcePath 'pipeline/Underground.json') | ConvertFrom-Json -AsHashtable
-        $return = $sourceNodes['U_ConfirmReturnHome']
-        $return.next = @('U_CheckHomeBrightness')
-        $patch.MatrAndroidActivityConfirmSyncReturn = $return
-        $patch.E_CheckTimerExpired = @{ enabled = $true; next = @('U_GoHomeAfterRound') }
-        $patch.U_GoHomeAfterRound = @{ enabled = $true; next = @('MatrAndroidActivityConfirmSyncReturn', 'U_GoHomeAfterRound') }
-        foreach ($case in $fragment.option['U_层数选择'].cases) {
-            $floor = $case.pipeline_override['U_SelectFloor']
-            if (!$floor) { continue }
-            $floor.action = @{
-                type = 'Custom'
-                custom_action = 'DungeonFloorSelectAction'
-                custom_action_param = $floor.custom_action_param
-            }
-            $floor.Remove('custom_action_param')
-            $floor.on_error = @('MatrAndroidActivityStopOnUnconfirmedFloor')
-        }
-        $task.pipeline_override.MatrAndroidActivityStopOnUnconfirmedFloor = @{
-            action = @{ type = 'StopTask' }
-            focus = @{ 'Node.Recognition.Succeeded' = '未确认地下城层数，停止出阵。' }
-        }
-    }
     $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
+}
+
+if ($ResourcesOnly) {
+    Write-Output $piRoot
+    return
 }
 
 $agentDll = Join-Path $agentOutput 'libmatr-android.so'
@@ -666,15 +636,10 @@ foreach ($density in @('anydpi', 'mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi')) 
 }
 $notificationDirectory = Join-Path $brandingResPath 'drawable'
 New-Item -ItemType Directory -Force -Path $notificationDirectory | Out-Null
-# 系统按透明度绘制通知小图标，用白色着色保留 MATR 图标的轮廓。
-$notificationXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@mipmap/ic_profile_launcher"
-    android:tint="#FFFFFFFF"
-    android:filter="true" />
-'@
-[IO.File]::WriteAllText((Join-Path $notificationDirectory 'ic_notification.xml'), $notificationXml, [Text.UTF8Encoding]::new($false))
+# 普通通知独立使用透明矢量轮廓，避免系统缩放启动器位图。
+Copy-Item -LiteralPath (Join-Path $androidResources 'branding/ic_notification.xml') -Destination $notificationDirectory
+# 实时通知默认游标和设置预览共用此资源。预览使用 Compose，直接提供 PNG。
+Copy-Item -LiteralPath $iconPath -Destination (Join-Path $notificationDirectory 'ic_progress_tracker.png')
 $profilePath = Join-Path $buildRoot 'profile.yaml'
 $profile = @"
 assets: "$assetsPath"
@@ -725,7 +690,7 @@ if (Test-Path -LiteralPath $localPropertiesPath) {
 }
 Push-Location $upstreamPath
 try {
-    $gradleArguments = @('--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'), '-Pkotlin.compiler.execution.strategy=in-process', "-Pmatr.versionCode=$androidBuildVersionCode", "-Pmatr.brandingRes=$brandingResPath", "-Ppi.profile=$profilePath", ':app:assembleDebug')
+    $gradleArguments = @('--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'), '-Pkotlin.compiler.execution.strategy=in-process', "-Pmatr.appVersion=$($pinned.maafwapp_version)", "-Pmatr.resourceVersion=$($interface.version)", "-Pmatr.versionCode=$androidBuildVersionCode", "-Pmatr.brandingRes=$brandingResPath", "-Ppi.profile=$profilePath", ':app:assembleDebug')
     if ($GradleOffline) { $gradleArguments += '--offline' }
     & $gradleCommand @gradleArguments
     if ($LASTEXITCODE -ne 0) { throw 'MaaFwApp ARM64 APK 构建失败。' }

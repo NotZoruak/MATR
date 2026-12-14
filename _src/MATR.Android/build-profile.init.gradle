@@ -1,8 +1,15 @@
 // 构建号在外部配方中设置，不修改 MaaFwApp 或其构建插件源码。
 gradle.beforeProject { project ->
+    if (project.path != ':app') return
     project.pluginManager.withPlugin('com.android.application') {
         project.extensions.getByName('androidComponents').finalizeDsl { androidDsl ->
             androidDsl.defaultConfig.versionCode = project.providers.gradleProperty('matr.versionCode').get().toInteger()
+            // 浅克隆和源码归档都使用固定提交对应的上游版本，项目版本独立展示。
+            def appVersion = project.providers.gradleProperty('matr.appVersion').get()
+            def resourceVersion = project.providers.gradleProperty('matr.resourceVersion').get()
+            androidDsl.defaultConfig.versionName = appVersion
+            androidDsl.defaultConfig.buildConfigField('String', 'MAFW_APP_VERSION', '"' + appVersion + '"')
+            androidDsl.defaultConfig.buildConfigField('String', 'MAFW_PROJECT_VERSION', '"' + resourceVersion + '"')
             // 品牌资源从 MATR 构建目录叠加，保持外壳源码和资源文件原样。
             def brandingRes = project.providers.gradleProperty('matr.brandingRes').get()
             androidDsl.sourceSets.getByName('debug').res.srcDir(brandingRes)

@@ -410,6 +410,18 @@
         "threshold": [0.8]
       }
     },
+    "next": ["CheckTrainingApplicationWithoutReward", "TrainingApplicationDone"]
+  },
+  "CheckTrainingApplicationWithoutReward": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [112, 594, 235, 27],
+        "expected": "获得",
+        "only_rec": true
+      }
+    },
+    "inverse": true,
     "action": {
       "type": "Click",
       "param": {
@@ -419,8 +431,9 @@
     "repeat": 10,
     "repeat_delay": 500,
     "next": ["ClickTrainingApplication", "CancelTrainingApplication"],
-    "on_error": ["[Anchor]Hub"]
+    "on_error": ["TrainingApplicationDone"]
   },
+  "TrainingApplicationDone": {},
   "ClickTrainingApplication": {
     "recognition": {
       "type": "TemplateMatch",
@@ -438,7 +451,7 @@
       }
     },
     "next": ["CancelTrainingApplication", "ClickTrainingApplication"],
-    "on_error": ["[Anchor]Hub"]
+    "on_error": ["TrainingApplicationDone"]
   },
   "CancelTrainingApplication": {
     "recognition": {
@@ -453,8 +466,7 @@
       "param": {
         "target": [460, 587, 69, 37]
       }
-    },
-    "next": ["[Anchor]Hub"]
+    }
   },
   "IsNetworkRequestTimeout": {
     "recognition": {
@@ -568,6 +580,19 @@
       "type": "Click",
       "param": {
         "target": [591, 449, 102, 37]
+      }
+    }
+  },
+  "IsLoadingFlower": {
+    "desc": "识别左下角白色加载樱花。等待樱花消失时，过渡 node 用 And 引用本识别并设置 inverse: true。若需调整等待时限，在将过渡 node 列入 next 的 node 上设置 timeout。目前仅在收件箱验证过，其他页面需先排除左下角白色区域干扰。",
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [4, 655, 60, 60],
+        "lower": [240, 240, 240],
+        "upper": [255, 255, 255],
+        "connected": true,
+        "count": 100
       }
     }
   },

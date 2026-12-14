@@ -13,7 +13,23 @@ internal static class ActivityRegression
 {
     private static void Main()
     {
+        const string message = "[百鬼迎击] 完成一圈";
+        Check(Program.FormatRoundProgress(message, 1, 99) == message + "（1/99）", "首圈进度不正确。");
+        Check(Program.FormatRoundProgress(message, 99, 99) == message + "（99/99）", "末圈进度不正确。");
+        Check(Program.FormatRoundProgress(message, 1, 0) == message, "未知总数时保留原日志。");
         CheckNativeDecode();
+        using (var edo = new FakeContext("{}") { Pt = "1" })
+        {
+            var retreat = new EdoLastActionRetreatRecognition();
+            Check(retreat.Analyze(edo, new AnalyzeArgs("{}"), new AnalyzeResults()), "起点只余一次行动时应撤退。");
+            Check(!retreat.Analyze(edo, new AnalyzeArgs("""{"strategy":"aggressive"}"""), new AnalyzeResults()),
+                "激进策略不触发末步撤退。");
+            edo.Pt = "2";
+            Check(!retreat.Analyze(edo, new AnalyzeArgs("{}"), new AnalyzeResults()), "两次行动时不提前撤退。");
+        }
+        Check(TeamSwitchState.ShouldSwitch("222222222", 9, 1), "联队战第二轮应换队。");
+        TeamSwitchState.SetCurrentTeam(2);
+        Check(!TeamSwitchState.ShouldSwitch("222222222", 8, 1), "当前部队符合计划时不重复换队。");
         Check(Program.ReadCallbackBestText("{\"best\":{\"text\":\"10\"},\"filtered\":[{\"text\":\"10\"},{\"text\":\"20\"}]}") == "10", "不能把多个OCR结果拼接为虚假PT。");
         Check(Program.ReadCallbackBestText("{\"best\":null}") == "", "空OCR结果不能抛异常。");
         CheckGoal("{\"goal_enabled\":true,\"total_goal\":10000}", "10,000", null, true);
@@ -36,7 +52,7 @@ internal static class ActivityRegression
         Check(ActivityGoalPtPlanner.GetPlanDay(new(2026, 12, 13, 5, 0, 0)) == new DateOnly(2026, 12, 13), "05:00切换计划日。");
         CompareSampling();
         CheckTactical();
-        Console.WriteLine("活动回归通过：目标PT、开关、手动与自动日期、05:00边界、无效时间、桌面采样一致性和真实剪影识别分流。");
+        Console.WriteLine("活动回归通过：江户末步撤退、联队换队、目标PT、开关、手动与自动日期、05:00边界、无效时间、桌面采样一致性和真实剪影识别分流。");
     }
 
     private static void CheckNativeDecode()
@@ -160,7 +176,10 @@ internal static class ActivityRegression
         }
         public string GetText(int x, int y, int width, int height, MaaImageBuffer image) => Pt;
         public MaaRecognitionDetail? RunRecognition(MaaNode node, MaaImageBuffer image)
-            => new("{\"filtered\":[{\"text\":\"" + JsonEncodedText.Encode(EndTime ?? "") + "\"}]}");
+            => node.Recognition == "TemplateMatch"
+                ? node.Template == "Activity/江户潜入_旗帜.png" && node.Roi.SequenceEqual([766, 511, 18, 13])
+                    ? new MaaRecognitionDetail("{}") : null
+                : new("{\"filtered\":[{\"text\":\"" + JsonEncodedText.Encode(EndTime ?? "") + "\"}]}");
         public void DrawTarget()
         {
             for (var y = 238; y < 238 + 337; y++)

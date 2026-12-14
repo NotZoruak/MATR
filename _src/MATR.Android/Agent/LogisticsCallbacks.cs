@@ -113,7 +113,8 @@ internal static unsafe partial class Program
                 if (earliest is not int seconds)
                 {
                     Console.Error.WriteLine("[安卓后勤] 未读到有效倒计时，10 秒后复查。");
-                    return armTimer ? (LogisticsWriteState(context, 0, capturedAt + 10_000) ? (byte)1 : (byte)0) : (byte)1;
+                    var check = capturedAt + Math.Min(interval, 10) * 1000L;
+                    return LogisticsWriteState(context, check, armTimer ? check : 0) ? (byte)1 : (byte)0;
                 }
 
                 var completion = capturedAt + seconds * 1000L;

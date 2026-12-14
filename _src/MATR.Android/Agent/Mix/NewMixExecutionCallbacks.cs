@@ -8,24 +8,42 @@ using MFAAvalonia.Extensions.MaaFW.Custom;
 internal static unsafe partial class Program
 {
     private static bool RegisterNewMixExecutionActions() =>
+        MaaAgentServerRegisterCustomAction("FlowerBrushSwordSelectionAction", &ExecuteFlowerSelection, 0) != 0 &&
+        MaaAgentServerRegisterCustomAction("ClickTopRepairableSwordAction", &ExecuteRepairSelection, 0) != 0 &&
+        MaaAgentServerRegisterCustomAction("RepairCooldownCheckAction", &ExecuteRepairCooldown, 0) != 0 &&
         MaaAgentServerRegisterCustomAction("NewMixTargetSelectionAction", &ExecuteNewMixTarget, 0) != 0 &&
         MaaAgentServerRegisterCustomAction("MixGreedySelectionAction", &ExecuteNewMixMaterials, 0) != 0 &&
         LogisticsRegisterRecognition("NewMixTargetSelectionRecognition", &RecognizeNewMixTarget, 0) != 0;
+
+    [UnmanagedCallersOnly]
+    private static byte ExecuteFlowerSelection(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data) =>
+        ExecuteDesktopAction(new FlowerBrushSwordSelectionAction(), context, parameters);
+
+    [UnmanagedCallersOnly]
+    private static byte ExecuteRepairSelection(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data) =>
+        ExecuteDesktopAction(new ClickTopRepairableSwordAction(), context, parameters);
+
+    [UnmanagedCallersOnly]
+    private static byte ExecuteRepairCooldown(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data) =>
+        ExecuteDesktopAction(new RepairCooldownCheckAction(), context, parameters);
 
     [UnmanagedCallersOnly]
     private static byte ExecuteNewMixTarget(nint context, long taskId, nint node, nint name,
         nint parameters, long recognitionId, TargetBox* box, nint data)
     {
         NewMixTargetSelectionState.Current = new(NewMixTargetSelectionOutcome.Unreadable, 0);
-        return ExecuteDesktopMixAction(new NewMixTargetSelectionAction(), context, parameters);
+        return ExecuteDesktopAction(new NewMixTargetSelectionAction(), context, parameters);
     }
 
     [UnmanagedCallersOnly]
     private static byte ExecuteNewMixMaterials(nint context, long taskId, nint node, nint name,
         nint parameters, long recognitionId, TargetBox* box, nint data) =>
-        ExecuteDesktopMixAction(new MixGreedySelectionAction(), context, parameters);
+        ExecuteDesktopAction(new MixGreedySelectionAction(), context, parameters);
 
-    private static byte ExecuteDesktopMixAction(IMaaCustomAction action, nint context, nint parameters)
+    private static byte ExecuteDesktopAction(IMaaCustomAction action, nint context, nint parameters)
     {
         try
         {
@@ -36,7 +54,7 @@ internal static unsafe partial class Program
         }
         catch (Exception error)
         {
-            Console.Error.WriteLine($"[安卓习合] {action.Name}执行失败：{error.Message}");
+            Console.Error.WriteLine($"[安卓动作] {action.Name}执行失败：{error.Message}");
             return 0;
         }
     }
@@ -114,7 +132,20 @@ internal static unsafe partial class Program
             ThrowIfStopping();
             var roi = new JsonArray();
             foreach (var value in node.Roi) ((ICollection<JsonNode?>)roi).Add(JsonValue.Create(value));
-            var parameters = new JsonObject { ["roi"] = roi, ["only_rec"] = node.OnlyRec };
+            var parameters = new JsonObject { ["roi"] = roi };
+            if (node.Template != null)
+            {
+                parameters["template"] = node.Template;
+                parameters["threshold"] = node.Threshold;
+                parameters["green_mask"] = false;
+            }
+            else if (node.Upper != null && node.Lower != null)
+            {
+                parameters["upper"] = new JsonArray(node.Upper[0], node.Upper[1], node.Upper[2]);
+                parameters["lower"] = new JsonArray(node.Lower[0], node.Lower[1], node.Lower[2]);
+                parameters["count"] = node.Count;
+            }
+            else parameters["only_rec"] = node.OnlyRec;
             if (node.Expected.Count > 0)
             {
                 var expected = new JsonArray();

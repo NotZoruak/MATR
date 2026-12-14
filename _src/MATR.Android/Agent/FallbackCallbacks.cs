@@ -4,13 +4,9 @@ internal static unsafe partial class Program
 {
     private static readonly string[] AndroidFallbackActions =
     [
-        "ClickTopRepairableSwordAction",
         "CompleteCurrentTaskAction",
-        "DispatchLogAction",
         "DrillDangerCheckAction",
-        "EdoActionSelectAction",
         "ExpeditionConfiguredMembersAction",
-        "FlowerBrushSwordSelectionAction",
         "ForgeCapacityCheckAction",
         "FormationConfigAction",
         "FormationEquipStateMachine",
@@ -22,13 +18,10 @@ internal static unsafe partial class Program
         "NaibanOutfitLogAction",
         "NaibanOutfitSelectionAction",
         "NaibanReportLogAction",
-        "RepairCooldownCheckAction",
         "RepairStartLogAction",
         "ResourcePointLogAction",
         "SelectFlowerTeamAction",
         "SwordBookScanAction",
-        "SwordDropLogAction",
-        "TeamSwitchCheckAction",
         "UpdateDataMarkSuccessAction",
         "UpdateDataPrepareAction",
         "UpdateDataSaveAction",
@@ -39,7 +32,6 @@ internal static unsafe partial class Program
 
     private static readonly string[] AndroidFallbackRecognitions =
     [
-        "EdoLastActionRetreatRecognition",
         "ExpeditionConfiguredMembersRecognition",
         "UpdateDataIntervalRecognition"
     ];

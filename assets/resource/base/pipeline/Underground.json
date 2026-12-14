@@ -211,7 +211,7 @@
       "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"地下城\"}"
     },
     "post_delay": 0,
-    "next": ["IsTrainingApplication", "U_DetectWhereAmI"],
+    "next": ["[JumpBack]IsTrainingApplication", "U_DetectWhereAmI"],
     "on_error": ["U_RestartGame"]
   },
   "U_IsFormationSelect": {

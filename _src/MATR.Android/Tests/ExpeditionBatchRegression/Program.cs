@@ -14,12 +14,18 @@ internal static unsafe partial class Program
 
     private static void Main()
     {
+        using var disabled = JsonDocument.Parse("""{"expedition_enabled":false,"naiban_enabled":true}""");
+        var naibanOnly = CreateExpeditionPlanPatch(disabled.RootElement, false);
+        Check(!naibanOnly["E_BatchScan"]["enabled"].GetValue<bool>(), "关闭远征应跳过批次扫描");
+        Check(naibanOnly["E_TrackerOCR"]["action"]["custom_action_param"]["naiban_enabled"].GetValue<bool>(),
+            "关闭远征后仍须读取内番计时");
         var syncPlan = CreateExpeditionPlanPatch(default, true);
         Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["wait"].GetValue<bool>() == false,
             "同步远征只设置检查时间，不能等待倒计时后才关闭面板");
         var standalonePlan = CreateExpeditionPlanPatch(default, false);
         Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
             "独立后勤保留等待行为");
+        Check(RunRecognitionCallback("scan") == 0, "没有配置远征地图时应跳过派遣");
         // 重现日志中的配置：只派部队二去二之一。
         ExpeditionBatchCandidates = [2];
         ExpeditionBatchIndex = 0;
@@ -46,6 +52,20 @@ internal static unsafe partial class Program
         RunAction("complete");
         Check(!HasPendingExpeditionBatch(), "派遣完成后移出批次，不能再次派同一队");
         Check(VerifyExpeditionBatch(1, 1, false) == 0, "空批次不能通过队伍校验");
+        // 模拟活动后勤：二队派出后，下一次选图必须使用三队的目的地。
+        ExpeditionBatchCandidates = [2, 3];
+        ExpeditionBatchIndex = 0;
+        ExpeditionBatchEras[2] = 3;
+        ExpeditionBatchRegions[2] = 2;
+        RunAction("complete");
+        Check(HasPendingExpeditionBatch(), "二队完成后还有三队待派遣");
+        Clicks.Clear();
+        RunAction("map");
+        RunAction("team");
+        Check(Clicks.SequenceEqual(new[] { (686, 200), (529, 429), (405, 91) }),
+            "下一轮必须选择三队的 3-2，不能继续点击二队的 2-1");
+        RunAction("complete");
+        Check(!HasPendingExpeditionBatch(), "两队派遣后批次应结束");
         Console.WriteLine("远征回归检查全部通过。");
     }
 
@@ -90,9 +110,10 @@ internal static unsafe partial class Program
     }
     private static nint LogisticsGetTasker(nint context) => 1;
     private static nint LogisticsGetController(nint tasker) => 1;
-    private static nint LogisticsCreateImage() => 1;
+    private static int LogisticsImageGetWidth(nint image) => 1280;
+    private static int LogisticsImageGetHeight(nint image) => 720;
     private static nint LogisticsCreateString() => 1;
-    private static void LogisticsDestroyImage(nint image) { }
+    private static void LogisticsDestroyImage(nint image) => throw new Exception("不能释放框架传入的截图");
     private static void LogisticsDestroyString(nint text) { }
     private static bool LogisticsCapture(nint tasker, nint controller, nint image) => throw new Exception("识别回调必须使用框架传入的画面，不能再次截图");
     private static nint LogisticsGetString(nint text) => 0;
@@ -114,7 +135,7 @@ internal static unsafe partial class Program
         Clicks.Add((x, y));
         return 1;
     }
-    private static int LogisticsControllerStatus(nint controller, long id) => MaaStatusSucceeded;
+    private static int MaaControllerWait(nint controller, long id) => MaaStatusSucceeded;
     private static byte LogisticsRegisterAction(string name,
         delegate* unmanaged<nint, long, nint, nint, nint, long, TargetBox*, nint, byte> callback, nint data) => 1;
     private static byte LogisticsRegisterRecognition(string name,

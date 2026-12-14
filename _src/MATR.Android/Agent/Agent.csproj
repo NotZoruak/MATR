@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);MATR_ANDROID_AGENT</DefineConstants>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -22,7 +23,22 @@
     <Compile Include="../../MFAAvalonia/Services/SilhouetteService.cs" Link="Shared/SilhouetteService.cs" />
     <Compile Include="../../../assets/resource/base/custom/NewMixTargetSelectionAction.cs" Link="Shared/NewMixTargetSelectionAction.cs" />
     <Compile Include="../../../assets/resource/base/custom/MixGreedySelectionAction.cs" Link="Shared/MixGreedySelectionAction.cs" />
+    <Compile Include="../../../assets/resource/base/custom/FlowerBrushSwordSelectionAction.cs" Link="Shared/FlowerBrushSwordSelectionAction.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/NewMixTargetSelectionDecision.cs" Link="Shared/NewMixTargetSelectionDecision.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/MixGreedySelectionDecision.cs" Link="Shared/MixGreedySelectionDecision.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ClickTopRepairableSwordAction.cs" Link="Shared/ClickTopRepairableSwordAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairFilterSelection.cs" Link="Shared/RepairFilterSelection.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/EdoActionSelectAction.cs" Link="Shared/EdoActionSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/EdoLastActionRetreatRecognition.cs" Link="Shared/EdoLastActionRetreatRecognition.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/EdoRoutePlanner.cs" Link="Shared/EdoRoutePlanner.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/TeamSwitchDecision.cs" Link="Shared/TeamSwitchDecision.cs" />
+    <Compile Include="../../../assets/resource/base/custom/TeamSwitchCheckAction.cs" Link="Shared/TeamSwitchCheckAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/SwordNameResolver.cs" Link="Shared/SwordNameResolver.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/SwordNameMatcher.cs" Link="Shared/SwordNameMatcher.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/SwordDropNotificationMatcher.cs" Link="Shared/SwordDropNotificationMatcher.cs" />
+    <EmbeddedResource Include="../../../assets/resource/base/SwordBookCatalog.json" LogicalName="SwordBookCatalog.json" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairListOcrDecision.cs" Link="Shared/RepairListOcrDecision.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownState.cs" Link="Shared/RepairCooldownState.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownCheckAction.cs" Link="Shared/RepairCooldownCheckAction.cs" />
   </ItemGroup>
 </Project>

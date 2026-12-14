@@ -28,7 +28,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 |---|---|
 | `_src/` | 桌面应用源码、项目文件及其 `bin/`、`obj/` 构建输出 |
 | `assets/` | 共享任务、pipeline、图像、模型与公告；不放测试日志或发布压缩包 |
-| `_src/MATR.Android/` | 安卓资源适配、Agent、测试和构建配方；共享游戏资源仍从 `assets/` 复制 |
+| `_src/MATR.Android/` | 安卓 Agent、测试和构建配方，安卓资源在 `assets/resource/android/`，共享资源在 `assets/resource/base/` |
 | `tools/` | 可重复使用的开发、校验、同步与打包脚本 |
 | `screenshots/` | README、使用说明所引用的项目截图；问题现场截图随对应诊断资料保存 |
 | `dist/` | 最终可交付的 Windows/macOS ZIP 和安卓 APK，保留带版本或构建号的完整文件名 |
