@@ -498,11 +498,12 @@
       "time": 200,
       "target": [603, 603, 75, 43]
     },
+    "timeout": 10000,
     "next": ["NM_FilterLoadedForMail"],
     "on_error": ["NM_DetectWhereAmI"]
   },
   "NM_FilterLoadedForMail": {
-    "desc": "过渡：等待左下角樱花（加载中）消失后再领取；樱花持续存在时本 node 不命中，10秒超时后走原 on_error",
+    "desc": "筛选确认后，左下角加载樱花消失时再判断收件箱状态",
     "recognition": {
       "type": "And",
       "param": {
@@ -510,7 +511,6 @@
       }
     },
     "inverse": true,
-    "timeout": 10000,
     "next": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
     "on_error": ["NM_DetectWhereAmI"]
   },

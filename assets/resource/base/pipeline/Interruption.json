@@ -584,7 +584,7 @@
     }
   },
   "IsLoadingFlower": {
-    "desc": "公共识别：左下角樱花加载标志（白色花瓣连成一片）。等待加载结束请用过渡 node：recognition 写 {\"type\": \"And\", \"param\": {\"all_of\": [\"IsLoadingFlower\"]}} 并设 inverse: true、timeout，把原来的 next / on_error 挂到过渡 node 上（樱花持续存在时过渡 node 不命中，timeout 才会生效）。目前只在收件箱验证过，其他页面使用前请先确认左下角没有其他成片白色元素；建议只作为等待护栏，不作为流程分支的唯一依据",
+    "desc": "识别左下角白色加载樱花。等待樱花消失时，过渡 node 用 And 引用本识别并设置 inverse: true。若需调整等待时限，在将过渡 node 列入 next 的 node 上设置 timeout。目前仅在收件箱验证过，其他页面需先排除左下角白色区域干扰。",
     "recognition": {
       "type": "ColorMatch",
       "param": {
