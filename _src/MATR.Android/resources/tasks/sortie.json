@@ -55,9 +55,8 @@
           "next": ["MatrAndroidSortieEntry"],
           "focus": {"Node.Action.Succeeded": "完成一圈"}
         },
-        "IsTrainingApplication": {
-          "repeat": 1,
-          "next": ["ClickTrainingApplication", "CancelTrainingApplication", "S_DetectWhereAmI"]
+        "CheckTrainingApplicationWithoutReward": {
+          "repeat": 1
         }
       }
     }

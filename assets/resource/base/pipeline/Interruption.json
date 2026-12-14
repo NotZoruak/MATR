@@ -410,6 +410,18 @@
         "threshold": [0.8]
       }
     },
+    "next": ["CheckTrainingApplicationWithoutReward", "TrainingApplicationDone"]
+  },
+  "CheckTrainingApplicationWithoutReward": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [112, 594, 235, 27],
+        "expected": "获得",
+        "only_rec": true
+      }
+    },
+    "inverse": true,
     "action": {
       "type": "Click",
       "param": {
@@ -419,8 +431,9 @@
     "repeat": 10,
     "repeat_delay": 500,
     "next": ["ClickTrainingApplication", "CancelTrainingApplication"],
-    "on_error": ["[Anchor]Hub"]
+    "on_error": ["TrainingApplicationDone"]
   },
+  "TrainingApplicationDone": {},
   "ClickTrainingApplication": {
     "recognition": {
       "type": "TemplateMatch",
@@ -438,7 +451,7 @@
       }
     },
     "next": ["CancelTrainingApplication", "ClickTrainingApplication"],
-    "on_error": ["[Anchor]Hub"]
+    "on_error": ["TrainingApplicationDone"]
   },
   "CancelTrainingApplication": {
     "recognition": {
@@ -453,8 +466,7 @@
       "param": {
         "target": [460, 587, 69, 37]
       }
-    },
-    "next": ["[Anchor]Hub"]
+    }
   },
   "IsNetworkRequestTimeout": {
     "recognition": {
