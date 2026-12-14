@@ -1,0 +1,40 @@
+{
+  "task": [
+    {
+      "name": "刀解清仓",
+      "entry": "Disassemble",
+      "controller": ["Android"],
+      "default_check": false,
+      "description": "按所选刀种刀解未上锁刀剑并循环领取邮件。开启许可名单限制后仅刀解名单内刀剑。",
+      "option": [
+        "D_OnlyAllowedSwords",
+        "短",
+        "胁",
+        "打",
+        "太",
+        "大太",
+        "枪",
+        "薙"
+      ],
+      "pipeline_override": {
+        "D_CompleteClearance": {
+          "action": {"type": "DoNothing"},
+          "focus": {"Node.Action.Succeeded": "刀解清仓已无可继续处理的刀剑"}
+        },
+        "IsInternalReport": {
+          "action": {
+            "type": "Click",
+            "param": {
+              "target": [569, 322, 138, 31]
+            }
+          }
+        },
+        "IsServerMaintenance": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        }
+      }
+    }
+  ],
+  "option": {}
+}

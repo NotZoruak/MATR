@@ -50,39 +50,87 @@ destroy_tasker = bind('MaaTaskerDestroy', None, ptr)
 destroy_resource = bind('MaaResourceDestroy', None, ptr)
 destroy_controller = bind('MaaControllerDestroy', None, ptr)
 
-fragment = json.loads((root / '_src/MATR.Android/resources/tasks/sortie.json').read_text(encoding='utf-8'))
-for count in (1, 3, 7):
-    overrides = fragment['task'][0]['pipeline_override']
-    names = ('MatrAndroidSortieEntry', 'MatrAndroidSortieRunRound', 'MatrAndroidSortieFinish', 'S_CompleteRound')
-    nodes = {name: dict(overrides[name]) for name in names}
-    nodes['MatrAndroidSortieRunRound']['max_hit'] = count
-    # 用空操作代替实际出阵，保留真实完成与计数流程。
-    nodes['Sortie'] = {'next': ['S_CompleteRound']}
-    for node in nodes.values():
-        node.update(pre_delay=0, post_delay=0, rate_limit=0)
-    (work / 'pipeline/test.json').write_text(json.dumps(nodes, ensure_ascii=False), encoding='utf-8')
-    resource = create_resource()
-    assert resource_wait(resource, load(resource, str(work).encode())) == 3000
-    controller = create_controller(c.byref(callbacks), None)
-    assert controller_wait(controller, connect(controller)) == 3000
-    tasker = create_tasker()
-    assert bind_resource(tasker, resource) and bind_controller(tasker, controller)
-    completed = []
-    @callback_type
-    def sink(handle, message, details, arg):
-        if message == b'Node.Action.Succeeded':
-            event = json.loads(details)
-            if event.get('name') == 'S_CompleteRound':
-                completed.append(event['name'])
-    add_sink(tasker, sink, None)
-    result = wait(tasker, post(tasker, b'MatrAndroidSortieEntry', b'{}'))
-    assert result == 3000, ("任务应正常完成", result)
-    assert len(completed) == count, (count, len(completed), result)
-    destroy_tasker(tasker)
-    destroy_controller(controller)
-    destroy_resource(resource)
-    print(f'次数 {count}：实际完成 {len(completed)} 圈', flush=True)
+register_action = bind("MaaResourceRegisterCustomAction", flag, ptr, text, ptr, ptr)
+get_hits = bind("MaaContextGetHitCount", flag, ptr, text, ptr)
+get_data = bind("MaaContextGetNodeData", flag, ptr, text, ptr)
+create_string = bind("MaaStringBufferCreate", ptr)
+read_string = bind("MaaStringBufferGet", text, ptr)
+destroy_string = bind("MaaStringBufferDestroy", None, ptr)
+action_type = c.CFUNCTYPE(flag, ptr, number, text, text, text, number, ptr, ptr)
 
+def verify_rounds(file, entry, counter, finish, completed_node, game_entry):
+    fragment = json.loads((root / 'assets/resource/android/tasks' / file).read_bytes())
+    for count in (1, 3, 7):
+        overrides = fragment['task'][0]['pipeline_override']
+        names = (entry, counter, finish, completed_node)
+        nodes = {name: dict(overrides[name]) for name in names}
+        nodes[counter]['max_hit'] = count
+        reports = []
+        nodes[completed_node].setdefault('action', {'type': 'Custom', 'custom_action': 'MatrReportRound',
+                                                   'custom_action_param': {'counter': counter}})
+        @action_type
+        def report(context, task_id, node, name, params, recognition_id, box, arg):
+            key = json.loads(params)['counter'].encode()
+            hits = c.c_uint64()
+            buf = create_string()
+            try:
+                if get_hits(context, key, c.byref(hits)) and get_data(context, key, buf):
+                    reports.append((hits.value, json.loads(read_string(buf)).get('max_hit')))
+            finally:
+                destroy_string(buf)
+            return 1
+        # 用空操作代替实际出阵，保留真实完成与计数流程。
+        nodes[game_entry] = {'next': [completed_node]}
+        for node in nodes.values():
+            node.update(pre_delay=0, post_delay=0, rate_limit=0)
+        (work / 'pipeline/test.json').write_text(json.dumps(nodes, ensure_ascii=False), encoding='utf-8')
+        resource = create_resource()
+        assert register_action(resource, b"MatrReportRound", report, None)
+        assert resource_wait(resource, load(resource, str(work).encode())) == 3000
+        controller = create_controller(c.byref(callbacks), None)
+        assert controller_wait(controller, connect(controller)) == 3000
+        tasker = create_tasker()
+        assert bind_resource(tasker, resource) and bind_controller(tasker, controller)
+        completed = []
+        @callback_type
+        def sink(handle, message, details, arg):
+            if message == b'Node.Action.Succeeded':
+                event = json.loads(details)
+                if event.get('name') == completed_node:
+                    completed.append(event['name'])
+        add_sink(tasker, sink, None)
+        result = wait(tasker, post(tasker, entry.encode(), b'{}'))
+        assert result == 3000, ("任务应正常完成", result)
+        assert reports == [(i, count) for i in range(1, count + 1)], reports
+        assert len(completed) == count, (count, len(completed), result)
+        if count == 3 and completed_node == 'HK_TerminateRound':
+            # 同一运行器先模拟提前结束，再启动新任务，检查计数从头开始。
+            reports.clear()
+            stop = json.dumps({game_entry: {"next": [finish]}}).encode()
+            assert wait(tasker, post(tasker, entry.encode(), stop)) == 3000
+            assert reports == []
+            patch = json.dumps({counter: {"max_hit": 99}}).encode()
+            assert wait(tasker, post(tasker, entry.encode(), patch)) == 3000
+            assert reports == [(i, 99) for i in range(1, 100)], reports
+        destroy_tasker(tasker)
+        destroy_controller(controller)
+        destroy_resource(resource)
+        print(f'{game_entry} 次数 {count}：实际完成 {len(completed)} 圈', flush=True)
+
+verify_rounds('sortie.json', 'MatrAndroidSortieEntry', 'MatrAndroidSortieRunRound',
+              'MatrAndroidSortieFinish', 'S_CompleteRound', 'Sortie')
+verify_rounds('flower-brush.json', 'MatrAndroidFlowerEntry', 'MatrAndroidFlowerRound',
+              'MatrAndroidFlowerFinish', 'FB_EndCurrentSwordIteration', 'FlowerBrush')
+
+for end in (
+    'HK_TerminateRound', 'HE_TerminateRound', 'RB_TerminateRound', 'HP_TerminateRound',
+    'U_ContinueNextRoundDone', 'U_EndAfterReturnHome', 'EC_TerminateRound', 'EC_RoundComplete',
+    'TT_CheckRoundComplete', 'TT_VerifyNonTargetSilhouettePopup',
+):
+    verify_rounds('activity.json', 'MatrAndroidActivityEntry', 'MatrAndroidActivityRound',
+                  'MatrAndroidActivityFinish', end, 'Activity')
+
+fragment = json.loads((root / 'assets/resource/android/tasks/sortie.json').read_bytes())
 # 使用真实返回栈，模拟弹窗消失后恢复调用方。重复进入结束动作即表示回跳残留。
 pipeline = root / 'assets/resource/base/pipeline'
 interruption = json.loads((pipeline / 'Interruption.json').read_bytes())

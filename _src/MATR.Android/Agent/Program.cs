@@ -21,6 +21,8 @@ internal static unsafe partial class Program
             if (MaaAgentServerRegisterCustomAction("MatrApplySettings", &ApplySettings, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("MatrRestartGame", &RestartGame, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("RestartGameAction", &RestartGame, 0) == 0 ||
+                MaaAgentServerRegisterCustomAction("SwordDropLogAction", &NotifySwordDrop, 0) == 0 ||
+                MaaAgentServerRegisterCustomAction("MatrReportRound", &ReportRound, 0) == 0 ||
                 !RegisterDisassembleActions() ||
                 !RegisterLogisticsCallbacks() ||
                 !RegisterExpeditionBatchCallbacks() ||

@@ -27,17 +27,16 @@ internal static unsafe partial class Program
         public HashSet<string> ReadAllowedNames()
         {
             using var settings = ReadNativeJson(buffer => MaaContextGetNodeData(_context, "MatrAndroidSettings", buffer));
-            var values = settings.RootElement.GetProperty("attach").GetProperty("allowed_swords");
+            var options = settings.RootElement.GetProperty("attach");
+            const string prefix = "allow_sword:";
             var names = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var value in values.EnumerateArray())
+            foreach (var field in options.EnumerateObject())
             {
-                var name = value.GetString();
-                if (string.IsNullOrWhiteSpace(name))
-                    throw new InvalidOperationException("固定刀剑许可名单包含空刀名");
-                names.Add(NormalizeClearanceName(name));
+                if (field.Value.ValueKind == JsonValueKind.True && field.Name.StartsWith(prefix, StringComparison.Ordinal))
+                    names.Add(NormalizeClearanceName(field.Name[prefix.Length..]));
             }
             if (names.Count == 0)
-                throw new InvalidOperationException("固定刀剑许可名单为空");
+                throw new InvalidOperationException("许可名单为空，禁止刀解");
             return names;
         }
 

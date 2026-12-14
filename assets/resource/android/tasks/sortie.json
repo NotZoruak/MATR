@@ -39,7 +39,6 @@
         "S_StopOnEquipmentPopup": {"enabled": true},
         "S_FatigueDetect": {"enabled": true},
         "S_EqCheck": {"enabled": true},
-        "S_RestartGame": {"enabled": false},
         "MatrAndroidSortieEntry": {
           "next": ["MatrAndroidSortieRunRound", "MatrAndroidSortieFinish"]
         },
@@ -52,19 +51,16 @@
           "focus": {"Node.Action.Starting": "[常驻作战] 已完成配置的重复次数"}
         },
         "S_CompleteRound": {
-          "next": ["MatrAndroidSortieEntry"],
-          "focus": {"Node.Action.Succeeded": "完成一圈"}
+          "next": ["MatrAndroidSortieEntry"]
         },
-        "CheckTrainingApplicationWithoutReward": {
-          "repeat": 1
-        }
+        "CheckTrainingApplicationWithoutReward": {"repeat": 1}
       }
     }
   ],
   "option": {
     "安卓作战同步远征": {
       "type": "switch",
-      "label": "同步远征",
+      "label": "同步后勤",
       "default_case": "No",
       "cases": [
         {

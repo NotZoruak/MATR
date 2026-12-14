@@ -1,4 +1,4 @@
-// 仅适配桌面习合动作使用到的接口；业务动作直接链接桌面源文件。
+// 适配桌面习合、修刀和刷花动作使用的接口；业务动作直接链接桌面源文件。
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -68,6 +68,11 @@ namespace MaaFramework.Binding
     {
         public string Name { get; init; } = "";
         public string Recognition { get; init; } = "OCR";
+        public string? Template { get; init; }
+        public double Threshold { get; init; }
+        public List<int>? Upper { get; init; }
+        public List<int>? Lower { get; init; }
+        public int Count { get; init; }
         public bool OnlyRec { get; init; }
         public List<int> Roi { get; init; } = [];
         public List<string> Expected { get; init; } = [];
@@ -137,8 +142,10 @@ namespace MFAAvalonia.Extensions
 {
     public static class MaaExtensions
     {
+        public sealed record RecognitionResult(string Text, List<int> Box);
         public sealed class RecognitionQuery
         {
+            public List<RecognitionResult> All { get; } = [];
             public RecognitionText? Best { get; init; }
             public List<RecognitionText>? Filtered { get; init; }
         }
@@ -182,6 +189,24 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom
 {
     public static class ListOcrScan
     {
+        public static MaaExtensions.RecognitionQuery? OcrAll<T>(T context, MaaFramework.Binding.MaaImageBuffer image,
+            int[] roi) where T : MaaFramework.Binding.IMaaContext
+        {
+            var result = context.RunRecognition(new() { Roi = [.. roi] }, image);
+            if (result == null) return null;
+            using var json = JsonDocument.Parse(result.Detail);
+            if (!json.RootElement.TryGetProperty("all", out var all) || all.ValueKind != JsonValueKind.Array)
+                return null;
+            var query = new MaaExtensions.RecognitionQuery();
+            foreach (var item in all.EnumerateArray())
+            {
+                if (item.TryGetProperty("text", out var text) && item.TryGetProperty("box", out var box) &&
+                    box.ValueKind == JsonValueKind.Array && box.GetArrayLength() == 4)
+                    query.All.Add(new(text.GetString() ?? "", box.EnumerateArray().Select(x => x.GetInt32()).ToList()));
+            }
+            return query;
+        }
+
         public const int ScrollSettleMilliseconds = 150;
         // 沿用桌面列表的竖直上滑和横向消除惯性轨迹。
         public static void ScrollUp<T>(T context, int[] scroll) where T : MaaFramework.Binding.IMaaContext

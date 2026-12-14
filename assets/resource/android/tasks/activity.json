@@ -1,0 +1,132 @@
+{
+  "task": [
+    {
+      "name": "活动综合",
+      "entry": "MatrAndroidActivityEntry",
+      "controller": ["Android"],
+      "description": "统一选择并运行已接入的活动任务。重伤时停止，行军中检测到重伤、疲劳或刀装异常时撤退。",
+      "default_check": false,
+      "option": ["安卓活动次数", "安卓选择活动"],
+      "pipeline_override": {
+        "MatrAndroidActivityEntry": {
+          "next": ["MatrAndroidActivityRound", "MatrAndroidActivityFinish"]
+        },
+        "MatrAndroidActivityRound": {
+          "max_hit": 1,
+          "next": ["Activity"]
+        },
+        "MatrAndroidActivityFinish": {
+          "action": {"type": "StopTask"},
+          "focus": {"Node.Action.Starting": "活动综合已完成配置的重复次数"}
+        },
+        "HK_TerminateRound": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "HE_TerminateRound": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "RB_TerminateRound": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "HP_TerminateRound": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "U_ContinueNextRoundDone": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "U_EndAfterReturnHome": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "EC_TerminateRound": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "EC_RoundComplete": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "TT_CheckRoundComplete": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "TT_VerifyNonTargetSilhouettePopup": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
+        "AC_RepairDamage": {"enabled": false},
+        "AC_HakusanDamage": {"enabled": false},
+        "AC_StopOnDamagePopup": {"enabled": true},
+        "AC_SupplyEquipment": {"enabled": false},
+        "AC_StopOnEquipmentPopup": {"enabled": true},
+        "IgnoreEquipmentPopup": {"enabled": false}
+      }
+    }
+  ],
+  "option": {
+    "安卓活动次数": {
+      "type": "input",
+      "label": "重复次数",
+      "description": "每完成一轮所选活动计一次，达到目标或触发停止条件时提前结束。",
+      "inputs": [
+        {
+          "name": "count",
+          "label": "",
+          "default": "1",
+          "verify": "[1-9][0-9]*",
+          "pattern_msg": "请输入至少为 1 的整数。",
+          "pipeline_type": "int"
+        }
+      ],
+      "pipeline_override": {
+        "MatrAndroidActivityRound": {"max_hit": "{count}"},
+        "TT_CheckNonTargetSword": {"max_hit": "{count}"},
+        "TT_CheckTargetSword": {"max_hit": "{count}"}
+      }
+    },
+    "安卓选择活动": {
+      "type": "select",
+      "label": "选择活动",
+      "default_case": "沉眠于地下的千两箱",
+      "cases": [
+        {
+          "name": "沉眠于地下的千两箱",
+          "label": "沉眠于地下的千两箱",
+          "option": ["U_层数选择", "U_选择部队", "U_选择阵形"]
+        },
+        {
+          "name": "海陆联队",
+          "label": "联队战 / 联队战 海边之阵",
+          "option": ["RB_目标PT", "RB_选择部队", "RB_选择难度"]
+        },
+        {
+          "name": "秘宝之里",
+          "label": "秘宝之里",
+          "option": ["HP_目标PT", "HP_选择部队", "HP_选择难度"]
+        },
+        {
+          "name": "百鬼强化",
+          "label": "对大规模作战强化计划",
+          "option": ["HE_目标PT", "HE_选择部队", "HE_选择难度"]
+        },
+        {
+          "name": "百鬼迎击",
+          "label": "对百鬼夜行迎击作战",
+          "option": ["HK_目标PT", "HK_选择部队", "HK_防卫线难度", "HK_敌人部队难度"]
+        },
+        {
+          "name": "江户潜入",
+          "label": "江户城潜入调查",
+          "option": ["EC_行动策略", "EC_选择部队"]
+        },
+        {
+          "name": "战术强化",
+          "label": "战术强化训练",
+          "option": [
+            "TT_目标PT",
+            "TT_筛选目标刀剑",
+            "TT_选择部队",
+            "TT_出阵条件不满足时",
+            "TT_选择难度",
+            "TT_固定位置"
+          ]
+        }
+      ]
+    }
+  }
+}

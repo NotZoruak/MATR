@@ -2,7 +2,6 @@
   "interface_version": 2,
   "name": "MATR",
   "label": "MATR 安卓端",
-  "version": "v0.1.0",
   "description": "MATR 安卓端资源。界面和任务运行器来自 MaaFwApp 上游。",
   "controller": [
     {
@@ -15,17 +14,23 @@
   "resource": [
     {
       "name": "刀剑乱舞",
-      "path": ["resource/base"],
-      "controller": ["Android"]
+      "path": [
+        "resource/base"
+      ],
+      "controller": [
+        "Android"
+      ]
     }
   ],
   "import": [
     "tasks/global-settings.json",
     "tasks/wake-home.json",
-    "tasks/disassemble.json",
     "tasks/sortie.json",
     "tasks/activity.json",
-    "tasks/new-mix.json"
+    "tasks/disassemble.json",
+    "tasks/new-mix.json",
+    "tasks/flower-brush.json",
+    "tasks/logistics.json"
   ],
   "agent": [
     {

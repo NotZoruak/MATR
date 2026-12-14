@@ -3,21 +3,41 @@
     "客户端类型",
     "无响应时自动重启",
     "检测到顶号后结束任务",
-    "识别游戏图标",
-    "刀剑掉落播报"
+    "刀剑掉落播报",
+    "远征",
+    "修刀",
+    "内番"
   ],
   "setting": [
     {
-      "name": "matr_global_settings",
-      "label": "全局设置",
-      "description": "这些选项由本应用中的所有运行配置共用。",
-      "option": [
-        "客户端类型",
-        "无响应时自动重启",
-        "检测到顶号后结束任务",
-        "识别游戏图标",
-        "刀剑掉落播报"
-      ]
+      "name": "matr_client",
+      "label": "客户端类型",
+      "option": ["客户端类型"]
+    },
+    {
+      "name": "matr_allow",
+      "label": "刀解/合成许可名单",
+      "option": []
+    },
+    {
+      "name": "matr_restart",
+      "label": "无响应时自动重启",
+      "option": ["无响应时自动重启"]
+    },
+    {
+      "name": "matr_login",
+      "label": "检测到顶号后自动结束任务",
+      "option": ["检测到顶号后结束任务"]
+    },
+    {
+      "name": "matr_drop",
+      "label": "刀剑掉落播报",
+      "option": ["刀剑掉落播报"]
+    },
+    {
+      "name": "matr_expedition_settings",
+      "label": "后勤配置",
+      "option": ["远征", "修刀", "内番"]
     }
   ],
   "option": {
@@ -92,6 +112,10 @@
           "pipeline_override": {
             "MatrAndroidSettings": {
               "attach": {"stop_on_other_login": true}
+            },
+            "IsOtherDeviceLogin": {
+              "action": {"type": "StopTask"},
+              "focus": {"Node.Recognition.Succeeded": "检测到顶号，结束任务"}
             }
           }
         },
@@ -104,31 +128,8 @@
             }
           }
         }
-      ]
-    },
-    "识别游戏图标": {
-      "type": "switch",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "开启",
-          "pipeline_override": {
-            "MatrAndroidSettings": {
-              "attach": {"recognize_game_icon": true}
-            }
-          }
-        },
-        {
-          "name": "No",
-          "label": "关闭",
-          "pipeline_override": {
-            "MatrAndroidSettings": {
-              "attach": {"recognize_game_icon": false}
-            }
-          }
-        }
-      ]
+      ],
+      "label": "检测到顶号后自动结束任务"
     },
     "刀剑掉落播报": {
       "type": "switch",
