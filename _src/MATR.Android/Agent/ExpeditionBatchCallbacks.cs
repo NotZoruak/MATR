@@ -51,7 +51,7 @@ internal static unsafe partial class Program
 
             return mode switch
             {
-                "scan" => ScanExpeditionBatch(context),
+                "scan" => ScanExpeditionBatch(context, image),
                 "pending" => HasPendingExpeditionBatch() ? (byte)1 : (byte)0,
                 "map" => VerifyExpeditionBatch(context, image, true),
                 "team" => VerifyExpeditionBatch(context, image, false),
@@ -121,20 +121,18 @@ internal static unsafe partial class Program
         }
     }
 
-    private static byte ScanExpeditionBatch(nint context)
+    private static byte ScanExpeditionBatch(nint context, nint image)
     {
+        // 识别回调借用框架传入的队伍面板截图，不能再次截图或释放框架缓冲区。
         var tasker = LogisticsGetTasker(context);
-        var controller = LogisticsGetController(tasker);
-        if (controller == 0)
+        if (image == 0 || LogisticsIsStopping(tasker) || LogisticsImageGetWidth(image) != LogisticsImageWidth ||
+            LogisticsImageGetHeight(image) != LogisticsImageHeight)
             return 0;
 
-        var image = LogisticsCreateImage();
         var detail = LogisticsCreateString();
+        if (detail == 0) return 0;
         try
         {
-            if (image == 0 || detail == 0 || !LogisticsCapture(tasker, controller, image))
-                return 0;
-
             using var plan = ReadPlan(context);
             var candidates = new List<int>();
             var eras = new int[5];
@@ -167,10 +165,7 @@ internal static unsafe partial class Program
         }
         finally
         {
-            if (detail != 0)
-                LogisticsDestroyString(detail);
-            if (image != 0)
-                LogisticsDestroyImage(image);
+            LogisticsDestroyString(detail);
         }
     }
 
@@ -245,16 +240,8 @@ internal static unsafe partial class Program
     private static void ClickExpeditionTarget(nint controller, int[] target)
     {
         var action = LogisticsPostClick(controller, target[0], target[1]);
-        while (action > 0)
-        {
-            var status = LogisticsControllerStatus(controller, action);
-            if (status == MaaStatusSucceeded)
-                return;
-            if (status is not (1000 or 2000))
-                throw new InvalidOperationException("安卓点击远征目标失败。");
-            Thread.Sleep(LogisticsStopPollMs);
-        }
-        throw new InvalidOperationException("安卓点击远征目标未提交。");
+        if (action <= 0 || MaaControllerWait(controller, action) != MaaStatusSucceeded)
+            throw new InvalidOperationException("安卓点击远征目标失败。");
     }
 
     private static JsonDocument ReadPlan(nint context)

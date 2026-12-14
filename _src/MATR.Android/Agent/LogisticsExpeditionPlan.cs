@@ -26,8 +26,7 @@ internal static unsafe partial class Program
             var armTimer = options.RootElement.ValueKind == JsonValueKind.Object &&
                 options.RootElement.TryGetProperty("arm_timer", out var timer) &&
                 timer.ValueKind == JsonValueKind.True;
-            // 旧版本或尚未保存全局远征设置时，节点数据可能是 null。
-            // 这种情况应按“没有启用同步远征”继续当前任务，不能让日课整张任务失败。
+            // 兼容旧版未保存远征计划时返回的空数据。
             var attach = definition.RootElement.ValueKind == JsonValueKind.Object &&
                 definition.RootElement.TryGetProperty("attach", out var attachElement) &&
                 attachElement.ValueKind == JsonValueKind.Object
@@ -51,18 +50,27 @@ internal static unsafe partial class Program
     {
         var patch = new JsonObject();
         var hasPlan = plan.ValueKind == JsonValueKind.Object;
-        for (var team = 1; team <= 5; team++)
+        // 派遣批次从计划中直接读取地图。关闭远征时仍允许修刀和内番继续。
+        var expedition = !hasPlan || !plan.TryGetProperty("expedition_enabled", out var value) ||
+            value.ValueKind == JsonValueKind.True;
+        var naiban = hasPlan && plan.TryGetProperty("naiban_enabled", out var enabled) &&
+            enabled.ValueKind == JsonValueKind.True;
+        patch["E_BatchScan"] = new JsonObject { ["enabled"] = expedition };
+        if (!armTimer)
         {
-            var map = default(JsonElement);
-            var active = hasPlan && plan.TryGetProperty($"team{team}", out map) &&
-                TryReadMap(map, out _, out _);
-            patch[$"E_CheckTeam{team}"] = new JsonObject { ["enabled"] = active };
-            if (!active)
-                continue;
-
-            TryReadMap(map, out var era, out var region);
-            patch[$"E_SelectMap{team}"] = CreateExpeditionMapClick(era);
-            patch[$"E_ClickSmallMap{team}"] = CreateExpeditionMapClick(region);
+            patch["E_TrackerOCR"] = new JsonObject
+            {
+                ["action"] = new JsonObject
+                {
+                    ["type"] = "Custom",
+                    ["custom_action"] = "ExpeditionTimeTracker",
+                    ["custom_action_param"] = new JsonObject
+                    {
+                        ["expedition_enabled"] = expedition,
+                        ["naiban_enabled"] = naiban
+                    }
+                }
+            };
         }
 
         patch[armTimer ? "E_TimerStart" : "E_SmartWait"] = new JsonObject
@@ -74,48 +82,12 @@ internal static unsafe partial class Program
                 ["custom_action_param"] = new JsonObject
                 {
                     ["interval"] = hasPlan ? LogisticsReadInterval(plan) : 600,
+                    ["expedition_enabled"] = expedition,
+                    ["naiban_enabled"] = naiban,
                     ["wait"] = !armTimer
                 }
             }
         };
         return patch;
-    }
-
-    private static bool TryReadMap(JsonElement map, out JsonElement era, out JsonElement region)
-    {
-        era = default;
-        region = default;
-        if (map.ValueKind != JsonValueKind.Object ||
-            !map.TryGetProperty("era", out era) ||
-            !map.TryGetProperty("region", out region))
-            return false;
-
-        return IsMapRectangle(era) && IsMapRectangle(region);
-    }
-
-    private static bool IsMapRectangle(JsonElement rectangle) =>
-        rectangle.ValueKind == JsonValueKind.Array && rectangle.GetArrayLength() == 4;
-
-    private static JsonObject CreateExpeditionMapClick(JsonElement rectangle)
-    {
-        if (rectangle.ValueKind != JsonValueKind.Array || rectangle.GetArrayLength() != 4)
-            throw new InvalidOperationException("远征地图点击范围须为四个整数。");
-
-        var x = rectangle[0].GetInt32();
-        var y = rectangle[1].GetInt32();
-        var width = rectangle[2].GetInt32();
-        var height = rectangle[3].GetInt32();
-        if (x < 0 || y < 0 || width <= 0 || height <= 0 ||
-            (long)x + width > LogisticsImageWidth || (long)y + height > LogisticsImageHeight)
-            throw new InvalidOperationException("远征地图点击范围超出游戏画面。");
-
-        return new JsonObject
-        {
-            ["action"] = new JsonObject
-            {
-                ["type"] = "Click",
-                ["param"] = new JsonObject { ["target"] = new JsonArray(x, y, width, height) }
-            }
-        };
     }
 }
