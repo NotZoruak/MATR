@@ -9,6 +9,20 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 任务中刷花在本丸未识别到目录时回到刷花枢纽处理远征结算()
+    {
+        var directory = Path.GetDirectoryName(FindPipelinePath())!;
+        var flower = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "TaskFlowerBrush.json")))!;
+        var next = flower["TF_IsHome"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+
+        Assert.Equal(["TF_ClickMenu", "TF_Hub"], next);
+        var hub = flower["TF_Hub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Contains("[JumpBack]IsExpeditionReturn_Exp", hub);
+        Assert.Contains("[JumpBack]IsExpeditionReturn_Title", hub);
+        Assert.Equal("TF_Hub", flower["TF_ClickMenu"]!["next"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 资源点识别优先使用模板匹配再回退到文字识别()
     {
         var pipelinePath = FindPipelinePath();
