@@ -498,20 +498,21 @@
       "time": 200,
       "target": [603, 603, 75, 43]
     },
-    "next": ["NM_WaitFilterLoadingForMail", "NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
+    "next": ["NM_FilterLoadedForMail"],
     "on_error": ["NM_DetectWhereAmI"]
   },
-  "NM_WaitFilterLoadingForMail": {
-    "desc": "护栏：筛选确认后左下角樱花（加载中）仍在时稍等再领取；最多等待10秒，超时按原流程继续",
+  "NM_FilterLoadedForMail": {
+    "desc": "过渡：等待左下角樱花（加载中）消失后再领取；樱花持续存在时本 node 不命中，10秒超时后走原 on_error",
     "recognition": {
       "type": "And",
       "param": {
         "all_of": ["IsLoadingFlower"]
       }
     },
+    "inverse": true,
     "timeout": 10000,
-    "next": ["NM_WaitFilterLoadingForMail", "NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
-    "on_error": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_DetectWhereAmI"]
+    "next": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
+    "on_error": ["NM_DetectWhereAmI"]
   },
   "NM_ClaimMailboxForMail": {
     "recognition": {
@@ -525,24 +526,28 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "timeout": 20000,
-    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
+    "timeout": 10000,
+    "next": ["NM_IsClaimMailboxPopup", "NM_ClaimLoadedForMail"],
     "on_error": ["NM_DetectWhereAmI"]
   },
-  "NM_WaitClaimLoadingForMail": {
-    "desc": "护栏：一键领取后左下角樱花（加载中）仍在时继续等待；最多等待10秒，超时按原流程继续",
+  "NM_ClaimLoadedForMail": {
+    "desc": "过渡：一键领取后等待左下角樱花（加载中）消失；随后等「奖励确认」标题区域稳定，避免弹窗淡入前误判为未领取",
     "recognition": {
       "type": "And",
       "param": {
         "all_of": ["IsLoadingFlower"]
       }
     },
-    "timeout": 10000,
-    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
-    "on_error": ["NM_IsClaimMailboxPopup", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup", "NM_DetectWhereAmI"]
+    "inverse": true,
+    "post_wait_freezes": {
+      "time": 500,
+      "target": [571, 48, 138, 48]
+    },
+    "next": ["NM_IsClaimMailboxPopup", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
+    "on_error": ["NM_DetectWhereAmI"]
   },
   "NM_RetryClaimMailboxForMail": {
-    "desc": "一键领取后既无「奖励确认」也不在加载，且按钮仍可点，说明点击未生效，重新领取",
+    "desc": "一键领取后加载已结束但未出现「奖励确认」，且按钮仍可点，说明点击未生效，重新领取",
     "recognition": {
       "type": "ColorMatch",
       "param": {
@@ -554,8 +559,8 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "timeout": 20000,
-    "next": ["NM_IsClaimMailboxPopup", "NM_WaitClaimLoadingForMail", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
+    "timeout": 10000,
+    "next": ["NM_IsClaimMailboxPopup", "NM_ClaimLoadedForMail"],
     "on_error": ["NM_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
