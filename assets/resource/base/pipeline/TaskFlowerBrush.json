@@ -522,7 +522,7 @@
         "threshold": [0.97]
       }
     },
-    "next": ["TF_ClickMenu"]
+    "next": ["TF_ClickMenu", "TF_Hub"]
   },
   "TF_CheckHomeBrightness": {
     "recognition": {
