@@ -233,6 +233,29 @@ public class SortiePipelineTests
     }
 
     [Fact]
+    public void 异去结算识别合并两种模板并保留完成一圈出口()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var battleEnd = pipeline["S_IsIsekaiBattleEnd"]!;
+        var templates = battleEnd["recognition"]!["param"]!["template"]!.AsArray();
+
+        Assert.Equal("TemplateMatch", battleEnd["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(["Common/异去结算_1.png", "Common/异去结算_5.png"], templates.Select(item => item!.GetValue<string>()));
+        Assert.Equal("S_IsIsekaiRegionEnd", battleEnd["next"]![0]!.GetValue<string>());
+        Assert.Equal("S_DetectWhereAmI", battleEnd["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("[常驻作战] 完成一圈", battleEnd["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
+        Assert.False(pipeline.ContainsKey("S_IsIsekaiBattleEnd_1"));
+        Assert.False(pipeline.ContainsKey("S_IsIsekaiBattleEnd_5"));
+
+        var hubNext = pipeline["S_DetectWhereAmI"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>())
+            .ToArray();
+        Assert.Contains("S_IsIsekaiBattleEnd", hubNext);
+        Assert.DoesNotContain("S_IsIsekaiBattleEnd_1", hubNext);
+        Assert.DoesNotContain("S_IsIsekaiBattleEnd_5", hubNext);
+    }
+
+    [Fact]
     public void 常驻作战刀装补充开关不覆盖出阵后路由()
     {
         var pipelinePath = FindPipelinePath();
