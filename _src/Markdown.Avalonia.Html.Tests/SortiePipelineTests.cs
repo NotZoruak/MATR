@@ -9,6 +9,26 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 常驻疲劳处理独立于换队长且购买门票仅在开启后可用()
+    {
+        var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
+        var options = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!["option"]!;
+        var cases = options["S_疲劳处理"]!["cases"]!.AsArray();
+        foreach (var mode in new[] { "停止", "刷花" })
+        {
+            var settings = cases.Single(item => item!["name"]!.GetValue<string>() == mode)!["pipeline_override"]!;
+            Assert.True(settings["SP_FatigueCheck"]!["enabled"]!.GetValue<bool>());
+            Assert.Null(settings["SP_DragCaptain"]);
+            Assert.Equal(mode == "停止", settings["SP_CompleteCurrentTaskAfterFatigue"]?["enabled"]?.GetValue<bool>() ?? false);
+        }
+
+        var sortie = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!;
+        Assert.Equal("S_CompleteCurrentTaskAfterIsekaiNoTicket", sortie["S_IsIsekaiNoTicket"]!["next"]![0]!.GetValue<string>());
+        var buy = options["异去_购买门票"]!["cases"]![0]!["pipeline_override"]!;
+        Assert.Equal("S_IsIsekaiConfirmPurchase", buy["S_IsIsekaiNoTicket"]!["next"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 任务中刷花在本丸未识别到目录时回到刷花枢纽处理远征结算()
     {
         var directory = Path.GetDirectoryName(FindPipelinePath())!;
@@ -89,17 +109,31 @@ public class SortiePipelineTests
         Assert.False(pipeline.ContainsKey("S_ClickFormation1"));
         Assert.False(pipeline.ContainsKey("S_ClickFormation2"));
 
-        var team = pipeline["S_IsTeamSelect"]!.AsObject();
+        var prepare = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "SortiePrepare.json")))!;
+        var team = prepare["SP_SelectTeam"]!;
         Assert.Equal("Click", team["action"]!["type"]!.GetValue<string>());
+        Assert.Equal("ColorMatch", team["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("[165,14,14]", team["recognition"]!["param"]!["lower"]!.ToJsonString());
+        Assert.Equal("[185,34,34]", team["recognition"]!["param"]!["upper"]!.ToJsonString());
+        Assert.Null(team["next"]);
         Assert.Null(team["repeat"]);
-        Assert.Contains("S_CaptainHub", team["next"]!.AsArray().Select(item => item!.GetValue<string>()));
-        Assert.False(pipeline.ContainsKey("S_ClickTeam"));
-
-        var captainHub = pipeline["S_CaptainHub"]!.AsObject();
-        Assert.Equal("S_DragCaptain", captainHub["next"]![0]!.GetValue<string>());
-        Assert.False(pipeline["S_DragCaptain"]!["enabled"]!.GetValue<bool>());
-
-        var teamNext = team["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Null(pipeline["S_IsTeamSelect"]!["action"]);
+        Assert.Null(pipeline["S_CaptainHub"]);
+        var teamNext = pipeline["S_IsTeamSelect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Equal(new[] { "E_CheckTimerExpired", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
+            "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain",
+            "SP_FatigueCheck", "S_IsPreSortieConfirm" }, teamNext);
+        Assert.False(prepare["SP_DragCaptain"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal("DragCaptainRecognition", prepare["SP_DragCaptain"]!["recognition"]!["param"]!["custom_recognition"]!.GetValue<string>());
+        Assert.Null(prepare["SP_DragCaptain"]!["next"]);
+        Assert.Equal("SP_VerifyTeamSelect", prepare["SP_ReturnFromAutoMarch"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("[Anchor]Hub", prepare["SP_VerifyTeamSelect"]!["next"]![0]!.GetValue<string>());
+        Assert.Null(prepare["SP_DragCaptain"]!["on_error"]);
+        Assert.Equal("SP_CompleteCurrentTaskAfterFatigue", prepare["SP_FatigueCheck"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("TF_EnterFromTeamSelect", prepare["SP_FatigueCheck"]!["next"]![1]!.GetValue<string>());
+        Assert.Null(prepare["SP_ConfirmSortie"]!["next"]);
+        Assert.Null(prepare["SP_ConfirmSortie"]!["on_error"]);
+        Assert.Contains(pipeline["S_PostSortieHub"]!["next"]!.AsArray(), item => item!.GetValue<string>() == "[JumpBack]SP_ConfirmSortie");
         Assert.DoesNotContain("S_CheckEquipmentPopup", teamNext);
         Assert.DoesNotContain("S_StopOnEquipmentPopup", teamNext);
 
@@ -143,7 +177,7 @@ public class SortiePipelineTests
 
         var hubAnchors = pipeline["S_DetectWhereAmI"]!["anchor"]!.AsObject();
         Assert.Equal("S_DetectWhereAmI", hubAnchors["GrindDone"]!.GetValue<string>());
-        Assert.Equal("S_DetectWhereAmI", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("[Anchor]Hub", prepare["SP_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
         Assert.DoesNotContain(pipeline.Select(pair => pair.Key), name => name.StartsWith("SF_", StringComparison.Ordinal));
 
         var firstJumpBack = Array.FindIndex(next, item => item.StartsWith("[JumpBack]", StringComparison.Ordinal));

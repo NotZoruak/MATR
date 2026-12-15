@@ -137,20 +137,23 @@
         "expected": "部队选择"
       }
     },
+    "next": [
+      "E_CheckTimerExpired",
+      "HE_ConfirmTeam",
+      "AC_DisableAutoMarch",
+      "AC_EnableAutoMarch",
+      "AC_ClickAutoMarchConfirm",
+      "HE_CaptainHub"
+    ]
+  },
+  "HE_ClickTeam": {
     "action": {
       "type": "Click",
       "param": {
         "target": [154, 93, 1, 1]
       }
     },
-    "next": [
-      "HE_ConfirmTeam",
-      "E_CheckTimerExpired",
-      "AC_DisableAutoMarch",
-      "AC_EnableAutoMarch",
-      "AC_ClickAutoMarchConfirm",
-      "HE_CaptainHub"
-    ]
+    "next": ["HE_ConfirmTeam", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "HE_CaptainHub"]
   },
   "HE_ConfirmTeam": {
     "recognition": {
@@ -161,7 +164,7 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["HE_IsTeamSelect"]
+    "next": ["HE_ClickTeam"]
   },
   "HE_IsEventPage": {
     "recognition": {

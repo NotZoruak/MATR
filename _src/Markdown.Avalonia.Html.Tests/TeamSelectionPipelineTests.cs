@@ -11,11 +11,12 @@ public class TeamSelectionPipelineTests
 {
     public static IEnumerable<object[]> 普通选队入口()
     {
-        yield return ["Sortie", "S_IsTeamSelect", "S_ConfirmTeam", "S_选择部队"];
         yield return ["Underground", "U_ClickTeam", "U_ConfirmTeam", "U_选择部队"];
-        yield return ["RegimentBattle", "RB_IsTeamSelect", "RB_ConfirmTeam", "RB_选择部队"];
-        yield return ["Hanapai", "HP_IsTeamSelect", "HP_ConfirmTeam", "HP_选择部队"];
-        yield return ["EdoCastle", "EC_IsTeamSelect", "EC_ConfirmTeam", "EC_选择部队"];
+        yield return ["RegimentBattle", "RB_ClickTeam", "RB_ConfirmTeam", "RB_选择部队"];
+        yield return ["Hanapai", "HP_ClickTeam", "HP_ConfirmTeam", "HP_选择部队"];
+        yield return ["HyakkiEnhance", "HE_ClickTeam", "HE_ConfirmTeam", "HE_选择部队"];
+        yield return ["Hyakki", "HK_ClickTeam", "HK_ConfirmTeam", "HK_选择部队"];
+        yield return ["EdoCastle", "EC_ClickTeam", "EC_ConfirmTeam", "EC_选择部队"];
         yield return ["Harvest", "HV_IsTeamSelect", "HV_ConfirmTeam", "HV_选择部队"];
         yield return ["FlowerBrush", "FB_ClickTeam", "FB_ConfirmTeam", "FB_选择部队"];
         yield return ["DailyTask", "DT_DrillSelectTeam", "DT_DrillConfirmTeam", "DT_演练部队"];
@@ -51,6 +52,19 @@ public class TeamSelectionPipelineTests
         {
             var roi = cases[index]!["pipeline_override"]![confirm]!["recognition"]!["param"]!["roi"]!;
             Assert.Equal(ExpectedRoi(index), Numbers(roi));
+        }
+    }
+
+    [Fact]
+    public void 常驻作战反向验证和点击使用同一队伍()
+    {
+        var cases = ReadInterface()["option"]!["S_选择部队"]!["cases"]!.AsArray();
+        Assert.Equal(5, cases.Count);
+        for (var index = 0; index < cases.Count; index++)
+        {
+            var selection = cases[index]!["pipeline_override"]!["SP_SelectTeam"]!;
+            Assert.Equal(ExpectedRoi(index), Numbers(selection["recognition"]!["param"]!["roi"]!));
+            Assert.Equal(Numbers(cases[index]!["pipeline_override"]!["TF_IsTeamSelect"]!["target"]!), Numbers(selection["target"]!));
         }
     }
 
@@ -98,14 +112,14 @@ public class TeamSelectionPipelineTests
     {
         var entries = new List<(string File, string Node, int Team)>
         {
-            ("Sortie", "S_IsTeamSelect", 1),
+            ("SortiePrepare", "SP_SelectTeam", 1),
             ("Underground", "U_ClickTeam", 1),
-            ("RegimentBattle", "RB_IsTeamSelect", 1),
-            ("Hanapai", "HP_IsTeamSelect", 1),
-            ("EdoCastle", "EC_IsTeamSelect", 1),
+            ("RegimentBattle", "RB_ClickTeam", 1),
+            ("Hanapai", "HP_ClickTeam", 1),
+            ("EdoCastle", "EC_ClickTeam", 1),
             ("Harvest", "HV_IsTeamSelect", 1),
-            ("Hyakki", "HK_IsTeamSelect", 1),
-            ("HyakkiEnhance", "HE_IsTeamSelect", 1),
+            ("Hyakki", "HK_ClickTeam", 1),
+            ("HyakkiEnhance", "HE_ClickTeam", 1),
             ("FlowerBrush", "FB_ClickTeam", 1),
             ("FormationConfig", "FC_ClickTeam", 1),
             ("TaskFlowerBrush", "TF_IsTeamSelect", 1),

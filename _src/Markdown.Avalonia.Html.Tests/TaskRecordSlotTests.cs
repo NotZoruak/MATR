@@ -18,11 +18,11 @@ public class TaskRecordSlotTests
     private static readonly string[] RecordNodes = ["SelectRecordSlot", "TF_UseRecord_Step2", "THR_UseRecord_Step2"];
     private static readonly Dictionary<string, string> TeamNodes = new()
     {
-        ["S"] = "S_IsTeamSelect",
+        ["S"] = "SP_SelectTeam",
         ["U"] = "U_ClickTeam",
-        ["RB"] = "RB_IsTeamSelect",
-        ["HP"] = "HP_IsTeamSelect",
-        ["EC"] = "EC_IsTeamSelect",
+        ["RB"] = "RB_ClickTeam",
+        ["HP"] = "HP_ClickTeam",
+        ["EC"] = "EC_ClickTeam",
         ["TT"] = "TT_ClickTargetTeam",
         ["HV"] = "HV_IsTeamSelect",
     };

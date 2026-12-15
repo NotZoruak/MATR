@@ -457,7 +457,14 @@
         "expected": "部队选择"
       }
     },
-    "next": ["E_CheckTimerExpired", "TT_ClickTargetTeam"],
+    "next": [
+      "E_CheckTimerExpired",
+      "TT_ConfirmTargetTeam",
+      "TT_CaptainHub",
+      "TT_SortieSuccess",
+      "TT_TryTeam1",
+      "TT_RecordStrategyEntry"
+    ],
     "on_error": ["TT_DetectWhereAmI"]
   },
   "TT_ClickTargetTeam": {

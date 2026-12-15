@@ -206,7 +206,8 @@
       "[JumpBack]IgnoreEquipmentPopup",
       "IsEquipmentShortagePopup",
       "S_StopOnEquipmentPopup",
-      "S_IsIsekaiTicketConfirm",
+      "S_IsIsekaiNoTicket",
+      "[JumpBack]SP_ConfirmSortie",
       "S_PostKebiishi1",
       "S_PostKebiishi2",
       "S_IsPostSwordDrop",
@@ -277,28 +278,6 @@
       }
     }
   },
-  "S_IsIsekaiTicketConfirm": {
-    "enabled": false,
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [597, 54, 82, 38],
-        "expected": "出阵"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [565, 578, 151, 48]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [565, 578, 151, 48]
-    },
-    "next": ["S_IsIsekaiNoTicket", "S_IsIsekaiTicketConfirm", "S_IsIsekaiConfirmPurchase", "S_SortieSuccess"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
   "S_IsIsekaiNoTicket": {
     "enabled": false,
     "recognition": {
@@ -350,108 +329,16 @@
         "expected": "部队选择"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [154, 93, 1, 1]
-      }
-    },
     "next": [
-      "S_ConfirmTeam",
       "E_CheckTimerExpired",
-      "S_DisableAutoMarch",
-      "S_EnableAutoMarch",
-      "S_ClickAutoMarchNoOrYesDelegate",
-      "S_CaptainHub"
+      "[JumpBack]SP_SelectTeam",
+      "SP_DisableAutoMarch",
+      "SP_EnableAutoMarch",
+      "SP_ClickAutoMarchConfirm",
+      "[JumpBack]SP_DragCaptain",
+      "SP_FatigueCheck",
+      "S_IsPreSortieConfirm"
     ]
-  },
-  "S_ConfirmTeam": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [165, 14, 14],
-        "upper": [185, 34, 34]
-      }
-    },
-    "next": ["S_IsTeamSelect"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_DisableAutoMarch": {
-    "enabled": true,
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [1173, 373, 57, 23],
-        "template": "Common/自动行军_委托中.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1151, 396, 105, 28]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1151, 396, 105, 28]
-    },
-    "next": ["S_ClickAutoMarchNoOrYesDelegate"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_EnableAutoMarch": {
-    "enabled": false,
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [1176, 390, 1, 2],
-        "lower": [221, 107, 14],
-        "upper": [223, 109, 16]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1176, 390, 1, 2]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1176, 390, 1, 2]
-    },
-    "next": ["S_ClickAutoMarchNoOrYesDelegate"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_ClickAutoMarchNoOrYesDelegate": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [440, 584, 110, 38],
-        "expected": ["委托"]
-      }
-    },
-    "action": {"type": "Click"},
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [440, 584, 110, 38]
-    },
-    "next": ["S_ReturnFromAutoMarch"]
-  },
-  "S_ReturnFromAutoMarch": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1024, 30, 35, 36]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [1024, 30, 35, 36]
-    },
-    "next": ["S_IsTeamSelect"],
-    "on_error": ["S_DetectWhereAmI"]
   },
   "S_IsPastEraSelect": {
     "recognition": {
@@ -1662,10 +1549,6 @@
     },
     "next": ["S_DetectWhereAmI"]
   },
-  "S_CaptainHub": {
-    "next": ["S_DragCaptain", "S_IsPreSortieConfirm"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
   "S_WaitRefresh": {
     "recognition": {
       "type": "TemplateMatch",
@@ -2155,43 +2038,6 @@
       "custom_action_param": {"log_auto_recovery": false}
     },
     "next": ["S_DetectWhereAmI"]
-  },
-  "S_DragCaptain": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "DragCaptainAction"
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [301, 169, 115, 50]
-    },
-    "next": ["S_FatigueCheck", "S_IsPreSortieConfirm"],
-    "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_CompleteCurrentTaskAfterFatigue": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "CompleteCurrentTaskAction",
-      "custom_action_param": {"reason": "疲劳停止"}
-    },
-    "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_FatigueCheck": {
-    "enabled": false,
-    "recognition": {
-      "type": "Custom",
-      "param": {
-        "custom_recognition": "FatigueCheckRecognition",
-        "custom_recognition_param": {
-          "mode": "check_sortie_first",
-          "threshold": 30
-        }
-      }
-    },
-    "next": ["S_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
-    "on_error": ["S_DetectWhereAmI"]
   },
   "S_LogMarchingDamageWord": {
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],

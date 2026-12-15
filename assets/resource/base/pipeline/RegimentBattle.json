@@ -164,6 +164,17 @@
         "expected": "部队选择"
       }
     },
+    "next": [
+      "E_CheckTimerExpired",
+      "RB_ConfirmTeam",
+      "RB_CloseImmediateSortiePopup",
+      "AC_DisableAutoMarch",
+      "AC_EnableAutoMarch",
+      "AC_ClickAutoMarchConfirm",
+      "RB_CaptainHub"
+    ]
+  },
+  "RB_ClickTeam": {
     "action": {
       "type": "Click",
       "param": {
@@ -172,7 +183,6 @@
     },
     "next": [
       "RB_ConfirmTeam",
-      "E_CheckTimerExpired",
       "RB_CloseImmediateSortiePopup",
       "AC_DisableAutoMarch",
       "AC_EnableAutoMarch",
@@ -189,8 +199,7 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["RB_IsTeamSelect"],
-    "on_error": ["RB_DetectWhereAmI"]
+    "next": ["RB_ClickTeam"]
   },
   "RB_CloseImmediateSortiePopup": {
     "recognition": {

@@ -69,21 +69,13 @@ public class RegimentBattlePipelineTests
         Assert.Equal("checkbox", option["type"]!.GetValue<string>());
         Assert.Empty(option["default_case"]!.AsArray());
 
-        var teamSelectNext = pipeline["RB_IsTeamSelect"]!["next"]!.AsArray()
+        var teamSelectNext = pipeline["RB_ClickTeam"]!["next"]!.AsArray()
             .Select(item => item!.GetValue<string>())
             .ToArray();
         var expectedTeamSelectNext = new[]
         {
             "RB_ConfirmTeam",
-            "E_CheckTimerExpired",
             "RB_CloseImmediateSortiePopup",
-            "AC_DisableAutoMarch",
-            "AC_EnableAutoMarch",
-            "AC_ClickAutoMarchConfirm",
-            "RB_CaptainHub"
-        };
-        var expectedAutoMarchNext = new[]
-        {
             "AC_DisableAutoMarch",
             "AC_EnableAutoMarch",
             "AC_ClickAutoMarchConfirm",

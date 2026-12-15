@@ -1524,7 +1524,7 @@
           "name": "",
           "option": ["S_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "S_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -1554,12 +1554,6 @@
           "name": "部队一",
           "DisplayName": "部队一",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
@@ -1571,13 +1565,6 @@
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1592,6 +1579,17 @@
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -1599,12 +1597,6 @@
           "name": "部队二",
           "DisplayName": "部队二",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
@@ -1616,13 +1608,6 @@
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1637,6 +1622,17 @@
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -1644,12 +1640,6 @@
           "name": "部队三",
           "DisplayName": "部队三",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
@@ -1661,13 +1651,6 @@
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1682,6 +1665,17 @@
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -1689,12 +1683,6 @@
           "name": "部队四",
           "DisplayName": "部队四",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
@@ -1706,13 +1694,6 @@
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1727,6 +1708,17 @@
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -1734,12 +1726,6 @@
           "name": "部队五",
           "DisplayName": "部队五",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
@@ -1751,13 +1737,6 @@
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1772,6 +1751,17 @@
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -2057,9 +2047,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "S_DisableAutoMarch": {"enabled": false},
-            "S_EnableAutoMarch": {"enabled": true},
-            "S_ClickAutoMarchNoOrYesDelegate": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50]
@@ -2782,7 +2772,7 @@
         {
           "name": "部队一",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -2816,7 +2806,7 @@
         {
           "name": "部队二",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -2850,7 +2840,7 @@
         {
           "name": "部队三",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -2884,7 +2874,7 @@
         {
           "name": "部队四",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -2918,7 +2908,7 @@
         {
           "name": "部队五",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -3493,7 +3483,7 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -3524,7 +3514,7 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -3555,7 +3545,7 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -3586,7 +3576,7 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -3617,7 +3607,7 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -3980,7 +3970,7 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -4011,7 +4001,7 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -4042,7 +4032,7 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -4073,7 +4063,7 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -4104,7 +4094,7 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -4835,7 +4825,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "S_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -4843,12 +4833,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "S_FatigueCheck": {"enabled": true},
-            "S_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "S_道中撤退": {
       "name": "S_道中撤退",
@@ -4998,7 +4988,7 @@
                 }
               }
             },
-            "S_IsIsekaiTicketConfirm": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true},
             "S_IsIsekaiNoTicket": {"enabled": true}
           },
           "option": ["异去_购买门票"]
@@ -7844,9 +7834,8 @@
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["U_ReturnHomeAfterMarch"]
+              "next": ["E_GoHome"]
             },
-            "U_ReturnHomeAfterMarch": {"enabled": true},
             "U_WaitRefresh": {"enabled": true}
           }
         }
@@ -8755,7 +8744,7 @@
             }
           }
         },
-        "S_FatigueCheck": {
+        "SP_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -8810,7 +8799,7 @@
             }
           }
         },
-        "S_FatigueCheck": {
+        "SP_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -11266,7 +11255,7 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -11297,7 +11286,7 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -11328,7 +11317,7 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -11359,7 +11348,7 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -11390,7 +11379,7 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -11924,7 +11913,7 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -11955,7 +11944,7 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -11986,7 +11975,7 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -12017,7 +12006,7 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -12048,7 +12037,7 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -13780,7 +13769,7 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -13796,7 +13785,7 @@
                 }
               }
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -13809,7 +13798,7 @@
                 }
               }
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -13822,7 +13811,7 @@
                 }
               }
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -13835,7 +13824,7 @@
                 }
               }
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
@@ -13893,7 +13882,7 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -13909,7 +13898,7 @@
                 }
               }
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -13922,7 +13911,7 @@
                 }
               }
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -13935,7 +13924,7 @@
                 }
               }
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -13948,7 +13937,7 @@
                 }
               }
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
@@ -14006,7 +13995,7 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -14022,7 +14011,7 @@
                 }
               }
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -14035,7 +14024,7 @@
                 }
               }
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -14048,7 +14037,7 @@
                 }
               }
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -14061,7 +14050,7 @@
                 }
               }
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
@@ -14119,7 +14108,7 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -14135,7 +14124,7 @@
                 }
               }
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -14148,7 +14137,7 @@
                 }
               }
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -14161,7 +14150,7 @@
                 }
               }
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -14174,7 +14163,7 @@
                 }
               }
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
@@ -14232,7 +14221,7 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
+            "RB_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -14248,7 +14237,7 @@
                 }
               }
             },
-            "HP_IsTeamSelect": {
+            "HP_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -14261,7 +14250,7 @@
                 }
               }
             },
-            "HE_IsTeamSelect": {
+            "HE_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -14274,7 +14263,7 @@
                 }
               }
             },
-            "HK_IsTeamSelect": {
+            "HK_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -14287,7 +14276,7 @@
                 }
               }
             },
-            "EC_IsTeamSelect": {
+            "EC_ClickTeam": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
@@ -14875,9 +14864,8 @@
               "next": ["U_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
-              "next": ["U_ReturnHomeAfterMarch"]
+              "next": ["E_GoHome"]
             },
-            "U_ReturnHomeAfterMarch": {"enabled": true},
             "U_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},

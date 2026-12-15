@@ -253,7 +253,16 @@
         "expected": "部队选择"
       }
     },
-    "next": ["AC_SupplyEquipment", "AC_StopOnEquipmentPopup", "U_ClickTeam"],
+    "next": [
+      "E_CheckTimerExpired",
+      "AC_SupplyEquipment",
+      "AC_StopOnEquipmentPopup",
+      "U_ConfirmTeam",
+      "AC_DisableAutoMarch",
+      "AC_EnableAutoMarch",
+      "AC_ClickAutoMarchConfirm",
+      "U_CaptainHub"
+    ],
     "on_error": ["U_DetectWhereAmI"]
   },
   "U_ClickTeam": {
