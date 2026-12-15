@@ -262,6 +262,10 @@
         "threshold": [0.97]
       }
     },
+    "pre_wait_freezes": {
+      "time": 200,
+      "target": [50, 445, 1171, 157]
+    },
     "action": {
       "type": "Custom",
       "custom_action": "NaibanReportLogAction",
