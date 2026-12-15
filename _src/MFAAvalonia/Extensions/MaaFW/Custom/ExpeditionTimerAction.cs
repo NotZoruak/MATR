@@ -29,7 +29,8 @@ public class ExpeditionTimerAction : IMaaCustomAction
 
             try
             {
-                var earliest = ExpeditionTimeTracker.ScanAndStore(context, state);
+                var scan = ExpeditionTimeTracker.ScanAndStoreResult(context, state);
+                var earliest = scan.EarliestSeconds;
                 if (earliest.HasValue)
                 {
                     intervalSeconds = GetEffectiveIntervalSeconds(earliest, configuredInterval);
@@ -42,6 +43,11 @@ public class ExpeditionTimerAction : IMaaCustomAction
                     {
                         LoggerHelper.Info($"[后勤计时] 最早目标完成 {earliest.Value}s, 实际等待 {intervalSeconds}s");
                     }
+                }
+                else if (scan.IsRecognized)
+                {
+                    intervalSeconds = configuredInterval;
+                    LoggerHelper.Info($"[后勤计时] 已识别全部后勤状态且无进行中目标，按刷新间隔等待 {intervalSeconds}s");
                 }
                 else
                 {
