@@ -28,8 +28,8 @@ def verify(apk):
             defaults = json.loads(bundle.read("resource/base/SwordAllowListDefaults.json"))
             hyakki = json.loads(bundle.read("resource/base/pipeline/Hyakki.json"))
             original_hyakki = json.loads((ROOT / "assets/resource/base/pipeline/Hyakki.json").read_bytes())
-            assert "post_wait_freezes" not in hyakki["HK_ClickSortieNow"]
-            for name in ("HK_ClickSortieNow", "HK_PostSortieHub", "HK_IsTicketConfirm"):
+            assert "post_wait_freezes" not in hyakki["HK_IsPreSortieConfirm"]
+            for name in ("HK_IsPreSortieConfirm", "HK_PostSortieHub", "HK_SortieSuccess"):
                 assert hyakki[name]["next"] == original_hyakki[name]["next"]
             flower = json.loads(bundle.read("resource/base/pipeline/FlowerBrush.json"))
             interruption = json.loads(bundle.read("resource/base/pipeline/Interruption.json"))

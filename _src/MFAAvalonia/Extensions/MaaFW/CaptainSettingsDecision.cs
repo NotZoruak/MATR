@@ -12,16 +12,16 @@ public static class CaptainSettingsDecision
     /// </summary>
     public static string? GetDragNodeName(string? entry) => entry switch
     {
-        "Activity" => "AC_DragCaptain",
+        "Activity" => "SP_DragCaptain",
         "Sortie" => "SP_DragCaptain",
         "Harvest" => "HV_DragCaptain",
-        "Underground" => "AC_DragCaptain",
-        "RegimentBattle" => "AC_DragCaptain",
-        "Hanapai" => "AC_DragCaptain",
-        "HyakkiEnhance" => "AC_DragCaptain",
-        "Hyakki" => "AC_DragCaptain",
-        "EdoCastle" => "AC_DragCaptain",
-        "TacticalTraining" => "AC_DragCaptain",
+        "Underground" => "SP_DragCaptain",
+        "RegimentBattle" => "SP_DragCaptain",
+        "Hanapai" => "SP_DragCaptain",
+        "HyakkiEnhance" => "SP_DragCaptain",
+        "Hyakki" => "SP_DragCaptain",
+        "EdoCastle" => "SP_DragCaptain",
+        "TacticalTraining" => "SP_DragCaptain",
         _ => null
     };
 

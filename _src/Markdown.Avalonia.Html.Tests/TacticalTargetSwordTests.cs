@@ -271,8 +271,11 @@ public class TacticalTargetSwordTests
         var sortie = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "Sortie.json")))!;
         var confirm = pipeline["TT_IsPreSortieConfirm"]!;
         Assert.Null(confirm["focus"]);
-        Assert.Equal(new[] { "AC_CheckDamage", "AC_CheckEquipment", "TT_IsPreSortieConfirm", "TT_SortieSuccess" },
-            confirm["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal("TT_PostSortieHub", confirm["next"]![0]!.GetValue<string>());
+        var post = pipeline["TT_PostSortieHub"]!;
+        Assert.Equal(new[] { "AC_CheckDamage", "AC_CheckEquipment", "[JumpBack]SP_ConfirmSortie", "TT_SortieSuccess", "TT_IsPreSortieConfirm" },
+            post["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal("TT_DetectWhereAmI", post["on_error"]![0]!.GetValue<string>());
         var success = pipeline["TT_SortieSuccess"]!;
         Assert.NotNull(success);
         Assert.True(JsonNode.DeepEquals(sortie["S_SortieSuccess"]!["recognition"], success["recognition"]));

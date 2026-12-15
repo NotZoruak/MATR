@@ -203,16 +203,10 @@ public class SortiePipelineTests
         Assert.Equal(
             "file",
             pipeline["S_IsIsekaiConfirmPurchase"]!["focus"]!["Node.Action.Succeeded"]!["display"]!.GetValue<string>());
-        Assert.Null(pipeline["S_LogStopOnDamage"]!["action"]);
-        Assert.Equal(
-            "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
-            pipeline["S_LogStopOnDamage"]!["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
-        var damageDisplays = pipeline["S_LogStopOnDamage"]!["focus"]!["Node.Action.Succeeded"]!["display"]!
-            .AsArray()
-            .Select(item => item!.GetValue<string>())
-            .ToArray();
-        Assert.Contains("log", damageDisplays);
-        Assert.Contains("notification", damageDisplays);
+        Assert.Equal("S_CompleteCurrentTaskAfterDamage", pipeline["S_StopOnDamagePopup"]!["next"]![0]!.GetValue<string>());
+        var stop = pipeline["S_CompleteCurrentTaskAfterDamage"]!["action"]!;
+        Assert.Equal("CompleteCurrentTaskAction", stop["custom_action"]!.GetValue<string>());
+        Assert.Equal("重伤停止", stop["custom_action_param"]!["reason"]!.GetValue<string>());
 
         var hubAnchors = pipeline["S_DetectWhereAmI"]!["anchor"]!.AsObject();
         Assert.Equal("S_DetectWhereAmI", hubAnchors["GrindDone"]!.GetValue<string>());

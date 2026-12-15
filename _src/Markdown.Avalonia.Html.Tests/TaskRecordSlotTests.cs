@@ -19,11 +19,11 @@ public class TaskRecordSlotTests
     private static readonly Dictionary<string, string> TeamNodes = new()
     {
         ["S"] = "SP_SelectTeam",
-        ["U"] = "U_ClickTeam",
-        ["RB"] = "RB_ClickTeam",
-        ["HP"] = "HP_ClickTeam",
-        ["EC"] = "EC_ClickTeam",
-        ["TT"] = "TT_ClickTargetTeam",
+        ["U"] = "SP_SelectTeam",
+        ["RB"] = "SP_SelectTeam",
+        ["HP"] = "SP_SelectTeam",
+        ["EC"] = "SP_SelectTeam",
+        ["TT"] = "SP_SelectTeam",
         ["HV"] = "HV_IsTeamSelect",
     };
 

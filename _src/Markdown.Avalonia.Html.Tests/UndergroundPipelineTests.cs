@@ -9,6 +9,26 @@ namespace Markdown.Avalonia.Html.Tests;
 public class UndergroundPipelineTests
 {
     [Fact]
+    public void 地下城确认出阵成功后才记录出阵()
+    {
+        var path = FindPipelinePath();
+        var pipeline = JsonNode.Parse(File.ReadAllText(path))!;
+        var sortie = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(path)!, "Sortie.json")))!;
+        var confirm = pipeline["U_ConfirmEnterUnderground"]!;
+        Assert.Null(confirm["focus"]);
+        Assert.Null(confirm["next"]);
+        Assert.Null(confirm["repeat"]);
+        Assert.Equal(new[] { "AC_CheckDamage", "AC_CheckEquipment", "[JumpBack]U_ConfirmEnterUnderground", "U_SortieSuccess", "U_IsPreSortieConfirm" },
+            pipeline["U_PostSortieHub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        var success = pipeline["U_SortieSuccess"]!;
+        Assert.True(JsonNode.DeepEquals(sortie["S_SortieSuccess"]!["recognition"], success["recognition"]));
+        Assert.Equal("U_DetectWhereAmI", Assert.Single(success["next"]!.AsArray())!.GetValue<string>());
+        var log = success["focus"]!["Node.Action.Succeeded"]!;
+        Assert.Equal("[大阪挖地] 出阵", log["content"]!.GetValue<string>());
+        Assert.Equal("file", log["display"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 地下城主枢纽挂载公共修刀刀装与刷花出口锚点()
     {
         var pipelinePath = FindPipelinePath();
@@ -20,7 +40,7 @@ public class UndergroundPipelineTests
 
         Assert.Equal("U_DetectWhereAmI", anchors["Hub"]!.GetValue<string>());
         Assert.Equal("U_DetectWhereAmI", anchors["PublicFlowDone"]!.GetValue<string>());
-        Assert.Equal("U_IsPreSortieConfirm", anchors["SupplyDone"]!.GetValue<string>());
+        Assert.Equal("U_DetectWhereAmI", anchors["SupplyDone"]!.GetValue<string>());
         Assert.Equal("U_DetectWhereAmI", anchors["GrindDone"]!.GetValue<string>());
 
         var postSortieNext = pipeline["U_PostSortieHub"]!["next"]!.AsArray()
@@ -28,9 +48,9 @@ public class UndergroundPipelineTests
             .ToArray();
         Assert.Contains("AC_CheckDamage", postSortieNext);
         Assert.Contains("AC_CheckEquipment", postSortieNext);
-        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "ActivityCommon.json")))!;
-        Assert.Contains("TF_EnterFromTeamSelect", common["AC_FatigueCheck"]!["next"]!.AsArray().Select(n => n!.GetValue<string>()));
-        Assert.Equal("U_IsPreSortieConfirm", anchors["ActivitySortie"]!.GetValue<string>());
+        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "SortiePrepare.json")))!;
+        Assert.Contains("TF_EnterFromTeamSelect", common["SP_FatigueCheck"]!["next"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.Contains("[JumpBack]U_ConfirmEnterUnderground", postSortieNext);
 
     }
 

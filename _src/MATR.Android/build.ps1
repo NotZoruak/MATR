@@ -83,7 +83,7 @@ foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourceP
     }
     if ($pipelinePath.Name -eq 'Hyakki.json') {
         # 即刻出阵的小块纯色区域无法稳定比较，直接识别后续画面。
-        $pipeline.HK_ClickSortieNow.Remove('post_wait_freezes')
+        $pipeline.HK_IsPreSortieConfirm.Remove('post_wait_freezes')
     }
     if ($pipelinePath.Name -eq 'Expedition.json') {
         # 所有任务共用同一批次游标。只有确认派遣后回到目的地页，才消费当前队伍。

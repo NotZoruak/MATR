@@ -1,12 +1,10 @@
 {
   "TacticalTraining": {
     "anchor": {
-      "ActivitySortie": "TT_IsPreSortieConfirm",
-      "ActivityTeam": "TT_IsTeamSelect",
       "GrindDone": "TT_DetectWhereAmI",
       "Hub": "TT_DetectWhereAmI",
       "PublicFlowDone": "TT_DetectWhereAmI",
-      "SupplyDone": "TT_IsPreSortieConfirm"
+      "SupplyDone": "TT_DetectWhereAmI"
     },
     "next": ["TT_DetectWhereAmI"]
   },
@@ -16,9 +14,7 @@
       "GrindDone": "TT_DetectWhereAmI",
       "Hub": "TT_DetectWhereAmI",
       "PublicFlowDone": "TT_DetectWhereAmI",
-      "SupplyDone": "TT_IsPreSortieConfirm",
-      "ActivitySortie": "TT_IsPreSortieConfirm",
-      "ActivityTeam": "TT_IsTeamSelect"
+      "SupplyDone": "TT_DetectWhereAmI"
     },
     "timeout": 120000,
     "next": [
@@ -459,34 +455,13 @@
     },
     "next": [
       "E_CheckTimerExpired",
-      "TT_ConfirmTargetTeam",
+      "[JumpBack]SP_SelectTeam",
       "TT_CaptainHub",
       "TT_SortieSuccess",
       "TT_TryTeam1",
       "TT_RecordStrategyEntry"
     ],
     "on_error": ["TT_DetectWhereAmI"]
-  },
-  "TT_ClickTargetTeam": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [154, 93, 1, 1]
-      }
-    },
-    "next": ["TT_ConfirmTargetTeam", "TT_CaptainHub", "TT_SortieSuccess", "TT_TryTeam1", "TT_RecordStrategyEntry"],
-    "on_error": ["TT_DetectWhereAmI"]
-  },
-  "TT_ConfirmTargetTeam": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [165, 14, 14],
-        "upper": [185, 34, 34]
-      }
-    },
-    "next": ["TT_ClickTargetTeam"]
   },
   "TT_CaptainHub": {
     "recognition": {
@@ -497,7 +472,7 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["AC_PrepareSortie", "TT_SortieSuccess"],
+    "next": ["[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
     "on_error": ["TT_DetectWhereAmI"]
   },
   "TT_IsPreSortieConfirm": {
@@ -515,8 +490,11 @@
         "target": [1204, 629, 1, 1]
       }
     },
+    "next": ["TT_PostSortieHub"]
+  },
+  "TT_PostSortieHub": {
     "timeout": 30000,
-    "next": ["AC_CheckDamage", "AC_CheckEquipment", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
+    "next": ["AC_CheckDamage", "AC_CheckEquipment", "[JumpBack]SP_ConfirmSortie", "TT_SortieSuccess", "TT_IsPreSortieConfirm"],
     "on_error": ["TT_DetectWhereAmI"]
   },
   "TT_SortieSuccess": {

@@ -29,7 +29,7 @@ public class ActivityTaskResolverTests
         Assert.Equal(entry, ActivityTaskResolver.ResolveEntry(task));
         Assert.Contains(own, ActivityTaskResolver.GetActiveOptions(task));
         Assert.DoesNotContain(other, ActivityTaskResolver.GetActiveOptions(task));
-        Assert.Equal("AC_DragCaptain", CaptainSettingsDecision.GetDragNodeName(entry));
+        Assert.Equal("SP_DragCaptain", CaptainSettingsDecision.GetDragNodeName(entry));
         task.Entry = entry;
         Assert.Same(task.Option, ActivityTaskResolver.GetActiveOptions(task));
     }

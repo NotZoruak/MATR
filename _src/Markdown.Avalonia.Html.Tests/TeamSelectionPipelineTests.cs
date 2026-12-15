@@ -11,16 +11,9 @@ public class TeamSelectionPipelineTests
 {
     public static IEnumerable<object[]> 普通选队入口()
     {
-        yield return ["Underground", "U_ClickTeam", "U_ConfirmTeam", "U_选择部队"];
-        yield return ["RegimentBattle", "RB_ClickTeam", "RB_ConfirmTeam", "RB_选择部队"];
-        yield return ["Hanapai", "HP_ClickTeam", "HP_ConfirmTeam", "HP_选择部队"];
-        yield return ["HyakkiEnhance", "HE_ClickTeam", "HE_ConfirmTeam", "HE_选择部队"];
-        yield return ["Hyakki", "HK_ClickTeam", "HK_ConfirmTeam", "HK_选择部队"];
-        yield return ["EdoCastle", "EC_ClickTeam", "EC_ConfirmTeam", "EC_选择部队"];
         yield return ["Harvest", "HV_IsTeamSelect", "HV_ConfirmTeam", "HV_选择部队"];
         yield return ["FlowerBrush", "FB_ClickTeam", "FB_ConfirmTeam", "FB_选择部队"];
         yield return ["DailyTask", "DT_DrillSelectTeam", "DT_DrillConfirmTeam", "DT_演练部队"];
-        yield return ["TacticalTraining", "TT_ClickTargetTeam", "TT_ConfirmTargetTeam", "TT_选择部队"];
         yield return ["TaskFlowerBrush", "TF_IsTeamSelect", "TF_ConfirmTeam", "S_选择部队"];
         yield return ["TaskHakusanRepair", "THR_IsTeamSelect", "THR_ConfirmTeam", "S_选择部队"];
     }
@@ -55,10 +48,19 @@ public class TeamSelectionPipelineTests
         }
     }
 
-    [Fact]
-    public void 常驻作战反向验证和点击使用同一队伍()
+    [Theory]
+    [InlineData("S")]
+    [InlineData("A")]
+    [InlineData("RB")]
+    [InlineData("U")]
+    [InlineData("HP")]
+    [InlineData("HK")]
+    [InlineData("HE")]
+    [InlineData("EC")]
+    [InlineData("TT")]
+    public void 公共反向验证和点击使用同一队伍(string prefix)
     {
-        var cases = ReadInterface()["option"]!["S_选择部队"]!["cases"]!.AsArray();
+        var cases = ReadInterface()["option"]![prefix + "_选择部队"]!["cases"]!.AsArray();
         Assert.Equal(5, cases.Count);
         for (var index = 0; index < cases.Count; index++)
         {
@@ -113,19 +115,12 @@ public class TeamSelectionPipelineTests
         var entries = new List<(string File, string Node, int Team)>
         {
             ("SortiePrepare", "SP_SelectTeam", 1),
-            ("Underground", "U_ClickTeam", 1),
-            ("RegimentBattle", "RB_ClickTeam", 1),
-            ("Hanapai", "HP_ClickTeam", 1),
-            ("EdoCastle", "EC_ClickTeam", 1),
             ("Harvest", "HV_IsTeamSelect", 1),
-            ("Hyakki", "HK_ClickTeam", 1),
-            ("HyakkiEnhance", "HE_ClickTeam", 1),
             ("FlowerBrush", "FB_ClickTeam", 1),
             ("FormationConfig", "FC_ClickTeam", 1),
             ("TaskFlowerBrush", "TF_IsTeamSelect", 1),
             ("TaskHakusanRepair", "THR_IsTeamSelect", 1),
             ("DailyTask", "DT_DrillSelectTeam", 1),
-            ("TacticalTraining", "TT_ClickTargetTeam", 1),
         };
 
         for (var team = 1; team <= 5; team++)
@@ -180,7 +175,7 @@ public class TeamSelectionPipelineTests
                 {
                     if (!nodeName.EndsWith("_IsTeamSelect", StringComparison.Ordinal) &&
                         !nodeName.EndsWith("_ClickTeam", StringComparison.Ordinal) &&
-                        nodeName is not "TT_ClickTargetTeam" and not "DT_DrillSelectTeam") continue;
+                        nodeName is not "SP_SelectTeam" and not "DT_DrillSelectTeam") continue;
 
                     var target = Numbers(node!["target"]!);
                     Assert.InRange(target[0], expectedTargets[index][0] - 10, expectedTargets[index][0] + 10);
