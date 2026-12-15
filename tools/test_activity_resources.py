@@ -129,10 +129,14 @@ class ActivityResourcesTests(unittest.TestCase):
 
     def test_current_activity_reuses_recognition_without_sortie_actions(self):
         option = self.interface['option']['选择活动']
-        self.assertEqual('当前活动', option['default_case'])
-        automatic = next(case for case in option['cases'] if case['name'] == '当前活动')
-        self.assertFalse(automatic.get('option'))
-        self.assertEqual(['ActivityDetect'], automatic['pipeline_override']['Activity']['next'])
+        task = next(task for task in self.interface['task'] if task['entry'] == 'Activity')
+        self.assertEqual(['自动选择活动', '选择活动'], task['option'][:2])
+        toggle = self.interface['option']['自动选择活动']
+        self.assertEqual('switch', toggle['type'])
+        self.assertEqual('Yes', toggle['default_case'])
+        self.assertEqual(['Yes', 'No'], [case['name'] for case in toggle['cases']])
+        self.assertNotIn('当前活动', [case['name'] for case in option['cases']])
+        self.assertEqual(len(ACTIVITIES), len(option['cases']))
 
         candidates = self.nodes['AD_DetectCurrentActivity']['next']
         for entry, prefix in ACTIVITIES.items():

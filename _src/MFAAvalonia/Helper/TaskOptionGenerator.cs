@@ -55,7 +55,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
         if (dragItem.InterfaceItem?.Option != null)
         {
-            AddOptionsWithCheckboxGrid(panel, dragItem, dragItem.InterfaceItem.Option.ToList());
+            AddTaskOptions(panel, dragItem, dragItem.InterfaceItem);
         }
 
         if (entry == "DailyTask")
@@ -91,7 +91,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
         if (dragItem.InterfaceItem?.Option != null)
         {
-            AddOptionsWithCheckboxGrid(panel, dragItem, dragItem.InterfaceItem.Option.ToList());
+            AddTaskOptions(panel, dragItem, dragItem.InterfaceItem);
         }
 
         if (entry == "DailyTask")
@@ -108,6 +108,18 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     /// <summary>
     /// 将连续复选框按等宽自适应列排列，保留选项顺序及下拉框各自的布局规则。
     /// </summary>
+    private void AddTaskOptions(StackPanel panel, DragItemViewModel source, MaaInterface.MaaInterfaceTask task)
+    {
+        var options = task.Option!.ToList();
+        if (task.Entry == "Activity" && options.Any(o => o.Name == "选择活动"))
+        {
+            ActivityTaskResolver.InitializeProfiles(task);
+            // 通用字段随活动下拉框一起刷新，避免控件继续写入上一个活动。
+            options.RemoveAll(ActivityTaskResolver.IsActivitySetting);
+        }
+        AddOptionsWithCheckboxGrid(panel, source, options);
+    }
+
     private void AddOptionsWithCheckboxGrid(
         StackPanel panel,
         DragItemViewModel dragItem,
@@ -1330,19 +1342,11 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         if (!isSingleCase) container.Children.Add(casesPanel);
         UpdateSubOptions();
         container.Children.Add(CreateNestedOptionsBorder(subOptionsContainer));
-        if (option.Name == "A_自动行军" && source.InterfaceItem?.Entry == "Activity")
+        if (option.Name == "A_自动行军" && source.InterfaceItem?.Entry == "Activity"
+            && ActivityTaskResolver.ResolveEntry(source.InterfaceItem) == "Hanapai")
         {
-            // 活动类型切换会更新布局；只限制交互，保留已保存的通用偏好。
-            void UpdateAutoMarchAvailability()
-            {
-                bool available;
-                try { available = ActivityTaskResolver.ResolveEntry(source.InterfaceItem) != "TacticalTraining"; }
-                catch (InvalidOperationException) { available = false; }
-                container.IsEnabled = available;
-                ToolTip.SetTip(container, available ? null : "战术强化没有游戏内自动行军功能，此设置在该活动中不执行。");
-            }
-            container.LayoutUpdated += (_, _) => UpdateAutoMarchAvailability();
-            UpdateAutoMarchAvailability();
+            container.IsEnabled = false;
+            ToolTip.SetTip(container, "秘宝之里固定开启自动行军。");
         }
         return container;
     }
@@ -1980,7 +1984,6 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         grid.Children.Add(labelPanel);
         grid.Children.Add(toggleSwitch);
         wrapper.Children.Add(grid);
-
         // Enhanced Sub-option visualization
         wrapper.Children.Add(CreateNestedOptionsBorder(subOptionsContainer));
 
@@ -2005,7 +2008,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         var displayIndex = initialIndex;
         if (option.Name == "选择活动" && displayCases != null)
         {
-            string[] order = [ActivityTaskResolver.CurrentActivityName, "沉眠于地下的千两箱", "江户城潜入调查", "秘宝之里",
+            string[] order = ["沉眠于地下的千两箱", "江户城潜入调查", "秘宝之里",
                 "联队战", "战术强化训练", "对大规模作战强化计划", "对百鬼夜行迎击作战"];
             initialIndex = option.Index ?? displayCases.FindIndex(item => item.Name == interfaceOption.DefaultCase);
             var selected = displayCases.ElementAtOrDefault(initialIndex);
@@ -2030,7 +2033,8 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         BindIdleEnabled(comboBox);
         SetupComboBoxTemplate(comboBox);
 
-        // Sub-options container
+        var activityTask = option.Name == "选择活动" && source.InterfaceItem?.Entry == "Activity"
+            ? source.InterfaceItem : null;
         var subOptionsContainer = new StackPanel();
 
         void UpdateSubOptions(int index)
@@ -2040,12 +2044,12 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             if (interfaceOption.Cases == null || index < 0 || index >= interfaceOption.Cases.Count) return;
 
             var selectedCase = interfaceOption.Cases[index];
-            if (selectedCase.Option == null || selectedCase.Option.Count == 0) return;
+            if (activityTask == null && selectedCase.Option is not { Count: > 0 }) return;
 
             option.SubOptions ??= new List<MaaInterface.MaaInterfaceSelectOption>();
 
             var activeOptions = new List<MaaInterface.MaaInterfaceSelectOption>();
-            foreach (var subOptionName in selectedCase.Option)
+            foreach (var subOptionName in selectedCase.Option ?? [])
             {
                 var existing = option.SubOptions.FirstOrDefault(o => o.Name == subOptionName);
                 if (existing == null)
@@ -2055,7 +2059,21 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 }
                 activeOptions.Add(existing);
             }
-            AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: true);
+            // 仅合并显示列表，专属选项仍由对应活动保存，齿轮内的设置保留原有层级。
+            if (activityTask?.Option != null)
+            {
+                activeOptions.AddRange(activityTask.Option.Where(ActivityTaskResolver.IsActivitySetting));
+                // 目标 PT 紧跟活动选择器，其余选项按控件类型分组，组内保留资源顺序。
+                var definitions = MaaProcessor.Interface?.Option;
+                activeOptions = activeOptions.OrderBy(item =>
+                {
+                    if (item.Name?.EndsWith("_目标PT", StringComparison.Ordinal) == true) return -1;
+                    var field = definitions?.GetValueOrDefault(item.Name ?? string.Empty);
+                    if (field?.IsCheckbox == true) return 2;
+                    return field?.IsSwitch == true ? 1 : 0;
+                }).ToList();
+            }
+            AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: activityTask == null);
         }
 
         comboBox.SelectionChanged += (_, _) =>
@@ -2065,7 +2083,12 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                 ? interfaceOption.Cases.FindIndex(c => c.Name == selectedCase.Name)
                 : comboBox.SelectedIndex;
 
-            option.Index = resolvedIndex;
+            if (activityTask != null)
+            {
+                if (resolvedIndex < 0 || resolvedIndex == option.Index || MaaProcessor.Interface == null) return;
+                ActivityTaskResolver.SelectActivity(activityTask, resolvedIndex, MaaProcessor.Interface);
+            }
+            else option.Index = resolvedIndex;
             UpdateSubOptions(resolvedIndex);
             saveConfigurationAction();
         };
@@ -2119,8 +2142,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
         wrapper.Children.Add(grid);
         
-        // Sub-options border
-        wrapper.Children.Add(CreateNestedOptionsBorder(subOptionsContainer));
+        wrapper.Children.Add(activityTask == null ? CreateNestedOptionsBorder(subOptionsContainer) : subOptionsContainer);
 
         return wrapper;
     }

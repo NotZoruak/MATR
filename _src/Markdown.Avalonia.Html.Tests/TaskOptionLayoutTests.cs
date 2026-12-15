@@ -1,8 +1,14 @@
+using System.Linq;
+using System.Runtime.CompilerServices;
+using MFAAvalonia.Extensions.MaaFW;
+using MFAAvalonia.Helper.ValueType;
+using MFAAvalonia.ViewModels.Pages;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using MFAAvalonia.Helper;
 using Xunit;
 
@@ -10,8 +16,7 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public class TaskOptionLayoutTests
 {
-    [Fact]
-    public async Task 多选组应占满宽度并在宽窄切换时调整列数()
+    private static async Task WithOptions(System.Action<PropertyInfo> run)
     {
         await ExtensionUiTests.Session.Dispatch(() =>
         {
@@ -25,44 +30,7 @@ public class TaskOptionLayoutTests
             var original = property.GetValue(null);
             try
             {
-                var definition = new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOption
-                {
-                    Type = "checkbox", Label = "刀剑筛选",
-                    Cases = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(
-                        new[] { "短刀", "胁差", "打刀", "太刀", "大太刀", "枪", "薙刀", "剑", "初", "极", "喜爱", "未装备", "刀装装备", "马装备", "御守装备", "宝物装备" },
-                        name => new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOptionCase { Name = name }))
-                };
-                property.SetValue(null, new MFAAvalonia.Extensions.MaaFW.MaaInterface
-                {
-                    Option = new() { ["筛选"] = definition }
-                });
-                var panel = new StackPanel();
-                var generator = new TaskOptionGenerator(null!, () => { });
-                typeof(TaskOptionGenerator).GetMethod("AddOptionsWithCheckboxGrid", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(generator, [panel, null, new System.Collections.Generic.List<MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceSelectOption> { new() { Name = "筛选" } }, true]);
-                var window = new Window { Content = panel, Width = 400, Height = 1000 };
-                window.Show();
-                void Arrange(double width)
-                {
-                    window.Width = width;
-                    for (var i = 0; i < 3; i++)
-                    {
-                        panel.Measure(new Size(width, 1000));
-                        panel.Arrange(new Rect(0, 0, width, 1000));
-                        global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-                    }
-                }
-                var group = Assert.IsType<StackPanel>(panel.Children[0]);
-                var cases = Assert.IsType<global::Avalonia.Controls.Primitives.UniformGrid>(group.Children[1]);
-                Arrange(300);
-                Assert.True(cases.Columns >= 3, $"实际列数：{cases.Columns}，宽度：{cases.Bounds.Width}");
-                Assert.True(cases.Children[1].Bounds.X > cases.Children[0].Bounds.X,
-                    $"第一项：{cases.Children[0].Bounds}，第二项：{cases.Children[1].Bounds}");
-                Arrange(100);
-                Assert.Equal(1, cases.Columns);
-                Arrange(300);
-                Assert.True(cases.Columns >= 3, $"实际列数：{cases.Columns}，宽度：{cases.Bounds.Width}");
-                window.Close();
+                run(property);
             }
             finally
             {
@@ -71,6 +39,126 @@ public class TaskOptionLayoutTests
                 else cache.TryRemove(rootType, out _);
             }
         }, CancellationToken.None);
+    }
+
+    [Fact]
+    public Task 活动切换时专属项和通用项平铺在同一面板()
+    {
+        return WithOptions(property =>
+        {
+            var definition = CurrentActivityTests.LoadDefinition();
+            property.SetValue(null, definition);
+            var task = definition.Task!.Single(t => t.Entry == "Activity").Clone();
+            foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
+            var source = (DragItemViewModel)RuntimeHelpers.GetUninitializedObject(typeof(DragItemViewModel));
+            typeof(DragItemViewModel).GetField("_interfaceItem", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .SetValue(source, task);
+            var model = (TaskQueueViewModel)RuntimeHelpers.GetUninitializedObject(typeof(TaskQueueViewModel));
+            var generator = new TaskOptionGenerator(model, () => { });
+            var panel = new StackPanel();
+            typeof(TaskOptionGenerator).GetMethod("AddTaskOptions", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(generator, [panel, source, task]);
+            Assert.Equal(2, panel.Children.Count);
+            var automatic = Assert.IsType<StackPanel>(panel.Children[0]);
+            var toggle = Assert.Single(automatic.GetLogicalDescendants().OfType<ToggleSwitch>());
+            Assert.Contains("下方选择仅用于编辑", definition.Option![ActivityTaskResolver.AutomaticOption].Description);
+            foreach (var enabled in new[] { true, false, true })
+            {
+                toggle.IsChecked = enabled;
+                Assert.Empty(automatic.Children.OfType<TextBlock>());
+            }
+            var wrapper = Assert.IsType<StackPanel>(panel.Children[1]);
+            var selector = Assert.Single(Assert.IsType<Grid>(wrapper.Children[0]).Children.OfType<ComboBox>());
+            var fields = Assert.IsType<StackPanel>(wrapper.Children[1]);
+            Assert.Equal(2, wrapper.Children.Count);
+            foreach (var activity in selector.Items.OfType<MaaInterface.MaaInterfaceOptionCase>())
+            {
+                selector.SelectedItem = activity;
+                Assert.NotNull(activity.Option);
+                var names = activity.Option.Concat(task.Option!.Where(ActivityTaskResolver.IsActivitySetting)
+                    .Select(o => o.Name!)).ToList();
+                var dropdowns = names.Where(n => !definition.Option![n].IsCheckbox && !definition.Option[n].IsSwitch).ToList();
+                var goals = names.Where(n => definition.Option![n].Label == "达到目标PT后跳过任务").ToList();
+                var switches = names.Where(n => definition.Option![n].IsSwitch).Except(goals).ToList();
+                if (goals.Count > 0)
+                {
+                    var firstSwitch = Assert.Single(fields.Children[0].GetLogicalDescendants().OfType<ToggleSwitch>());
+                    Assert.Equal(Assert.Single(goals), firstSwitch.Tag);
+                }
+                var checkboxes = names.Where(n => definition.Option![n].IsCheckbox).ToList();
+                var expected = goals.Concat(dropdowns).Concat(switches).Concat(checkboxes).ToList();
+                var grid = Assert.IsType<global::Avalonia.Controls.Primitives.UniformGrid>(fields.Children.Last());
+                Assert.Equal(checkboxes.Count, grid.Children.Count);
+                var march = grid.Children[checkboxes.IndexOf("A_自动行军")];
+                Assert.Equal(activity.Name != "秘宝之里", march.IsEnabled);
+                if (activity.Name == "秘宝之里")
+                    Assert.True(Assert.Single(march.GetLogicalDescendants().OfType<CheckBox>()).IsChecked);
+                Assert.Equal(goals.Count + dropdowns.Count + switches.Count + 1, fields.Children.Count);
+                Assert.All(fields.Children.Skip(goals.Count).Take(dropdowns.Count), row =>
+                    Assert.Contains(row.GetLogicalDescendants(), control => control is ComboBox));
+                Assert.All(fields.Children.Skip(goals.Count + dropdowns.Count).Take(switches.Count), row =>
+                    Assert.Contains(row.GetLogicalDescendants(), control => control is ToggleSwitch));
+                var actual = fields.Children.SelectMany(row =>
+                    row is global::Avalonia.Controls.Primitives.UniformGrid group ? group.Children.ToArray() : new[] { row });
+                var rows = actual.ToList();
+                Assert.Equal(expected.Count, rows.Count);
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    var item = definition.Option![expected[i]!];
+                    if (item.InlineSubOptions || item.Cases?.Any(c => c.Option?.Count > 0) != true) continue;
+                    Assert.Contains(rows[i].GetLogicalDescendants().OfType<FluentIcons.Avalonia.Fluent.FluentIcon>(),
+                        icon => icon.Icon == FluentIcons.Common.Icon.Settings);
+                }
+                Assert.Equal(activity.Name, definition.Option!["选择活动"].Cases![
+                    task.Option!.Single(o => o.Name == "选择活动").Index!.Value].Name);
+            }
+        });
+    }
+
+    [Fact]
+    public async Task 多选组应占满宽度并在宽窄切换时调整列数()
+    {
+        await WithOptions(property =>
+        {
+            var definition = new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOption
+            {
+                Type = "checkbox", Label = "刀剑筛选",
+                Cases = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(
+                    new[] { "短刀", "胁差", "打刀", "太刀", "大太刀", "枪", "薙刀", "剑", "初", "极", "喜爱", "未装备", "刀装装备", "马装备", "御守装备", "宝物装备" },
+                    name => new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOptionCase { Name = name }))
+            };
+            property.SetValue(null, new MFAAvalonia.Extensions.MaaFW.MaaInterface
+            {
+                Option = new() { ["筛选"] = definition }
+            });
+            var panel = new StackPanel();
+            var generator = new TaskOptionGenerator(null!, () => { });
+            typeof(TaskOptionGenerator).GetMethod("AddOptionsWithCheckboxGrid", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(generator, [panel, null, new System.Collections.Generic.List<MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceSelectOption> { new() { Name = "筛选" } }, true]);
+            var window = new Window { Content = panel, Width = 400, Height = 1000 };
+            window.Show();
+            void Arrange(double width)
+            {
+                window.Width = width;
+                for (var i = 0; i < 3; i++)
+                {
+                    panel.Measure(new Size(width, 1000));
+                    panel.Arrange(new Rect(0, 0, width, 1000));
+                    global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                }
+            }
+            var group = Assert.IsType<StackPanel>(panel.Children[0]);
+            var cases = Assert.IsType<global::Avalonia.Controls.Primitives.UniformGrid>(group.Children[1]);
+            Arrange(300);
+            Assert.True(cases.Columns >= 3, $"实际列数：{cases.Columns}，宽度：{cases.Bounds.Width}");
+            Assert.True(cases.Children[1].Bounds.X > cases.Children[0].Bounds.X,
+                $"第一项：{cases.Children[0].Bounds}，第二项：{cases.Children[1].Bounds}");
+            Arrange(100);
+            Assert.Equal(1, cases.Columns);
+            Arrange(300);
+            Assert.True(cases.Columns >= 3, $"实际列数：{cases.Columns}，宽度：{cases.Bounds.Width}");
+            window.Close();
+        });
     }
 
     [Fact]

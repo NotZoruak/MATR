@@ -5552,7 +5552,7 @@ public class MaaProcessor
             var status = await TryRunTasksAsync(tasker, "ActivityDetect", BuildGoHomeParam(), token);
             token.ThrowIfCancellationRequested();
             if (status != MaaJobStatus.Succeeded || detectedEntry == null)
-                throw new InvalidOperationException("未识别到支持的当前活动，请手动选择活动；对百鬼夜行迎击作战暂不支持自动识别。");
+                throw new InvalidOperationException("未识别到支持的活动，请关闭「自动选择活动」后手动选择。");
             return detectedEntry;
         }
         finally

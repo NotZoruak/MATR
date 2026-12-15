@@ -151,6 +151,7 @@
       "repeatable": true,
       "repeat_count": 1,
       "option": [
+        "自动选择活动",
         "选择活动",
         "A_选择部队",
         "A_部队记录",
@@ -188,7 +189,7 @@
         "AC_StopOnEquipmentPopup": {"enabled": true},
         "AC_SyncLogistics": {"enabled": false}
       },
-      "description": "通用选项在本任务内共用，活动特有设置分别保留。",
+      "description": "各活动的设置分别保存。开启自动选择后，可切换下方活动编辑配置，运行时使用实际识别到的活动设置。",
       "group": ["常规"]
     },
     {
@@ -14686,7 +14687,7 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。秘宝之里固定开启。江户城关闭时执行所选行动策略。战术强化训练可保存选项，实际出阵不受影响。",
       "cases": [
         {
           "name": "",
@@ -14795,10 +14796,26 @@
         }
       ]
     },
+    "自动选择活动": {
+      "name": "自动选择活动",
+      "type": "switch",
+      "description": "开启后，任务启动时自动识别活动并使用其设置。下方选择仅用于编辑，关闭后按所选活动运行。",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启"
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
     "选择活动": {
       "name": "选择活动",
       "type": "select",
-      "default_case": "当前活动",
+      "default_case": "沉眠于地下的千两箱",
       "cases": [
         {
           "name": "沉眠于地下的千两箱",
@@ -15385,18 +15402,10 @@
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
             "EC_ActionSelect": {"enabled": true}
           }
-        },
-        {
-          "name": "当前活动",
-          "pipeline_override": {
-            "Activity": {
-              "next": ["ActivityDetect"]
-            }
-          }
         }
       ],
       "inline_sub_options": true,
-      "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。"
+      "description": "切换活动可分别编辑和保存各项设置。关闭自动选择时，运行下方所选活动。"
     },
     "RB_时间设置": {
       "name": "RB_时间设置",
