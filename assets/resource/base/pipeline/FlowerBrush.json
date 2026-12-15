@@ -265,7 +265,14 @@
   "FB_PostSortieHub": {
     "pre_delay": 0,
     "timeout": 30000,
-    "next": ["IsPreDamage", "THR_IsPreDamage", "FB_StopOnDamagePopup", "FB_CheckEquipmentPopup", "FB_SortieSuccess"],
+    "next": [
+      "IsPreDamage",
+      "THR_IsPreDamage",
+      "FB_StopOnDamagePopup",
+      "FB_NoMemberPopup",
+      "FB_CheckEquipmentPopup",
+      "FB_SortieSuccess"
+    ],
     "on_error": ["FB_DetectWhereAmI"]
   },
   "FB_SortieSuccess": {
@@ -281,6 +288,28 @@
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷花回气] 出阵",
+        "display": "file"
+      }
+    }
+  },
+  "FB_NoMemberPopup": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [390, 368, 190, 40],
+        "expected": "没有成员"
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [331, 140, 618, 440]
+    },
+    "next": ["FB_ClickCaptainSlot"],
+    "on_error": ["FB_DetectWhereAmI"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[刷花回气] 部队为空，转为替换队长选刀",
         "display": "file"
       }
     }
