@@ -9,6 +9,29 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 常驻作战与活动综合分别挂载首次编队选项()
+    {
+        var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
+        var configuration = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!.AsObject();
+        var tasks = configuration["task"]!.AsArray();
+        var optionDefinitions = configuration["option"]!.AsObject();
+
+        foreach (var pair in new[]
+        {
+            (Entry: "Sortie", Option: "S_首次出阵前执行自定编队"),
+            (Entry: "Activity", Option: "A_首次出阵前执行自定编队")
+        })
+        {
+            var task = tasks.Single(item => item!["entry"]!.GetValue<string>() == pair.Entry)!;
+            Assert.Contains(pair.Option, task["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            Assert.Equal("No", optionDefinitions[pair.Option]!["default_case"]!.GetValue<string>());
+            Assert.Equal(
+                "FC_选择预设",
+                optionDefinitions[pair.Option]!["cases"]![0]!["option"]![0]!.GetValue<string>());
+        }
+    }
+
+    [Fact]
     public void 常驻疲劳处理独立于换队长且购买门票仅在开启后可用()
     {
         var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
@@ -159,7 +182,7 @@ public class SortiePipelineTests
         Assert.Null(pipeline["S_IsTeamSelect"]!["action"]);
         Assert.Null(pipeline["S_CaptainHub"]);
         var teamNext = pipeline["S_IsTeamSelect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
-        Assert.Equal(new[] { "E_CheckTimerExpired", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
+        Assert.Equal(new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
             "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain",
             "SP_FatigueCheck", "S_IsPreSortieConfirm" }, teamNext);
         Assert.False(prepare["SP_DragCaptain"]!["enabled"]!.GetValue<bool>());

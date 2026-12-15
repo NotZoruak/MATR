@@ -771,7 +771,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     }
 
     /// <summary>读取任务选项中保存的预设编号列表，顺序即列表从上到下的显示顺序。</summary>
-    private static List<int> GetPresetIds(MaaInterface.MaaInterfaceSelectOption? option)
+    internal static List<int> GetPresetIds(MaaInterface.MaaInterfaceSelectOption? option)
     {
         if (option?.Data == null)
             return [];
@@ -1106,7 +1106,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         {
             var interfaceItem = item.InterfaceItem;
             if (interfaceItem == null) continue;
-            foreach (var option in interfaceItem.Option ?? [])
+            var options = (interfaceItem.Option ?? []).Concat(
+                interfaceItem.InactiveActivityOptions?.Values.SelectMany(profile => profile) ?? []);
+            foreach (var option in options.SelectMany(EnumerateOptions).DistinctBy(item => item, ReferenceEqualityComparer.Instance))
             {
                 if (option.Name is not "FC_选择预设" || option.Data == null) continue;
                 if (!option.Data.ContainsKey("preset_ids") && !option.Data.ContainsKey("preset_id")) continue;
@@ -1118,9 +1120,12 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         }
     }
 
-    /// <summary>返回预设的显示名称。</summary>
-    private static string DisplayNameOf(FormationPreset preset)
-        => string.IsNullOrWhiteSpace(preset.Name) ? $"预设{preset.Id}" : preset.Name;
+    private static IEnumerable<MaaInterface.MaaInterfaceSelectOption> EnumerateOptions(MaaInterface.MaaInterfaceSelectOption option)
+    {
+        yield return option;
+        foreach (var nested in (option.SubOptions ?? []).SelectMany(EnumerateOptions))
+            yield return nested;
+    }
 
     /// <summary>深拷贝预设。</summary>
     private static FormationPreset ClonePreset(FormationPreset source)
@@ -2234,7 +2239,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
          if (MaaProcessor.Interface?.Option?.TryGetValue(subOption.Name ?? string.Empty, out var subInterfaceOption) != true) return;
          
          Control control;
-         if (subOption.Name == TacticalTargetSwordSettings.ListOptionName)
+         if (IsFormationPresetOption(subOption.Name))
+            control = CreateFormationPresetControl(subOption, subInterfaceOption, source);
+         else if (subOption.Name == TacticalTargetSwordSettings.ListOptionName)
             control = new TacticalTargetSwordUserControl(
                 new TacticalTargetSwordUserControlModel(subOption, saveConfigurationAction));
          else if (subInterfaceOption.IsHotkey)

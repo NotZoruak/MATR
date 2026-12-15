@@ -25,7 +25,7 @@ public class FormationEquipSelectAction : IMaaCustomAction
                 return false;
             }
 
-            int pos = FormationContext.CurrentSlot;
+            int pos = FormationContext.For(context).CurrentSlot;
             if (pos < 1 || pos > 6)
             {
                 LoggerHelper.Error($"[FormationEquipSelect] 当前装备槽位未初始化: {pos}");
@@ -49,7 +49,7 @@ public class FormationEquipSelectAction : IMaaCustomAction
     /// <summary>在刀装列表中选择指定槽位的目标刀装：OCR 找 → 点击命中位置 → OCR 找「确定」点击，供状态机与节点共用</summary>
     public static bool SelectEquip<T>(T context, int pos, int slot) where T : IMaaContext
     {
-        var equipList = FormationContext.SplitEquip(FormationContext.Equips[pos - 1]);
+        var equipList = FormationContext.SplitEquip(FormationContext.For(context).Equips[pos - 1]);
         if (slot > equipList.Count)
         {
             LoggerHelper.Info($"[FormationEquipSelect] 第{pos}位刀剑男士没有第{slot}个刀装槽，跳过");

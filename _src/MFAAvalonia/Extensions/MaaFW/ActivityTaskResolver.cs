@@ -9,6 +9,8 @@ namespace MFAAvalonia.Extensions.MaaFW;
 /// <summary>解析活动综合任务的有效入口与当前活动配置。</summary>
 public static class ActivityTaskResolver
 {
+    private const string InitialFormationOption = "A_首次出阵前执行自定编队";
+
     public const string AutomaticOption = "自动选择活动";
     public const string CurrentActivityName = "当前活动";
     private static readonly string[] Entries = ["Underground", "RegimentBattle", "Hanapai", "HyakkiEnhance", "Hyakki", "EdoCastle", "TacticalTraining"];
@@ -72,6 +74,41 @@ public static class ActivityTaskResolver
             var settings = JsonConvert.SerializeObject(task.Option.Where(IsActivitySetting));
             task.InactiveActivityOptions = Entries.Where(entry => entry != current).ToDictionary(
                 entry => entry, _ => JsonConvert.DeserializeObject<List<MaaInterface.MaaInterfaceSelectOption>>(settings)!);
+
+            // 旧配置没有活动快照，新增加的首次编队选项不能继承当前活动的开启状态。
+            foreach (var profile in task.InactiveActivityOptions.Values)
+            {
+                profile.RemoveAll(option => option.Name == InitialFormationOption);
+                var defaultOption = new MaaInterface.MaaInterfaceSelectOption { Name = InitialFormationOption, Index = 1 };
+                TaskLoader.SetDefaultOptionValue(MaaProcessor.Interface, defaultOption);
+                profile.Add(defaultOption);
+            }
+        }
+
+        // 旧配置的活动快照可能没有后来新增的通用选项。为缺失项补入关闭状态，
+        // 不能把当前活动的已选值复制到其它活动，避免活动之间互相污染。
+        var definition = MaaProcessor.Interface;
+        var currentSettings = task.Option.Where(IsActivitySetting).ToList();
+        foreach (var entry in Entries.Where(entry => entry != current))
+        {
+            if (!task.InactiveActivityOptions!.TryGetValue(entry, out var profile))
+            {
+                profile = [];
+                task.InactiveActivityOptions[entry] = profile;
+            }
+
+            foreach (var setting in currentSettings)
+            {
+                if (profile.Any(option => option.Name == setting.Name)) continue;
+
+                var missing = new MaaInterface.MaaInterfaceSelectOption
+                {
+                    Name = setting.Name,
+                    Index = setting.Name == InitialFormationOption ? 1 : null
+                };
+                TaskLoader.SetDefaultOptionValue(definition, missing);
+                profile.Add(missing);
+            }
         }
 
         // 先拆分旧配置，再单独修正秘宝之里，避免把强制开启传给其他活动。

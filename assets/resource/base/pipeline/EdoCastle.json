@@ -173,6 +173,7 @@
     },
     "next": [
       "E_CheckTimerExpired",
+      "SP_InitialFormation",
       "[JumpBack]SP_SelectTeam",
       "SP_DisableAutoMarch",
       "SP_EnableAutoMarch",

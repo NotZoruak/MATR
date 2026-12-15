@@ -10,6 +10,7 @@ using MFAAvalonia.Helper;
 using MFAAvalonia.Helper.ValueType;
 using MFAAvalonia.Helper.Converters;
 using MFAAvalonia.Services;
+using MFAAvalonia.Models;
 using MFAAvalonia.ViewModels.Other;
 using MFAAvalonia.ViewModels.Pages;
 using MFAAvalonia.Views.Windows;
@@ -63,6 +64,9 @@ public class MaaProcessor
     [
         [1210, 144, 29, 70], [1211, 255, 30, 71], [1212, 361, 30, 71], [1211, 470, 30, 71], [1210, 577, 30, 71],
     ];
+    private const string SortieInitialFormationOption = "S_首次出阵前执行自定编队";
+    private const string ActivityInitialFormationOption = "A_首次出阵前执行自定编队";
+    private const string FormationPresetOption = "FC_选择预设";
     private int _isTaskRunActive;
     private int _isStopInProgress;
     private readonly BlockingCollection<Func<Task>> _commandQueue = new();
@@ -4227,6 +4231,8 @@ public class MaaProcessor
 
         /// <summary>同一任务展开出的后续执行项，与其前一项之间不需要插入回本丸。</summary>
         public bool IsContinuation { get; set; }
+
+        internal InitialFormationRun? InitialFormation { get; init; }
     }
 
     private void UpdateTaskDictionary(ref MaaToken taskModels,
@@ -4535,12 +4541,7 @@ public class MaaProcessor
             for (var i = 0; i < presetIds.Count; i++)
             {
                 var node = CreateNodeAndParam(task, ++index, runId, presetIds[i]);
-                if (presetIds.Count > 1)
-                {
-                    node.Name = $"{task.Name}（预设{presetIds[i]}）";
-                    node.IsContinuation = i > 0;
-                }
-
+                node.IsContinuation = i > 0;
                 result.Add(node);
             }
         }
@@ -4548,31 +4549,29 @@ public class MaaProcessor
         return result;
     }
 
-    /// <summary>读取自定编队任务所选的编队预设编号，顺序与设置页列表从上到下一致。</summary>
-    private static List<int> GetSelectedFormationPresetIds(DragItemViewModel task)
+    private static List<int> GetSelectedFormationPresetIds(DragItemViewModel task) =>
+        TaskOptionGenerator.GetPresetIds(task.InterfaceItem?.Option?.FirstOrDefault(item => item.Name == FormationPresetOption));
+
+    internal Custom.FormationContext Formation { get; } = new();
+    internal InitialFormationRun? ActiveFormation => Volatile.Read(ref _activeFormation);
+    private InitialFormationRun? _activeFormation;
+
+    private InitialFormationRun? CreateInitialFormation(MaaInterface.MaaInterfaceTask? definition)
     {
-        if (task.InterfaceItem?.Entry != "FormationConfig") return [];
-
-        var option = task.InterfaceItem?.Option?.FirstOrDefault(item => item.Name == "FC_选择预设");
-        if (option?.Data == null) return [];
-
-        // 多选预设以逗号分隔保存；旧配置只有单个 preset_id。
-        if (option.Data.TryGetValue("preset_ids", out var rawIds) && !string.IsNullOrWhiteSpace(rawIds))
+        var name = definition?.Entry switch
         {
-            return rawIds
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(value => int.TryParse(value, out var id) ? id : 0)
-                .Where(id => id > 0)
-                .Distinct()
-                .OrderBy(id => id)
-                .ToList();
-        }
+            "Sortie" => SortieInitialFormationOption,
+            "Activity" => ActivityInitialFormationOption,
+            _ => null
+        };
+        if (name == null) return null;
+        var option = definition?.Option?.FirstOrDefault(item => item.Name == name);
+        if (option == null || (option.Index.HasValue ? option.Index != 0 : option.SelectedCases?.Contains("Yes") != true))
+            return null;
 
-        return option.Data.TryGetValue("preset_id", out var rawId)
-               && int.TryParse(rawId, out var singleId)
-               && singleId > 0
-            ? [singleId]
-            : [];
+        var ids = TaskOptionGenerator.GetPresetIds(option.SubOptions?.FirstOrDefault(item => item.Name == FormationPresetOption));
+        var presets = InstanceConfiguration.GetValue<List<FormationPreset>>(ConfigurationKeys.FormationPresets, []);
+        return new InitialFormationRun(ids, presets ?? []);
     }
 
     /// <summary>
@@ -4834,8 +4833,10 @@ public class MaaProcessor
             }
         }
 
-        if (definition?.Entry == "FormationConfig")
-            ApplyFormationPresetOverride(ref taskModels, task, formationPresetId);
+        var taskName = task.Name;
+        if (definition?.Entry == "FormationConfig"
+            && ApplyFormationPresetOverride(ref taskModels, task, formationPresetId) is { } presetName)
+            taskName = $"{taskName}「{presetName}」";
 
         // 每次运行显式注入当前任务的跳过位置，空数组用于清除上次运行的选择。
         var dragNodeName = CaptainSettingsDecision.GetDragNodeName(activityEntry);
@@ -4877,7 +4878,7 @@ public class MaaProcessor
         return new NodeAndParam
         {
             Index = index,
-            Name = task.Name,
+            Name = taskName,
             Entry = definition?.Entry,
             Count = repeatCount is > 0
                 ? repeatCount.Value
@@ -4886,23 +4887,17 @@ public class MaaProcessor
                     : (definition?.Repeatable == true ? (repeatCount ?? 1) : 1)),
             // Tasks = tasks,
             Param = taskParams,
+            InitialFormation = CreateInitialFormation(definition),
             SourceItem = task,
             RunId = runId
         };
     }
 
-    /// <summary>目标部队在远征中时直接结束本次编成。</summary>
-    private const string FormationTeamExpeditionCheck = "FC_IsTeamOnExpedition";
-
-    /// <summary>构造选队后继：先检查是否仍未选中，再判断远征状态与预设业务。</summary>
-    private static JArray BuildClickTeamNext(params string[] presetFlow) =>
-        new(["FC_ConfirmTeam", FormationTeamExpeditionCheck, .. presetFlow]);
-
-    /// <summary>将自定编队任务选择的预设转换为本次运行所需的 pipeline override。</summary>
-    private void ApplyFormationPresetOverride(ref MaaToken taskModels, DragItemViewModel task, int? formationPresetId)
+    /// <summary>注入自定编队参数，返回同一份预设的日志显示名。</summary>
+    private string? ApplyFormationPresetOverride(ref MaaToken taskModels, DragItemViewModel task, int? formationPresetId)
     {
         var presetId = formationPresetId ?? GetSelectedFormationPresetIds(task).FirstOrDefault();
-        if (presetId <= 0) return;
+        if (presetId <= 0) return null;
 
         var presets = InstanceConfiguration.GetValue<List<MFAAvalonia.Models.FormationPreset>>(
             ConfigurationKeys.FormationPresets, []);
@@ -4910,10 +4905,17 @@ public class MaaProcessor
         if (preset == null)
         {
             LoggerHelper.Warning($"[FormationConfig] 未找到预设 {presetId}，跳过编队参数注入");
-            return;
+            return $"预设{presetId}";
         }
 
+        taskModels.Merge(BuildFormationOverrides(preset, false));
+        return preset.GetDisplayName();
+    }
+
+    internal static Dictionary<string, JToken> BuildFormationOverrides(FormationPreset preset, bool initial)
+    {
         preset.EnsureSlots();
+        var presetId = preset.Id;
         var team = Math.Clamp(preset.Team, 1, 5);
         var recordSlot = preset.ResolveRecordSlot();
         var overrides = new Dictionary<string, JToken>
@@ -4995,81 +4997,33 @@ public class MaaProcessor
             },
         };
 
-        if (!preset.SaveGameFormationRecordOnly && preset.ForceRecallExpeditionBeforeUsingRecord)
-        {
-            overrides[FormationTeamExpeditionCheck] = new JObject
-            {
-                ["next"] = new JArray("FC_ForceRecallOpenMenu"),
-                ["focus"] = new JObject
-                {
-                    ["Node.Action.Succeeded"] = new JObject
-                    {
-                        ["content"] = "special:[自定编队] 目标部队正在远征，开始强制召回",
-                        ["display"] = "log",
-                    },
-                },
-            };
-        }
+        // 每份预设显式写回两种开关值，避免同一作战上下文沿用上一份预设的分支。
+        void Enable(string name, bool value) => overrides[name] = new JObject { ["enabled"] = value };
+        var use = preset.UseGameFormationRecordOnly;
+        var save = preset.SaveGameFormationRecordOnly;
+        var clear = !save && preset.ClearEquipmentBeforeFormation;
+        Enable("FC_StartRecall", !save && preset.ForceRecallExpeditionBeforeUsingRecord);
+        Enable("FC_SaveOnly", save);
+        Enable("FC_UseOnly", use && !clear);
+        Enable("FC_ClearFirst", clear);
+        Enable("FC_UseAfterClear", use && clear);
+        Enable("FC_FinishWithoutSaving", !preset.SaveGameFormationRecordAfterFormation);
+        Enable("FC_SwordUnavailable", false);
+        for (var slot = 2; slot <= 6; slot++)
+            Enable($"FC_NextSlot{slot}", !use && !save && !string.IsNullOrWhiteSpace(preset.Slots[slot - 1].Sword));
 
-        if (preset.UseGameFormationRecordOnly)
+        if (initial)
         {
-            ((JObject)overrides["FC_ClickTeam"])["next"] = BuildClickTeamNext("FC_UseRecord_Step1");
+            overrides.Remove("FormationConfig");
+            Enable("FC_InitialPresetDone", true);
+            Enable("FC_ResumeSortie", true);
+            Enable("FC_InterruptedAfterEquip", false);
+            Enable("FC_ResumeAfterRecall", true);
+            Enable("FC_RecallBlocked", true);
+            Enable("FC_FinishAtTeamSelect", false);
+            Enable("FC_BackToHome", false);
         }
-        else if (preset.SaveGameFormationRecordOnly)
-        {
-            ((JObject)overrides["FC_ClickTeam"])["next"] = BuildClickTeamNext("FC_ClickTroopRecord");
-        }
-
-        if (preset.UseGameFormationRecordOnly && preset.ClearEquipmentBeforeFormation)
-        {
-            ((JObject)overrides["FC_ClickTeam"])["next"] = BuildClickTeamNext("FC_IsTeamEmpty", "FC_RemoveEquip");
-            overrides["FC_IsTeamEmpty"] = new JObject { ["next"] = new JArray("FC_UseRecord_Step1") };
-            overrides["FC_ConfirmEquipRemove"] = new JObject { ["next"] = new JArray("FC_UseRecord_Step1") };
-        }
-        else if (!preset.UseGameFormationRecordOnly && !preset.SaveGameFormationRecordOnly
-                 && preset.ClearEquipmentBeforeFormation)
-        {
-            ((JObject)overrides["FC_ClickTeam"])["next"] = BuildClickTeamNext("FC_IsTeamEmpty", "FC_RemoveEquip");
-        }
-
-        if (!preset.SaveGameFormationRecordAfterFormation)
-            overrides["FC_IsBackToFormation"] = new JObject { ["next"] = new JArray("FC_FinishAtTeamSelect", "FC_BackToHome") };
-
-        var memberSlots = Enumerable.Range(1, 6)
-            .Where(index => !string.IsNullOrWhiteSpace(preset.Slots[index - 1].Sword))
-            .ToList();
-
-        if (preset.UseGameFormationRecordOnly)
-        {
-            // 仅使用部队记录时，预设刀剑不能启用普通编成流程中的槽位 node。
-            // 即使其它覆盖意外改变了路由，也不能继续按预设选择刀剑。
-            for (var slot = 1; slot <= 6; slot++)
-            {
-                overrides[$"FC_ConfigureSwordSlot{slot}"] = new JObject { ["enabled"] = false };
-                overrides[$"FC_FindSword{slot}"] = new JObject { ["enabled"] = false };
-            }
-
-            overrides["FC_DissolveTeam"] = new JObject { ["enabled"] = false };
-            overrides["FC_ConfirmDissolveTeam"] = new JObject { ["enabled"] = false };
-            if (!preset.ClearEquipmentBeforeFormation)
-                overrides["FC_IsTeamEmpty"] = new JObject { ["enabled"] = false };
-        }
-
-        for (var index = 0; !preset.UseGameFormationRecordOnly && index < memberSlots.Count; index++)
-        {
-            var slot = memberSlots[index];
-            var next = index + 1 < memberSlots.Count
-                ? $"FC_ConfigureSwordSlot{memberSlots[index + 1]}"
-                : "FC_OpenEquip";
-            overrides[$"FC_FindSword{slot}"] = new JObject { ["next"] = new JArray(next) };
-        }
-        for (var slot = 1; slot <= 6; slot++)
-        {
-            if (!memberSlots.Contains(slot))
-                overrides[$"FC_ConfigureSwordSlot{slot}"] = new JObject { ["enabled"] = false };
-        }
-
-        taskModels.Merge(overrides);
+        return overrides;
     }
 
     /// <summary>
@@ -5503,7 +5457,7 @@ public class MaaProcessor
             : null;
 
         if (task.AutomaticActivityDefinition == null)
-            return await TryRunTasksAsync(MaaTasker, task.Entry, task.Param, token);
+            return await RunOperationAsync(task, token);
 
         if (task.ResolvedActivity == null)
         {
@@ -5521,11 +5475,26 @@ public class MaaProcessor
         Volatile.Write(ref _activeRuntimeTaskDefinition, task.ResolvedActivityDefinition);
         try
         {
-            return await TryRunTasksAsync(MaaTasker, resolved.Entry, resolved.Param, token);
+            return await RunOperationAsync(resolved, token);
         }
         finally
         {
             Volatile.Write(ref _activeRuntimeTaskDefinition, null);
+        }
+    }
+
+    private async Task<MaaJobStatus> RunOperationAsync(NodeAndParam task, CancellationToken token)
+    {
+        Volatile.Write(ref _activeFormation, task.InitialFormation);
+        try
+        {
+            return await TryRunTasksAsync(MaaTasker, task.Entry, task.Param, token, task.InitialFormation);
+        }
+        finally
+        {
+            Volatile.Write(ref _activeFormation, null);
+            if (task.InitialFormation != null || task.Entry == "FormationConfig")
+                Formation.Reset();
         }
     }
 
@@ -5581,7 +5550,7 @@ public class MaaProcessor
         return SerializeTaskParams(taskModels);
     }
 
-    async private Task<MaaJobStatus> TryRunTasksAsync(MaaTasker? maa, string? task, string? param, CancellationToken token)
+    async private Task<MaaJobStatus> TryRunTasksAsync(MaaTasker? maa, string? task, string? param, CancellationToken token, InitialFormationRun? formation = null)
     {
         if (maa == null || task == null) return MaaJobStatus.Invalid;
 
@@ -5591,7 +5560,7 @@ public class MaaProcessor
             _recoveryMonitor.Start(_recoveryClock.Elapsed);
             try
             {
-                var job = maa.AppendTask(task, param ?? "{}");
+                var job = maa.AppendTask(task, formation?.PrepareSubmission(param) ?? param ?? "{}");
                 TelemetryService.SetActiveTaskId(InstanceId, job.Id);
                 var completion = TaskManager.RunTaskAsync(() => job.Wait(), token, (ex) => throw ex,
                     name: "队列任务", catchException: true, shouldLog: false);

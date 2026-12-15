@@ -75,6 +75,7 @@ public class RegimentBattlePipelineTests
         var expectedTeamSelectNext = new[]
         {
             "E_CheckTimerExpired",
+            "SP_InitialFormation",
             "[JumpBack]SP_SelectTeam",
             "RB_CloseImmediateSortiePopup",
             "SP_DisableAutoMarch",

@@ -15,7 +15,7 @@ public class FormationHorseSelectAction : IMaaCustomAction
     {
         try
         {
-            int pos = FormationContext.CurrentSlot;
+            int pos = FormationContext.For(context).CurrentSlot;
             if (pos < 1 || pos > 6)
             {
                 LoggerHelper.Error($"[FormationHorseSelect] 当前装备槽位未初始化: {pos}");
@@ -39,7 +39,7 @@ public class FormationHorseSelectAction : IMaaCustomAction
     /// <summary>在马匹列表中选择指定槽位的目标马匹（OCR 找 → 双击中心），供状态机与节点共用</summary>
     public static bool SelectHorse<T>(T context, int pos) where T : IMaaContext
     {
-        string target = FormationContext.Horses[pos - 1];
+        string target = FormationContext.For(context).Horses[pos - 1];
         if (string.IsNullOrEmpty(target) || target == "无")
         {
             LoggerHelper.Info($"[FormationHorseSelect] 第{pos}位刀剑男士的马匹为「无」，跳过");

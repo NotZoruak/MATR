@@ -189,7 +189,7 @@ public class TeamSelectionPipelineTests
     public void 自定编队兼容两种未选中颜色并先验证后判断远征状态()
     {
         var pipeline = ReadPipeline("FormationConfig");
-        Assert.Equal(new[] { "FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_IsTeamEmpty", "FC_DissolveTeam" }, Strings(pipeline["FC_ClickTeam"]!["next"]!));
+        Assert.Equal(new[] { "FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_SaveOnly", "FC_UseOnly", "FC_ClearFirst", "FC_IsTeamEmpty", "FC_DissolveTeam" }, Strings(pipeline["FC_ClickTeam"]!["next"]!));
         var check = pipeline["FC_ConfirmTeam"]!;
         Assert.Equal(new[] { "FC_ClickTeam" }, Strings(check["next"]!));
         Assert.Null(check["on_error"]);

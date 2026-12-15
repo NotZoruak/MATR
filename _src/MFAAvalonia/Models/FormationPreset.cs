@@ -12,6 +12,9 @@ public class FormationPreset
     /// <summary>预设名称（兼作备注用途，如「7-4练级队」）</summary>
     public string Name { get; set; } = "";
 
+    /// <summary>日志优先显示备注，空备注使用列表中的预设编号。</summary>
+    public string GetDisplayName() => string.IsNullOrWhiteSpace(Name) ? $"预设{Id}" : Name.Trim();
+
     /// <summary>目标部队编号，1-5</summary>
     public int Team { get; set; } = 1;
 

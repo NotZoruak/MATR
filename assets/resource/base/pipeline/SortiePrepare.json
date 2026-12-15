@@ -1,4 +1,13 @@
 {
+  "SP_InitialFormation": {
+    "enabled": false,
+    "action": {
+      "type": "Custom",
+      "custom_action": "FormationConfigAction",
+      "custom_action_param": {"stage": "begin"}
+    },
+    "next": ["FC_IsTeamSelect"]
+  },
   "SP_SelectTeam": {
     "recognition": {
       "type": "ColorMatch",

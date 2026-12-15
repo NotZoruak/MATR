@@ -129,10 +129,17 @@ public class CurrentActivityTests
         foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
         MaaInterface.MaaInterfaceSelectOption Get(string name) => task.Option!.Single(o => o.Name == name);
         Get("A_选择部队").Index = 2;
+        Get("A_首次出阵前执行自定编队").Index = 0;
         Get("A_疲劳处理").SubOptions = [new() { Name = "测试齿轮", Data = new() { ["数值"] = "旧值" } }];
         ActivityTaskResolver.InitializeProfiles(task);
         Assert.Equal(6, task.InactiveActivityOptions!.Count);
-        Assert.All(task.InactiveActivityOptions.Values, options => Assert.Equal(8, options.Count));
+        Assert.Equal(0, Get("A_首次出阵前执行自定编队").Index);
+        Assert.All(task.InactiveActivityOptions.Values, options =>
+        {
+            Assert.Equal(9, options.Count);
+            Assert.Contains(options, option => option.Name == "A_首次出阵前执行自定编队"
+                && option.Index == 1);
+        });
         Get("A_选择部队").Index = 1;
         Get("A_疲劳处理").SubOptions![0].Data!["数值"] = "新值";
         ActivityTaskResolver.SelectActivity(task, 5, definition);

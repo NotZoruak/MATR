@@ -455,6 +455,7 @@
     },
     "next": [
       "E_CheckTimerExpired",
+      "SP_InitialFormation",
       "[JumpBack]SP_SelectTeam",
       "TT_CaptainHub",
       "TT_SortieSuccess",
