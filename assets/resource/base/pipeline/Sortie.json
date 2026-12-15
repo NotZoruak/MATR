@@ -210,7 +210,8 @@
       "S_IsPostSwordDrop",
       "S_IsPreSortieConfirm",
       "S_SortieSuccess"
-    ]
+    ],
+    "on_error": ["S_DetectWhereAmI"]
   },
   "S_IsKebiishi": {
     "recognition": {
@@ -341,7 +342,8 @@
       "[JumpBack]SP_DragCaptain",
       "SP_FatigueCheck",
       "S_IsPreSortieConfirm"
-    ]
+    ],
+    "on_error": ["S_DetectWhereAmI"]
   },
   "S_IsPastEraSelect": {
     "recognition": {
@@ -1930,16 +1932,7 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["S_LogStopOnDamage"]
-  },
-  "S_LogStopOnDamage": {
-    "next": ["S_CompleteCurrentTaskAfterDamage"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
-        "display": ["log", "notification"]
-      }
-    }
+    "next": ["S_CompleteCurrentTaskAfterDamage"]
   },
   "S_CompleteCurrentTaskAfterDamageRepair": {
     "action": {

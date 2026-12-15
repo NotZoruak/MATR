@@ -21,6 +21,7 @@
       "target": [368, 464, 539, 90]
     },
     "next": ["THR_NavigateClickMenu"],
+    "on_error": ["[Anchor]Hub"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[白山修刀] 检测到刀剑男士重伤，开始白山修刀",
