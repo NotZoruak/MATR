@@ -596,7 +596,9 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
 
         UpdateAdvancedOptions(oldItem, newItem);
         MigrateSortieRepeatCount(oldItem.InterfaceItem);
+        ActivityTaskResolver.MigrateSelection(oldItem.InterfaceItem);
         UpdateOptions(oldItem, newItem);
+        ActivityTaskResolver.InitializeProfiles(oldItem.InterfaceItem);
 
         // 更新 IsVisible 属性，确保设置图标的可见性正确
         oldItem.IsVisible = oldItem.InterfaceItem is { Advanced.Count: > 0 }

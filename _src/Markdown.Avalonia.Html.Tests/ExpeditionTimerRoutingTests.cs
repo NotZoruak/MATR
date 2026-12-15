@@ -11,14 +11,14 @@ public class ExpeditionTimerRoutingTests
 {
     public static IEnumerable<object[]> SynchronizedOptionCases()
     {
-        yield return ["RegimentBattle", "RB_同步后勤", "RB_IsTeamSelect", "RB_NavigateToActivity", new[] { "E_CheckTimerExpired", "RB_CloseImmediateSortiePopup", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "RB_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["Hanapai", "HP_同步远征", "HP_IsTeamSelect", "HP_NavigateToActivity", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "HP_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["EdoCastle", "EC_同步后勤", "EC_IsTeamSelect", "EC_NavigateToActivity", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "EC_CaptainHub" }, new[] { "E_GoHome" }];
+        yield return ["RegimentBattle", "RB_同步后勤", "RB_IsTeamSelect", "RB_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "RB_CloseImmediateSortiePopup", "SP_DisableAutoMarch", "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "RB_IsPreSortieConfirm" }, new[] { "E_GoHome" }];
+        yield return ["Hanapai", "HP_同步远征", "HP_IsTeamSelect", "HP_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch", "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "HP_IsPreSortieConfirm" }, new[] { "E_GoHome" }];
+        yield return ["EdoCastle", "EC_同步后勤", "EC_IsTeamSelect", "EC_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch", "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "EC_IsPreSortieConfirm" }, new[] { "E_GoHome" }];
         yield return ["Sortie", "S_同步远征", "S_IsHome", "S_NavigateToSortie", new[] { "E_CheckTimerExpired", "S_NavigateToSortie" }, new[] { "E_CheckHomeBrightness", "E_GoHome" }];
-        yield return ["Underground", "U_同步远征", "U_CheckRoundComplete", "U_NavigateToActivity", new[] { "E_CheckTimerExpired", "U_GoHomeAfterRound", "U_ContinueNextRound" }, new[] { "U_ReturnHomeAfterMarch" }];
-        yield return ["TacticalTraining", "TT_同步远征", "TT_IsTeamSelect", "TT_NavigateToActivity", new[] { "E_CheckTimerExpired", "TT_ClickTargetTeam" }, new[] { "E_GoHome" }];
-        yield return ["Hyakki", "HK_同步远征", "HK_IsTeamSelect", "HK_NavigateToActivity", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "HK_CaptainHub" }, new[] { "E_GoHome" }];
-        yield return ["HyakkiEnhance", "HE_同步远征", "HE_IsTeamSelect", "HE_NavigateToActivity", new[] { "E_CheckTimerExpired", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "HE_CaptainHub" }, new[] { "E_GoHome" }];
+        yield return ["Underground", "U_同步远征", "U_CheckRoundComplete", "U_NavigateToActivity", new[] { "E_CheckTimerExpired", "U_GoHomeAfterRound", "U_ContinueNextRound" }, new[] { "E_GoHome" }];
+        yield return ["TacticalTraining", "TT_同步远征", "TT_IsTeamSelect", "TT_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "TT_CaptainHub", "TT_SortieSuccess", "TT_TryTeam1", "TT_RecordStrategyEntry" }, new[] { "E_GoHome" }];
+        yield return ["Hyakki", "HK_同步远征", "HK_IsTeamSelect", "HK_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch", "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "HK_IsPreSortieConfirm" }, new[] { "E_GoHome" }];
+        yield return ["HyakkiEnhance", "HE_同步远征", "HE_IsTeamSelect", "HE_NavigateToActivity", new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch", "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "HE_IsPreSortieConfirm" }, new[] { "E_GoHome" }];
     }
 
     [Theory]
@@ -39,11 +39,46 @@ public class ExpeditionTimerRoutingTests
 
         var taskPipeline = ReadPipeline(entry);
         var source = taskPipeline[checkSourceName]!.AsObject();
-        var expectedSourceNext = sourceNext;
-        if (checkSourceName is "RB_IsTeamSelect" or "HP_IsTeamSelect" or "EC_IsTeamSelect" or "HK_IsTeamSelect" or "HE_IsTeamSelect")
-            expectedSourceNext = [checkSourceName.Replace("IsTeamSelect", "ConfirmTeam"), .. expectedSourceNext];
-        Assert.Equal(expectedSourceNext, ReadStringArray(source["next"]));
+        Assert.Equal(sourceNext, ReadStringArray(source["next"]));
         Assert.Null(overrides[checkSourceName]?["next"]);
+    }
+
+    [Theory]
+    [InlineData("Underground", "U")]
+    [InlineData("RegimentBattle", "RB")]
+    [InlineData("Hanapai", "HP")]
+    [InlineData("HyakkiEnhance", "HE")]
+    [InlineData("Hyakki", "HK")]
+    [InlineData("EdoCastle", "EC")]
+    [InlineData("TacticalTraining", "TT")]
+    public void 进入选队页先检查后勤再按需选队(string entry, string prefix)
+    {
+        var pipeline = ReadPipeline(entry);
+        var pageName = prefix + "_IsTeamSelect";
+        var page = pipeline[pageName]!;
+        Assert.Equal("部队选择", page["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Null(page["action"]);
+        var candidates = ReadStringArray(page["next"]);
+        Assert.Equal("E_CheckTimerExpired", candidates[0]);
+        Assert.Single(candidates, name => name == "E_CheckTimerExpired");
+        Assert.Equal("SP_InitialFormation", candidates[1]);
+        Assert.Equal("[JumpBack]SP_SelectTeam", candidates[2]);
+        Assert.DoesNotContain("AC_SupplyEquipment", candidates);
+        Assert.DoesNotContain("AC_StopOnEquipmentPopup", candidates);
+        Assert.Equal(prefix + "_DetectWhereAmI", page["on_error"]![0]!.GetValue<string>());
+        var options = ReadInterface()["option"]!;
+        foreach (var selection in new[] { prefix + "_选择部队", "A_选择部队" })
+        {
+            var cases = options[selection]!["cases"]!.AsArray();
+            Assert.Equal(5, cases.Count);
+            for (var team = 0; team < cases.Count; team++)
+            {
+                var overrides = cases[team]!["pipeline_override"]!;
+                var reference = options["S_选择部队"]!["cases"]![team]!["pipeline_override"]!["SP_SelectTeam"]!;
+                Assert.Null(overrides[pageName]);
+                Assert.True(JsonNode.DeepEquals(reference, overrides["SP_SelectTeam"]));
+            }
+        }
     }
 
     [Fact]
@@ -85,6 +120,7 @@ public class ExpeditionTimerRoutingTests
             Assert.NotNull(overrideNodes["E_TimerStart"]);
             Assert.NotNull(overrideNodes["E_CheckTimerExpired"]);
             Assert.Null(overrideNodes["E_CheckTimerExpired"]!["enabled"]);
+            Assert.Equal(["E_GoHome"], ReadStringArray(overrideNodes["E_CheckTimerExpired"]!["next"]));
         }
 
         Assert.Equal(7, activityBranchCount);

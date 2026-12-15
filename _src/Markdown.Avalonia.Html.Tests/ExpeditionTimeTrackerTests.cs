@@ -80,6 +80,18 @@ public class ExpeditionTimeTrackerTests
     }
 
     [Theory]
+    [InlineData("待机中", true)]
+    [InlineData("空闲", true)]
+    [InlineData("有队员需要修复", true)]
+    [InlineData("远征中（01:29:43）", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void 应区分已识别的无活动状态与未识别文本(string? text, bool expected)
+    {
+        Assert.Equal(expected, ExpeditionTimeTracker.IsRecognizedInactiveStatus(text));
+    }
+
+    [Theory]
     [InlineData(0, 600, 600)]
     [InlineData(300, 600, 300)]
     [InlineData(900, 600, 600)]

@@ -15,7 +15,64 @@ internal static unsafe partial class Program
     ];
 
     internal static bool RegisterDragCaptainCallbacks() =>
-        DragRegisterAction("DragCaptainAction", &DragCaptain, 0) != 0;
+        DragRegisterAction("DragCaptainAction", &DragCaptain, 0) != 0 &&
+        LogisticsRegisterRecognition("DragCaptainRecognition", &RecognizeDragCaptain, 0) != 0;
+
+    [UnmanagedCallersOnly]
+    private static byte RecognizeDragCaptain(nint context, long taskId, nint node, nint name,
+        nint parameters, nint image, TargetBox* roi, nint data, TargetBox* outBox, nint outDetail)
+    {
+        var tasker = MaaContextGetTasker(context);
+        if (tasker == 0 || image == 0 || outBox == null)
+            return 0;
+        var detail = MaaStringBufferCreate();
+        if (detail == 0)
+            return 0;
+        try
+        {
+            var best = FindDragCaptain(context, tasker, image, detail, requireTarget: true);
+            if (best <= 0)
+                return 0;
+            var r = DragFatigueRois[best];
+            *outBox = new TargetBox { X = r[0], Y = r[1], Width = r[2], Height = r[3] };
+            LogisticsSetString(outDetail, "{}");
+            return 1;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"[安卓换队长] 识别失败：{error.Message}");
+            return 0;
+        }
+        finally
+        {
+            MaaStringBufferDestroy(detail);
+        }
+    }
+
+    private static int FindDragCaptain(nint context, nint tasker, nint image, nint detail, bool requireTarget = false)
+    {
+        var best = -1;
+        var lowest = int.MaxValue;
+        for (var index = 0; index < DragFatigueRois.Length; index++)
+        {
+            // 首位不可读时无法判断换人是否有益。
+            if (requireTarget && index == 1 && best < 0)
+                return -1;
+            var r = DragFatigueRois[index];
+            var id = MaaContextRunRecognitionDirect(context, "OCR", $$"""{"roi":[{{r[0]}},{{r[1]}},{{r[2]}},{{r[3]}}],"only_rec":true}""", image);
+            byte hit = 0;
+            if (id <= 0 || MaaTaskerGetRecognitionDetail(tasker, id, 0, 0, &hit, null, detail, 0, 0) == 0 || hit == 0)
+                continue;
+            var value = DragReadValue(detail);
+            if (value.HasValue && value.Value < lowest)
+            {
+                lowest = value.Value;
+                best = index;
+            }
+        }
+
+        return best;
+    }
 
     [UnmanagedCallersOnly]
     private static byte DragCaptain(nint context, long taskId, nint node, nint name,
@@ -37,23 +94,8 @@ internal static unsafe partial class Program
                     MaaControllerCachedImage(controller, image) == 0)
                     return 0;
 
-                var best = -1;
-                var lowest = int.MaxValue;
-                for (var index = 0; index < DragFatigueRois.Length; index++)
-                {
-                    var r = DragFatigueRois[index];
-                    var id = MaaContextRunRecognitionDirect(context, "OCR", $$"""{"roi":[{{r[0]}},{{r[1]}},{{r[2]}},{{r[3]}}],"only_rec":true}""", image);
-                    byte hit = 0;
-                    if (id <= 0 || MaaTaskerGetRecognitionDetail(tasker, id, 0, 0, &hit, null, detail, 0, 0) == 0 || hit == 0)
-                        continue;
-                    var value = DragReadValue(detail);
-                    if (value.HasValue && value.Value < lowest)
-                    {
-                        lowest = value.Value;
-                        best = index;
-                    }
-                }
-
+                var best = FindDragCaptain(context, tasker, image, detail,
+                    requireTarget: Marshal.PtrToStringUTF8(node) == "SP_DragCaptain");
                 if (best <= 0)
                     return 1;
 

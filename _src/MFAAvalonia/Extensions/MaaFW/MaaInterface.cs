@@ -782,6 +782,10 @@ public partial class MaaInterface
         [JsonProperty("advanced")] public List<MaaInterfaceSelectAdvanced>? Advanced;
         [JsonProperty("option")] public List<MaaInterfaceSelectOption>? Option;
 
+        /// <summary>活动综合中非当前编辑活动的通用设置，按活动入口保存。</summary>
+        [JsonProperty("inactive_activity_options", NullValueHandling = NullValueHandling.Ignore)]
+        public Dictionary<string, List<MaaInterfaceSelectOption>>? InactiveActivityOptions { get; set; }
+
         [JsonProperty("pipeline_override")] public Dictionary<string, JToken>? PipelineOverride;
 
         /// <summary>获取显示名称（优先 Label，否则 Name）</summary>
@@ -862,7 +866,11 @@ public partial class MaaInterface
              if (other.Repeatable != null) Repeatable = other.Repeatable;
              if (other.RepeatCount != null) RepeatCount = other.RepeatCount;
              if (other.Advanced != null) Advanced = other.Advanced;
-             if (other.Option != null) Option = other.Option;
+             if (other.Option != null)
+             {
+                 Option = other.Option;
+                 InactiveActivityOptions = other.InactiveActivityOptions;
+             }
              if (other.PipelineOverride != null) PipelineOverride = other.PipelineOverride;
         }
     }

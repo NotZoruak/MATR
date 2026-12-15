@@ -78,7 +78,8 @@ public class FormationEquipStateMachine : IMaaCustomAction
     {
         try
         {
-            if (FormationContext.MemberSlots.Count == 0)
+            var formation = FormationContext.For(context);
+            if (formation.MemberSlots.Count == 0)
             {
                 LoggerHelper.Error("[FormationEquipStateMachine] 无成员槽位，装备流程无法执行");
                 return false;
@@ -96,7 +97,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
                 {
                     // 队伍只有一名成员时页面前后位栏为空，读不到编号；入口固定是 1 号位的装备按钮，
                     // 因此首次进入且首位成员就在 1 号位时按该位继续配置。
-                    if (!navigated && expectIndex == 0 && FormationContext.MemberSlots[0] == EntrySlot)
+                    if (!navigated && expectIndex == 0 && formation.MemberSlots[0] == EntrySlot)
                     {
                         LoggerHelper.Warning(
                             $"[FormationEquipStateMachine] 连续 {SlotDetectAttempts} 次读不到前后位编号，按入口 {EntrySlot} 号位继续配置");
@@ -112,7 +113,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
                     }
                 }
 
-                if (cur != FormationContext.MemberSlots[expectIndex])
+                if (cur != formation.MemberSlots[expectIndex])
                 {
                     // 未到位：导航到下一个槽位继续，并等待画面切换完成
                     ClickRect(context, NextButton);
@@ -132,7 +133,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
                 }
 
                 expectIndex++;
-                if (expectIndex >= FormationContext.MemberSlots.Count)
+                if (expectIndex >= formation.MemberSlots.Count)
                 {
                     // 全部成员配置完成，由 FC_BackFromEquip 统一处理返回
                     LoggerHelper.Info("[FormationEquipStateMachine] 全部成员装备配置完成");
@@ -167,6 +168,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
     /// <summary>推算当前页为第几位：后位编号在成员列表中的前一个（环回）</summary>
     private int DetectCurrentSlot<T>(T context) where T : IMaaContext
     {
+        var formation = FormationContext.For(context);
         using var image = context.GetImage();
         if (image == null)
             return -1;
@@ -175,10 +177,10 @@ public class FormationEquipStateMachine : IMaaCustomAction
         int back = FormationContext.ChineseNumToInt(context.GetText(BackRoi[0], BackRoi[1], BackRoi[2], BackRoi[3], image));
         LoggerHelper.Info($"[FormationEquipStateMachine] 前位={front} 后位={back}");
 
-        int idx = FormationContext.MemberSlots.IndexOf(back);
+        int idx = formation.MemberSlots.IndexOf(back);
         if (idx < 0)
             return -1;
-        return FormationContext.MemberSlots[(idx - 1 + FormationContext.MemberSlots.Count) % FormationContext.MemberSlots.Count];
+        return formation.MemberSlots[(idx - 1 + formation.MemberSlots.Count) % formation.MemberSlots.Count];
     }
 
     /// <summary>带重试的当前位识别；连续读不到前后位编号时返回 -1，由调用方跳过装备配置</summary>
@@ -232,7 +234,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
 
         if (MatchEquipEmpty(context, image, EquipAreaRoi))
             return true;
-        if (FormationContext.Horses[pos - 1] != "无" && MatchEquipEmpty(context, image, HorseAreaRoi))
+        if (FormationContext.For(context).Horses[pos - 1] != "无" && MatchEquipEmpty(context, image, HorseAreaRoi))
             return true;
         return false;
     }
@@ -256,13 +258,14 @@ public class FormationEquipStateMachine : IMaaCustomAction
     /// <summary>配置当前位的刀装（0-3 槽）与马匹（非「无」）；slotMissing=true 表示存在无法完成的项（槽位不存在或目标不存在），调用方据此跳过重装</summary>
     private bool ConfigureCurrent<T>(T context, int pos, out bool slotMissing) where T : IMaaContext
     {
+        var formation = FormationContext.For(context);
         slotMissing = false;
         bool configuredEquipment = false;
-        FormationContext.CurrentSlot = pos;
+        formation.CurrentSlot = pos;
         LoggerHelper.Info($"[FormationEquipStateMachine] 配置第{pos}位刀剑男士的装备");
 
         // 刀装：按切分数量配置 0-3 个槽位
-        var equipList = FormationContext.SplitEquip(FormationContext.Equips[pos - 1]);
+        var equipList = FormationContext.SplitEquip(formation.Equips[pos - 1]);
         for (int slot = 0; slot < equipList.Count && slot < 3; slot++)
         {
             if (!IsTextAt(context, EquipSlotPresenceRois[slot], "兵"))
@@ -289,7 +292,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
         }
 
         // 马匹：非「无」时配置
-        if (!string.IsNullOrEmpty(FormationContext.Horses[pos - 1]) && FormationContext.Horses[pos - 1] != "无")
+        if (!string.IsNullOrEmpty(formation.Horses[pos - 1]) && formation.Horses[pos - 1] != "无")
         {
             if (!ClickHorseSlot(context))
             {
@@ -306,7 +309,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
             {
                 // 目标马匹不存在（列表已到底）：跳过马匹配置，继续下一成员，避免流程卡死
                 slotMissing = true;
-                LoggerHelper.Error($"[FormationEquipStateMachine] 第{pos}位刀剑男士未找到目标马匹「{FormationContext.Horses[pos - 1]}」，跳过马匹配置");
+                LoggerHelper.Error($"[FormationEquipStateMachine] 第{pos}位刀剑男士未找到目标马匹「{formation.Horses[pos - 1]}」，跳过马匹配置");
             }
             else
             {
@@ -315,7 +318,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
         }
 
         // 宝物：马匹完成后，打开宝物页并确保只显示未装备宝物，再选择目标宝物
-        if (!string.IsNullOrEmpty(FormationContext.Treasures[pos - 1]))
+        if (!string.IsNullOrEmpty(formation.Treasures[pos - 1]))
         {
             if (!ClickTreasureSlot(context) || !EnsureUnassignedFilter(context)
                 || !SelectTreasure(context, pos))
@@ -404,7 +407,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
     /// <summary>在宝物列表中 OCR 查找目标并点击确定。</summary>
     private bool SelectTreasure<T>(T context, int pos) where T : IMaaContext
     {
-        var target = FormationContext.Treasures[pos - 1];
+        var target = FormationContext.For(context).Treasures[pos - 1];
         return ListOcrScan.ScanAndClick(
             context,
             target,

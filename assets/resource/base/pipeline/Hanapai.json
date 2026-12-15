@@ -1,11 +1,9 @@
 {
   "Hanapai": {
     "anchor": {
-      "ActivitySortie": "HP_IsPreSortieConfirm",
-      "ActivityTeam": "HP_IsTeamSelect",
       "Hub": "HP_DetectWhereAmI",
       "PublicFlowDone": "HP_DetectWhereAmI",
-      "SupplyDone": "HP_IsPreSortieConfirm",
+      "SupplyDone": "HP_DetectWhereAmI",
       "GrindDone": "HP_DetectWhereAmI"
     },
     "next": ["HP_DetectWhereAmI"]
@@ -15,10 +13,8 @@
     "anchor": {
       "Hub": "HP_DetectWhereAmI",
       "PublicFlowDone": "HP_DetectWhereAmI",
-      "SupplyDone": "HP_IsPreSortieConfirm",
-      "GrindDone": "HP_DetectWhereAmI",
-      "ActivitySortie": "HP_IsPreSortieConfirm",
-      "ActivityTeam": "HP_IsTeamSelect"
+      "SupplyDone": "HP_DetectWhereAmI",
+      "GrindDone": "HP_DetectWhereAmI"
     },
     "timeout": 120000,
     "next": [
@@ -137,31 +133,17 @@
         "expected": "部队选择"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [154, 93, 1, 1]
-      }
-    },
     "next": [
-      "HP_ConfirmTeam",
       "E_CheckTimerExpired",
-      "AC_DisableAutoMarch",
-      "AC_EnableAutoMarch",
-      "AC_ClickAutoMarchConfirm",
-      "HP_CaptainHub"
-    ]
-  },
-  "HP_ConfirmTeam": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [165, 14, 14],
-        "upper": [185, 34, 34]
-      }
-    },
-    "next": ["HP_IsTeamSelect"],
+      "SP_InitialFormation",
+      "[JumpBack]SP_SelectTeam",
+      "SP_DisableAutoMarch",
+      "SP_EnableAutoMarch",
+      "SP_ClickAutoMarchConfirm",
+      "[JumpBack]SP_DragCaptain",
+      "SP_FatigueCheck",
+      "HP_IsPreSortieConfirm"
+    ],
     "on_error": ["HP_DetectWhereAmI"]
   },
   "HP_IsEventPage": {
@@ -229,9 +211,6 @@
         "expected": "即刻"
       }
     },
-    "next": ["HP_ClickSortieNow"]
-  },
-  "HP_ClickSortieNow": {
     "pre_delay": 100,
     "action": {
       "type": "Click",
@@ -245,9 +224,6 @@
     },
     "next": ["HP_PostSortieHub"]
   },
-  "HP_CaptainHub": {
-    "next": ["AC_PrepareSortie"]
-  },
   "HP_TerminateRound": {
     "focus": {
       "Node.Action.Succeeded": {
@@ -256,29 +232,16 @@
       }
     }
   },
-  "HP_IsTicketConfirm": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [597, 54, 82, 38],
-        "expected": "出阵"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [565, 578, 151, 48]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 100,
-      "target": [565, 578, 151, 48]
-    },
-    "next": ["HP_SortieSuccess", "HP_IsTicketConfirm"]
-  },
   "HP_PostSortieHub": {
     "timeout": 30000,
-    "next": ["AC_CheckDamage", "AC_CheckEquipment", "HP_IsTicketConfirm", "AC_IsTicketShortagePopup", "HP_IsPreSortieConfirm"],
+    "next": [
+      "AC_CheckDamage",
+      "AC_CheckEquipment",
+      "AC_IsTicketShortagePopup",
+      "[JumpBack]SP_ConfirmSortie",
+      "HP_SortieSuccess",
+      "HP_IsPreSortieConfirm"
+    ],
     "on_error": ["HP_DetectWhereAmI"]
   },
   "HP_SortieSuccess": {

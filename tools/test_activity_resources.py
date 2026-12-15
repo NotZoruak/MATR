@@ -57,13 +57,37 @@ class ActivityResourcesTests(unittest.TestCase):
         return result
 
     def test_fatigue_does_not_require_captain(self):
-        candidates = self.nodes['AC_PrepareSortie']['next']
-        self.assertLess(candidates.index('AC_DragCaptain'), candidates.index('AC_FatigueCheck'))
-        self.assertIn('[Anchor]ActivitySortie', candidates)
         for entry, prefix in ACTIVITIES.items():
-            self.assertIn('AC_PrepareSortie', self.nodes[prefix + 'CaptainHub']['next'])
-            self.assertEqual(prefix + 'IsPreSortieConfirm',
-                             self.nodes[prefix + 'DetectWhereAmI']['anchor']['ActivitySortie'])
+            page = self.nodes[prefix + 'IsTeamSelect']
+            route = page['next']
+            self.assertEqual('E_CheckTimerExpired', route[0])
+            self.assertIn('[JumpBack]SP_SelectTeam', route)
+            if prefix == 'TT_':
+                self.assertNotIn('SP_EnableAutoMarch', route)
+                route = self.nodes['TT_CaptainHub']['next']
+            else:
+                self.assertLess(route.index('[JumpBack]SP_SelectTeam'), route.index('SP_DisableAutoMarch'))
+                self.assertLess(route.index('SP_ClickAutoMarchConfirm'), route.index('[JumpBack]SP_DragCaptain'))
+            self.assertEqual(['[JumpBack]SP_DragCaptain', 'SP_FatigueCheck', prefix + 'IsPreSortieConfirm'],
+                             route[:3] if prefix == 'TT_' else route[-3:])
+
+    def test_activity_post_sortie_routes(self):
+        for entry, prefix in ACTIVITIES.items():
+            post = prefix + 'PostSortieHub'
+            self.assertEqual([post], self.nodes[prefix + 'IsPreSortieConfirm']['next'])
+            route = self.nodes[post]['next']
+            self.assertEqual(['AC_CheckDamage', 'AC_CheckEquipment'], route[:2])
+            self.assertEqual([prefix + 'DetectWhereAmI'], self.nodes[post]['on_error'])
+            for task, options in [(entry, {}), ('Activity', {'选择活动': entry})]:
+                nodes = self.effective(task, options)
+                self.assertEqual(entry != 'Underground', nodes['SP_ConfirmSortie']['enabled'])
+            if entry == 'Underground':
+                self.assertEqual(['[JumpBack]U_ConfirmEnterUnderground', 'U_SortieSuccess', 'U_IsPreSortieConfirm'], route[-3:])
+            else:
+                success = 'EC_ClickEnterBattleDone' if entry == 'EdoCastle' else prefix + 'SortieSuccess'
+                self.assertEqual(['[JumpBack]SP_ConfirmSortie', success, prefix + 'IsPreSortieConfirm'], route[-3:])
+        for prefix in ['U_', 'RB_']:
+            self.assertEqual([1127, 26, 41, 39], self.nodes[prefix + 'CloseImmediateSortiePopup']['action']['param']['target'])
 
     def test_all_activity_damage_and_equipment_policies(self):
         task = next(task for task in self.interface['task'] if task['entry'] == 'Activity')
@@ -81,9 +105,9 @@ class ActivityResourcesTests(unittest.TestCase):
             for fatigue in ['无', '刷花', '停止']:
                 for captain in [False, True]:
                     nodes = self.effective('Activity', {'选择活动': activity, 'A_疲劳处理': fatigue, 'A_换队长': captain})
-                    self.assertEqual(captain, nodes['AC_DragCaptain']['enabled'])
-                    self.assertEqual(fatigue != '无', nodes['AC_FatigueCheck']['enabled'])
-                    self.assertEqual(fatigue == '停止', nodes['AC_CompleteCurrentTaskAfterFatigue']['enabled'])
+                    self.assertEqual(captain, nodes['SP_DragCaptain']['enabled'])
+                    self.assertEqual(fatigue != '无', nodes['SP_FatigueCheck']['enabled'])
+                    self.assertEqual(fatigue == '停止', nodes['SP_CompleteCurrentTaskAfterFatigue']['enabled'])
             for equipment in [False, True]:
                 nodes = self.effective('Activity', {'选择活动': activity, 'A_补充刀装': equipment})
                 self.assertEqual(equipment, nodes['AC_SupplyEquipment']['enabled'])
@@ -96,8 +120,8 @@ class ActivityResourcesTests(unittest.TestCase):
     def test_edo_auto_march_overrides_only_strategy_activation(self):
         for enabled in [False, True]:
             nodes = self.effective('Activity', {'选择活动': 'EdoCastle', 'EC_手动行动策略': '激进', 'A_自动行军': enabled})
-            self.assertEqual(enabled, nodes['AC_EnableAutoMarch']['enabled'])
-            self.assertEqual(not enabled, nodes['AC_DisableAutoMarch']['enabled'])
+            self.assertEqual(enabled, nodes['SP_EnableAutoMarch']['enabled'])
+            self.assertEqual(not enabled, nodes['SP_DisableAutoMarch']['enabled'])
             self.assertEqual(not enabled, nodes['EC_ActionSelect']['enabled'])
             self.assertEqual('aggressive', nodes['EC_ActionSelect']['custom_action_param']['strategy'])
 
@@ -129,10 +153,14 @@ class ActivityResourcesTests(unittest.TestCase):
 
     def test_current_activity_reuses_recognition_without_sortie_actions(self):
         option = self.interface['option']['选择活动']
-        self.assertEqual('当前活动', option['default_case'])
-        automatic = next(case for case in option['cases'] if case['name'] == '当前活动')
-        self.assertFalse(automatic.get('option'))
-        self.assertEqual(['ActivityDetect'], automatic['pipeline_override']['Activity']['next'])
+        task = next(task for task in self.interface['task'] if task['entry'] == 'Activity')
+        self.assertEqual(['自动选择活动', '选择活动'], task['option'][:2])
+        toggle = self.interface['option']['自动选择活动']
+        self.assertEqual('switch', toggle['type'])
+        self.assertEqual('Yes', toggle['default_case'])
+        self.assertEqual(['Yes', 'No'], [case['name'] for case in toggle['cases']])
+        self.assertNotIn('当前活动', [case['name'] for case in option['cases']])
+        self.assertEqual(len(ACTIVITIES), len(option['cases']))
 
         candidates = self.nodes['AD_DetectCurrentActivity']['next']
         for entry, prefix in ACTIVITIES.items():
@@ -159,7 +187,7 @@ class ActivityResourcesTests(unittest.TestCase):
         for entry, prefix in ACTIVITIES.items():
             anchors = self.nodes[prefix + 'DetectWhereAmI']['anchor']
             self.assertEqual(prefix + 'DetectWhereAmI', anchors['Hub'])
-            self.assertEqual(prefix + 'IsTeamSelect', anchors['ActivityTeam'])
+            self.assertEqual(prefix + 'DetectWhereAmI', anchors['SupplyDone'])
             task = next(task for task in self.interface['task'] if task['entry'] == entry)
             goal = task.get('pipeline_override', {}).get('AC_CheckGoalPt')
             if goal and 'recognition' in goal:

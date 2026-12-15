@@ -9,6 +9,49 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 常驻作战与活动综合分别挂载首次编队选项()
+    {
+        var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
+        var configuration = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!.AsObject();
+        var tasks = configuration["task"]!.AsArray();
+        var optionDefinitions = configuration["option"]!.AsObject();
+
+        foreach (var pair in new[]
+        {
+            (Entry: "Sortie", Option: "S_首次出阵前执行自定编队"),
+            (Entry: "Activity", Option: "A_首次出阵前执行自定编队")
+        })
+        {
+            var task = tasks.Single(item => item!["entry"]!.GetValue<string>() == pair.Entry)!;
+            Assert.Contains(pair.Option, task["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            Assert.Equal("No", optionDefinitions[pair.Option]!["default_case"]!.GetValue<string>());
+            Assert.Equal(
+                "FC_选择预设",
+                optionDefinitions[pair.Option]!["cases"]![0]!["option"]![0]!.GetValue<string>());
+        }
+    }
+
+    [Fact]
+    public void 常驻疲劳处理独立于换队长且购买门票仅在开启后可用()
+    {
+        var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
+        var options = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!["option"]!;
+        var cases = options["S_疲劳处理"]!["cases"]!.AsArray();
+        foreach (var mode in new[] { "停止", "刷花" })
+        {
+            var settings = cases.Single(item => item!["name"]!.GetValue<string>() == mode)!["pipeline_override"]!;
+            Assert.True(settings["SP_FatigueCheck"]!["enabled"]!.GetValue<bool>());
+            Assert.Null(settings["SP_DragCaptain"]);
+            Assert.Equal(mode == "停止", settings["SP_CompleteCurrentTaskAfterFatigue"]?["enabled"]?.GetValue<bool>() ?? false);
+        }
+
+        var sortie = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!;
+        Assert.Equal("S_CompleteCurrentTaskAfterIsekaiNoTicket", sortie["S_IsIsekaiNoTicket"]!["next"]![0]!.GetValue<string>());
+        var buy = options["异去_购买门票"]!["cases"]![0]!["pipeline_override"]!;
+        Assert.Equal("S_IsIsekaiConfirmPurchase", buy["S_IsIsekaiNoTicket"]!["next"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
     public void 任务中刷花在本丸未识别到目录时回到刷花枢纽处理远征结算()
     {
         var directory = Path.GetDirectoryName(FindPipelinePath())!;
@@ -46,6 +89,45 @@ public class SortiePipelineTests
         Assert.Equal(
             [[112, 594, 235, 27], [112, 621, 235, 27]],
             actionRois);
+    }
+
+    [Fact]
+    public void 常驻检非识别合并模板并从调用枢纽回跳()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var kebiishi = pipeline["S_IsKebiishi"]!;
+        var anyOf = kebiishi["recognition"]!["param"]!["any_of"]!.AsArray();
+
+        Assert.Equal("Or", kebiishi["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(2, anyOf.Count);
+        Assert.Equal("Common/检非.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("Common/检非2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("Click", kebiishi["action"]!["type"]!.GetValue<string>());
+        Assert.Equal(3, kebiishi["repeat"]!.GetValue<int>());
+        Assert.Equal(500, kebiishi["repeat_delay"]!.GetValue<int>());
+        Assert.Null(kebiishi["next"]);
+
+        foreach (var hubName in new[] { "S_DetectWhereAmI", "S_PostSortieHub", "S_IsMarchingGone" })
+        {
+            var next = pipeline[hubName]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+            Assert.Contains("[JumpBack]S_IsKebiishi", next);
+        }
+
+        Assert.False(pipeline.ContainsKey("S_IsKebiishi1"));
+        Assert.False(pipeline.ContainsKey("S_IsKebiishi2"));
+        Assert.False(pipeline.ContainsKey("S_PostKebiishi1"));
+        Assert.False(pipeline.ContainsKey("S_PostKebiishi2"));
+
+        var interfaceConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "interface.json")))!.AsObject();
+        var option = interfaceConfig["option"]!["S_避战检非"]!["cases"]![0]!["pipeline_override"]!;
+        Assert.Equal(1, option["S_IsKebiishi"]!["repeat"]!.GetValue<int>());
+        Assert.Equal("S_AvoidKebiRestart", option["S_IsKebiishi"]!["next"]![0]!.GetValue<string>());
+        Assert.Null(option["S_IsKebiishi1"]);
+        Assert.Null(option["S_IsKebiishi2"]);
+        Assert.Null(option["S_PostKebiishi1"]);
+        Assert.Null(option["S_PostKebiishi2"]);
     }
 
     [Fact]
@@ -89,17 +171,31 @@ public class SortiePipelineTests
         Assert.False(pipeline.ContainsKey("S_ClickFormation1"));
         Assert.False(pipeline.ContainsKey("S_ClickFormation2"));
 
-        var team = pipeline["S_IsTeamSelect"]!.AsObject();
+        var prepare = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(pipelinePath)!, "SortiePrepare.json")))!;
+        var team = prepare["SP_SelectTeam"]!;
         Assert.Equal("Click", team["action"]!["type"]!.GetValue<string>());
+        Assert.Equal("ColorMatch", team["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("[165,14,14]", team["recognition"]!["param"]!["lower"]!.ToJsonString());
+        Assert.Equal("[185,34,34]", team["recognition"]!["param"]!["upper"]!.ToJsonString());
+        Assert.Null(team["next"]);
         Assert.Null(team["repeat"]);
-        Assert.Contains("S_CaptainHub", team["next"]!.AsArray().Select(item => item!.GetValue<string>()));
-        Assert.False(pipeline.ContainsKey("S_ClickTeam"));
-
-        var captainHub = pipeline["S_CaptainHub"]!.AsObject();
-        Assert.Equal("S_DragCaptain", captainHub["next"]![0]!.GetValue<string>());
-        Assert.False(pipeline["S_DragCaptain"]!["enabled"]!.GetValue<bool>());
-
-        var teamNext = team["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Null(pipeline["S_IsTeamSelect"]!["action"]);
+        Assert.Null(pipeline["S_CaptainHub"]);
+        var teamNext = pipeline["S_IsTeamSelect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Equal(new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
+            "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain",
+            "SP_FatigueCheck", "S_IsPreSortieConfirm" }, teamNext);
+        Assert.False(prepare["SP_DragCaptain"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal("DragCaptainRecognition", prepare["SP_DragCaptain"]!["recognition"]!["param"]!["custom_recognition"]!.GetValue<string>());
+        Assert.Null(prepare["SP_DragCaptain"]!["next"]);
+        Assert.Equal("SP_VerifyTeamSelect", prepare["SP_ReturnFromAutoMarch"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("[Anchor]Hub", prepare["SP_VerifyTeamSelect"]!["next"]![0]!.GetValue<string>());
+        Assert.Null(prepare["SP_DragCaptain"]!["on_error"]);
+        Assert.Equal("SP_CompleteCurrentTaskAfterFatigue", prepare["SP_FatigueCheck"]!["next"]![0]!.GetValue<string>());
+        Assert.Equal("TF_EnterFromTeamSelect", prepare["SP_FatigueCheck"]!["next"]![1]!.GetValue<string>());
+        Assert.Null(prepare["SP_ConfirmSortie"]!["next"]);
+        Assert.Null(prepare["SP_ConfirmSortie"]!["on_error"]);
+        Assert.Contains(pipeline["S_PostSortieHub"]!["next"]!.AsArray(), item => item!.GetValue<string>() == "[JumpBack]SP_ConfirmSortie");
         Assert.DoesNotContain("S_CheckEquipmentPopup", teamNext);
         Assert.DoesNotContain("S_StopOnEquipmentPopup", teamNext);
 
@@ -130,20 +226,14 @@ public class SortiePipelineTests
         Assert.Equal(
             "file",
             pipeline["S_IsIsekaiConfirmPurchase"]!["focus"]!["Node.Action.Succeeded"]!["display"]!.GetValue<string>());
-        Assert.Null(pipeline["S_LogStopOnDamage"]!["action"]);
-        Assert.Equal(
-            "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
-            pipeline["S_LogStopOnDamage"]!["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
-        var damageDisplays = pipeline["S_LogStopOnDamage"]!["focus"]!["Node.Action.Succeeded"]!["display"]!
-            .AsArray()
-            .Select(item => item!.GetValue<string>())
-            .ToArray();
-        Assert.Contains("log", damageDisplays);
-        Assert.Contains("notification", damageDisplays);
+        Assert.Equal("S_CompleteCurrentTaskAfterDamage", pipeline["S_StopOnDamagePopup"]!["next"]![0]!.GetValue<string>());
+        var stop = pipeline["S_CompleteCurrentTaskAfterDamage"]!["action"]!;
+        Assert.Equal("CompleteCurrentTaskAction", stop["custom_action"]!.GetValue<string>());
+        Assert.Equal("重伤停止", stop["custom_action_param"]!["reason"]!.GetValue<string>());
 
         var hubAnchors = pipeline["S_DetectWhereAmI"]!["anchor"]!.AsObject();
         Assert.Equal("S_DetectWhereAmI", hubAnchors["GrindDone"]!.GetValue<string>());
-        Assert.Equal("S_DetectWhereAmI", pipeline["S_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("[Anchor]Hub", prepare["SP_FatigueCheck"]!["on_error"]![0]!.GetValue<string>());
         Assert.DoesNotContain(pipeline.Select(pair => pair.Key), name => name.StartsWith("SF_", StringComparison.Ordinal));
 
         var firstJumpBack = Array.FindIndex(next, item => item.StartsWith("[JumpBack]", StringComparison.Ordinal));
@@ -157,6 +247,29 @@ public class SortiePipelineTests
         Assert.False(pipeline.ContainsKey("S_IsMenuDirectory"));
         Assert.False(pipeline.ContainsKey("S_IsAnnouncementPopup"));
         Assert.False(pipeline.ContainsKey("S_IsConnectionInterrupted"));
+    }
+
+    [Fact]
+    public void 异去结算识别合并两种模板并保留完成一圈出口()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var battleEnd = pipeline["S_IsIsekaiBattleEnd"]!;
+        var templates = battleEnd["recognition"]!["param"]!["template"]!.AsArray();
+
+        Assert.Equal("TemplateMatch", battleEnd["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(["Common/异去结算_1.png", "Common/异去结算_5.png"], templates.Select(item => item!.GetValue<string>()));
+        Assert.Equal("S_IsIsekaiRegionEnd", battleEnd["next"]![0]!.GetValue<string>());
+        Assert.Equal("S_DetectWhereAmI", battleEnd["on_error"]![0]!.GetValue<string>());
+        Assert.Equal("[常驻作战] 完成一圈", battleEnd["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
+        Assert.False(pipeline.ContainsKey("S_IsIsekaiBattleEnd_1"));
+        Assert.False(pipeline.ContainsKey("S_IsIsekaiBattleEnd_5"));
+
+        var hubNext = pipeline["S_DetectWhereAmI"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>())
+            .ToArray();
+        Assert.Contains("S_IsIsekaiBattleEnd", hubNext);
+        Assert.DoesNotContain("S_IsIsekaiBattleEnd_1", hubNext);
+        Assert.DoesNotContain("S_IsIsekaiBattleEnd_5", hubNext);
     }
 
     [Fact]

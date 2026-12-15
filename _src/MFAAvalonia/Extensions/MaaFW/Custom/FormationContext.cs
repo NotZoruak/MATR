@@ -1,3 +1,4 @@
+using MaaFramework.Binding;
 using MFAAvalonia.Helper;
 using Newtonsoft.Json;
 using System;
@@ -8,40 +9,44 @@ using System.Linq;
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
 /// <summary>自定编队任务运行期固化上下文：启动时读取一次预设并固化，执行途中不重新读取</summary>
-public static class FormationContext
+public sealed class FormationContext
 {
+    internal static FormationContext For(IMaaContext context) =>
+        MaaProcessor.ResolveByTasker(context.Tasker)?.Formation
+        ?? throw new InvalidOperationException("无法确定编队所属实例。");
+
     /// <summary>目标部队编号 1-5</summary>
-    public static int Team = 1;
+    public int Team = 1;
 
     /// <summary>编成前卸下现有装备</summary>
-    public static bool ClearEquipment;
+    public bool ClearEquipment;
 
     /// <summary>编成后保存部队记录</summary>
-    public static bool SaveRecord;
+    public bool SaveRecord;
 
     /// <summary>1-6 号位刀剑名（空 = 不配置）</summary>
-    public static readonly string[] Swords = new string[6];
+    public readonly string[] Swords = new string[6];
 
     /// <summary>1-6 号位刀装文本（已去除空格）</summary>
-    public static readonly string[] Equips = new string[6];
+    public readonly string[] Equips = new string[6];
 
     /// <summary>1-6 号位马匹名（「无」= 不装备）</summary>
-    public static readonly string[] Horses = new string[6];
+    public readonly string[] Horses = new string[6];
 
     /// <summary>1-6 号位宝物 OCR 短词（空 = 不装备）</summary>
-    public static readonly string[] Treasures = new string[6];
+    public readonly string[] Treasures = new string[6];
 
     /// <summary>有刀的位置列表（1-6，升序）</summary>
-    public static List<int> MemberSlots = [];
+    public List<int> MemberSlots = [];
 
     /// <summary>刀名 → 刀种映射</summary>
     public static Dictionary<string, string>? SwordTypeMap;
 
     /// <summary>装备流程当前处理的槽位（1-6）</summary>
-    public static int CurrentSlot;
+    public int CurrentSlot;
 
     /// <summary>重置运行期上下文</summary>
-    public static void Reset()
+    public void Reset()
     {
         Team = 1;
         ClearEquipment = false;
@@ -51,7 +56,6 @@ public static class FormationContext
         Array.Clear(Horses);
         Array.Clear(Treasures);
         MemberSlots = [];
-        SwordTypeMap = null;
         CurrentSlot = 0;
     }
 

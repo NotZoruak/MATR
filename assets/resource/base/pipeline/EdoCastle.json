@@ -2,12 +2,10 @@
   "EdoCastle": {
     "anchor": {
       "EC_RoundComplete": "",
-      "ActivitySortie": "EC_IsPreSortieConfirm",
-      "ActivityTeam": "EC_IsTeamSelect",
       "GrindDone": "EC_DetectWhereAmI",
       "Hub": "EC_DetectWhereAmI",
       "PublicFlowDone": "EC_DetectWhereAmI",
-      "SupplyDone": "EC_IsPreSortieConfirm"
+      "SupplyDone": "EC_DetectWhereAmI"
     },
     "next": ["EC_DetectWhereAmI"],
     "on_error": ["EC_RestartGame"]
@@ -18,13 +16,11 @@
       "GrindDone": "EC_DetectWhereAmI",
       "Hub": "EC_DetectWhereAmI",
       "PublicFlowDone": "EC_DetectWhereAmI",
-      "SupplyDone": "EC_IsPreSortieConfirm",
-      "ActivitySortie": "EC_IsPreSortieConfirm",
-      "ActivityTeam": "EC_IsTeamSelect"
+      "SupplyDone": "EC_DetectWhereAmI"
     },
     "timeout": 120000,
     "next": [
-      "EC_ClickEnterBattle",
+      "EC_IsSortiePopup",
       "AC_IsTicketShortagePopup",
       "[Anchor]EC_RoundComplete",
       "EC_ContinueNextRound",
@@ -175,31 +171,17 @@
         "expected": "部队选择"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [154, 93, 1, 1]
-      }
-    },
     "next": [
-      "EC_ConfirmTeam",
       "E_CheckTimerExpired",
-      "AC_DisableAutoMarch",
-      "AC_EnableAutoMarch",
-      "AC_ClickAutoMarchConfirm",
-      "EC_CaptainHub"
-    ]
-  },
-  "EC_ConfirmTeam": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [165, 14, 14],
-        "upper": [185, 34, 34]
-      }
-    },
-    "next": ["EC_IsTeamSelect"],
+      "SP_InitialFormation",
+      "[JumpBack]SP_SelectTeam",
+      "SP_DisableAutoMarch",
+      "SP_EnableAutoMarch",
+      "SP_ClickAutoMarchConfirm",
+      "[JumpBack]SP_DragCaptain",
+      "SP_FatigueCheck",
+      "EC_IsPreSortieConfirm"
+    ],
     "on_error": ["EC_DetectWhereAmI"]
   },
   "EC_IsEventPage": {
@@ -265,10 +247,6 @@
       }
     },
     "next": ["EC_PostSortieHub"]
-  },
-  "EC_CaptainHub": {
-    "next": ["AC_PrepareSortie"],
-    "on_error": ["EC_DetectWhereAmI"]
   },
   "EC_TerminateRound": {
     "recognition": {
@@ -437,26 +415,25 @@
     }
   },
   "EC_PostSortieHub": {
-    "next": ["AC_IsTicketShortagePopup", "AC_CheckDamage", "AC_CheckEquipment", "EC_ClickEnterBattle"],
+    "next": [
+      "AC_CheckDamage",
+      "AC_CheckEquipment",
+      "AC_IsTicketShortagePopup",
+      "[JumpBack]SP_ConfirmSortie",
+      "EC_ClickEnterBattleDone",
+      "EC_IsPreSortieConfirm"
+    ],
     "on_error": ["EC_DetectWhereAmI"]
   },
-  "EC_ClickEnterBattle": {
+  "EC_IsSortiePopup": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [602, 59, 78, 37],
+        "roi": [597, 33, 82, 59],
         "expected": "出阵"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [590, 593, 84, 17]
-      }
-    },
-    "anchor": {"EC_RoundComplete": "EC_RoundComplete"},
-    "next": ["EC_ClickEnterBattleDone", "EC_ClickEnterBattle"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": ["EC_PostSortieHub"]
   },
   "EC_ClickEnterBattleDone": {
     "recognition": {
@@ -466,6 +443,7 @@
         "expected": "行"
       }
     },
+    "anchor": {"EC_RoundComplete": "EC_RoundComplete"},
     "post_wait_freezes": {
       "time": 200,
       "target": [590, 593, 84, 17]

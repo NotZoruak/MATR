@@ -56,54 +56,17 @@ public class DragCaptainAction : IMaaCustomAction
                 return sorted;
             }
 
-            // OCR 六个位置的疲劳值，空槽位标记为不可用
-            var fatigueValues = new int?[6];
             using var image = context.GetImage();
-            for (int i = 0; i < 6; i++)
-            {
-                if (skipPositions.Contains(i)) continue; // 跳过位置不 OCR
-                var roi = FatigueRois[i];
-                var text = image != null ? context.GetText(roi[0], roi[1], roi[2], roi[3], image) : null;
-                LoggerHelper.Info($"[DragCaptain] 位置{i+1} OCR原始: '{text}'");
-                if (text != null)
-                {
-                    fatigueValues[i] = FatigueRecognitionHelper.ParseFatigueValue(text);
-                }
-                // 空槽位或 OCR 失败保持 null，不参与比较
-            }
-
-            // 找可用位置中疲劳值最低的
-            int bestPos = -1;
-            int bestVal = int.MaxValue;
-            for (int i = 0; i < 6; i++)
-            {
-                if (!fatigueValues[i].HasValue) continue;
-                if (fatigueValues[i].Value < bestVal)
-                {
-                    bestVal = fatigueValues[i].Value;
-                    bestPos = i;
-                }
-            }
-
+            if (image == null)
+                return true;
+            var state = ReadFatigueState(context, skipPositions, image, false);
+            var targetPos = skipPositions.Contains(0) ? 1 : 0;
+            // 旧活动入口仍允许从其余可读位置选择队长。
+            var bestPos = FindCaptainSource(state.Positions, state.Values, targetPos,
+                requireTarget: args.NodeName == "SP_DragCaptain");
             if (bestPos < 0)
-            {
-                LoggerHelper.Warning("[DragCaptain] 无可用位置（空槽位或 OCR 失败），跳过拖拽");
                 return true;
-            }
 
-            LoggerHelper.Info($"[DragCaptain] 疲劳值: [{string.Join(",", fatigueValues)}], 最低位置: {bestPos + 1} (值={bestVal})");
-
-            // 跳过位置一时自动跳过位置二，位置二成为新的"队长槽"
-            if (skipPositions.Contains(0)) skipPositions.Add(1);
-            if (bestPos == 0 || (bestPos == 1 && skipPositions.Contains(1)))
-            {
-                LoggerHelper.Info($"[DragCaptain] 最低疲劳在位置{bestPos + 1}，跳过拖拽");
-                return true;
-            }
-
-            // 跳过位置一时自动跳过位置二，位置二成为新的"队长槽"
-            if (skipPositions.Contains(0)) skipPositions.Add(1);
-            int targetPos = skipPositions.Contains(0) ? 1 : 0;
             int srcX = DragPoints[bestPos][0];
             int srcY = DragPoints[bestPos][1];
             int dstX = DragPoints[targetPos][0];
@@ -188,14 +151,41 @@ public class DragCaptainAction : IMaaCustomAction
         }
     }
 
+    internal static int FindCaptainSource(IReadOnlyList<int> positions, IReadOnlyList<int> values, int target,
+        bool requireTarget = true)
+    {
+        // 目标被跳过或无法识别时，不能确认换人有益。相同疲劳值保留原队长。
+        if (positions.Count == 0 || (requireTarget && positions[0] != target))
+            return -1;
+        var best = 0;
+        for (var i = 1; i < values.Count; i++)
+            if (values[i] < values[best])
+                best = i;
+        return positions[best] == target ? -1 : positions[best];
+    }
+
+    internal static bool NeedsAdjustment(IReadOnlyList<int> positions, IReadOnlyList<int> values,
+        int target, bool sortByFatigue)
+    {
+        if (!sortByFatigue)
+            return FindCaptainSource(positions, values, target) >= 0;
+        for (var i = 1; i < values.Count; i++)
+            if (values[i] < values[i - 1])
+                return true;
+        return false;
+    }
+
     private static (List<int> Positions, List<int> Values)? ReadFatigueState<T>(T context, HashSet<int> skipPositions) where T : IMaaContext
+    {
+        using var image = context.GetImage();
+        return image == null ? null : ReadFatigueState(context, skipPositions, image, true);
+    }
+
+    internal static (List<int> Positions, List<int> Values) ReadFatigueState<T>(T context,
+        HashSet<int> skipPositions, IMaaImageBuffer image, bool sortByFatigue) where T : IMaaContext
     {
         var occupiedSlots = new List<int>();
         var fatigueValues = new List<int>();
-        using var image = context.GetImage();
-        if (image == null)
-            return null;
-
         for (int i = 0; i < 6; i++)
         {
             if (skipPositions.Contains(i)) continue;
@@ -205,7 +195,7 @@ public class DragCaptainAction : IMaaCustomAction
             var normalizedText = text?.Trim().Replace(" ", string.Empty)
                 .Replace('O', '0').Replace('I', '1').Replace('l', '1');
             var parsedFatigue = FatigueRecognitionHelper.ParseFatigueValue(text);
-            if (parsedFatigue == null && normalizedText?.Contains("100", StringComparison.Ordinal) != true)
+            if (parsedFatigue == null && (!sortByFatigue || normalizedText?.Contains("100", StringComparison.Ordinal) != true))
             {
                 LoggerHelper.Info($"[DragCaptain] 位置{i + 1}未识别到疲劳上限，按空位排除");
                 continue;

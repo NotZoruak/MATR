@@ -10,7 +10,7 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public class CurrentActivityTests
 {
-    private static MaaInterface LoadDefinition()
+    internal static MaaInterface LoadDefinition()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "assets", "interface.json")))
@@ -33,7 +33,8 @@ public class CurrentActivityTests
         var definition = LoadDefinition();
         var source = definition.Task!.Single(task => task.Entry == "Activity").Clone();
         var selector = source.Option!.Single(option => option.Name == "选择活动");
-        selector.Index = definition.Option!["选择活动"].Cases!.FindIndex(item => item.Name == "当前活动");
+        selector.Index = 0;
+        source.Option!.Single(option => option.Name == ActivityTaskResolver.AutomaticOption).Index = 0;
         selector.SubOptions = [new() { Name = difficultyName, Index = 1 }, new() { Name = "无关_选择难度", Index = 9 }];
         var original = JsonConvert.SerializeObject(source);
         Assert.True(ActivityTaskResolver.IsAutomatic(source, definition));
@@ -46,6 +47,119 @@ public class CurrentActivityTests
         Assert.Equal(original, JsonConvert.SerializeObject(source));
         runtime.Option!.Single(option => option.Name == "选择活动").SubOptions![0].Index = 0;
         Assert.Equal(1, selector.SubOptions[0].Index);
+    }
+
+    [Fact]
+    public void 秘宝之里固定行军且战术强化可以独立保存行军设置()
+    {
+        var definition = LoadDefinition();
+        var task = definition.Task!.Single(t => t.Entry == "Activity").Clone();
+        foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
+        MaaInterface.MaaInterfaceSelectOption March(MaaInterface.MaaInterfaceTask t)
+            => t.Option!.Single(o => o.Name == "A_自动行军");
+        March(task).SelectedCases = [];
+        ActivityTaskResolver.InitializeProfiles(task);
+        Assert.Contains("", March(ActivityTaskResolver.CreateResolvedTask(task, "Hanapai", definition)).SelectedCases!);
+        Assert.Empty(March(task).SelectedCases!);
+        ActivityTaskResolver.SelectActivity(task, 6, definition);
+        Assert.Empty(March(task).SelectedCases!);
+        March(task).SelectedCases = [""];
+        ActivityTaskResolver.SelectActivity(task, 2, definition);
+        Assert.Contains("", March(task).SelectedCases!);
+        March(task).SelectedCases = [];
+        task = task.Clone();
+        ActivityTaskResolver.InitializeProfiles(task);
+        Assert.Contains("", March(task).SelectedCases!);
+        ActivityTaskResolver.SelectActivity(task, 6, definition);
+        Assert.Contains("", March(task).SelectedCases!);
+        March(task).SelectedCases = [];
+        Assert.Empty(March(ActivityTaskResolver.CreateResolvedTask(task, "TacticalTraining", definition)).SelectedCases!);
+    }
+
+    [Fact]
+    public void 七个活动分别保存复选框和队伍并按识别结果加载()
+    {
+        var definition = LoadDefinition();
+        var task = definition.Task!.Single(t => t.Entry == "Activity").Clone();
+        foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
+        var cases = definition.Option!["选择活动"].Cases!;
+        Assert.Equal(7, cases.Count);
+        for (var i = 0; i < cases.Count; i++)
+        {
+            ActivityTaskResolver.SelectActivity(task, i, definition);
+            task.Option!.Single(o => o.Name == "A_选择部队").Index = i % 5;
+            task.Option!.Single(o => o.Name == "A_同步后勤").SelectedCases = i % 2 == 0 ? [""] : [];
+        }
+        var saved = task.ToString();
+        for (var i = 0; i < cases.Count; i++)
+        {
+            var entry = cases[i].PipelineOverride!["Activity"]["next"]![0]!.ToString();
+            var runtime = ActivityTaskResolver.CreateResolvedTask(task, entry, definition);
+            Assert.Equal(entry, ActivityTaskResolver.ResolveEntry(runtime));
+            Assert.Equal(i % 5, runtime.Option!.Single(o => o.Name == "A_选择部队").Index);
+            Assert.Equal(i % 2 == 0, runtime.Option!.Single(o => o.Name == "A_同步后勤").SelectedCases!.Contains(""));
+        }
+        Assert.Equal(saved, task.ToString());
+    }
+
+    [Theory]
+    [InlineData(7, null, true, 0)]
+    [InlineData(null, "当前活动", true, 0)]
+    [InlineData(5, null, false, 5)]
+    [InlineData(null, "联队战", false, 1)]
+    public void 旧版选择迁移保留运行方式(int? index, string? name, bool automatic, int expected)
+    {
+        var selector = new MaaInterface.MaaInterfaceSelectOption
+        {
+            Name = "选择活动", Index = index, SelectedCases = name == null ? null : [name]
+        };
+        var task = new MaaInterface.MaaInterfaceTask { Entry = "Activity", Option = [selector] };
+        ActivityTaskResolver.MigrateSelection(task);
+        ActivityTaskResolver.MigrateSelection(task);
+        Assert.Equal(automatic, ActivityTaskResolver.IsAutomatic(task));
+        Assert.Equal(expected, selector.Index);
+        Assert.Single(task.Option!, o => o.Name == ActivityTaskResolver.AutomaticOption);
+    }
+
+    [Fact]
+    public void 旧通用设置按活动独立保存且自动选择不覆盖编辑对象()
+    {
+        var definition = LoadDefinition();
+        var task = definition.Task!.Single(t => t.Entry == "Activity").Clone();
+        foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
+        MaaInterface.MaaInterfaceSelectOption Get(string name) => task.Option!.Single(o => o.Name == name);
+        Get("A_选择部队").Index = 2;
+        Get("A_首次出阵前执行自定编队").Index = 0;
+        Get("A_疲劳处理").SubOptions = [new() { Name = "测试齿轮", Data = new() { ["数值"] = "旧值" } }];
+        ActivityTaskResolver.InitializeProfiles(task);
+        Assert.Equal(6, task.InactiveActivityOptions!.Count);
+        Assert.Equal(0, Get("A_首次出阵前执行自定编队").Index);
+        Assert.All(task.InactiveActivityOptions.Values, options =>
+        {
+            Assert.Equal(9, options.Count);
+            Assert.Contains(options, option => option.Name == "A_首次出阵前执行自定编队"
+                && option.Index == 1);
+        });
+        Get("A_选择部队").Index = 1;
+        Get("A_疲劳处理").SubOptions![0].Data!["数值"] = "新值";
+        ActivityTaskResolver.SelectActivity(task, 5, definition);
+        Assert.Equal(2, Get("A_选择部队").Index);
+        Assert.Equal("旧值", Get("A_疲劳处理").SubOptions![0].Data!["数值"]);
+        Get("A_选择部队").Index = 4;
+        task = JsonConvert.DeserializeObject<MaaInterface.MaaInterfaceTask>(JsonConvert.SerializeObject(task))!;
+        ActivityTaskResolver.InitializeProfiles(task);
+        var runtime = ActivityTaskResolver.CreateResolvedTask(task, "Underground", definition);
+        Assert.Equal(1, runtime.Option!.Single(o => o.Name == "A_选择部队").Index);
+        Assert.Equal(5, Get("选择活动").Index);
+        Assert.Equal(4, Get("A_选择部队").Index);
+        Assert.True(ActivityTaskResolver.IsAutomatic(task));
+        ActivityTaskResolver.SelectActivity(task, 0, definition);
+        Assert.Equal("新值", Get("A_疲劳处理").SubOptions![0].Data!["数值"]);
+        ActivityTaskResolver.SelectActivity(task, 5, definition);
+        Assert.Equal(4, Get("A_选择部队").Index);
+        Get(ActivityTaskResolver.AutomaticOption).Index = 1;
+        Assert.False(ActivityTaskResolver.IsAutomatic(task));
+        Assert.Equal("EdoCastle", ActivityTaskResolver.ResolveEntry(task));
     }
 
     [Theory]

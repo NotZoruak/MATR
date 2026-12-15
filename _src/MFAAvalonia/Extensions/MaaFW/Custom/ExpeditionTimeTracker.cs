@@ -4,9 +4,13 @@ using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
+
+/// <summary>后勤状态扫描结果，区分没有活动目标和没有成功识别状态。</summary>
+public readonly record struct ExpeditionScanResult(int? EarliestSeconds, bool IsRecognized);
 
 /// <summary>
 /// 后勤完成时间扫描：OCR 五个部队的远征剩余时间，并按设置读取内番剩余时间，
@@ -40,12 +44,16 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     /// </summary>
     /// <returns>最早远征归队或内番完成剩余秒数，无进行中目标时返回 null</returns>
     public static int? ScanAndStore<T>(T context, LogisticsRuntimeState? state = null) where T : IMaaContext
+        => ScanAndStoreResult(context, state).EarliestSeconds;
+
+    /// <summary>扫描后勤状态，并保留“状态已识别但没有进行中目标”的结果。</summary>
+    public static ExpeditionScanResult ScanAndStoreResult<T>(T context, LogisticsRuntimeState? state = null) where T : IMaaContext
     {
         state ??= MaaProcessor.ResolveByTasker(context.Tasker)?.LogisticsState;
         if (state == null)
         {
             LoggerHelper.Warning("[后勤计时] 无法定位执行实例，跳过计时状态写入");
-            return null;
+            return new(null, false);
         }
         var tasks = ExpeditionOptionResolver.GetCurrentTasks(context);
         var expeditionEnabled = ExpeditionOptionResolver.IsExpeditionEnabled(tasks);
@@ -54,10 +62,11 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         {
             state?.Returns.Reset();
             LoggerHelper.Info("[后勤计时] 远征和内番均未开启，按刷新间隔计时");
-            return null;
+            return new(null, true);
         }
 
         var expeditionRemainingSeconds = new List<int?>(expeditionEnabled ? 5 : 0);
+        var expeditionStatusesRecognized = new List<bool>(expeditionEnabled ? 5 : 0);
 
         using var image = context.GetImage();
         if (expeditionEnabled)
@@ -70,7 +79,10 @@ public class ExpeditionTimeTracker : IMaaCustomAction
                     : null;
                 LoggerHelper.Info($"[后勤计时] 部队{i + 1} OCR: '{text}'");
 
-                expeditionRemainingSeconds.Add(ParseRemainingSeconds(text));
+                var remainingSeconds = ParseRemainingSeconds(text);
+                expeditionRemainingSeconds.Add(remainingSeconds);
+                expeditionStatusesRecognized.Add(
+                    remainingSeconds.HasValue || IsRecognizedInactiveStatus(text));
             }
         }
         else
@@ -79,12 +91,14 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         }
 
         int? naibanRemainingSeconds = null;
+        var naibanStatusRecognized = !naibanEnabled;
         if (naibanEnabled && image != null)
         {
             var roi = NaibanRemainingTimeRoi;
             var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image);
             LoggerHelper.Info($"[后勤计时] 内番 OCR: '{text}'");
             naibanRemainingSeconds = ParseRemainingSeconds(text);
+            naibanStatusRecognized = naibanRemainingSeconds.HasValue || IsRecognizedInactiveStatus(text);
         }
 
         var minRemaining = GetEarliestRemainingSeconds(
@@ -105,7 +119,10 @@ public class ExpeditionTimeTracker : IMaaCustomAction
             LoggerHelper.Info("[后勤计时] 无进行中的远征或内番，重置追踪器");
         }
 
-        return minRemaining;
+        var scanRecognized = (!expeditionEnabled
+                || expeditionStatusesRecognized.Count == 5 && expeditionStatusesRecognized.All(value => value))
+            && naibanStatusRecognized;
+        return new(minRemaining, scanRecognized);
     }
 
     /// <summary>从远征和可选的内番剩余时间中选择最早完成时间。</summary>
@@ -134,6 +151,19 @@ public class ExpeditionTimeTracker : IMaaCustomAction
         }
 
         return earliest;
+    }
+
+    /// <summary>判断 OCR 文本是否明确表示该部队当前没有进行中远征。</summary>
+    public static bool IsRecognizedInactiveStatus(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        var clean = text.Trim();
+        return clean.Contains("待机", StringComparison.Ordinal)
+            || clean.Contains("空闲", StringComparison.Ordinal)
+            || clean.Contains("休息", StringComparison.Ordinal)
+            || clean.Contains("队员需要修复", StringComparison.Ordinal);
     }
 
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext

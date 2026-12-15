@@ -37,7 +37,7 @@ public class FormationFilterClickAction : IMaaCustomAction
                 return false;
             }
 
-            string swordName = FormationContext.Swords[slot - 1];
+            string swordName = FormationContext.For(context).Swords[slot - 1];
             var type = FormationContext.GetSwordType(swordName);
             if (type == null)
             {

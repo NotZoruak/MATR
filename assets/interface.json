@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.0-beta.7",
+  "version": "v1.1.0-beta.8",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.0-beta.7 | 刀剑乱舞小助手",
+  "custom_title": "MATR v1.1.0-beta.8 | 狐狐小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -100,6 +100,7 @@
         "过去/异去",
         "S_选择时代",
         "S_选择地域",
+        "S_首次出阵前执行自定编队",
         "S_选择部队",
         "S_部队记录",
         "S_选择阵形",
@@ -151,7 +152,9 @@
       "repeatable": true,
       "repeat_count": 1,
       "option": [
+        "自动选择活动",
         "选择活动",
+        "A_首次出阵前执行自定编队",
         "A_选择部队",
         "A_部队记录",
         "A_疲劳处理",
@@ -162,9 +165,9 @@
         "A_同步后勤"
       ],
       "pipeline_override": {
-        "AC_DisableAutoMarch": {"enabled": true},
-        "AC_EnableAutoMarch": {"enabled": false},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": true},
+        "SP_EnableAutoMarch": {"enabled": false},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [440, 584, 110, 38],
@@ -179,16 +182,17 @@
         "EC_IsActionSelect": {"enabled": true},
         "EC_ShouldRetreatOnLastAction": {"enabled": true},
         "EC_ActionSelect": {"enabled": true},
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {"enabled": false},
         "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
         "AC_SupplyEquipment": {"enabled": false},
         "AC_StopOnEquipmentPopup": {"enabled": true},
-        "AC_SyncLogistics": {"enabled": false}
+        "AC_SyncLogistics": {"enabled": false},
+        "SP_ConfirmSortie": {"enabled": true}
       },
-      "description": "通用选项在本任务内共用，活动特有设置分别保留。",
+      "description": "各活动的设置分别保存。开启自动选择后，可切换下方活动编辑配置，运行时使用实际识别到的活动设置。",
       "group": ["常规"]
     },
     {
@@ -216,9 +220,9 @@
       "label": "大阪挖地",
       "description": "沉眠于地下的千两箱/地下城 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {"enabled": false},
         "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
         "AC_SupplyEquipment": {"enabled": false},
@@ -229,9 +233,9 @@
             "custom_action_param": {"prefix": "大阪挖地"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": true},
-        "AC_EnableAutoMarch": {"enabled": false},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": true},
+        "SP_EnableAutoMarch": {"enabled": false},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [440, 584, 110, 38],
@@ -242,7 +246,8 @@
             "time": 100,
             "target": [440, 584, 110, 38]
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": false}
       },
       "group": ["其他活动"]
     },
@@ -267,9 +272,9 @@
       ],
       "description": "联队战/冬联/陆联/夏联/海联 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {
           "enabled": false,
           "recognition": {
@@ -289,9 +294,9 @@
             "custom_action_param": {"prefix": "海陆联队"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": true},
-        "AC_EnableAutoMarch": {"enabled": false},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": true},
+        "SP_EnableAutoMarch": {"enabled": false},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [440, 584, 110, 38],
@@ -325,7 +330,8 @@
               "display": "log"
             }
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -347,9 +353,9 @@
       ],
       "description": "秘宝之里/花牌 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {
           "enabled": false,
           "recognition": {
@@ -369,9 +375,9 @@
             "custom_action_param": {"prefix": "秘宝之里"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": false},
-        "AC_EnableAutoMarch": {"enabled": true},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": false},
+        "SP_EnableAutoMarch": {"enabled": true},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [713, 580, 150, 50],
@@ -401,7 +407,8 @@
               "display": "log"
             }
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -424,9 +431,9 @@
       ],
       "description": "对大规模战强化计划/百鬼强化/百鬼前置 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {
           "enabled": false,
           "recognition": {
@@ -446,9 +453,9 @@
             "custom_action_param": {"prefix": "百鬼强化"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": false},
-        "AC_EnableAutoMarch": {"enabled": true},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": false},
+        "SP_EnableAutoMarch": {"enabled": true},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [713, 580, 150, 50],
@@ -478,7 +485,8 @@
               "display": "log"
             }
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -502,9 +510,9 @@
       ],
       "description": "百鬼迎击 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {
           "enabled": false,
           "recognition": {
@@ -524,9 +532,9 @@
             "custom_action_param": {"prefix": "百鬼迎击"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": false},
-        "AC_EnableAutoMarch": {"enabled": true},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": false},
+        "SP_EnableAutoMarch": {"enabled": true},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [713, 580, 150, 50],
@@ -556,7 +564,8 @@
               "display": "log"
             }
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -578,9 +587,9 @@
       "label": "江户潜入",
       "description": "江户城潜入调查 活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {"enabled": false},
         "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
         "AC_SupplyEquipment": {"enabled": true},
@@ -613,7 +622,8 @@
               "display": "log"
             }
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -639,9 +649,9 @@
       "label": "战术强化",
       "description": "战术强化训练/巧克力/南瓜活动自动化出阵。",
       "pipeline_override": {
-        "AC_DragCaptain": {"enabled": false},
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+        "SP_DragCaptain": {"enabled": false},
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
         "AC_CheckGoalPt": {
           "enabled": false,
           "recognition": {
@@ -662,9 +672,9 @@
             "custom_action_param": {"prefix": "战术强化"}
           }
         },
-        "AC_DisableAutoMarch": {"enabled": true},
-        "AC_EnableAutoMarch": {"enabled": false},
-        "AC_ClickAutoMarchConfirm": {
+        "SP_DisableAutoMarch": {"enabled": true},
+        "SP_EnableAutoMarch": {"enabled": false},
+        "SP_ClickAutoMarchConfirm": {
           "recognition": {
             "param": {
               "roi": [440, 584, 110, 38],
@@ -675,7 +685,8 @@
             "time": 100,
             "target": [440, 584, 110, 38]
           }
-        }
+        },
+        "SP_ConfirmSortie": {"enabled": true}
       },
       "group": ["其他活动"]
     },
@@ -1523,7 +1534,7 @@
           "name": "",
           "option": ["S_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "S_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -1544,6 +1555,24 @@
       ],
       "default_case": []
     },
+    "S_首次出阵前执行自定编队": {
+      "name": "S_首次出阵前执行自定编队",
+      "label": "首次出阵前执行自定编队",
+      "type": "switch",
+      "description": "本次任务首次进入部队选择页面时，按列表顺序执行勾选的自定编队预设。全部完成后，使用本任务指定的部队出阵；后续周回不再重复编队。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["FC_选择预设"]
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
     "S_选择部队": {
       "name": "S_选择部队",
       "label": "选择部队",
@@ -1553,12 +1582,6 @@
           "name": "部队一",
           "DisplayName": "部队一",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
@@ -1570,13 +1593,6 @@
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1591,6 +1607,17 @@
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -1598,12 +1625,6 @@
           "name": "部队二",
           "DisplayName": "部队二",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
@@ -1615,13 +1636,6 @@
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1636,6 +1650,17 @@
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -1643,12 +1668,6 @@
           "name": "部队三",
           "DisplayName": "部队三",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
@@ -1660,13 +1679,6 @@
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1681,6 +1693,17 @@
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -1688,12 +1711,6 @@
           "name": "部队四",
           "DisplayName": "部队四",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
@@ -1705,13 +1722,6 @@
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1726,6 +1736,17 @@
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -1733,12 +1754,6 @@
           "name": "部队五",
           "DisplayName": "部队五",
           "pipeline_override": {
-            "S_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
@@ -1750,13 +1765,6 @@
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "S_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -1771,6 +1779,17 @@
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -2056,9 +2075,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "S_DisableAutoMarch": {"enabled": false},
-            "S_EnableAutoMarch": {"enabled": true},
-            "S_ClickAutoMarchNoOrYesDelegate": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50]
@@ -2081,9 +2100,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -2704,9 +2723,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -2781,12 +2800,6 @@
         {
           "name": "部队一",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "1"}
             },
@@ -2796,31 +2809,29 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "RB_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
         {
           "name": "部队二",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "2"}
             },
@@ -2830,31 +2841,29 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "RB_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
         {
           "name": "部队三",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "3"}
             },
@@ -2864,31 +2873,29 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "RB_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
         {
           "name": "部队四",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "4"}
             },
@@ -2898,31 +2905,29 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "RB_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
         {
           "name": "部队五",
           "pipeline_override": {
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "5"}
             },
@@ -2932,19 +2937,23 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "RB_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -3037,7 +3046,7 @@
           "name": "",
           "option": ["RB_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -3492,25 +3501,23 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HP_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -3523,25 +3530,23 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HP_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -3554,25 +3559,23 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HP_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -3585,25 +3588,23 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HP_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -3616,25 +3617,23 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HP_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -3732,7 +3731,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -3740,12 +3739,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "HP_换队长": {
       "name": "HP_换队长",
@@ -3756,7 +3755,7 @@
           "name": "",
           "option": ["HP_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -3836,9 +3835,9 @@
         {
           "name": "自动行军",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -3857,9 +3856,9 @@
         {
           "name": "直奔王点",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -3884,9 +3883,9 @@
         {
           "name": "保守",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -3911,9 +3910,9 @@
         {
           "name": "均衡",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -3938,9 +3937,9 @@
         {
           "name": "激进",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -3979,25 +3978,23 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -4010,25 +4007,23 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -4041,25 +4036,23 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -4072,25 +4065,23 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -4103,25 +4094,23 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -4214,7 +4203,7 @@
           "name": "",
           "option": ["EC_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -4421,24 +4410,11 @@
         {
           "name": "部队一",
           "pipeline_override": {
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -4446,30 +4422,28 @@
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
         {
           "name": "部队二",
           "pipeline_override": {
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -4477,30 +4451,28 @@
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
         {
           "name": "部队三",
           "pipeline_override": {
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -4508,30 +4480,28 @@
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
         {
           "name": "部队四",
           "pipeline_override": {
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -4539,30 +4509,28 @@
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
         {
           "name": "部队五",
           "pipeline_override": {
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -4570,6 +4538,17 @@
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -4722,7 +4701,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           },
           "option": ["TT_跳过位置", "按疲劳值升序重排全队"]
         }
@@ -4834,7 +4813,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "S_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -4842,12 +4821,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "S_FatigueCheck": {"enabled": true},
-            "S_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "S_道中撤退": {
       "name": "S_道中撤退",
@@ -4997,7 +4976,7 @@
                 }
               }
             },
-            "S_IsIsekaiTicketConfirm": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true},
             "S_IsIsekaiNoTicket": {"enabled": true}
           },
           "option": ["异去_购买门票"]
@@ -5013,38 +4992,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "S_IsKebiishi1": {
-              "action": {},
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_IsKebiishi2": {
-              "action": {},
-              "repeat": 1,
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_PostKebiishi1": {
-              "action": {},
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_PostKebiishi2": {
+            "S_IsKebiishi": {
               "action": {},
               "repeat": 1,
               "next": ["S_AvoidKebiRestart"],
@@ -5253,24 +5201,11 @@
           "name": "部队一",
           "DisplayName": "部队一",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -5278,6 +5213,17 @@
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -5285,24 +5231,11 @@
           "name": "部队二",
           "DisplayName": "部队二",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -5310,6 +5243,17 @@
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -5317,24 +5261,11 @@
           "name": "部队三",
           "DisplayName": "部队三",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -5342,6 +5273,17 @@
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -5349,24 +5291,11 @@
           "name": "部队四",
           "DisplayName": "部队四",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -5374,6 +5303,17 @@
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -5381,24 +5321,11 @@
           "name": "部队五",
           "DisplayName": "部队五",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -5406,6 +5333,17 @@
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -5581,7 +5519,7 @@
           "name": "",
           "option": ["U_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -6078,8 +6016,8 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         },
         {
@@ -6087,11 +6025,11 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "U_每轮回本丸": {
       "name": "U_每轮回本丸",
@@ -7843,9 +7781,8 @@
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["U_ReturnHomeAfterMarch"]
+              "next": ["E_GoHome"]
             },
-            "U_ReturnHomeAfterMarch": {"enabled": true},
             "U_WaitRefresh": {"enabled": true}
           }
         }
@@ -8742,19 +8679,7 @@
         }
       ],
       "pipeline_override": {
-        "AC_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "S_FatigueCheck": {
+        "SP_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -8797,19 +8722,7 @@
         }
       ],
       "pipeline_override": {
-        "AC_FatigueCheck": {
-          "recognition": {
-            "type": "Custom",
-            "param": {
-              "custom_recognition": "FatigueCheckRecognition",
-              "custom_recognition_param": {
-                "mode": "check_sortie_first",
-                "threshold": "{threshold}"
-              }
-            }
-          }
-        },
-        "S_FatigueCheck": {
+        "SP_FatigueCheck": {
           "recognition": {
             "type": "Custom",
             "param": {
@@ -11074,7 +10987,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11082,12 +10995,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "TT_疲劳处理": {
       "name": "TT_疲劳处理",
@@ -11103,7 +11016,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11111,12 +11024,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "EC_疲劳处理": {
       "name": "EC_疲劳处理",
@@ -11132,7 +11045,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11140,12 +11053,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "WH_游戏已运行时不重启": {
       "name": "WH_游戏已运行时不重启",
@@ -11265,25 +11178,23 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -11296,25 +11207,23 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -11327,25 +11236,23 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -11358,25 +11265,23 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -11389,25 +11294,23 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -11505,7 +11408,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -11513,12 +11416,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "HK_换队长": {
       "name": "HK_换队长",
@@ -11529,7 +11432,7 @@
           "name": "",
           "option": ["HK_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -11923,25 +11826,23 @@
               },
               "target": [154, 93, 1, 1]
             },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [89, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [108, 76, 106, 6]
+              },
+              "target": [154, 93, 1, 1]
             }
           }
         },
@@ -11954,25 +11855,23 @@
               },
               "target": [282, 94, 1, 1]
             },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [210, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [229, 76, 105, 6]
+              },
+              "target": [282, 94, 1, 1]
             }
           }
         },
@@ -11985,25 +11884,23 @@
               },
               "target": [398, 91, 1, 1]
             },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [332, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [351, 76, 106, 6]
+              },
+              "target": [398, 91, 1, 1]
             }
           }
         },
@@ -12016,25 +11913,23 @@
               },
               "target": [519, 89, 1, 1]
             },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [453, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [471, 76, 106, 6]
+              },
+              "target": [519, 89, 1, 1]
             }
           }
         },
@@ -12047,25 +11942,23 @@
               },
               "target": [635, 91, 1, 1]
             },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
             "TF_ConfirmTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
               }
+            },
+            "SP_SelectTeam": {
+              "recognition": {
+                "param": {
+                  "roi": [576, 109, 1, 1]
+                }
+              },
+              "post_wait_freezes": {
+                "target": [594, 75, 106, 7]
+              },
+              "target": [635, 91, 1, 1]
             }
           }
         }
@@ -12163,7 +12056,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -12171,12 +12064,12 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "HE_换队长": {
       "name": "HE_换队长",
@@ -12187,7 +12080,7 @@
           "name": "",
           "option": ["HE_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -12731,9 +12624,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -12983,9 +12876,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -13235,9 +13128,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -13711,9 +13604,9 @@
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -13744,6 +13637,24 @@
       ],
       "default_case": []
     },
+    "A_首次出阵前执行自定编队": {
+      "name": "A_首次出阵前执行自定编队",
+      "label": "首次出阵前执行自定编队",
+      "type": "switch",
+      "description": "本次任务首次进入部队选择页面时，按列表顺序执行勾选的自定编队预设。全部完成后，使用本活动指定的部队出阵；后续周回不再重复编队。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["FC_选择预设"]
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
     "A_选择部队": {
       "name": "A_选择部队",
       "label": "选择部队",
@@ -13753,24 +13664,11 @@
           "name": "部队一",
           "DisplayName": "部队一",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -13779,86 +13677,19 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "1"}
             },
-            "RB_ConfirmTeam": {
+            "SP_SelectTeam": {
               "recognition": {
                 "param": {
                   "roi": [89, 109, 1, 1]
                 }
-              }
-            },
-            "HP_IsTeamSelect": {
+              },
               "post_wait_freezes": {
                 "target": [108, 76, 106, 6]
               },
               "target": [154, 93, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
-            },
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [108, 76, 106, 6]
-              },
-              "target": [154, 93, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [89, 109, 1, 1]
-                }
-              }
             }
           }
         },
@@ -13866,24 +13697,11 @@
           "name": "部队二",
           "DisplayName": "部队二",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -13892,86 +13710,19 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "2"}
             },
-            "RB_ConfirmTeam": {
+            "SP_SelectTeam": {
               "recognition": {
                 "param": {
                   "roi": [210, 109, 1, 1]
                 }
-              }
-            },
-            "HP_IsTeamSelect": {
+              },
               "post_wait_freezes": {
                 "target": [229, 76, 105, 6]
               },
               "target": [282, 94, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
-            },
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [229, 76, 105, 6]
-              },
-              "target": [282, 94, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [210, 109, 1, 1]
-                }
-              }
             }
           }
         },
@@ -13979,24 +13730,11 @@
           "name": "部队三",
           "DisplayName": "部队三",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -14005,86 +13743,19 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "3"}
             },
-            "RB_ConfirmTeam": {
+            "SP_SelectTeam": {
               "recognition": {
                 "param": {
                   "roi": [332, 109, 1, 1]
                 }
-              }
-            },
-            "HP_IsTeamSelect": {
+              },
               "post_wait_freezes": {
                 "target": [351, 76, 106, 6]
               },
               "target": [398, 91, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
-            },
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [351, 76, 106, 6]
-              },
-              "target": [398, 91, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [332, 109, 1, 1]
-                }
-              }
             }
           }
         },
@@ -14092,24 +13763,11 @@
           "name": "部队四",
           "DisplayName": "部队四",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -14118,86 +13776,19 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "4"}
             },
-            "RB_ConfirmTeam": {
+            "SP_SelectTeam": {
               "recognition": {
                 "param": {
                   "roi": [453, 109, 1, 1]
                 }
-              }
-            },
-            "HP_IsTeamSelect": {
+              },
               "post_wait_freezes": {
                 "target": [471, 76, 106, 6]
               },
               "target": [519, 89, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
-            },
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [471, 76, 106, 6]
-              },
-              "target": [519, 89, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [453, 109, 1, 1]
-                }
-              }
             }
           }
         },
@@ -14205,24 +13796,11 @@
           "name": "部队五",
           "DisplayName": "部队五",
           "pipeline_override": {
-            "U_ClickTeam": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "TF_IsTeamSelect": {
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "U_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             },
             "TF_ConfirmTeam": {
               "recognition": {
@@ -14231,86 +13809,19 @@
                 }
               }
             },
-            "RB_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
             "RB_TrySwitchTeam": {
               "custom_action_param": {"initial_team": "5"}
             },
-            "RB_ConfirmTeam": {
+            "SP_SelectTeam": {
               "recognition": {
                 "param": {
                   "roi": [576, 109, 1, 1]
                 }
-              }
-            },
-            "HP_IsTeamSelect": {
+              },
               "post_wait_freezes": {
                 "target": [594, 75, 106, 7]
               },
               "target": [635, 91, 1, 1]
-            },
-            "HP_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
-            "HE_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "HE_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
-            "HK_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "HK_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
-            "EC_IsTeamSelect": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "EC_ConfirmTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
-            },
-            "TT_ClickTargetTeam": {
-              "post_wait_freezes": {
-                "target": [594, 75, 106, 7]
-              },
-              "target": [635, 91, 1, 1]
-            },
-            "TT_ConfirmTargetTeam": {
-              "recognition": {
-                "param": {
-                  "roi": [576, 109, 1, 1]
-                }
-              }
             }
           }
         }
@@ -14403,7 +13914,7 @@
           "name": "",
           "option": ["A_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],
@@ -14438,7 +13949,7 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true}
           }
         },
         {
@@ -14446,16 +13957,16 @@
           "DisplayName": "停止",
           "option": ["疲劳处理停止阈值"],
           "pipeline_override": {
-            "AC_FatigueCheck": {"enabled": true},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": true}
           }
         }
       ],
       "pipeline_override": {
-        "AC_FatigueCheck": {"enabled": false},
-        "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false}
+        "SP_FatigueCheck": {"enabled": false},
+        "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false}
       },
-      "description": "该功能较脆弱，建议在有人值守时使用，需要同时开启「更换队长」。使用前请将部队保存至对应的记录槽。"
+      "description": "独立检测首位疲劳值。开启更换队长时，在调整后检测。使用刷花前请将部队保存至对应的记录槽，建议在有人值守时使用。"
     },
     "A_重伤处理": {
       "name": "A_重伤处理",
@@ -14686,14 +14197,14 @@
       "label": "自动行军",
       "type": "checkbox",
       "default_case": [],
-      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。江户关闭时执行所选行动策略；战术强化无游戏内委托，不执行本设置。",
+      "description": "使用游戏内委托行军。启用时，建议在游戏「自动行军 → 详细设定」中开启「演出时暂时停止」，让自动行军在演出期间暂停，避免遗漏刀剑掉落识别。秘宝之里固定开启。江户城关闭时执行所选行动策略。战术强化训练可保存选项，实际出阵不受影响。",
       "cases": [
         {
           "name": "",
           "pipeline_override": {
-            "AC_DisableAutoMarch": {"enabled": false},
-            "AC_EnableAutoMarch": {"enabled": true},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": false},
+            "SP_EnableAutoMarch": {"enabled": true},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [713, 580, 150, 50],
@@ -14795,10 +14306,26 @@
         }
       ]
     },
+    "自动选择活动": {
+      "name": "自动选择活动",
+      "type": "switch",
+      "description": "开启后，任务启动时自动识别活动并使用其设置。下方选择仅用于编辑，关闭后按所选活动运行。",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启"
+        },
+        {
+          "name": "No",
+          "label": "关闭"
+        }
+      ]
+    },
     "选择活动": {
       "name": "选择活动",
       "type": "select",
-      "default_case": "当前活动",
+      "default_case": "沉眠于地下的千两箱",
       "cases": [
         {
           "name": "沉眠于地下的千两箱",
@@ -14811,9 +14338,9 @@
             "U_每轮回本丸"
           ],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {"enabled": false},
             "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
             "AC_SupplyEquipment": {"enabled": false},
@@ -14824,9 +14351,9 @@
                 "custom_action_param": {"prefix": "大阪挖地"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -14858,13 +14385,13 @@
               "next": ["U_NavigateToActivity"]
             },
             "E_CheckTimerExpired": {
-              "next": ["U_ReturnHomeAfterMarch"]
+              "next": ["E_GoHome"]
             },
-            "U_ReturnHomeAfterMarch": {"enabled": true},
             "U_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": false}
           }
         },
         {
@@ -14872,9 +14399,9 @@
           "name": "联队战",
           "option": ["RB_选择难度", "RB_目标PT", "RB_部队交替", "RB_购买门票", "RB_攒彩虹贝"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {
               "enabled": false,
               "recognition": {
@@ -14894,9 +14421,9 @@
                 "custom_action_param": {"prefix": "海陆联队"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -14954,16 +14481,17 @@
             },
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         },
         {
           "name": "秘宝之里",
           "option": ["HP_选择难度", "HP_目标PT", "HP_购买门票"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {
               "enabled": false,
               "recognition": {
@@ -14983,9 +14511,9 @@
                 "custom_action_param": {"prefix": "秘宝之里"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -15045,16 +14573,17 @@
             "HP_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         },
         {
           "name": "对大规模作战强化计划",
           "option": ["HE_选择难度", "HE_目标PT", "HE_速刷", "HE_购买门票"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {
               "enabled": false,
               "recognition": {
@@ -15074,9 +14603,9 @@
                 "custom_action_param": {"prefix": "百鬼强化"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -15135,16 +14664,17 @@
             "HE_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         },
         {
           "name": "对百鬼夜行迎击作战",
           "option": ["HK_防卫线难度", "HK_敌人部队难度", "HK_目标PT", "HK_速刷", "HK_购买门票"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {
               "enabled": false,
               "recognition": {
@@ -15164,9 +14694,9 @@
                 "custom_action_param": {"prefix": "百鬼迎击"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -15226,16 +14756,17 @@
             "HK_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         },
         {
           "name": "江户城潜入调查",
           "option": ["EC_手动行动策略", "EC_购买门票"],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {"enabled": false},
             "AC_CompleteCurrentTaskAfterNoTicket": {"enabled": true},
             "AC_SupplyEquipment": {"enabled": false},
@@ -15292,9 +14823,9 @@
               "next": ["E_GoHome"]
             },
             "EC_WaitRefresh": {"enabled": true},
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -15308,7 +14839,8 @@
             },
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         },
         {
@@ -15322,9 +14854,9 @@
             "TT_购买门票"
           ],
           "pipeline_override": {
-            "AC_DragCaptain": {"enabled": false},
-            "AC_FatigueCheck": {"enabled": false},
-            "AC_CompleteCurrentTaskAfterFatigue": {"enabled": false},
+            "SP_DragCaptain": {"enabled": false},
+            "SP_FatigueCheck": {"enabled": false},
+            "SP_CompleteCurrentTaskAfterFatigue": {"enabled": false},
             "AC_CheckGoalPt": {
               "enabled": false,
               "recognition": {
@@ -15344,9 +14876,9 @@
                 "custom_action_param": {"prefix": "战术强化"}
               }
             },
-            "AC_DisableAutoMarch": {"enabled": true},
-            "AC_EnableAutoMarch": {"enabled": false},
-            "AC_ClickAutoMarchConfirm": {
+            "SP_DisableAutoMarch": {"enabled": true},
+            "SP_EnableAutoMarch": {"enabled": false},
+            "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
                   "roi": [440, 584, 110, 38],
@@ -15383,20 +14915,13 @@
             "TT_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
-            "EC_ActionSelect": {"enabled": true}
-          }
-        },
-        {
-          "name": "当前活动",
-          "pipeline_override": {
-            "Activity": {
-              "next": ["ActivityDetect"]
-            }
+            "EC_ActionSelect": {"enabled": true},
+            "SP_ConfirmSortie": {"enabled": true}
           }
         }
       ],
       "inline_sub_options": true,
-      "description": "逐个选择活动可配置并保存各自选项；选择“当前活动”后，运行时识别活动并使用其已保存配置。未配置过的选项使用默认值。"
+      "description": "切换活动可分别编辑和保存各项设置。关闭自动选择时，运行下方所选活动。"
     },
     "RB_时间设置": {
       "name": "RB_时间设置",

@@ -2,11 +2,9 @@
   "Underground": {
     "anchor": {
       "U_MoreClick": "",
-      "ActivitySortie": "U_IsPreSortieConfirm",
-      "ActivityTeam": "U_IsTeamSelect",
       "Hub": "U_DetectWhereAmI",
       "PublicFlowDone": "U_DetectWhereAmI",
-      "SupplyDone": "U_IsPreSortieConfirm",
+      "SupplyDone": "U_DetectWhereAmI",
       "GrindDone": "U_DetectWhereAmI"
     },
     "next": ["U_DetectWhereAmI"]
@@ -16,10 +14,8 @@
     "anchor": {
       "Hub": "U_DetectWhereAmI",
       "PublicFlowDone": "U_DetectWhereAmI",
-      "SupplyDone": "U_IsPreSortieConfirm",
-      "GrindDone": "U_DetectWhereAmI",
-      "ActivitySortie": "U_IsPreSortieConfirm",
-      "ActivityTeam": "U_IsTeamSelect"
+      "SupplyDone": "U_DetectWhereAmI",
+      "GrindDone": "U_DetectWhereAmI"
     },
     "timeout": 120000,
     "next": [
@@ -253,29 +249,18 @@
         "expected": "部队选择"
       }
     },
-    "next": ["AC_SupplyEquipment", "AC_StopOnEquipmentPopup", "U_ClickTeam"],
+    "next": [
+      "E_CheckTimerExpired",
+      "SP_InitialFormation",
+      "[JumpBack]SP_SelectTeam",
+      "SP_DisableAutoMarch",
+      "SP_EnableAutoMarch",
+      "SP_ClickAutoMarchConfirm",
+      "[JumpBack]SP_DragCaptain",
+      "SP_FatigueCheck",
+      "U_IsPreSortieConfirm"
+    ],
     "on_error": ["U_DetectWhereAmI"]
-  },
-  "U_ClickTeam": {
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [154, 93, 1, 1]
-      }
-    },
-    "next": ["U_ConfirmTeam", "AC_DisableAutoMarch", "AC_EnableAutoMarch", "AC_ClickAutoMarchConfirm", "U_CaptainHub"],
-    "on_error": ["U_DetectWhereAmI"]
-  },
-  "U_ConfirmTeam": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [89, 109, 1, 1],
-        "lower": [165, 14, 14],
-        "upper": [185, 34, 34]
-      }
-    },
-    "next": ["U_ClickTeam"]
   },
   "U_IsSortie": {
     "recognition": {
@@ -517,10 +502,6 @@
     },
     "next": ["U_DetectWhereAmI"]
   },
-  "U_CaptainHub": {
-    "next": ["AC_PrepareSortie"],
-    "on_error": ["U_DetectWhereAmI"]
-  },
   "U_ConfirmEnterUnderground": {
     "recognition": {
       "type": "TemplateMatch",
@@ -536,9 +517,17 @@
       "param": {
         "target": [706, 582, 154, 42]
       }
+    }
+  },
+  "U_SortieSuccess": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [539, 3, 87, 6],
+        "lower": [172, 21, 21],
+        "upper": [178, 27, 27]
+      }
     },
-    "repeat": 2,
-    "repeat_delay": 500,
     "next": ["U_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -586,9 +575,6 @@
         "expected": "即刻"
       }
     },
-    "next": ["U_ClickSortieNow"]
-  },
-  "U_ClickSortieNow": {
     "action": {
       "type": "Click",
       "param": {
@@ -603,7 +589,7 @@
   },
   "U_PostSortieHub": {
     "pre_delay": 0,
-    "next": ["U_ConfirmEnterUnderground", "AC_CheckDamage", "AC_CheckEquipment", "U_IsPreSortieConfirm"],
+    "next": ["AC_CheckDamage", "AC_CheckEquipment", "[JumpBack]U_ConfirmEnterUnderground", "U_SortieSuccess", "U_IsPreSortieConfirm"],
     "on_error": ["U_DetectWhereAmI"]
   },
   "U_ReturnHomeAfterMarch": {

@@ -11,15 +11,9 @@ public class TeamSelectionPipelineTests
 {
     public static IEnumerable<object[]> 普通选队入口()
     {
-        yield return ["Sortie", "S_IsTeamSelect", "S_ConfirmTeam", "S_选择部队"];
-        yield return ["Underground", "U_ClickTeam", "U_ConfirmTeam", "U_选择部队"];
-        yield return ["RegimentBattle", "RB_IsTeamSelect", "RB_ConfirmTeam", "RB_选择部队"];
-        yield return ["Hanapai", "HP_IsTeamSelect", "HP_ConfirmTeam", "HP_选择部队"];
-        yield return ["EdoCastle", "EC_IsTeamSelect", "EC_ConfirmTeam", "EC_选择部队"];
         yield return ["Harvest", "HV_IsTeamSelect", "HV_ConfirmTeam", "HV_选择部队"];
         yield return ["FlowerBrush", "FB_ClickTeam", "FB_ConfirmTeam", "FB_选择部队"];
         yield return ["DailyTask", "DT_DrillSelectTeam", "DT_DrillConfirmTeam", "DT_演练部队"];
-        yield return ["TacticalTraining", "TT_ClickTargetTeam", "TT_ConfirmTargetTeam", "TT_选择部队"];
         yield return ["TaskFlowerBrush", "TF_IsTeamSelect", "TF_ConfirmTeam", "S_选择部队"];
         yield return ["TaskHakusanRepair", "THR_IsTeamSelect", "THR_ConfirmTeam", "S_选择部队"];
     }
@@ -51,6 +45,28 @@ public class TeamSelectionPipelineTests
         {
             var roi = cases[index]!["pipeline_override"]![confirm]!["recognition"]!["param"]!["roi"]!;
             Assert.Equal(ExpectedRoi(index), Numbers(roi));
+        }
+    }
+
+    [Theory]
+    [InlineData("S")]
+    [InlineData("A")]
+    [InlineData("RB")]
+    [InlineData("U")]
+    [InlineData("HP")]
+    [InlineData("HK")]
+    [InlineData("HE")]
+    [InlineData("EC")]
+    [InlineData("TT")]
+    public void 公共反向验证和点击使用同一队伍(string prefix)
+    {
+        var cases = ReadInterface()["option"]![prefix + "_选择部队"]!["cases"]!.AsArray();
+        Assert.Equal(5, cases.Count);
+        for (var index = 0; index < cases.Count; index++)
+        {
+            var selection = cases[index]!["pipeline_override"]!["SP_SelectTeam"]!;
+            Assert.Equal(ExpectedRoi(index), Numbers(selection["recognition"]!["param"]!["roi"]!));
+            Assert.Equal(Numbers(cases[index]!["pipeline_override"]!["TF_IsTeamSelect"]!["target"]!), Numbers(selection["target"]!));
         }
     }
 
@@ -98,20 +114,13 @@ public class TeamSelectionPipelineTests
     {
         var entries = new List<(string File, string Node, int Team)>
         {
-            ("Sortie", "S_IsTeamSelect", 1),
-            ("Underground", "U_ClickTeam", 1),
-            ("RegimentBattle", "RB_IsTeamSelect", 1),
-            ("Hanapai", "HP_IsTeamSelect", 1),
-            ("EdoCastle", "EC_IsTeamSelect", 1),
+            ("SortiePrepare", "SP_SelectTeam", 1),
             ("Harvest", "HV_IsTeamSelect", 1),
-            ("Hyakki", "HK_IsTeamSelect", 1),
-            ("HyakkiEnhance", "HE_IsTeamSelect", 1),
             ("FlowerBrush", "FB_ClickTeam", 1),
             ("FormationConfig", "FC_ClickTeam", 1),
             ("TaskFlowerBrush", "TF_IsTeamSelect", 1),
             ("TaskHakusanRepair", "THR_IsTeamSelect", 1),
             ("DailyTask", "DT_DrillSelectTeam", 1),
-            ("TacticalTraining", "TT_ClickTargetTeam", 1),
         };
 
         for (var team = 1; team <= 5; team++)
@@ -166,7 +175,7 @@ public class TeamSelectionPipelineTests
                 {
                     if (!nodeName.EndsWith("_IsTeamSelect", StringComparison.Ordinal) &&
                         !nodeName.EndsWith("_ClickTeam", StringComparison.Ordinal) &&
-                        nodeName is not "TT_ClickTargetTeam" and not "DT_DrillSelectTeam") continue;
+                        nodeName is not "SP_SelectTeam" and not "DT_DrillSelectTeam") continue;
 
                     var target = Numbers(node!["target"]!);
                     Assert.InRange(target[0], expectedTargets[index][0] - 10, expectedTargets[index][0] + 10);
@@ -177,15 +186,43 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
-    public void 自定编队使用独立颜色范围并先验证后判断远征状态()
+    public void 自定编队兼容两种未选中颜色并先验证后判断远征状态()
     {
         var pipeline = ReadPipeline("FormationConfig");
-        Assert.Equal(new[] { "FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_IsTeamEmpty", "FC_DissolveTeam" }, Strings(pipeline["FC_ClickTeam"]!["next"]!));
+        Assert.Equal(new[] { "FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_SaveOnly", "FC_UseOnly", "FC_ClearFirst", "FC_IsTeamEmpty", "FC_DissolveTeam" }, Strings(pipeline["FC_ClickTeam"]!["next"]!));
         var check = pipeline["FC_ConfirmTeam"]!;
         Assert.Equal(new[] { "FC_ClickTeam" }, Strings(check["next"]!));
         Assert.Null(check["on_error"]);
-        Assert.Equal(new[] { 201, 106, 0 }, Numbers(check["recognition"]!["param"]!["lower"]!));
-        Assert.Equal(new[] { 221, 126, 18 }, Numbers(check["recognition"]!["param"]!["upper"]!));
+        var colors = check["recognition"]!["param"]!;
+        Assert.Equal(new[] { 201, 106, 0 }, Numbers(colors["lower"]![0]!));
+        Assert.Equal(new[] { 221, 126, 18 }, Numbers(colors["upper"]![0]!));
+        var sortie = ReadPipeline("SortiePrepare")["SP_SelectTeam"]!["recognition"]!["param"]!;
+        foreach (var bound in new[] { "lower", "upper" })
+            Assert.True(JsonNode.DeepEquals(sortie[bound], colors[bound]![1]));
+    }
+
+    [Fact]
+    public void 自定编队从选队页就地开始并在使用或保存记录后留在原页()
+    {
+        var pipeline = ReadPipeline("FormationConfig");
+        var start = pipeline["FC_IsTeamSelect"]!;
+        Assert.Null(start["action"]);
+        Assert.Equal(new[] { "FC_ClickTeam" }, Strings(start["next"]!));
+        Assert.True(JsonNode.DeepEquals(start["next"], pipeline["FC_IsFormationOverview"]!["next"]));
+        var steps = Enumerable.Range(1, 6).Select(i => $"FC_ConfigureSwordSlot{i}")
+            .Append("FC_OpenEquip").Append("FC_IsBackToFormation");
+        foreach (var name in steps)
+            Assert.Equal(new[] { "部队编成", "部队选择" }, Strings(pipeline[name]!["recognition"]!["param"]!["expected"]!));
+        var finish = pipeline["FC_FinishAtTeamSelect"]!;
+        Assert.True(JsonNode.DeepEquals(start["recognition"], finish["recognition"]));
+        Assert.Null(finish["action"]);
+        Assert.Null(finish["next"]);
+        foreach (var name in new[] { "FC_UseRecord_Step4", "FC_UseRecord_Step5", "FC_IsRecordSaveConfirm" })
+        {
+            var next = Strings(pipeline[name]!["next"]!);
+            Assert.Contains("FC_FinishAtTeamSelect", next);
+            Assert.Contains("FC_BackToHome", next);
+        }
     }
 
     [Fact]

@@ -27,7 +27,7 @@ public class FormationFindSwordAction : IMaaCustomAction
                 return false;
             }
 
-            string target = FormationContext.Swords[slot - 1];
+            string target = FormationContext.For(context).Swords[slot - 1];
             if (string.IsNullOrEmpty(target))
             {
                 LoggerHelper.Error($"[FormationFindSword] 槽位 {slot} 未配置刀剑");
@@ -35,7 +35,6 @@ public class FormationFindSwordAction : IMaaCustomAction
             }
 
             LoggerHelper.Info($"[FormationFindSword] 槽位{slot} 寻找刀剑: {target}");
-            var nodeName = args.NodeName;
 
             return ListOcrScan.ScanAndClick(
                 context,
@@ -47,13 +46,15 @@ public class FormationFindSwordAction : IMaaCustomAction
                     if (context.ColorMatch(190, 190, 190, 190, 190, 190, image, out _,
                             threshold: 1.0, x: 1191, y: box[1], w: 1, h: 1, count: 1))
                     {
-                        if (!context.OverrideNext(nodeName, []))
+                        if (!context.OverridePipeline("""{"FC_SwordUnavailable":{"enabled":true}}"""))
                         {
                             _addLog($"[自定编队] 「{target}」无法选中，结束当前编队预设失败");
                             return false;
                         }
 
-                        _addLog($"[自定编队] 「{target}」右侧按钮为灰色，刀剑无法选中，跳过当前预设");
+                        var outcome = MaaProcessor.ResolveByTasker(context.Tasker)?.ActiveFormation != null
+                            ? "停止当前作战" : "跳过当前预设";
+                        _addLog($"[自定编队] 「{target}」右侧按钮为灰色，刀剑无法选中，{outcome}");
                         return true;
                     }
 

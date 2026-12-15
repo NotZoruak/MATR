@@ -32,8 +32,10 @@
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
       "FC_ForceRecallReturnToFormation",
+      "FC_ResumeSortie",
       "FC_IsInMenu",
       "FC_IsFormationOverview",
+      "FC_IsTeamSelect",
       "FC_CheckHomeBrightness",
       "FC_OpenFormation",
       "FC_LeaveTroopRecord",
@@ -41,12 +43,22 @@
       "FC_RecoverFromEquip",
       "FC_LeaveSwordSelect",
       "[JumpBack]IsFatigueRecoveryPage",
-      "FC_IsTeamSelect",
       "FC_IsEraSelect",
       "FC_IsRegionSelect",
       "[JumpBack]FallbackWait"
     ],
     "on_error": ["FC_RestartGame"]
+  },
+  "FC_ResumeSortie": {
+    "enabled": false,
+    "pre_delay": 0,
+    "action": {
+      "type": "Custom",
+      "custom_action": "FormationConfigAction",
+      "custom_action_param": {"stage": "interrupted"}
+    },
+    "post_delay": 0,
+    "next": ["FC_LeaveTroopRecord", "FC_LeaveSwordSelect", "FC_IsSwordDropColor", "FC_RecoverFromEquip", "[Anchor]Hub"]
   },
   "FC_IsEraSelect": {
     "recognition": {
@@ -92,13 +104,7 @@
         "expected": "部队选择"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1197, 21, 65, 40]
-      }
-    },
-    "next": ["FC_DetectWhereAmI"]
+    "next": ["FC_ClickTeam"]
   },
   "FC_LeaveTroopRecord": {
     "recognition": {
@@ -237,18 +243,50 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_IsTeamEmpty", "FC_DissolveTeam"]
+    "next": [
+      "FC_ConfirmTeam",
+      "FC_IsTeamOnExpedition",
+      "FC_SaveOnly",
+      "FC_UseOnly",
+      "FC_ClearFirst",
+      "FC_IsTeamEmpty",
+      "FC_DissolveTeam"
+    ]
   },
   "FC_ConfirmTeam": {
     "recognition": {
       "type": "ColorMatch",
       "param": {
         "roi": [89, 109, 1, 1],
-        "lower": [201, 106, 0],
-        "upper": [221, 126, 18]
+        "lower": [
+          [201, 106, 0],
+          [165, 14, 14]
+        ],
+        "upper": [
+          [221, 126, 18],
+          [185, 34, 34]
+        ]
       }
     },
     "next": ["FC_ClickTeam"]
+  },
+  "FC_SaveOnly": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ClickTroopRecord"]
+  },
+  "FC_UseOnly": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_UseRecord_Step1"]
+  },
+  "FC_ClearFirst": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_IsTeamEmpty", "FC_RemoveEquip"]
   },
   "FC_IsTeamOnExpedition": {
     "recognition": {
@@ -260,6 +298,23 @@
         "count": 50
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_StartRecall", "FC_ExpeditionBlocked"]
+  },
+  "FC_StartRecall": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ForceRecallOpenMenu"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[自定编队] 目标部队正在远征，开始强制召回",
+        "display": "log"
+      }
+    }
+  },
+  "FC_ExpeditionBlocked": {
     "pre_delay": 0,
     "post_delay": 0,
     "focus": {
@@ -629,10 +684,19 @@
         "expected": "远征目的地选择"
       }
     },
-    "next": ["FC_ForceRecallReturnToFormation"],
+    "next": ["FC_RecallBlocked", "FC_ForceRecallReturnToFormation"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "未找到远征部队，返回编队流程",
+        "display": "log"
+      }
+    }
+  },
+  "FC_RecallBlocked": {
+    "enabled": false,
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[自定编队] 未找到远征部队，停止本次作战",
         "display": "log"
       }
     }
@@ -652,7 +716,13 @@
       }
     },
     "post_delay": 800,
-    "next": ["FC_DetectWhereAmI"]
+    "next": ["FC_ResumeAfterRecall", "FC_DetectWhereAmI"]
+  },
+  "FC_ResumeAfterRecall": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["[Anchor]Hub"]
   },
   "FC_IsTeamEmpty": {
     "recognition": {
@@ -664,21 +734,21 @@
         "count": 1
       }
     },
-    "next": ["FC_ConfigureSwordSlot1", "FC_IsSwordSelect1"],
+    "next": ["FC_UseAfterClear", "FC_ConfigureSwordSlot1", "FC_IsSwordSelect1"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_RemoveEquip": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1145, 297, 117, 36],
+        "roi": [1132, 255, 137, 84],
         "expected": "装备解除"
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {
       "time": 200,
-      "target": [1145, 297, 117, 36]
+      "target": [1132, 255, 137, 84]
     },
     "next": ["FC_IsEquipRemovePanel", "FC_RemoveEquip"],
     "on_error": ["FC_DetectWhereAmI"]
@@ -747,14 +817,20 @@
       "time": 200,
       "target": [602, 582, 77, 43]
     },
-    "next": ["FC_DissolveTeam"],
+    "next": ["FC_UseAfterClear", "FC_DissolveTeam"],
     "on_error": ["FC_DetectWhereAmI"]
+  },
+  "FC_UseAfterClear": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_UseRecord_Step1"]
   },
   "FC_DissolveTeam": {
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1137, 214, 126, 40],
+        "roi": [1132, 190, 137, 67],
         "expected": "部队解散"
       }
     },
@@ -792,7 +868,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -926,7 +1002,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1060,7 +1136,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1194,7 +1270,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1328,7 +1404,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1462,7 +1538,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1606,7 +1682,15 @@
       "custom_action_param": {"slot": 1}
     },
     "post_delay": 800,
-    "next": ["FC_ConfigureSwordSlot2", "FC_FindSword1"],
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_NextSlot2",
+      "FC_NextSlot3",
+      "FC_NextSlot4",
+      "FC_NextSlot5",
+      "FC_NextSlot6",
+      "FC_OpenEquip"
+    ],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_FindSword2": {
@@ -1624,7 +1708,14 @@
       "custom_action_param": {"slot": 2}
     },
     "post_delay": 800,
-    "next": ["FC_ConfigureSwordSlot3", "FC_FindSword2"],
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_NextSlot3",
+      "FC_NextSlot4",
+      "FC_NextSlot5",
+      "FC_NextSlot6",
+      "FC_OpenEquip"
+    ],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_FindSword3": {
@@ -1642,7 +1733,7 @@
       "custom_action_param": {"slot": 3}
     },
     "post_delay": 800,
-    "next": ["FC_ConfigureSwordSlot4", "FC_FindSword3"],
+    "next": ["FC_SwordUnavailable", "FC_NextSlot4", "FC_NextSlot5", "FC_NextSlot6", "FC_OpenEquip"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_FindSword4": {
@@ -1660,7 +1751,7 @@
       "custom_action_param": {"slot": 4}
     },
     "post_delay": 800,
-    "next": ["FC_ConfigureSwordSlot5", "FC_FindSword4"],
+    "next": ["FC_SwordUnavailable", "FC_NextSlot5", "FC_NextSlot6", "FC_OpenEquip"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_FindSword5": {
@@ -1678,7 +1769,7 @@
       "custom_action_param": {"slot": 5}
     },
     "post_delay": 800,
-    "next": ["FC_ConfigureSwordSlot6", "FC_FindSword5"],
+    "next": ["FC_SwordUnavailable", "FC_NextSlot6", "FC_OpenEquip"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_FindSword6": {
@@ -1696,15 +1787,45 @@
       "custom_action_param": {"slot": 6}
     },
     "post_delay": 800,
-    "next": ["FC_OpenEquip", "FC_FindSword6"],
+    "next": ["FC_SwordUnavailable", "FC_OpenEquip"],
     "on_error": ["FC_DetectWhereAmI"]
+  },
+  "FC_SwordUnavailable": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "FC_NextSlot2": {
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ConfigureSwordSlot2"]
+  },
+  "FC_NextSlot3": {
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ConfigureSwordSlot3"]
+  },
+  "FC_NextSlot4": {
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ConfigureSwordSlot4"]
+  },
+  "FC_NextSlot5": {
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ConfigureSwordSlot5"]
+  },
+  "FC_NextSlot6": {
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_ConfigureSwordSlot6"]
   },
   "FC_OpenEquip": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1767,11 +1888,23 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
-    "next": ["FC_ClickTroopRecord"],
+    "next": ["FC_InterruptedAfterEquip", "FC_FinishWithoutSaving", "FC_ClickTroopRecord"],
     "on_error": ["FC_DetectWhereAmI"]
+  },
+  "FC_InterruptedAfterEquip": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["[Anchor]Hub"]
+  },
+  "FC_FinishWithoutSaving": {
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome"]
   },
   "FC_UseRecord_Step1": {
     "recognition": {
@@ -1962,7 +2095,7 @@
       "time": 200,
       "target": [789, 512, 1, 4]
     },
-    "next": ["FC_UseRecord_Step5", "FC_BackToHome", "FC_UseRecord_Step4"],
+    "next": ["FC_UseRecord_Step5", "FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step4"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_UseRecord_Step5": {
@@ -1983,8 +2116,33 @@
       "time": 200,
       "target": [1045, 524, 64, 43]
     },
-    "next": ["FC_BackToHome", "FC_UseRecord_Step5"],
+    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step5"],
     "on_error": ["FC_DetectWhereAmI"]
+  },
+  "FC_InitialPresetDone": {
+    "enabled": false,
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "FormationConfigAction",
+      "custom_action_param": {"stage": "complete"}
+    },
+    "next": ["[Anchor]Hub"]
+  },
+  "FC_FinishAtTeamSelect": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    }
   },
   "FC_BackToHome": {
     "recognition": {
@@ -2075,7 +2233,7 @@
       "time": 200,
       "target": [739, 486, 93, 50]
     },
-    "next": ["FC_BackToHome"],
+    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome"],
     "on_error": ["FC_DetectWhereAmI"]
   }
 }

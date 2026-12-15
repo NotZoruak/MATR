@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace MFAAvalonia.Extensions.MaaFW;
@@ -8,6 +9,9 @@ namespace MFAAvalonia.Extensions.MaaFW;
 /// <summary>解析活动综合任务的有效入口与当前活动配置。</summary>
 public static class ActivityTaskResolver
 {
+    private const string InitialFormationOption = "A_首次出阵前执行自定编队";
+
+    public const string AutomaticOption = "自动选择活动";
     public const string CurrentActivityName = "当前活动";
     private static readonly string[] Entries = ["Underground", "RegimentBattle", "Hanapai", "HyakkiEnhance", "Hyakki", "EdoCastle", "TacticalTraining"];
     private static readonly string[] ActivityNames = ["沉眠于地下的千两箱", "联队战", "秘宝之里", "对大规模作战强化计划", "对百鬼夜行迎击作战", "江户城潜入调查", "战术强化训练"];
@@ -35,7 +39,114 @@ public static class ActivityTaskResolver
     }
 
     public static bool IsAutomatic(MaaInterface.MaaInterfaceTask? task, MaaInterface? definition = null)
-        => task?.Entry == "Activity" && GetSelectedActivity(task, definition) == CurrentActivityName;
+    {
+        if (task?.Entry != "Activity") return false;
+        var toggle = task.Option?.FirstOrDefault(o => o.Name == AutomaticOption);
+        return toggle == null ? GetSelectedActivity(task, definition) == CurrentActivityName : toggle.Index is null or 0;
+    }
+
+    /// <summary>在通用选项修正越界索引前转换旧选择，旧版末项是当前活动。</summary>
+    public static void MigrateSelection(MaaInterface.MaaInterfaceTask task)
+    {
+        if (task.Entry != "Activity") return;
+        task.Option ??= [];
+        if (task.Option.Any(o => o.Name == AutomaticOption)) return;
+        var selector = task.Option.FirstOrDefault(o => o.Name == "选择活动");
+        var index = selector?.Index ?? (selector?.SelectedCases?.FirstOrDefault() is { } name
+            ? Array.IndexOf(ActivityNames, name) : Entries.Length);
+        var automatic = index == Entries.Length || selector?.SelectedCases?.Contains(CurrentActivityName) == true;
+        task.Option.Insert(0, new() { Name = AutomaticOption, Index = automatic ? 0 : 1 });
+        if (selector == null) return;
+        selector.Index = automatic ? 0 : index;
+        selector.SelectedCases = null;
+    }
+
+    public static bool IsActivitySetting(MaaInterface.MaaInterfaceSelectOption option)
+        => option.Name?.StartsWith("A_", StringComparison.Ordinal) == true;
+
+    /// <summary>首次拆分时深复制旧设置及齿轮内容，避免编辑一项污染其余活动。</summary>
+    public static void InitializeProfiles(MaaInterface.MaaInterfaceTask task)
+    {
+        if (task.Entry != "Activity" || task.Option == null) return;
+        var current = ResolveEntry(task) ?? Entries[0];
+        if (task.InactiveActivityOptions == null)
+        {
+            var settings = JsonConvert.SerializeObject(task.Option.Where(IsActivitySetting));
+            task.InactiveActivityOptions = Entries.Where(entry => entry != current).ToDictionary(
+                entry => entry, _ => JsonConvert.DeserializeObject<List<MaaInterface.MaaInterfaceSelectOption>>(settings)!);
+
+            // 旧配置没有活动快照，新增加的首次编队选项不能继承当前活动的开启状态。
+            foreach (var profile in task.InactiveActivityOptions.Values)
+            {
+                profile.RemoveAll(option => option.Name == InitialFormationOption);
+                var defaultOption = new MaaInterface.MaaInterfaceSelectOption { Name = InitialFormationOption, Index = 1 };
+                TaskLoader.SetDefaultOptionValue(MaaProcessor.Interface, defaultOption);
+                profile.Add(defaultOption);
+            }
+        }
+
+        // 旧配置的活动快照可能没有后来新增的通用选项。为缺失项补入关闭状态，
+        // 不能把当前活动的已选值复制到其它活动，避免活动之间互相污染。
+        var definition = MaaProcessor.Interface;
+        var currentSettings = task.Option.Where(IsActivitySetting).ToList();
+        foreach (var entry in Entries.Where(entry => entry != current))
+        {
+            if (!task.InactiveActivityOptions!.TryGetValue(entry, out var profile))
+            {
+                profile = [];
+                task.InactiveActivityOptions[entry] = profile;
+            }
+
+            foreach (var setting in currentSettings)
+            {
+                if (profile.Any(option => option.Name == setting.Name)) continue;
+
+                var missing = new MaaInterface.MaaInterfaceSelectOption
+                {
+                    Name = setting.Name,
+                    Index = setting.Name == InitialFormationOption ? 1 : null
+                };
+                TaskLoader.SetDefaultOptionValue(definition, missing);
+                profile.Add(missing);
+            }
+        }
+
+        // 先拆分旧配置，再单独修正秘宝之里，避免把强制开启传给其他活动。
+        var hanapai = current == "Hanapai" ? task.Option : task.InactiveActivityOptions.GetValueOrDefault("Hanapai");
+        if (hanapai?.FirstOrDefault(o => o.Name == "A_自动行军") is { } march
+            && march.SelectedCases?.Contains("") != true)
+            march.SelectedCases = [""];
+    }
+
+    /// <summary>界面切换和自动运行快照使用同一路径。顶层始终保留当前活动的设置供原有流程读取。</summary>
+    public static void SelectActivity(MaaInterface.MaaInterfaceTask task, int index, MaaInterface definition)
+    {
+        if (index < 0 || index >= Entries.Length) throw new InvalidOperationException("选择的活动无效。");
+        var selector = task.Option!.First(o => o.Name == "选择活动");
+        selector.Index ??= 0;
+        var current = ResolveEntry(task) ?? Entries[0];
+        var target = Entries[index];
+        InitializeProfiles(task);
+        if (current != target)
+        {
+            var profiles = task.InactiveActivityOptions!;
+            var options = task.Option!;
+            var previous = options.Where(IsActivitySetting).ToList();
+            profiles.Remove(target, out var saved);
+            profiles[current] = previous;
+            for (var i = 0; i < options.Count; i++)
+            {
+                if (!IsActivitySetting(options[i])) continue;
+                var name = options[i].Name;
+                var value = saved?.FirstOrDefault(o => o.Name == name) ?? new() { Name = name };
+                TaskLoader.SetDefaultOptionValue(definition, value);
+                options[i] = value;
+            }
+        }
+        selector.Index = index;
+        selector.SelectedCases = null;
+        TaskLoader.SetDefaultOptionValue(definition, selector);
+    }
 
     public static string? ResolveEntry(MaaInterface.MaaInterfaceTask? task)
     {
@@ -72,17 +183,11 @@ public static class ActivityTaskResolver
             throw new InvalidOperationException("当前活动暂不支持自动识别，请手动选择活动。");
         var result = source.Clone();
         result.Option ??= [];
-        var selector = result.Option.FirstOrDefault(option => option.Name == "选择活动");
-        if (selector == null)
-        {
-            selector = new() { Name = "选择活动" };
-            result.Option.Add(selector);
-        }
-        var activityName = GetActivityName(entry);
-        var index = definition.Option?.GetValueOrDefault("选择活动")?.Cases?.FindIndex(item => item.Name == activityName) ?? -1;
-        if (index < 0) throw new InvalidOperationException("资源中缺少所识别活动的配置。");
-        selector.Index = index;
-        selector.SelectedCases = null;
+        MigrateSelection(result);
+        result.Option.First(o => o.Name == AutomaticOption).Index = 1;
+        if (!result.Option.Any(o => o.Name == "选择活动"))
+            result.Option.Add(new() { Name = "选择活动", Index = 0 });
+        SelectActivity(result, Array.IndexOf(Entries, entry), definition);
         foreach (var option in result.Option) TaskLoader.SetDefaultOptionValue(definition, option);
         return result;
     }
