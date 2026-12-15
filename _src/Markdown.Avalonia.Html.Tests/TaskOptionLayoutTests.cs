@@ -16,7 +16,7 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public class TaskOptionLayoutTests
 {
-    private static async Task WithOptions(System.Action<PropertyInfo> run)
+    private static async Task WithOptions(System.Action<System.Action<MaaInterface>> run)
     {
         await ExtensionUiTests.Session.Dispatch(() =>
         {
@@ -26,15 +26,20 @@ public class TaskOptionLayoutTests
             var rootType = typeof(MFAAvalonia.ViewModels.Windows.RootViewModel);
             cache.TryGetValue(rootType, out var savedRoot);
             cache[rootType] = new System.Lazy<object>(() => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(rootType));
-            var property = typeof(MFAAvalonia.Extensions.MaaFW.MaaProcessor).GetProperty("Interface")!;
-            var original = property.GetValue(null);
+            // 队列测试可能已经创建实例管理器。只注入布局所需的选项，不触发应用级页签刷新。
+            var field = typeof(MaaProcessor).GetField("<Interface>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var original = field.GetValue(null);
             try
             {
-                run(property);
+                run(definition =>
+                {
+                    foreach (var pair in definition.Option!) pair.Value.Name = pair.Key;
+                    field.SetValue(null, definition);
+                });
             }
             finally
             {
-                property.SetValue(null, original);
+                field.SetValue(null, original);
                 if (savedRoot != null) cache[rootType] = savedRoot;
                 else cache.TryRemove(rootType, out _);
             }
@@ -44,10 +49,10 @@ public class TaskOptionLayoutTests
     [Fact]
     public Task 活动切换时专属项和通用项平铺在同一面板()
     {
-        return WithOptions(property =>
+        return WithOptions(setOptions =>
         {
             var definition = CurrentActivityTests.LoadDefinition();
-            property.SetValue(null, definition);
+            setOptions(definition);
             var task = definition.Task!.Single(t => t.Entry == "Activity").Clone();
             foreach (var option in task.Option!) TaskLoader.SetDefaultOptionValue(definition, option);
             var source = (DragItemViewModel)RuntimeHelpers.GetUninitializedObject(typeof(DragItemViewModel));
@@ -118,7 +123,7 @@ public class TaskOptionLayoutTests
     [Fact]
     public async Task 多选组应占满宽度并在宽窄切换时调整列数()
     {
-        await WithOptions(property =>
+        await WithOptions(setOptions =>
         {
             var definition = new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOption
             {
@@ -127,7 +132,7 @@ public class TaskOptionLayoutTests
                     new[] { "短刀", "胁差", "打刀", "太刀", "大太刀", "枪", "薙刀", "剑", "初", "极", "喜爱", "未装备", "刀装装备", "马装备", "御守装备", "宝物装备" },
                     name => new MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceOptionCase { Name = name }))
             };
-            property.SetValue(null, new MFAAvalonia.Extensions.MaaFW.MaaInterface
+            setOptions(new MFAAvalonia.Extensions.MaaFW.MaaInterface
             {
                 Option = new() { ["筛选"] = definition }
             });
