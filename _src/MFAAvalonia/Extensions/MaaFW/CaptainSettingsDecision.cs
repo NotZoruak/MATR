@@ -13,7 +13,7 @@ public static class CaptainSettingsDecision
     public static string? GetDragNodeName(string? entry) => entry switch
     {
         "Activity" => "AC_DragCaptain",
-        "Sortie" => "S_DragCaptain",
+        "Sortie" => "SP_DragCaptain",
         "Harvest" => "HV_DragCaptain",
         "Underground" => "AC_DragCaptain",
         "RegimentBattle" => "AC_DragCaptain",

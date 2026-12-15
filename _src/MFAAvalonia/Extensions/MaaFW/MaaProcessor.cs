@@ -4841,20 +4841,23 @@ public class MaaProcessor
         var dragNodeName = CaptainSettingsDecision.GetDragNodeName(activityEntry);
         if (dragNodeName != null)
         {
-            taskModels.Merge(new Dictionary<string, JToken>
+            var captainParams = new JObject
             {
-                [dragNodeName] = new JObject
+                ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(definition)),
+                ["sort_by_fatigue"] = CaptainSettingsHelper.IsFatigueSortEnabled(definition)
+            };
+            var dragOverride = new JObject
+            {
+                ["action"] = new JObject { ["custom_action_param"] = captainParams }
+            };
+            if (dragNodeName == "SP_DragCaptain")
+            {
+                dragOverride["recognition"] = new JObject
                 {
-                    ["action"] = new JObject
-                    {
-                        ["custom_action_param"] = new JObject
-                        {
-                            ["skip_positions"] = new JArray(CaptainSettingsHelper.GetSelectedSkipPositions(definition)),
-                            ["sort_by_fatigue"] = CaptainSettingsHelper.IsFatigueSortEnabled(definition)
-                        }
-                    }
-                }
-            });
+                    ["param"] = new JObject { ["custom_recognition_param"] = captainParams.DeepClone() }
+                };
+            }
+            taskModels.Merge(new Dictionary<string, JToken> { [dragNodeName] = dragOverride });
         }
 
         var taskParams = SerializeTaskParams(taskModels);
@@ -6516,6 +6519,7 @@ public class MaaProcessor
             RegisterAction(new Custom.SmartWaitAction());
             RegisterAction(new Custom.ComputerOperationAction());
             RegisterAction(new Custom.WebhookAction());
+            RegisterRecognition(new Custom.DragCaptainRecognition());
             RegisterRecognition(new Custom.FatigueCheckRecognition());
             RegisterAction(new Custom.PageScrollAndHoldAction());
             RegisterAction(new Custom.SelectFlowerTeamAction());
