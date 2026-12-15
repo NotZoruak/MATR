@@ -96,3 +96,6 @@ start
 ()
 ,+
 0
+
+# 版本更新公告仅供本地发布使用，长期公告继续跟踪
+/assets/resource/announcement/[0-9]*-v[0-9]* 更新公告.md
