@@ -24,6 +24,22 @@ public class FlowerBrushPipelineTests
     }
 
     [Fact]
+    public void 部队为空时应关闭提示并转入替换队长选刀()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindRepositoryFile("assets", "resource", "base", "pipeline", "FlowerBrush.json")))!.AsObject();
+        var postSortieNext = pipeline["FB_PostSortieHub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToList();
+        var popup = pipeline["FB_NoMemberPopup"]!;
+
+        Assert.Contains("FB_NoMemberPopup", postSortieNext);
+        Assert.True(postSortieNext.IndexOf("FB_NoMemberPopup") < postSortieNext.IndexOf("FB_SortieSuccess"));
+        Assert.Equal("OCR", popup["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("没有成员", popup["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("Click", popup["action"]!["type"]!.GetValue<string>());
+        Assert.Equal(new[] { "FB_ClickCaptainSlot" }, popup["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(new[] { "FB_DetectWhereAmI" }, popup["on_error"]!.AsArray().Select(item => item!.GetValue<string>()));
+    }
+
+    [Fact]
     public void 新队长满疲劳时应结束刷花任务()
     {
         var pipeline = JsonNode.Parse(File.ReadAllText(FindRepositoryFile("assets", "resource", "base", "pipeline", "FlowerBrush.json")))!.AsObject();
