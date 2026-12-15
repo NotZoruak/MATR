@@ -29,8 +29,7 @@
       "S_IsIsekaiBattleEnd_5",
       "S_IsInActivity",
       "S_CheckHomeBrightness",
-      "S_IsKebiishi1",
-      "S_IsKebiishi2",
+      "[JumpBack]S_IsKebiishi",
       "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsExpeditionReturn_Exp",
@@ -208,40 +207,45 @@
       "S_StopOnEquipmentPopup",
       "S_IsIsekaiNoTicket",
       "[JumpBack]SP_ConfirmSortie",
-      "S_PostKebiishi1",
-      "S_PostKebiishi2",
+      "[JumpBack]S_IsKebiishi",
       "S_IsPostSwordDrop",
       "S_IsPreSortieConfirm",
       "S_SortieSuccess"
     ]
   },
-  "S_PostKebiishi1": {
+  "S_IsKebiishi": {
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "Or",
       "param": {
-        "roi": [522, 93, 79, 64],
-        "template": "Common/检非.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "action": {"type": "Click"},
-    "next": ["S_PostSortieHub"]
-  },
-  "S_PostKebiishi2": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [106, 573, 35, 33],
-        "template": "Common/检非2.png",
-        "green_mask": true,
-        "threshold": [0.97]
+        "any_of": [
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [522, 93, 79, 64],
+                "template": "Common/检非.png",
+                "green_mask": true,
+                "threshold": [0.97]
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [106, 573, 35, 33],
+                "template": "Common/检非2.png",
+                "green_mask": true,
+                "threshold": [0.97]
+              }
+            }
+          }
+        ]
       }
     },
     "action": {"type": "Click"},
     "repeat": 3,
-    "repeat_delay": 500,
-    "next": ["S_PostSortieHub"]
+    "repeat_delay": 500
   },
   "S_IsPostSwordDrop": {
     "recognition": {
@@ -632,14 +636,7 @@
     },
     "inverse": true,
     "rate_limit": 100,
-    "next": [
-      "S_IsResourcePoint",
-      "S_IsKebiishi1",
-      "S_IsKebiishi2",
-      "S_IsBattleStarted",
-      "S_CheckHomeBrightness",
-      "S_IsMarching"
-    ],
+    "next": ["S_IsResourcePoint", "[JumpBack]S_IsKebiishi", "S_IsBattleStarted", "S_CheckHomeBrightness", "S_IsMarching"],
     "on_error": ["S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1562,34 +1559,6 @@
     "post_delay": 1000,
     "next": ["E_CheckTeamStatus"],
     "on_error": ["S_DetectWhereAmI"]
-  },
-  "S_IsKebiishi1": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [522, 93, 79, 64],
-        "template": "Common/检非.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "action": {"type": "Click"},
-    "next": ["S_DetectWhereAmI"]
-  },
-  "S_IsKebiishi2": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [106, 573, 35, 33],
-        "template": "Common/检非2.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "action": {"type": "Click"},
-    "repeat": 3,
-    "repeat_delay": 500,
-    "next": ["S_DetectWhereAmI"]
   },
   "S_Boss_E5_R3_2": {
     "enabled": false,

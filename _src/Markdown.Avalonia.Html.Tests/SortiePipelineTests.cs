@@ -69,6 +69,45 @@ public class SortiePipelineTests
     }
 
     [Fact]
+    public void 常驻检非识别合并模板并从调用枢纽回跳()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var kebiishi = pipeline["S_IsKebiishi"]!;
+        var anyOf = kebiishi["recognition"]!["param"]!["any_of"]!.AsArray();
+
+        Assert.Equal("Or", kebiishi["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(2, anyOf.Count);
+        Assert.Equal("Common/检非.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("Common/检非2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("Click", kebiishi["action"]!["type"]!.GetValue<string>());
+        Assert.Equal(3, kebiishi["repeat"]!.GetValue<int>());
+        Assert.Equal(500, kebiishi["repeat_delay"]!.GetValue<int>());
+        Assert.Null(kebiishi["next"]);
+
+        foreach (var hubName in new[] { "S_DetectWhereAmI", "S_PostSortieHub", "S_IsMarchingGone" })
+        {
+            var next = pipeline[hubName]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+            Assert.Contains("[JumpBack]S_IsKebiishi", next);
+        }
+
+        Assert.False(pipeline.ContainsKey("S_IsKebiishi1"));
+        Assert.False(pipeline.ContainsKey("S_IsKebiishi2"));
+        Assert.False(pipeline.ContainsKey("S_PostKebiishi1"));
+        Assert.False(pipeline.ContainsKey("S_PostKebiishi2"));
+
+        var interfaceConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "interface.json")))!.AsObject();
+        var option = interfaceConfig["option"]!["S_避战检非"]!["cases"]![0]!["pipeline_override"]!;
+        Assert.Equal(1, option["S_IsKebiishi"]!["repeat"]!.GetValue<int>());
+        Assert.Equal("S_AvoidKebiRestart", option["S_IsKebiishi"]!["next"]![0]!.GetValue<string>());
+        Assert.Null(option["S_IsKebiishi1"]);
+        Assert.Null(option["S_IsKebiishi2"]);
+        Assert.Null(option["S_PostKebiishi1"]);
+        Assert.Null(option["S_PostKebiishi2"]);
+    }
+
+    [Fact]
     public void 常驻作战主枢纽挂载公共中断链但保留活动页专属识别()
     {
         var pipelinePath = FindPipelinePath();

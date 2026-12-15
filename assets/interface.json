@@ -5004,38 +5004,7 @@
         {
           "name": "",
           "pipeline_override": {
-            "S_IsKebiishi1": {
-              "action": {},
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_IsKebiishi2": {
-              "action": {},
-              "repeat": 1,
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_PostKebiishi1": {
-              "action": {},
-              "next": ["S_AvoidKebiRestart"],
-              "focus": {
-                "Node.Action.Succeeded": {
-                  "content": "[重启游戏] 遭遇检非",
-                  "display": "log"
-                }
-              }
-            },
-            "S_PostKebiishi2": {
+            "S_IsKebiishi": {
               "action": {},
               "repeat": 1,
               "next": ["S_AvoidKebiRestart"],
