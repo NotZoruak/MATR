@@ -186,15 +186,43 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
-    public void 自定编队使用独立颜色范围并先验证后判断远征状态()
+    public void 自定编队兼容两种未选中颜色并先验证后判断远征状态()
     {
         var pipeline = ReadPipeline("FormationConfig");
         Assert.Equal(new[] { "FC_ConfirmTeam", "FC_IsTeamOnExpedition", "FC_IsTeamEmpty", "FC_DissolveTeam" }, Strings(pipeline["FC_ClickTeam"]!["next"]!));
         var check = pipeline["FC_ConfirmTeam"]!;
         Assert.Equal(new[] { "FC_ClickTeam" }, Strings(check["next"]!));
         Assert.Null(check["on_error"]);
-        Assert.Equal(new[] { 201, 106, 0 }, Numbers(check["recognition"]!["param"]!["lower"]!));
-        Assert.Equal(new[] { 221, 126, 18 }, Numbers(check["recognition"]!["param"]!["upper"]!));
+        var colors = check["recognition"]!["param"]!;
+        Assert.Equal(new[] { 201, 106, 0 }, Numbers(colors["lower"]![0]!));
+        Assert.Equal(new[] { 221, 126, 18 }, Numbers(colors["upper"]![0]!));
+        var sortie = ReadPipeline("SortiePrepare")["SP_SelectTeam"]!["recognition"]!["param"]!;
+        foreach (var bound in new[] { "lower", "upper" })
+            Assert.True(JsonNode.DeepEquals(sortie[bound], colors[bound]![1]));
+    }
+
+    [Fact]
+    public void 自定编队从选队页就地开始并在使用或保存记录后留在原页()
+    {
+        var pipeline = ReadPipeline("FormationConfig");
+        var start = pipeline["FC_IsTeamSelect"]!;
+        Assert.Null(start["action"]);
+        Assert.Equal(new[] { "FC_ClickTeam" }, Strings(start["next"]!));
+        Assert.True(JsonNode.DeepEquals(start["next"], pipeline["FC_IsFormationOverview"]!["next"]));
+        var steps = Enumerable.Range(1, 6).Select(i => $"FC_ConfigureSwordSlot{i}")
+            .Append("FC_OpenEquip").Append("FC_IsBackToFormation");
+        foreach (var name in steps)
+            Assert.Equal(new[] { "部队编成", "部队选择" }, Strings(pipeline[name]!["recognition"]!["param"]!["expected"]!));
+        var finish = pipeline["FC_FinishAtTeamSelect"]!;
+        Assert.True(JsonNode.DeepEquals(start["recognition"], finish["recognition"]));
+        Assert.Null(finish["action"]);
+        Assert.Null(finish["next"]);
+        foreach (var name in new[] { "FC_UseRecord_Step4", "FC_UseRecord_Step5", "FC_IsRecordSaveConfirm" })
+        {
+            var next = Strings(pipeline[name]!["next"]!);
+            Assert.Contains("FC_FinishAtTeamSelect", next);
+            Assert.Contains("FC_BackToHome", next);
+        }
     }
 
     [Fact]

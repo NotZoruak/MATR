@@ -34,6 +34,7 @@
       "FC_ForceRecallReturnToFormation",
       "FC_IsInMenu",
       "FC_IsFormationOverview",
+      "FC_IsTeamSelect",
       "FC_CheckHomeBrightness",
       "FC_OpenFormation",
       "FC_LeaveTroopRecord",
@@ -41,7 +42,6 @@
       "FC_RecoverFromEquip",
       "FC_LeaveSwordSelect",
       "[JumpBack]IsFatigueRecoveryPage",
-      "FC_IsTeamSelect",
       "FC_IsEraSelect",
       "FC_IsRegionSelect",
       "[JumpBack]FallbackWait"
@@ -92,13 +92,7 @@
         "expected": "部队选择"
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1197, 21, 65, 40]
-      }
-    },
-    "next": ["FC_DetectWhereAmI"]
+    "next": ["FC_ClickTeam"]
   },
   "FC_LeaveTroopRecord": {
     "recognition": {
@@ -244,8 +238,14 @@
       "type": "ColorMatch",
       "param": {
         "roi": [89, 109, 1, 1],
-        "lower": [201, 106, 0],
-        "upper": [221, 126, 18]
+        "lower": [
+          [201, 106, 0],
+          [165, 14, 14]
+        ],
+        "upper": [
+          [221, 126, 18],
+          [185, 34, 34]
+        ]
       }
     },
     "next": ["FC_ClickTeam"]
@@ -671,14 +671,14 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1145, 297, 117, 36],
+        "roi": [1132, 255, 137, 84],
         "expected": "装备解除"
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {
       "time": 200,
-      "target": [1145, 297, 117, 36]
+      "target": [1132, 255, 137, 84]
     },
     "next": ["FC_IsEquipRemovePanel", "FC_RemoveEquip"],
     "on_error": ["FC_DetectWhereAmI"]
@@ -754,7 +754,7 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1137, 214, 126, 40],
+        "roi": [1132, 190, 137, 67],
         "expected": "部队解散"
       }
     },
@@ -792,7 +792,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -926,7 +926,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1060,7 +1060,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1194,7 +1194,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1328,7 +1328,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1462,7 +1462,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1704,7 +1704,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "action": {
@@ -1767,7 +1767,7 @@
       "type": "OCR",
       "param": {
         "roi": [567, 7, 146, 41],
-        "expected": "部队编成"
+        "expected": ["部队编成", "部队选择"]
       }
     },
     "next": ["FC_ClickTroopRecord"],
@@ -1962,7 +1962,7 @@
       "time": 200,
       "target": [789, 512, 1, 4]
     },
-    "next": ["FC_UseRecord_Step5", "FC_BackToHome", "FC_UseRecord_Step4"],
+    "next": ["FC_UseRecord_Step5", "FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step4"],
     "on_error": ["FC_DetectWhereAmI"]
   },
   "FC_UseRecord_Step5": {
@@ -1983,8 +1983,17 @@
       "time": 200,
       "target": [1045, 524, 64, 43]
     },
-    "next": ["FC_BackToHome", "FC_UseRecord_Step5"],
+    "next": ["FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step5"],
     "on_error": ["FC_DetectWhereAmI"]
+  },
+  "FC_FinishAtTeamSelect": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    }
   },
   "FC_BackToHome": {
     "recognition": {
@@ -2075,7 +2084,7 @@
       "time": 200,
       "target": [739, 486, 93, 50]
     },
-    "next": ["FC_BackToHome"],
+    "next": ["FC_FinishAtTeamSelect", "FC_BackToHome"],
     "on_error": ["FC_DetectWhereAmI"]
   }
 }

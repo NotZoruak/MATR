@@ -5033,7 +5033,7 @@ public class MaaProcessor
         }
 
         if (!preset.SaveGameFormationRecordAfterFormation)
-            overrides["FC_IsBackToFormation"] = new JObject { ["next"] = new JArray("FC_BackToHome") };
+            overrides["FC_IsBackToFormation"] = new JObject { ["next"] = new JArray("FC_FinishAtTeamSelect", "FC_BackToHome") };
 
         var memberSlots = Enumerable.Range(1, 6)
             .Where(index => !string.IsNullOrWhiteSpace(preset.Slots[index - 1].Sword))
