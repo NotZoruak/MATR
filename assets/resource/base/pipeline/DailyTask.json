@@ -1665,7 +1665,7 @@
         "expected": "演练对手情报"
       }
     },
-    "next": ["DT_DrillDangerCheck", "DT_DrillEnterTraining", "DT_SortieSuccess"],
+    "next": ["DT_DrillDangerCheck", "DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillEntry"]
   },
   "DT_DrillDangerCheck": {
@@ -1675,7 +1675,7 @@
       "custom_action": "DrillDangerCheckAction",
       "custom_action_param": {"threshold": 6}
     },
-    "next": ["DT_DrillEnterTraining", "DT_SortieSuccess"],
+    "next": ["DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillLeaveStrong"]
   },
   "DT_DrillLeaveStrong": {
@@ -1718,7 +1718,7 @@
   },
   "DT_DrillBattleHub": {
     "timeout": 120000,
-    "next": ["DT_DrillIsInTeamSelect", "DT_DrillIsInFormationSelect", "DT_DrillBattleFinished", "DT_DrillIsBattleResult", "DT_SortieSuccess"],
+    "next": ["DT_DrillIsInTeamSelect", "DT_DrillIsInFormationSelect", "DT_DrillBattleFinished", "DT_DrillIsBattleResult", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillEntry"]
   },
   "DT_SortieSuccess": {
@@ -1730,6 +1730,7 @@
         "upper": [178, 27, 27]
       }
     },
+    "anchor": {"DT_DrillSortieSuccess": ""},
     "next": ["DT_DrillBattleHub"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1777,6 +1778,7 @@
       }
     },
     "action": {"type": "Click"},
+    "anchor": {"DT_DrillSortieSuccess": "DT_SortieSuccess"},
     "next": ["DT_DrillBattleHub"]
   },
   "DT_DrillIsInFormationSelect": {
