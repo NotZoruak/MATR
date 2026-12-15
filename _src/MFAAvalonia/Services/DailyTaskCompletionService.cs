@@ -14,6 +14,12 @@ namespace MFAAvalonia.Services;
 public static class DailyTaskCompletionService
 {
     private static readonly TimeOnly ResetTime = new(5, 0);
+
+    /// <summary>
+    /// 游戏服务器所用时区（北京时间，UTC+8，无夏令时）。
+    /// 游戏日按服务器时间 5:00 划分，与运行 MATR 的电脑所在时区无关。
+    /// </summary>
+    private static readonly TimeSpan ServerUtcOffset = TimeSpan.FromHours(8);
     private static readonly object SyncRoot = new();
     private const string CompletionLogFileName = "daily-task-completion.log";
 
@@ -167,13 +173,18 @@ public static class DailyTaskCompletionService
         return records;
     }
 
-    private static string GetGameDay(DateTime now)
+    /// <summary>
+    /// 把任意时刻换算成服务器时间后按 5:00 划分游戏日。
+    /// Local 与 Unspecified 都按本机时区理解，先转成 UTC 再加服务器偏移。
+    /// </summary>
+    internal static string GetGameDay(DateTime now)
     {
-        var localTime = now.Kind == DateTimeKind.Utc ? now.ToLocalTime() : now;
-        if (localTime.TimeOfDay < ResetTime.ToTimeSpan())
-            localTime = localTime.AddDays(-1);
+        var utcTime = now.Kind == DateTimeKind.Utc ? now : now.ToUniversalTime();
+        var serverTime = utcTime + ServerUtcOffset;
+        if (serverTime.TimeOfDay < ResetTime.ToTimeSpan())
+            serverTime = serverTime.AddDays(-1);
 
-        return DateOnly.FromDateTime(localTime).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return DateOnly.FromDateTime(serverTime).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 
     private static string NormalizeItem(string item)
