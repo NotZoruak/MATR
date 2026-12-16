@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
-/// <summary>按刀解/合成许可名单在刀解列表中逐页选择刀剑。</summary>
+/// <summary>按刀解/合成/习合许可名单在刀解列表中逐页选择刀剑。</summary>
 public class ForgeDisassembleSelectAction : IMaaCustomAction
 {
     private static readonly int[] SwordNameListRoi = [125, 155, 260, 535];

@@ -12,8 +12,8 @@ using System.Linq;
 namespace MFAAvalonia.ViewModels.UsersControls.Settings;
 
 /// <summary>
-/// 刀解/合成许可名单：供日课合成、锻刀前刀解等消耗刀剑功能共同使用的实例名单。
-/// 名称只允许来自刀剑名册，上锁刀剑始终排除，普通与极化形态按名称共享许可状态。
+/// 刀解/合成/习合许可名单：供刀解、习合和其它消耗刀剑功能共同使用的实例名单。
+/// 名称只允许来自刀剑名册，普通与极化形态按名称共享许可状态；是否处理上锁刀剑由具体任务规则决定。
 /// </summary>
 public partial class AllowListUserControlModel : ViewModelBase
 {

@@ -80,23 +80,29 @@ public sealed class MixGreedySelectionAction : IMaaCustomAction
             var required = MixGreedySelectionDecision.CalculateRequiredMaterialCount(rarity, level, needForNextLevel);
             LoggerHelper.Info($"[习合] 稀有度{rarity}、乱舞{level}级，升至7级需素材{required}把");
 
-            ClickRegion(context, SelectAll, "一键选择", 0);
-            if (!WaitForSelectedCount(context, count => count > 0, out var selected))
+            int selected;
+            while (true)
             {
-                if (selected == 0 && TryReadMaterialRows(context, out var rows))
+                ActionParamHelper.ThrowIfStopping(context);
+                ClickRegion(context, SelectAll, "一键选择", 0);
+                if (WaitForSelectedCount(context, count => count > 0, out selected))
+                    break;
+
+                // 再次点击前核对列表和最新计数，避免在勾选已生效或页面切换时重复操作。
+                if (selected != 0 || !TryReadMaterialRows(context, out var rows) || rows.Count == 0
+                    || !TryReadSelectedCountOnce(context, out selected))
                 {
-                    var available = rows.Count(row => !row.IsSelected);
-                    LoggerHelper.Warning(rows.Any(row => row.IsSelected)
-                        ? "[习合] 一键选择后计数持续为0/30，但画面存在已选素材，识别结果不一致，停止选材"
-                        : available > 0
-                        ? $"[习合] 一键选择后持续为0/30，当前画面仍有{available}行未选素材，选择未生效，停止选材"
-                        : "[习合] 一键选择后持续为0/30，未识别到可用的完整素材行，停止选材");
+                    LoggerHelper.Warning("[习合] 无法确认素材行或已选数量，停止选材");
+                    return false;
                 }
-                else
+                if (selected > 0)
+                    break;
+                if (rows.Any(row => row.IsSelected))
                 {
-                    LoggerHelper.Warning("[习合] 无法确认一键选择后的有效素材数量，停止选材");
+                    LoggerHelper.Warning("[习合] 计数为0/30但有已选素材，停止选材");
+                    return false;
                 }
-                return false;
+                LoggerHelper.Info($"[习合] 仍为0/30，已确认{rows.Count}行未选中，再次点击一键选择");
             }
 
             var plan = MixGreedySelectionDecision.CreatePlan(required, selected);
@@ -193,8 +199,8 @@ public sealed class MixGreedySelectionAction : IMaaCustomAction
 
             if (page == MaxPageScrolls)
                 break;
-            HoldSwipeToNextMaterialPage(context);
-            ActionParamHelper.SleepWithStopCheck(context, MixGreedySelectionDecision.SwipeSettleDelayMilliseconds);
+            if (!ScrollToStableMaterialPage(context, selectedCount))
+                return false;
         }
 
         LoggerHelper.Warning("[习合] 素材列表翻页次数超过上限");
@@ -250,19 +256,43 @@ public sealed class MixGreedySelectionAction : IMaaCustomAction
 
             if (page == MaxPageScrolls)
                 break;
-            HoldSwipeToNextMaterialPage(context);
-            ActionParamHelper.SleepWithStopCheck(context, MixGreedySelectionDecision.SwipeSettleDelayMilliseconds);
+            if (!ScrollToStableMaterialPage(context, selectedCount))
+                return false;
         }
 
         LoggerHelper.Warning("[习合] 素材列表翻页次数超过上限");
         return false;
     }
 
-    /// <summary>上滑素材列表到下一页：与其它列表共用同一套 L 形手势与等待。</summary>
-    private static void HoldSwipeToNextMaterialPage<T>(T context) where T : IMaaContext
+    /// <summary>L 形翻页后，连续三帧行边界和勾选状态一致才允许继续操作。</summary>
+    private static bool ScrollToStableMaterialPage<T>(T context, int expectedCount) where T : IMaaContext
     {
         ListOcrScan.ScrollUp(context, MaterialPageScroll);
-        ActionParamHelper.SleepWithStopCheck(context, ListOcrScan.ScrollSettleMilliseconds);
+        List<MaterialRow>? previous = null;
+        var stableFrames = 0;
+        for (var frame = 0; frame < SelectionStateAttempts; frame++)
+        {
+            ActionParamHelper.SleepWithStopCheck(context, ListOcrScan.ScrollSettleMilliseconds);
+            if (!TryReadMaterialRows(context, out var rows) || rows.Count == 0)
+            {
+                previous = null;
+                stableFrames = 0;
+                continue;
+            }
+
+            stableFrames = previous != null && rows.SequenceEqual(previous) ? stableFrames + 1 : 1;
+            previous = rows;
+            if (stableFrames < 3)
+                continue;
+
+            if (TryReadSelectedCount(context, out var actual) && actual == expectedCount)
+                return true;
+            LoggerHelper.Warning($"[习合] 翻页前已选{expectedCount}把，翻页后读到{actual}把，停止选材");
+            return false;
+        }
+
+        LoggerHelper.Warning("[习合] 翻页后未确认素材行位置与勾选状态稳定，停止选材");
+        return false;
     }
 
     /// <summary>读取当前素材列表的边框色带，定位足够完整的可点击素材行。</summary>

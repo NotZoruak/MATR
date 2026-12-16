@@ -372,9 +372,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     private Control CreateAllowListEntryRow()
     {
         var grid = CreateGlobalEntryGrid();
-        var labelPanel = CreateGlobalEntryLabel("刀解/合成许可名单", "设置许可名单", () =>
+        var labelPanel = CreateGlobalEntryLabel("刀解/合成/习合许可名单", "设置许可名单", () =>
         {
-            viewModel.SubPageTitle = "刀解/合成许可名单";
+            viewModel.SubPageTitle = "刀解/合成/习合许可名单";
             viewModel.SubPageContent = new AllowListUserControl();
             viewModel.IsSubPageOpen = true;
         });
