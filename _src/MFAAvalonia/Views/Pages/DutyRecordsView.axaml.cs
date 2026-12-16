@@ -14,7 +14,6 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using MFAAvalonia.Extensions.MaaFW.Custom;
 using MFAAvalonia.Helper;
 using MFAAvalonia.Services;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace MFAAvalonia.Views.Pages;
@@ -28,7 +27,7 @@ public partial class DutyRecordsView : UserControl
     private static readonly JObject SwordCatalog = HeldSwordTableData.LoadCatalog();
     private static readonly string[] DutyTypeOrder = ["耕作", "饲马", "切磋"];
     private readonly string _directory;
-    private readonly List<GameOverviewDutyRecord> _records = [];
+    private List<GameOverviewDutyRecord> _records = [];
     private string _account = "";
     private string _search = "";
     private DateTime? _startDate;
@@ -42,48 +41,29 @@ public partial class DutyRecordsView : UserControl
         InitializeComponent();
     }
 
+    private DateTime _lastWrite;
+
+    public void Reload(string account)
+    {
+        var store = new HarvestHistoryStore(_directory, account);
+        var written = store.LastDutyWrite;
+        if (_account == account && written == _lastWrite) return;
+        _records = store.LoadDuties();
+        _lastWrite = written;
+        _account = account;
+        Render();
+    }
+
     public void AddRecords(string account, IEnumerable<GameOverviewDutyRecord> records)
     {
-        if (string.IsNullOrWhiteSpace(account)) return;
-        var accountChanged = account != _account;
-        if (accountChanged)
-        {
-            _account = account;
-            _records.Clear();
-            try
-            {
-                var path = StorePath();
-                if (File.Exists(path)) _records.AddRange(JsonConvert.DeserializeObject<List<GameOverviewDutyRecord>>(File.ReadAllText(path)) ?? []);
-            }
-            catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException) { }
-        }
-
-        var known = _records.Select((record, index) => (record.Id, index)).ToDictionary(x => x.Id, x => x.index, StringComparer.Ordinal);
-        var changed = accountChanged;
-        foreach (var record in records)
-        {
-            if (known.TryGetValue(record.Id, out var index))
-            {
-                if (_records[index] != record) { _records[index] = record; changed = true; }
-                continue;
-            }
-            known[record.Id] = _records.Count;
-            _records.Add(record);
-            changed = true;
-        }
-        if (changed)
-        {
-            Directory.CreateDirectory(_directory);
-            File.WriteAllText(StorePath(), JsonConvert.SerializeObject(_records));
-        }
-        Render();
+        Reload(account);
+        if (HarvestHistoryStore.MergeDuties(_records, records)) Render();
     }
 
     public void ClearRecords()
     {
+        new HarvestHistoryStore(_directory, _account).Clear("duty");
         _records.Clear();
-        var path = StorePath();
-        if (File.Exists(path)) File.Delete(path);
         Render();
     }
 
@@ -105,7 +85,7 @@ public partial class DutyRecordsView : UserControl
         return new DutySummary(rows.Length, dateCount, rows.Count(row => !row.First.Increased && !row.Second.Increased), gains);
     }
 
-    private string StorePath() => Path.Combine(_directory, "duty-records-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(_account))).ToLowerInvariant() + ".json");
+
 
     private void Render()
     {

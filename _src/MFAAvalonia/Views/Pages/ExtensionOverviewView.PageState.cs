@@ -80,7 +80,7 @@ public partial class ExtensionOverviewView
         {
             if (paused)
             {
-                // 先让尚未打开的记录页保存当前结果，再冻结独立副本。
+                // 为尚未打开的页面建立当前显示状态，再冻结独立副本。
                 GetOrCreatePage(id);
                 var document = _latestPageSnapshots.GetValueOrDefault(id) ?? new PausedPageSnapshot(null, null);
                 var json = JsonConvert.SerializeObject(document);
