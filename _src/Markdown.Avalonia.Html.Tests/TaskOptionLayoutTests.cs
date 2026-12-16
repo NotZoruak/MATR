@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using MFAAvalonia.Extensions.MaaFW;
@@ -92,6 +93,13 @@ public class TaskOptionLayoutTests
                 }
                 var checkboxes = names.Where(n => definition.Option![n].IsCheckbox).ToList();
                 var expected = goals.Concat(dropdowns).Concat(switches).Concat(checkboxes).ToList();
+                var formationIndex = expected.IndexOf("A_首次出阵前执行自定编队");
+                var teamIndex = expected.FindIndex(name => name.EndsWith("_选择部队", StringComparison.Ordinal));
+                if (formationIndex >= 0 && teamIndex >= 0)
+                {
+                    expected.RemoveAt(formationIndex);
+                    expected.Insert(expected.FindIndex(name => name.EndsWith("_选择部队", StringComparison.Ordinal)), "A_首次出阵前执行自定编队");
+                }
                 var grid = Assert.IsType<global::Avalonia.Controls.Primitives.UniformGrid>(fields.Children.Last());
                 Assert.Equal(checkboxes.Count, grid.Children.Count);
                 var march = grid.Children[checkboxes.IndexOf("A_自动行军")];
@@ -99,10 +107,6 @@ public class TaskOptionLayoutTests
                 if (activity.Name == "秘宝之里")
                     Assert.True(Assert.Single(march.GetLogicalDescendants().OfType<CheckBox>()).IsChecked);
                 Assert.Equal(goals.Count + dropdowns.Count + switches.Count + 1, fields.Children.Count);
-                Assert.All(fields.Children.Skip(goals.Count).Take(dropdowns.Count), row =>
-                    Assert.Contains(row.GetLogicalDescendants(), control => control is ComboBox));
-                Assert.All(fields.Children.Skip(goals.Count + dropdowns.Count).Take(switches.Count), row =>
-                    Assert.Contains(row.GetLogicalDescendants(), control => control is ToggleSwitch));
                 var actual = fields.Children.SelectMany(row =>
                     row is global::Avalonia.Controls.Primitives.UniformGrid group ? group.Children.ToArray() : new[] { row });
                 var rows = actual.ToList();
@@ -110,6 +114,14 @@ public class TaskOptionLayoutTests
                 for (var i = 0; i < rows.Count; i++)
                 {
                     var item = definition.Option![expected[i]!];
+                    if (item.IsCheckbox)
+                        continue;
+                    if (item.IsSwitch)
+                    {
+                        Assert.Contains(rows[i].GetLogicalDescendants(), control => control is ToggleSwitch);
+                        continue;
+                    }
+                    Assert.Contains(rows[i].GetLogicalDescendants(), control => control is ComboBox);
                     if (item.InlineSubOptions || item.Cases?.Any(c => c.Option?.Count > 0) != true) continue;
                     Assert.Contains(rows[i].GetLogicalDescendants().OfType<FluentIcons.Avalonia.Fluent.FluentIcon>(),
                         icon => icon.Icon == FluentIcons.Common.Icon.Settings);
