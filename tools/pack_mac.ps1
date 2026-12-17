@@ -23,29 +23,6 @@ function Get-BundleVersion([string]$SourceVersion) {
     return '0.0.0'
 }
 
-function New-UnixZip([string]$SourceDir, [string]$Destination) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $stream = [System.IO.File]::Open($Destination, [System.IO.FileMode]::Create)
-    try {
-        $archive = [System.IO.Compression.ZipArchive]::new($stream, [System.IO.Compression.ZipArchiveMode]::Create)
-        try {
-            Get-ChildItem -LiteralPath $SourceDir -Recurse -Force | ForEach-Object {
-                $relative = $_.FullName.Substring($SourceDir.Length + 1).Replace('\', '/')
-                if ($_.PSIsContainer) {
-                    $entry = $archive.CreateEntry("$relative/")
-                    $entry.ExternalAttributes = 0x41ED0000
-                } else {
-                    $entry = $archive.CreateEntry($relative, [System.IO.Compression.CompressionLevel]::Optimal)
-                    $entry.ExternalAttributes = 0x81ED0000
-                    $input = [System.IO.File]::OpenRead($_.FullName)
-                    $output = $entry.Open()
-                    try { $input.CopyTo($output) } finally { $output.Dispose(); $input.Dispose() }
-                }
-            }
-        } finally { $archive.Dispose() }
-    } finally { $stream.Dispose() }
-}
-
 if (Test-Path $StagingDir) { Remove-Item -LiteralPath $StagingDir -Recurse -Force }
 if (Test-Path $ZipFile) { Remove-Item -LiteralPath $ZipFile -Force }
 
@@ -127,6 +104,7 @@ $bundleVersion = Get-BundleVersion $Version
 </dict></plist>
 "@ | Set-Content -LiteralPath (Join-Path $AppDir 'Contents\Info.plist') -Encoding utf8NoBOM
 
-New-UnixZip $StagingDir $ZipFile
+python (Join-Path $PSScriptRoot 'pack_macos_zip.py') $StagingDir $ZipFile
+if ($LASTEXITCODE -ne 0) { throw 'macOS 压缩包生成失败。' }
 Remove-Item -LiteralPath $StagingDir -Recurse -Force
 Write-Host "macOS 打包完成: $ZipFile"

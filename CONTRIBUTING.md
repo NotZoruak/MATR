@@ -46,6 +46,15 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 - `temp/` 中现有工具链、NuGet/Gradle 缓存及固定路径的上游检出仍被构建脚本使用，清理或迁移前须先检查引用；不能把整个目录视为可随意删除的缓存。
 - `dist/`、`temp/` 和运行数据不提交 Git；也不复制进发布包。目录迁移须同步修改构建脚本、说明文档及已知调用方。
 
+## 桌面发布（维护者）
+
+1. 将资源版本和窗口标题随发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。版本公告留在本地。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+3. 工作流在 Windows 上交叉打包，在 Windows x64 和 macOS Apple Silicon 上分别解压并运行 `--identify`。验证通过后会生成带两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
+4. 检查附件、粘贴本地公告并手动发布，测试版也不勾选预发布。确认两个 MirrorChyan 工作流执行成功，频道与 tag 一致。
+
+本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
+
 ## 分支与 Pull Request
 
 完整的分支模型、命令和常见误区见 [docs/分支流程.md](docs/分支流程.md)。贡献者需要知道的是：

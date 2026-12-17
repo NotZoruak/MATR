@@ -1,0 +1,159 @@
+name: 桌面打包与发布草稿
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    if: github.repository == 'NotZoruak/MATR' && github.event.created
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      commit: ${{ steps.check.outputs.commit }}
+      channel: ${{ steps.check.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 核对版本、分支和已有发布记录
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=$(git rev-parse HEAD)
+          for ref in "$GITHUB_REF" refs/remotes/origin/main refs/remotes/origin/develop; do
+            if [[ "$(git rev-parse --verify "$ref^{commit}")" != "$commit" ]]; then
+              echo "::error::$ref 与本次提交不一致，请先同步 main 和 develop 并检查 tag"
+              exit 1
+            fi
+          done
+          python3 tools/verify_release.py "$GITHUB_REF_NAME"
+          tags=$(gh api --paginate repos/NotZoruak/MATR/releases --jq '.[].tag_name')
+          if grep -Fxq "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "::error::该版本已有发布记录，请检查已有附件，禁止覆盖"
+            exit 1
+          fi
+          channel=stable
+          if [[ "$GITHUB_REF_NAME" == *-beta.* ]]; then channel=beta; fi
+          echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: meta
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.meta.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v5
+        with:
+          path: runtimes/patches/win-x64/native
+          key: matr-win-patches-${{ hashFiles('tools/patches/win-x64.json') }}
+      - name: 恢复并校验 Windows 补丁
+        run: ./tools/restore_patch_runtime.ps1
+      - name: 打包 Windows x64 和 macOS ARM64
+        run: ./tools/pack_all.ps1 -Version $env:GITHUB_REF_NAME
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop-win-x64
+          path: dist/MATR-${{ needs.meta.outputs.version }}-win-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop-macos-arm64
+          path: dist/MATR-${{ needs.meta.outputs.version }}-macos-arm64.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  verify:
+    needs: [meta, package]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win-x64
+            runner: windows-latest
+          - platform: macos-arm64
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.meta.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        if: runner.os == 'Windows'
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: dist
+      - name: 检查成品并在目标系统启动
+        shell: bash
+        run: python tools/verify_release.py "$GITHUB_REF_NAME" --platform "${{ matrix.platform }}" --smoke
+
+  release:
+    if: github.repository == 'NotZoruak/MATR'
+    needs: [meta, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist
+      - name: 创建普通 Release 草稿，等待维护者填写公告并发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_COMMIT: ${{ needs.meta.outputs.commit }}
+          CHANNEL: ${{ needs.meta.outputs.channel }}
+        run: |
+          set -euo pipefail
+          win="dist/MATR-$GITHUB_REF_NAME-win-x64.zip"
+          mac="dist/MATR-$GITHUB_REF_NAME-macos-arm64.zip"
+          test -s "$win" && test -s "$mac" || exit 1
+          actual=$(gh api "repos/NotZoruak/MATR/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)
+          if [[ "$actual" != "$EXPECTED_COMMIT" ]]; then
+            echo "::error::构建期间 tag 指向已改变，停止发布"
+            exit 1
+          fi
+          # 写权限可以看到未发布的草稿，同时防止构建期间有人创建同名发布。
+          tags=$(gh api --paginate repos/NotZoruak/MATR/releases --jq '.[].tag_name')
+          if grep -Fxq "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "::error::该版本已有发布或草稿，停止创建"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "$win" "$mac" --repo NotZoruak/MATR \
+            --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file /dev/null
+          echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。请填写公告并手动发布，测试版也不要勾选预发布。" >> "$GITHUB_STEP_SUMMARY"
