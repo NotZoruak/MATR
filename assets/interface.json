@@ -2149,13 +2149,23 @@
     "S_选择阵形": {
       "name": "S_选择阵形",
       "label": "选择阵形",
+      "description": "不启用时靠游戏内自动选择阵形；敌方队形不明导致卡在阵形选择界面时，兜底点击逆行阵继续。",
       "default_case": "逆行阵",
       "cases": [
         {
           "name": "不启用",
           "DisplayName": "不启用",
           "pipeline_override": {
-            "S_IsFormationSelect": {"enabled": false}
+            "S_IsFormationSelect": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "FormationFallbackAction",
+                  "custom_action_param": {"wait_ms": 4000, "target": [1017, 421], "repeat": 2}
+                }
+              },
+              "repeat": 1
+            }
           }
         },
         {
@@ -5430,13 +5440,24 @@
     "U_选择阵形": {
       "name": "U_选择阵形",
       "label": "选择阵形",
+      "description": "不启用时靠游戏内自动选择阵形；敌方队形不明导致卡在阵形选择界面时，兜底点击逆行阵继续。",
       "default_case": "逆行阵",
       "cases": [
         {
           "name": "不启用",
           "DisplayName": "不启用",
           "pipeline_override": {
-            "U_IsFormationSelect": {"enabled": false}
+            "U_IsFormationSelect": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "FormationFallbackAction",
+                  "custom_action_param": {"wait_ms": 4000, "target": [1017, 421], "repeat": 2}
+                }
+              },
+              "repeat": 1,
+              "next": ["U_DetectWhereAmI"]
+            }
           }
         },
         {
@@ -9572,6 +9593,7 @@
     "DT_演练阵形": {
       "name": "DT_演练阵形",
       "label": "选择阵形",
+      "description": "不启用时靠游戏内自动选择阵形；敌方队形不明导致卡在阵形选择界面时，兜底点击逆行阵继续。",
       "type": "select",
       "default_case": "不启用",
       "cases": [
@@ -9579,7 +9601,17 @@
           "name": "不启用",
           "label": "不启用",
           "pipeline_override": {
-            "DT_DrillIsInFormationSelect": {"enabled": false}
+            "DT_DrillIsInFormationSelect": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "FormationFallbackAction",
+                  "custom_action_param": {"wait_ms": 4000, "target": [1017, 421], "repeat": 2}
+                }
+              },
+              "repeat": 1,
+              "next": ["DT_DrillBattleHub"]
+            }
           }
         },
         {
@@ -10261,13 +10293,23 @@
     "HV_选择阵形": {
       "name": "HV_选择阵形",
       "label": "选择阵形",
+      "description": "不启用时靠游戏内自动选择阵形；敌方队形不明导致卡在阵形选择界面时，兜底点击逆行阵继续。",
       "default_case": "逆行阵",
       "cases": [
         {
           "name": "不启用",
           "DisplayName": "不启用",
           "pipeline_override": {
-            "HV_IsFormationSelect": {"enabled": false}
+            "HV_IsFormationSelect": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "FormationFallbackAction",
+                  "custom_action_param": {"wait_ms": 4000, "target": [1017, 421], "repeat": 2}
+                }
+              },
+              "repeat": 1
+            }
           }
         },
         {
