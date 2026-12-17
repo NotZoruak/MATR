@@ -126,6 +126,7 @@ Copy-Item "$Root\assets\interface.json" "$TempDir\assets\interface.json"
 $InterfacePath = "$TempDir\assets\interface.json"
 $InterfaceText = Get-Content -LiteralPath $InterfacePath -Raw
 $InterfaceText = [regex]::Replace($InterfaceText, '"version"\s*:\s*"[^"]*"', "`"version`": `"$Version`"", 1)
+$InterfaceText = [regex]::Replace($InterfaceText, '("custom_title"\s*:\s*"MATR )v[^ |"]+', "`${1}$Version", 1)
 Set-Content -LiteralPath $InterfacePath -Value $InterfaceText -Encoding utf8 -NoNewline
 Copy-Item "$SourceDir\runtimes" -Recurse -Destination "$TempDir\runtimes"
 $PackageNative = Join-Path $TempDir 'runtimes\win-x64\native'
