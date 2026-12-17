@@ -17,12 +17,25 @@ public static class ActionParamHelper
 {
     public static void ClickWithProgress<T>(this T context, int x, int y) where T : IMaaContext
     {
-        context.Click(x, y);
+        if (Humanization.IsEnabled)
+        {
+            // C# 侧点击只有坐标点，在 ±2px 小区域内高斯落点，避免偏离小按钮
+            Humanization.HumanClick(context, x - 2, y - 2, 5, 5);
+        }
+        else
+        {
+            context.Click(x, y);
+        }
         ResolveOwnerProcessor(context)?.RecordCustomActionActivity();
     }
 
     public static void SwipeWithProgress<T>(this T context, int x1, int y1, int x2, int y2, int duration) where T : IMaaContext
     {
+        if (Humanization.IsEnabled)
+        {
+            SleepWithStopCheck(context, Humanization.NextPreClickDelayMs());
+            duration = Humanization.JitterSwipeDuration(duration);
+        }
         context.Swipe(x1, y1, x2, y2, duration);
         ResolveOwnerProcessor(context)?.RecordCustomActionActivity();
     }

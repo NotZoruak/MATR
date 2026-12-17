@@ -5560,7 +5560,19 @@ public class MaaProcessor
             _recoveryMonitor.Start(_recoveryClock.Elapsed);
             try
             {
-                var job = maa.AppendTask(task, formation?.PrepareSubmission(param) ?? param ?? "{}");
+                var submissionParam = formation?.PrepareSubmission(param) ?? param ?? "{}";
+                if (Custom.Humanization.IsEnabled)
+                {
+                    var currentResource = ViewModel?.CurrentResources
+                        .FirstOrDefault(c => c.Name == ViewModel?.CurrentResource);
+                    var resourcePaths = (currentResource?.ResolvedPath ?? currentResource?.Path ?? [])
+                        .Where(path => !string.IsNullOrWhiteSpace(path))
+                        .Select(Path.GetFullPath)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    submissionParam = Custom.HumanizationPipeline.Apply(submissionParam, resourcePaths);
+                }
+                var job = maa.AppendTask(task, submissionParam);
                 TelemetryService.SetActiveTaskId(InstanceId, job.Id);
                 var completion = TaskManager.RunTaskAsync(() => job.Wait(), token, (ex) => throw ex,
                     name: "队列任务", catchException: true, shouldLog: false);
@@ -6474,6 +6486,7 @@ public class MaaProcessor
         {
             // 注册内置特殊任务 Action
             RegisterAction(new Custom.CountdownAction());
+            RegisterAction(new Custom.HumanClickAction());
             RegisterAction(new Custom.TimedWaitAction());
             RegisterAction(new Custom.SystemNotificationAction());
             RegisterAction(new Custom.CustomProgramAction());
