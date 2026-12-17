@@ -699,7 +699,7 @@
       "default_check": false,
       "repeatable": true,
       "repeat_count": 1,
-      "option": ["FB_选择部队", "FB_重伤处理", "FB_最大滑动次数", "FB_刀剑筛选"],
+      "option": ["FB_选择部队", "FB_部队记录槽", "FB_重伤处理", "FB_最大滑动次数", "FB_刀剑筛选"],
       "label": "刷花回气",
       "description": "按自选刀种与状态筛选后，固定按樱吹雪升序选择最上方已上锁且可选的刀剑，为其装备刀装后单骑出阵1-1刷花。每次出阵前检查当前刀剑的疲劳值，不足100时继续让同一把刀出阵，达到100后卸装并完成一圈，下一圈再选择下一把刀。重复次数即刷满至100的刃数，未找到可选的上锁刀剑或全部符合条件的刀剑疲劳值均已达到100时提前结束本次刷花。",
       "group": ["常规"]
@@ -8493,6 +8493,44 @@
           "option": ["疲劳阈值", "临时部队记录槽"],
           "pipeline_override": {
             "E_CheckDispatchFatigue": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "FB_部队记录槽": {
+      "name": "FB_部队记录槽",
+      "label": "部队记录槽",
+      "description": "解散编队前自动保存当前编队到所选记录槽（会覆盖该槽原有记录），刷完可手动按记录恢复编队。",
+      "default_case": "记录一",
+      "cases": [
+        {
+          "name": "记录一",
+          "pipeline_override": {
+            "FB_SaveRecordSlot": {"target": [1209, 140, 30, 71]}
+          }
+        },
+        {
+          "name": "记录二",
+          "pipeline_override": {
+            "FB_SaveRecordSlot": {"target": [1209, 250, 30, 71]}
+          }
+        },
+        {
+          "name": "记录三",
+          "pipeline_override": {
+            "FB_SaveRecordSlot": {"target": [1209, 360, 30, 71]}
+          }
+        },
+        {
+          "name": "记录四",
+          "pipeline_override": {
+            "FB_SaveRecordSlot": {"target": [1209, 465, 30, 71]}
+          }
+        },
+        {
+          "name": "记录五",
+          "pipeline_override": {
+            "FB_SaveRecordSlot": {"target": [1209, 575, 30, 71]}
           }
         }
       ]
