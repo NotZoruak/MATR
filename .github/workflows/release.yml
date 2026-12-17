@@ -51,6 +51,39 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
+  changelog:
+    name: 生成版本公告
+    needs: meta
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.meta.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: 安装 git-cliff
+        run: |
+          python -m pip install --only-binary=:all: --no-deps "git-cliff==2.14.2"
+      - name: 检查版本范围和公告模板
+        run: python tools/test_release_notes.py
+      - name: 生成公告正文
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/generate_release_notes.py "$GITHUB_REF_NAME" --output release-notes.md
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          overwrite: true
+
   package:
     needs: meta
     runs-on: windows-latest
@@ -123,7 +156,7 @@ jobs:
 
   release:
     if: github.repository == 'NotZoruak/MATR'
-    needs: [meta, verify]
+    needs: [meta, verify, changelog]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -133,7 +166,11 @@ jobs:
           pattern: desktop-*
           merge-multiple: true
           path: dist
-      - name: 创建普通 Release 草稿，等待维护者填写公告并发布
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-notes
+          path: notes
+      - name: 创建带公告的普通 Release 草稿，等待维护者审核并发布
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_COMMIT: ${{ needs.meta.outputs.commit }}
@@ -142,7 +179,7 @@ jobs:
           set -euo pipefail
           win="dist/MATR-$GITHUB_REF_NAME-win-x64.zip"
           mac="dist/MATR-$GITHUB_REF_NAME-macos-arm64.zip"
-          test -s "$win" && test -s "$mac" || exit 1
+          test -s "$win" && test -s "$mac" && test -s notes/release-notes.md || exit 1
           actual=$(gh api "repos/NotZoruak/MATR/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)
           if [[ "$actual" != "$EXPECTED_COMMIT" ]]; then
             echo "::error::构建期间 tag 指向已改变，停止发布"
@@ -155,5 +192,5 @@ jobs:
             exit 1
           fi
           gh release create "$GITHUB_REF_NAME" "$win" "$mac" --repo NotZoruak/MATR \
-            --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file /dev/null
-          echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。请填写公告并手动发布，测试版也不要勾选预发布。" >> "$GITHUB_STEP_SUMMARY"
+            --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file notes/release-notes.md
+          echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。请核对公告和附件后手动发布，测试版也不要勾选预发布。" >> "$GITHUB_STEP_SUMMARY"
