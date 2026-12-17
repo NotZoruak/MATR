@@ -32,6 +32,7 @@
       "[JumpBack]IsConnectionInterrupted",
       "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
+      "E_ClickDirectoryTop",
       "[JumpBack]FallbackWait"
     ],
     "on_error": ["E_RestartGame"]
