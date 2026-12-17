@@ -3394,5 +3394,49 @@
       "target": [123, 72, 34, 37]
     },
     "next": ["HV_DetectWhereAmI"]
+  },
+  "HV_FatigueBrushClickRetreat": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [1164, 407, 88, 40], "expected": "返回"}
+    },
+    "action": {"type": "Click", "param": {"target": [1173, 416, 70, 68]}},
+    "post_delay": 200,
+    "next": ["HV_FatigueBrushConfirmRetreat", "HV_FatigueBrushClickRetreat", "HV_DetectWhereAmI"],
+    "on_error": ["HV_DetectWhereAmI"]
+  },
+  "HV_FatigueBrushConfirmRetreat": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [548, 295, 182, 56], "expected": "确认返回本丸"}
+    },
+    "action": {"type": "Click", "param": {"target": [490, 469, 1, 1]}},
+    "post_wait_freezes": {"time": 200, "target": [480, 459, 20, 20]},
+    "next": ["HV_FatigueBrushHomeBrightness", "HV_FatigueBrushConfirmRetreat"],
+    "on_error": ["HV_DetectWhereAmI"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[疲劳刷花] 黄红脸撤退回本丸，开始刷花",
+        "display": "log"
+      }
+    }
+  },
+  "HV_FatigueBrushHomeBrightness": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {"roi": [66, 58, 11, 13], "lower": [23, 95, 15], "upper": [40, 155, 30], "count": 143}
+    },
+    "timeout": 60000,
+    "next": ["HV_FatigueBrushIsHome", "HV_FatigueBrushHomeBrightness"],
+    "on_error": ["HV_DetectWhereAmI"]
+  },
+  "HV_FatigueBrushIsHome": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {"roi": [8, 1, 71, 107], "template": "Common/本丸.png", "green_mask": true, "threshold": [0.97]}
+    },
+    "timeout": 60000,
+    "next": ["TF_Hub", "HV_FatigueBrushIsHome"],
+    "on_error": ["HV_DetectWhereAmI"]
   }
 }

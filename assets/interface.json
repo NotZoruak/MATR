@@ -110,6 +110,7 @@
         "S_补充刀装",
         "S_刀装保护",
         "S_疲劳撤退",
+        "S_疲劳撤退后刷花",
         "S_自动行军",
         "S_换队长",
         "S_同步远征"
@@ -134,6 +135,7 @@
         "HV_补充刀装",
         "HV_刀装保护",
         "HV_疲劳撤退",
+        "HV_疲劳撤退后刷花",
         "HV_自动行军",
         "HV_换队长",
         "HV_不进王点",
@@ -211,6 +213,7 @@
         "U_补充刀装",
         "U_刀装保护",
         "U_疲劳撤退",
+        "U_疲劳撤退后刷花",
         "U_自动行军",
         "U_更多点击",
         "U_换队长",
@@ -2722,6 +2725,19 @@
       ],
       "default_case": [],
       "description": "行军中检测到刀剑黄脸或红脸时撤退。"
+    },
+    "S_疲劳撤退后刷花": {
+      "name": "S_疲劳撤退后刷花",
+      "label": "疲劳撤退后刷花",
+      "type": "checkbox",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {"S_FatigueDetect": {"enabled": true}, "S_GuiFatigueLog": {"next": ["S_FatigueBrushClickRetreat", "S_DetectWhereAmI"]}}
+        }
+      ],
+      "default_case": [],
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "RB_自动行军": {
       "name": "RB_自动行军",
@@ -6022,6 +6038,19 @@
       ],
       "default_case": [],
       "description": "行军中检测到刀剑黄脸或红脸时撤退。"
+    },
+    "U_疲劳撤退后刷花": {
+      "name": "U_疲劳撤退后刷花",
+      "label": "疲劳撤退后刷花",
+      "type": "checkbox",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {"U_FatigueDetect": {"enabled": true, "next": ["U_FatigueBrushClickRetreat", "U_DetectWhereAmI"]}}
+        }
+      ],
+      "default_case": [],
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "U_疲劳处理": {
       "name": "U_疲劳处理",
@@ -10958,6 +10987,19 @@
       ],
       "default_case": [],
       "description": "行军中检测到刀剑黄脸或红脸时撤退。"
+    },
+    "HV_疲劳撤退后刷花": {
+      "name": "HV_疲劳撤退后刷花",
+      "label": "疲劳撤退后刷花",
+      "type": "checkbox",
+      "cases": [
+        {
+          "name": "",
+          "pipeline_override": {"HV_FatigueDetect": {"enabled": true}, "HV_GuiFatigueLog": {"next": ["HV_FatigueBrushClickRetreat", "HV_DetectWhereAmI"]}}
+        }
+      ],
+      "default_case": [],
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "HV_自动行军": {
       "name": "HV_自动行军",
