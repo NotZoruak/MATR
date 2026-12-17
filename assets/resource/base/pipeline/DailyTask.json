@@ -1116,7 +1116,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 178, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check2", "DT_ForgeAll50Reset2"],
@@ -1127,7 +1128,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 310, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check3", "DT_ForgeAll50Reset3"],
@@ -1138,7 +1140,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 442, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check4", "DT_ForgeAll50Reset4"],
@@ -1149,7 +1152,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 575, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeClickStart"],
