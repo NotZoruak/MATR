@@ -6519,6 +6519,7 @@ public class MaaProcessor
             RegisterAction(new Custom.WebhookAction());
             RegisterRecognition(new Custom.DragCaptainRecognition());
             RegisterRecognition(new Custom.FatigueCheckRecognition());
+            RegisterRecognition(new Custom.SaveRecordOnceRecognition());
             RegisterAction(new Custom.PageScrollAndHoldAction());
             RegisterAction(new Custom.SelectFlowerTeamAction());
             RegisterAction(new Custom.ClickTopRepairableSwordAction());

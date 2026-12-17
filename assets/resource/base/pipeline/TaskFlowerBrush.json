@@ -171,7 +171,7 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_SaveRecordOpen"]
+    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_SaveRecordGate", "TF_DissolveHub"]
   },
   "TF_ConfirmTeam": {
     "recognition": {
@@ -554,6 +554,15 @@
     },
     "post_wait_freezes": {"time": 100},
     "next": ["TF_Hub"]
+  },
+  "TF_SaveRecordGate": {
+    "recognition": {
+      "type": "Custom",
+      "param": {"custom_recognition": "SaveRecordOnceRecognition"}
+    },
+    "timeout": 3000,
+    "next": ["TF_SaveRecordOpen"],
+    "on_error": ["TF_DissolveHub"]
   },
   "TF_SaveRecordOpen": {
     "recognition": {

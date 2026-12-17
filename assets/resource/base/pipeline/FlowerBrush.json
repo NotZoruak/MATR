@@ -935,8 +935,17 @@
   "FB_SaveRecordCheckMembers": {
     "recognition": {
       "type": "TemplateMatch",
-      "param": {"roi": [1074, 211, 37, 421], "template": "Common/移除队员.png", "threshold": [0.97]}
+      "param": {"roi": [1074, 211, 37, 421], "template": "Common/移除队员.png", "threshold": [0.9]}
     },
+    "next": ["FB_SaveRecordGate"],
+    "on_error": ["FB_Dissolve"]
+  },
+  "FB_SaveRecordGate": {
+    "recognition": {
+      "type": "Custom",
+      "param": {"custom_recognition": "SaveRecordOnceRecognition"}
+    },
+    "timeout": 3000,
     "next": ["FB_SaveRecordOpen"],
     "on_error": ["FB_Dissolve"]
   },
