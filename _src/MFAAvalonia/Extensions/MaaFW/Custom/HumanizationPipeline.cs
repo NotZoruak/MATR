@@ -1,0 +1,162 @@
+using MFAAvalonia.Helper;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace MFAAvalonia.Extensions.MaaFW.Custom;
+
+/// <summary>
+/// 任务提交前把 Pipeline 中的 Click 节点运行时转换成 HumanClickAction。
+/// 不改动任何 pipeline JSON 文件：转换结果合并进任务的 pipeline_override 参数，
+/// 选项已有的 action/target override 优先于转换，尊重任务设置。
+/// </summary>
+public static class HumanizationPipeline
+{
+    private static readonly object CacheLock = new();
+    private static string _cacheSignature = string.Empty;
+    private static Dictionary<string, JToken?> _clickTargets = new();
+
+    /// <summary>
+    /// 将拟人化转换合并进任务参数。任何异常都回退到原始参数，
+    /// 拟人化绝不能成为任务跑不起来的原因。
+    /// </summary>
+    public static string Apply(string param, IReadOnlyList<string> resourcePaths)
+    {
+        try
+        {
+            var clickTargets = LoadClickTargets(resourcePaths);
+            if (clickTargets.Count == 0)
+                return param;
+
+            var root = string.IsNullOrWhiteSpace(param) ? new JObject() : JObject.Parse(param);
+            var converted = 0;
+            foreach (var (nodeName, pipelineTarget) in clickTargets)
+            {
+                if (TryConvertNode(root, nodeName, pipelineTarget, isPipelineClick: true))
+                    converted++;
+            }
+            // 选项 override 中新建的 Click 节点（不在 pipeline 文件里）同样转换
+            foreach (var property in root.Properties().ToList())
+            {
+                if (!clickTargets.ContainsKey(property.Name)
+                    && TryConvertNode(root, property.Name, null, isPipelineClick: false))
+                    converted++;
+            }
+
+            if (converted > 0)
+                LoggerHelper.Info($"[拟人化] 已转换 {converted} 个 Click 节点为拟人化点击");
+            return root.ToString(Newtonsoft.Json.Formatting.None);
+        }
+        catch (Exception ex)
+        {
+            LoggerHelper.Warning($"[拟人化] Pipeline 转换失败，使用原始参数：{ex.Message}");
+            return param;
+        }
+    }
+
+    private static bool TryConvertNode(JObject root, string nodeName, JToken? pipelineTarget, bool isPipelineClick)
+    {
+        var node = root[nodeName] as JObject;
+        var action = node?["action"];
+        JToken? target = null;
+
+        if (action != null)
+        {
+            var actionType = action is JObject actionObject
+                ? (string?)actionObject["type"]
+                : (string?)action;
+            // 选项已把动作改成 DoNothing/Custom 等，尊重设置不转换；
+            // 无 type 的部分 override（如只改 custom_action_param）同样跳过。
+            if (!string.Equals(actionType, "Click", StringComparison.Ordinal))
+                return false;
+            target = (action as JObject)?["param"]?["target"];
+        }
+        else if (!isPipelineClick)
+        {
+            // 参数中存在但 pipeline 里不是 Click 节点、且选项没给 action，不转换
+            return false;
+        }
+
+        // 选项的 target override 优先于 pipeline 文件中的 target
+        target ??= node?["target"] ?? pipelineTarget;
+
+        node ??= new JObject();
+        root[nodeName] = node;
+        var customParam = new JObject();
+        if (target != null)
+            customParam["target"] = target.DeepClone();
+        node["action"] = new JObject
+        {
+            ["type"] = "Custom",
+            ["param"] = new JObject
+            {
+                ["custom_action"] = nameof(HumanClickAction),
+                ["custom_action_param"] = customParam,
+            },
+        };
+        return true;
+    }
+
+    /// <summary>
+    /// 读取资源目录下全部 pipeline JSON，收集 Click 节点及其 target。
+    /// 按文件路径+长度+修改时间签名缓存，资源更新后自动失效。
+    /// </summary>
+    private static Dictionary<string, JToken?> LoadClickTargets(IReadOnlyList<string> resourcePaths)
+    {
+        var files = resourcePaths
+            .Select(path => Path.Combine(path, "pipeline"))
+            .Where(Directory.Exists)
+            .SelectMany(dir => Directory.EnumerateFiles(dir, "*.json"))
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (files.Count == 0)
+            return new Dictionary<string, JToken?>();
+
+        var signature = string.Join("|", files.Select(path =>
+        {
+            var info = new FileInfo(path);
+            return $"{path}:{info.Length}:{info.LastWriteTimeUtc.Ticks}";
+        }));
+
+        lock (CacheLock)
+        {
+            if (signature == _cacheSignature)
+                return _clickTargets;
+
+            var result = new Dictionary<string, JToken?>();
+            foreach (var file in files)
+            {
+                JObject pipeline;
+                try
+                {
+                    pipeline = JObject.Parse(File.ReadAllText(file));
+                }
+                catch (Exception ex)
+                {
+                    LoggerHelper.Warning($"[拟人化] 读取 pipeline 失败 {Path.GetFileName(file)}：{ex.Message}");
+                    continue;
+                }
+
+                foreach (var property in pipeline.Properties())
+                {
+                    if (property.Value is not JObject node)
+                        continue;
+                    var action = node["action"];
+                    var actionType = action is JObject actionObject
+                        ? (string?)actionObject["type"]
+                        : (string?)action;
+                    if (!string.Equals(actionType, "Click", StringComparison.Ordinal))
+                        continue;
+                    var target = (action as JObject)?["param"]?["target"] ?? node["target"];
+                    result[property.Name] = target?.DeepClone();
+                }
+            }
+
+            _cacheSignature = signature;
+            _clickTargets = result;
+            return result;
+        }
+    }
+}
