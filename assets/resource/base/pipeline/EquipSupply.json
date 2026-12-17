@@ -357,5 +357,264 @@
         "display": "log"
       }
     }
+  },
+  "DirectSupplyGate": {
+    "desc": "直接补充：仍有缺刀装时计数，超上限转刀装制作",
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          423,
+          125,
+          184,
+          556
+        ],
+        "template": "Common/刀装不足.png",
+        "green_mask": false,
+        "threshold": [
+          0.9
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "DirectSupplyCountAction"
+    },
+    "next": [
+      "FindEquipmentShortageSword"
+    ],
+    "on_error": [
+      "DirectCraftNavMenu"
+    ]
+  },
+  "DirectSupplyDone": {
+    "desc": "直接补充完成：重置计数后回原任务",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          563,
+          4,
+          153,
+          45
+        ],
+        "expected": "部队选择"
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "DirectSupplyCountAction",
+      "custom_action_param": {
+        "mode": "reset"
+      }
+    },
+    "next": [
+      "[Anchor]SupplyDone"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[刀装补充] 直接补充刀装完成",
+        "display": "log"
+      }
+    }
+  },
+  "DirectCraftNavMenu": {
+    "desc": "库存已空：打开目录去刀装制作",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          1183,
+          18,
+          87,
+          40
+        ],
+        "expected": "目"
+      }
+    },
+    "pre_delay": 100,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200
+    },
+    "next": [
+      "DirectCraftMenu",
+      "DirectCraftNavMenu"
+    ],
+    "on_error": [
+      "DirectCraftStop"
+    ]
+  },
+  "DirectCraftMenu": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          600,
+          34,
+          83,
+          49
+        ],
+        "expected": "目录"
+      }
+    },
+    "next": [
+      "DirectCraftClickEquipment"
+    ],
+    "on_error": [
+      "DirectCraftStop"
+    ]
+  },
+  "DirectCraftClickEquipment": {
+    "desc": "目录里点刀装入口（OCR 定位，未经实机验证）",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          100,
+          100,
+          1080,
+          550
+        ],
+        "expected": "刀装"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": true
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200
+    },
+    "next": [
+      "DirectCraftPage",
+      "DirectCraftClickEquipment"
+    ],
+    "on_error": [
+      "DirectCraftStop"
+    ]
+  },
+  "DirectCraftPage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          480,
+          40,
+          320,
+          50
+        ],
+        "expected": "刀装制作资源投入"
+      }
+    },
+    "next": [
+      "DirectCraftActionNode"
+    ],
+    "on_error": [
+      "DirectCraftStop"
+    ]
+  },
+  "DirectCraftActionNode": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipmentCraftAction"
+    },
+    "next": [
+      "DirectCraftReturnMenu"
+    ],
+    "on_error": [
+      "DirectCraftStop"
+    ]
+  },
+  "DirectCraftReturnMenu": {
+    "desc": "制作完成：打开目录回本丸，由原任务重新导航出阵",
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          1183,
+          18,
+          87,
+          40
+        ],
+        "expected": "目"
+      }
+    },
+    "pre_delay": 100,
+    "action": {
+      "type": "Click"
+    },
+    "post_wait_freezes": {
+      "time": 200
+    },
+    "next": [
+      "DirectCraftReturnHome",
+      "DirectCraftReturnMenu"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
+  },
+  "DirectCraftReturnHome": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          600,
+          34,
+          83,
+          49
+        ],
+        "expected": "目录"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          1037,
+          169,
+          110,
+          44
+        ]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200
+    },
+    "next": [
+      "[Anchor]Hub"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
+  },
+  "DirectCraftStop": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {
+        "reason": "刀装制作失败"
+      }
+    },
+    "on_error": [
+      "[Anchor]Hub"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[刀装补充] 刀装不足且制作失败，停止任务",
+        "display": [
+          "log",
+          "notification"
+        ]
+      }
+    }
   }
 }

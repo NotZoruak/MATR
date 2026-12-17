@@ -1,0 +1,69 @@
+<UserControl
+    d:DesignHeight="700"
+    d:DesignWidth="800"
+    mc:Ignorable="d"
+    x:Class="MFAAvalonia.Views.Pages.EquipmentCraftView"
+    x:DataType="pages:EquipmentCraftViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:cards="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pages="clr-namespace:MFAAvalonia.ViewModels.Pages"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Design.DataContext>
+        <pages:EquipmentCraftViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel Margin="16,12" Spacing="16">
+            <TextBlock Text="补充刀装选择「直接补充（缺了自动做）」时，库存刀装装完仍缺，会按下面的配方去刀装制作页做刀装，再回来继续装备。"
+                       FontSize="13"
+                       Foreground="#7B8798"
+                       TextWrapping="Wrap" />
+
+            <!-- 刀装配方 -->
+            <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                             CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="刀装配方（每次制作投入）" FontWeight="Bold" FontSize="15" />
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="木炭" Grid.Column="0" Grid.Row="0"
+                                   HorizontalAlignment="Center" Margin="0,0,0,4" />
+                        <NumericUpDown Value="{Binding Charcoal}" Grid.Column="0" Grid.Row="1"
+                                       Minimum="10" Maximum="999" Margin="4,0" />
+                        <TextBlock Text="玉钢" Grid.Column="1" Grid.Row="0"
+                                   HorizontalAlignment="Center" Margin="0,0,0,4" />
+                        <NumericUpDown Value="{Binding Steel}" Grid.Column="1" Grid.Row="1"
+                                       Minimum="10" Maximum="999" Margin="4,0" />
+                        <TextBlock Text="冷却材" Grid.Column="2" Grid.Row="0"
+                                   HorizontalAlignment="Center" Margin="0,0,0,4" />
+                        <NumericUpDown Value="{Binding Coolant}" Grid.Column="2" Grid.Row="1"
+                                       Minimum="10" Maximum="999" Margin="4,0" />
+                        <TextBlock Text="砥石" Grid.Column="3" Grid.Row="0"
+                                   HorizontalAlignment="Center" Margin="0,0,0,4" />
+                        <NumericUpDown Value="{Binding Whetstone}" Grid.Column="3" Grid.Row="1"
+                                       Minimum="10" Maximum="999" Margin="4,0" />
+                    </Grid>
+                </StackPanel>
+            </cards:GlassCard>
+
+            <!-- 制作方式 -->
+            <cards:GlassCard IsAnimated="False" Background="{DynamicResource SukiGlassCardBackground}"
+                             CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="制作方式" FontWeight="Bold" FontSize="15" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <ToggleSwitch IsChecked="{Binding TenPull}" VerticalAlignment="Center" />
+                        <TextBlock Text="十连制作（关闭则单次制作）" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="资源下限（任一材料低于此数不制作，停任务并通知）" />
+                        <NumericUpDown Value="{Binding ResourceFloor}"
+                                       Minimum="0" Maximum="999999" Margin="4,0" />
+                    </StackPanel>
+                </StackPanel>
+            </cards:GlassCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

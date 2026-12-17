@@ -6474,6 +6474,8 @@ public class MaaProcessor
         {
             // 注册内置特殊任务 Action
             RegisterAction(new Custom.CountdownAction());
+            RegisterAction(new Custom.EquipmentCraftAction());
+            RegisterAction(new Custom.DirectSupplyCountAction());
             RegisterAction(new Custom.TimedWaitAction());
             RegisterAction(new Custom.SystemNotificationAction());
             RegisterAction(new Custom.CustomProgramAction());
