@@ -2077,6 +2077,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -2102,6 +2103,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -2725,6 +2727,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -10910,6 +10913,7 @@
           "pipeline_override": {
             "HV_DisableAutoMarch": {"enabled": false},
             "HV_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "HV_ClickAutoMarchNoOrYesDelegate": {
               "recognition": {
                 "param": {
@@ -12683,6 +12687,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -12935,6 +12940,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -13187,6 +13193,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -13663,6 +13670,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {
@@ -14261,6 +14269,7 @@
           "pipeline_override": {
             "SP_DisableAutoMarch": {"enabled": false},
             "SP_EnableAutoMarch": {"enabled": true},
+            "IsBattleResult_Title": {"enabled": false},
             "SP_ClickAutoMarchConfirm": {
               "recognition": {
                 "param": {

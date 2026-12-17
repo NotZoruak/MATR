@@ -129,6 +129,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "S_IsMarchingDamage",
       "S_FatigueDetect",
@@ -549,6 +551,7 @@
   },
   "S_CheckBoss": {
     "pre_delay": 0,
+    "post_delay": 0,
     "next": [
       "S_Boss_E2_R1",
       "S_Boss_E3_R1",
@@ -598,12 +601,14 @@
     "on_error": ["S_DetectWhereAmI"]
   },
   "S_PostClickMarching": {
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
         "target": [1072, 563, 110, 69]
       }
     },
+    "post_delay": 0,
     "next": ["S_IsMarching", "S_IsMarchingGone"],
     "on_error": ["S_DetectWhereAmI"]
   },
@@ -649,6 +654,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -667,6 +674,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -685,6 +694,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -703,6 +714,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -721,6 +734,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -739,6 +754,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -757,6 +774,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -775,6 +794,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -793,6 +814,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -811,6 +834,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -829,6 +854,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -847,6 +874,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -865,6 +894,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -883,6 +914,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -901,6 +934,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -919,6 +954,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -937,6 +974,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -956,6 +995,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -975,6 +1016,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -994,6 +1037,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1013,6 +1058,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1032,6 +1079,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1051,6 +1100,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1070,6 +1121,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1089,6 +1142,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1108,6 +1163,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1127,6 +1184,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1191,12 +1250,14 @@
         "threshold": [0.85]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
         "target": [763, 446, 48, 44]
       }
     },
+    "post_delay": 0,
     "next": ["S_LogMarchingDamageWord"],
     "on_error": ["S_DetectWhereAmI"]
   },
@@ -1211,12 +1272,14 @@
         "threshold": [0.9]
       }
     },
+    "pre_delay": 0,
     "action": {
       "type": "Click",
       "param": {
         "target": [763, 446, 48, 44]
       }
     },
+    "post_delay": 0,
     "next": ["S_GuiFatigueLog"],
     "on_error": ["S_DetectWhereAmI"],
     "focus": {
@@ -1553,6 +1616,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1571,6 +1636,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1589,6 +1656,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1607,6 +1676,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1625,6 +1696,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1643,6 +1716,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1661,6 +1736,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1679,6 +1756,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1697,6 +1776,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1715,6 +1796,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1733,6 +1816,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1751,6 +1836,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1813,6 +1900,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1832,6 +1921,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1851,6 +1942,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1870,6 +1963,8 @@
         "threshold": [0.97]
       }
     },
+    "pre_delay": 0,
+    "post_delay": 0,
     "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
