@@ -2510,16 +2510,9 @@ public static class VersionChecker
 
     #region GitHub 中转
 
-    /// <summary>预置的公共 GitHub 中转前缀，配置的中转失效时依次尝试。</summary>
-    private static readonly string[] GitHubRelayPresets =
-    [
-        "https://gh-proxy.com/",
-        "https://ghproxy.imciel.com/",
-        "https://fastgit.cc/",
-    ];
-
-    private static string? _activeRelayPrefix;
-
+    // 只使用用户在更新设置里明确配置的中转前缀，不自动探测/切换到其他公共中转，
+    // 避免把更新链路的信任范围扩大到用户未选择过的第三方服务。
+    // 设置页的预置列表仅供用户挑选填入，填入即视为用户明确配置。
     private static string ConfiguredRelayPrefix =>
         Instances.VersionUpdateSettingsUserControlModel.GitHubRelayPrefix?.Trim() ?? string.Empty;
 
@@ -2540,50 +2533,58 @@ public static class VersionChecker
             || host.Equals("codeload.github.com", StringComparison.OrdinalIgnoreCase);
         if (!isGitHub)
             return url;
-        var prefix = (_activeRelayPrefix ?? ConfiguredRelayPrefix).TrimEnd('/');
+        var prefix = ConfiguredRelayPrefix.TrimEnd('/');
         return $"{prefix}/{url}";
     }
 
     /// <summary>
-    /// 启用中转时先探测可用中转：配置的优先，失效依次换预置中转。
-    /// 探测只请求公开仓库的 releases 列表，不携带 Token。
+    /// 启用中转时先探测用户配置的中转是否可用：请求公开仓库的 releases 列表
+    /// （不携带 Token），且响应必须是结构有效的 GitHub API JSON
+    /// （release 对象数组，元素含 tag_name/assets），仅返回 200 不算可用。
+    /// 探测失败直接报错，不自动切换到其他中转。
     /// </summary>
     private static async Task ProbeGitHubRelayAsync(string owner, string repo)
     {
         if (!RelayEnabled)
-        {
-            _activeRelayPrefix = null;
             return;
-        }
-        var candidates = new List<string> { ConfiguredRelayPrefix };
-        candidates.AddRange(GitHubRelayPresets.Where(p =>
-            !p.TrimEnd('/').Equals(ConfiguredRelayPrefix.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)));
 
-        Exception? lastError = null;
-        foreach (var candidate in candidates)
+        var prefix = ConfiguredRelayPrefix;
+        try
         {
-            try
-            {
-                using var client = CreateHttpClientWithProxy();
-                client.Timeout = TimeSpan.FromSeconds(15);
-                client.DefaultRequestHeaders.UserAgent.TryParseAdd("request");
-                var probeUrl = $"{candidate.TrimEnd('/')}/https://api.github.com/repos/{owner}/{repo}/releases?per_page=1";
-                using var response = await client.GetAsync(probeUrl).ConfigureAwait(false);
-                if (response.IsSuccessStatusCode)
-                {
-                    _activeRelayPrefix = candidate;
-                    LoggerHelper.Info($"[GitHub中转] 使用中转 {candidate}");
-                    return;
-                }
-                lastError = new Exception($"中转 {candidate} 返回 {(int)response.StatusCode} {response.StatusCode}");
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                lastError = ex;
-                LoggerHelper.Warning($"[GitHub中转] 中转 {candidate} 不可用：{ex.Message}");
-            }
+            using var client = CreateHttpClientWithProxy();
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.DefaultRequestHeaders.UserAgent.TryParseAdd("request");
+            var probeUrl = $"{prefix.TrimEnd('/')}/https://api.github.com/repos/{owner}/{repo}/releases?per_page=1";
+            using var response = await client.GetAsync(probeUrl).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                throw new Exception($"返回 {(int)response.StatusCode} {response.StatusCode}");
+            var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!IsValidGitHubReleasesJson(body))
+                throw new Exception("响应不是有效的 GitHub API releases JSON");
+            LoggerHelper.Info($"[GitHub中转] 使用用户配置的中转 {prefix}");
         }
-        throw new Exception($"GitHub 中转均不可用：{lastError?.Message}");
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new Exception(
+                $"GitHub 中转 {prefix} 不可用：{ex.Message}。请在更新设置里换一个中转地址，或留空恢复直连。", ex);
+        }
+    }
+
+    /// <summary>校验响应是 GitHub API releases 列表结构：JSON 数组，元素为含 tag_name 与 assets 的对象（空数组视为有效）。</summary>
+    internal static bool IsValidGitHubReleasesJson(string body)
+    {
+        try
+        {
+            if (JToken.Parse(body) is not JArray releases)
+                return false;
+            return releases.All(r => r is JObject obj
+                && obj["tag_name"]?.Type == JTokenType.String
+                && obj["assets"] is JArray);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     #endregion
