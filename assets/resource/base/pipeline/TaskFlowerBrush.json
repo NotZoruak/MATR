@@ -171,7 +171,7 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_SaveRecordGate", "TF_DissolveHub"]
+    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_SaveRecordCheckMembers", "TF_DissolveHub"]
   },
   "TF_ConfirmTeam": {
     "recognition": {
@@ -554,6 +554,18 @@
     },
     "post_wait_freezes": {"time": 100},
     "next": ["TF_Hub"]
+  },
+  "TF_SaveRecordCheckMembers": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {"roi": [1074, 211, 37, 421], "template": "Common/移除队员.png", "threshold": [0.9]}
+    },
+    "timeout": 3000,
+    "next": ["TF_SaveRecordGate"],
+    "on_error": ["TF_DissolveHub"],
+    "focus": {
+      "Node.Recognition.Failed": {"content": "[疲劳刷花] 队伍只剩队长，跳过保存编队，保留记录槽中的满队记录", "display": "log"}
+    }
   },
   "TF_SaveRecordGate": {
     "recognition": {
