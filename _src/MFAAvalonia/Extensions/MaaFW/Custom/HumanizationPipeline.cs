@@ -30,24 +30,68 @@ public static class HumanizationPipeline
             if (clickTargets.Count == 0)
                 return (param, 0, "未找到 pipeline 资源，拟人化未生效");
 
-            var root = string.IsNullOrWhiteSpace(param) ? new JObject() : JObject.Parse(param);
+            // 任务参数有两种形态：单个 override 对象，或 override 对象数组
+            // （MaaToken 序列化为数组，MaaFramework 按顺序依次应用，后者覆盖前者）。
+            var parsed = string.IsNullOrWhiteSpace(param) ? new JObject() : JToken.Parse(param);
+            var layers = parsed switch
+            {
+                JArray array => array.OfType<JObject>().ToList(),
+                JObject obj => new List<JObject> { obj },
+                _ => throw new InvalidOperationException($"任务参数形态不支持：{parsed.Type}"),
+            };
+
+            // 汇总各层 override 的生效值：同一节点的 action/target 以最后一层为准
+            var effective = new Dictionary<string, (JToken? Action, JToken? Target)>();
+            foreach (var layer in layers)
+            {
+                foreach (var property in layer.Properties())
+                {
+                    if (property.Value is not JObject node)
+                        continue;
+                    effective.TryGetValue(property.Name, out var current);
+                    effective[property.Name] = (
+                        node["action"] ?? current.Action,
+                        node["target"] ?? current.Target);
+                }
+            }
+
+            var conversions = new JObject();
             var converted = 0;
             foreach (var (nodeName, pipelineTarget) in clickTargets)
             {
-                if (TryConvertNode(root, nodeName, pipelineTarget, isPipelineClick: true))
+                if (TryConvertNode(conversions, effective, nodeName, pipelineTarget, isPipelineClick: true))
                     converted++;
             }
             // 选项 override 中新建的 Click 节点（不在 pipeline 文件里）同样转换
-            foreach (var property in root.Properties().ToList())
+            foreach (var nodeName in effective.Keys.ToList())
             {
-                if (!clickTargets.ContainsKey(property.Name)
-                    && TryConvertNode(root, property.Name, null, isPipelineClick: false))
+                if (!clickTargets.ContainsKey(nodeName)
+                    && TryConvertNode(conversions, effective, nodeName, null, isPipelineClick: false))
                     converted++;
             }
 
             if (converted > 0)
                 LoggerHelper.Info($"[拟人化] 已转换 {converted} 个 Click 节点为拟人化点击");
-            return (root.ToString(Newtonsoft.Json.Formatting.None), converted, null);
+
+            string result;
+            if (parsed is JArray rootArray)
+            {
+                // 转换作为最后一层追加，优先级最高，但不覆盖选项改掉的动作（已在判定中跳过）
+                rootArray.Add(conversions);
+                result = rootArray.ToString(Newtonsoft.Json.Formatting.None);
+            }
+            else
+            {
+                var root = (JObject)parsed;
+                foreach (var property in conversions.Properties())
+                {
+                    var node = root[property.Name] as JObject ?? new JObject();
+                    node["action"] = property.Value["action"]!.DeepClone();
+                    root[property.Name] = node;
+                }
+                result = root.ToString(Newtonsoft.Json.Formatting.None);
+            }
+            return (result, converted, null);
         }
         catch (Exception ex)
         {
@@ -56,10 +100,15 @@ public static class HumanizationPipeline
         }
     }
 
-    private static bool TryConvertNode(JObject root, string nodeName, JToken? pipelineTarget, bool isPipelineClick)
+    private static bool TryConvertNode(
+        JObject conversions,
+        Dictionary<string, (JToken? Action, JToken? Target)> effective,
+        string nodeName,
+        JToken? pipelineTarget,
+        bool isPipelineClick)
     {
-        var node = root[nodeName] as JObject;
-        var action = node?["action"];
+        effective.TryGetValue(nodeName, out var over);
+        var action = over.Action;
         JToken? target = null;
 
         if (action != null)
@@ -80,20 +129,21 @@ public static class HumanizationPipeline
         }
 
         // 选项的 target override 优先于 pipeline 文件中的 target
-        target ??= node?["target"] ?? pipelineTarget;
+        target ??= over.Target ?? pipelineTarget;
 
-        node ??= new JObject();
-        root[nodeName] = node;
         var customParam = new JObject();
         if (target != null)
             customParam["target"] = target.DeepClone();
-        node["action"] = new JObject
+        conversions[nodeName] = new JObject
         {
-            ["type"] = "Custom",
-            ["param"] = new JObject
+            ["action"] = new JObject
             {
-                ["custom_action"] = nameof(HumanClickAction),
-                ["custom_action_param"] = customParam,
+                ["type"] = "Custom",
+                ["param"] = new JObject
+                {
+                    ["custom_action"] = nameof(HumanClickAction),
+                    ["custom_action_param"] = customParam,
+                },
             },
         };
         return true;
