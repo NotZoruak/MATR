@@ -171,7 +171,7 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_DissolveHub"]
+    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_SaveRecordOpen"]
   },
   "TF_ConfirmTeam": {
     "recognition": {
@@ -235,7 +235,7 @@
       "time": 100,
       "target": [1024, 30, 35, 36]
     },
-    "next": ["TF_DissolveHub"],
+    "next": ["TF_SaveRecordOpen"],
     "on_error": ["TF_Hub"]
   },
   "TF_DissolveHub": {
@@ -554,5 +554,64 @@
     },
     "post_wait_freezes": {"time": 100},
     "next": ["TF_Hub"]
+  },
+  "TF_SaveRecordOpen": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [1143, 138, 114, 32], "expected": "部队记录"}
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {"time": 200, "target": [1143, 138, 114, 32]},
+    "next": ["TF_SaveRecordPage", "TF_SaveRecordOpen"],
+    "on_error": ["TF_DissolveHub"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[疲劳刷花] 解散前自动保存当前编队到部队记录槽",
+        "display": "log"
+      }
+    }
+  },
+  "TF_SaveRecordPage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [565, 6, 155, 42], "expected": "部队记录"}
+    },
+    "next": ["TF_SaveRecordSlot"],
+    "on_error": ["TF_DissolveHub"]
+  },
+  "TF_SaveRecordSlot": {
+    "action": {"type": "Click", "param": {"target": [1211, 140, 28, 71]}},
+    "post_delay": 500,
+    "next": ["TF_SaveRecordProceed", "TF_SaveRecordConfirm"],
+    "on_error": ["TF_DissolveHub"]
+  },
+  "TF_SaveRecordProceed": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [452, 56, 63, 29], "expected": "进行"}
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {"time": 200, "target": [452, 56, 63, 29]},
+    "next": ["TF_SaveRecordConfirm", "TF_SaveRecordProceed"],
+    "on_error": ["TF_SaveRecordConfirm"]
+  },
+  "TF_SaveRecordConfirm": {
+    "recognition": {
+      "type": "OCR",
+      "param": {"roi": [570, 142, 140, 44], "expected": "部队记录"}
+    },
+    "action": {"type": "Click", "param": {"target": [739, 486, 93, 50]}},
+    "post_wait_freezes": {"time": 200, "target": [739, 486, 93, 50]},
+    "next": ["TF_SaveRecordLeave", "TF_SaveRecordConfirm"],
+    "on_error": ["TF_SaveRecordLeave"]
+  },
+  "TF_SaveRecordLeave": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {"roi": [577, 8, 130, 35], "template": "Common/部队记录页面.png", "green_mask": true, "threshold": [0.95]}
+    },
+    "action": {"type": "Click", "param": {"target": [63, 28, 17, 17]}},
+    "next": ["TF_DissolveHub", "TF_SaveRecordLeave"],
+    "on_error": ["TF_DissolveHub"]
   }
 }

@@ -1813,6 +1813,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -1825,6 +1828,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -1841,6 +1847,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -1855,6 +1864,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -1867,6 +1879,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -2737,7 +2752,7 @@
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；解散编队前会自动把当前编队保存到所选部队记录槽（会覆盖该槽原有记录），建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "RB_自动行军": {
       "name": "RB_自动行军",
@@ -3000,6 +3015,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -3012,6 +3030,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3028,6 +3049,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -3042,6 +3066,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -3054,6 +3081,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3680,6 +3710,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -3692,6 +3725,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3708,6 +3744,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -3722,6 +3761,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -3734,6 +3776,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4157,6 +4202,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -4169,6 +4217,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4185,6 +4236,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -4199,6 +4253,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -4211,6 +4268,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4595,6 +4655,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -4607,6 +4670,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4623,6 +4689,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -4637,6 +4706,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -4649,6 +4721,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -5390,6 +5465,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -5402,6 +5480,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -5418,6 +5499,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -5432,6 +5516,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -5444,6 +5531,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -6050,7 +6140,7 @@
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；解散编队前会自动把当前编队保存到所选部队记录槽（会覆盖该槽原有记录），建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "U_疲劳处理": {
       "name": "U_疲劳处理",
@@ -10256,6 +10346,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -10268,6 +10361,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -10284,6 +10380,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -10298,6 +10397,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -10310,6 +10412,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -10999,7 +11104,7 @@
         }
       ],
       "default_case": [],
-      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；使用前请将部队保存至对应的记录槽，建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
+      "description": "行军中检测到刀剑黄脸或红脸时撤退回本丸，自动刷花至队长疲劳100后按部队记录恢复编队并继续任务。刷花只刷队长；解散编队前会自动把当前编队保存到所选部队记录槽（会覆盖该槽原有记录），建议在有人值守时使用。勾选本项时无需再勾选「疲劳撤退」。"
     },
     "HV_自动行军": {
       "name": "HV_自动行军",
@@ -11489,6 +11594,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -11501,6 +11609,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -11517,6 +11628,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -11531,6 +11645,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -11543,6 +11660,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -12137,6 +12257,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -12149,6 +12272,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -12165,6 +12291,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -12179,6 +12308,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -12191,6 +12323,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -14000,6 +14135,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -14012,6 +14150,9 @@
               "target": [1209, 250, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -14028,6 +14169,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -14042,6 +14186,9 @@
             "TF_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             },
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -14054,6 +14201,9 @@
               "target": [1209, 575, 30, 71]
             },
             "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
