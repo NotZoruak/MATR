@@ -122,6 +122,11 @@ Copy-Item "$Root\DependencySetup_*.bat" $TempDir
 Copy-Item "$Root\README.md" $TempDir
 Copy-Item "$Root\LICENSE" $TempDir
 Copy-Item "$Root\assets\interface.json" "$TempDir\assets\interface.json"
+# 包内版本号盖成打包版本，避免装完仍显示仓库里的旧版本、更新检查反复提示
+$InterfacePath = "$TempDir\assets\interface.json"
+$InterfaceText = Get-Content -LiteralPath $InterfacePath -Raw
+$InterfaceText = [regex]::Replace($InterfaceText, '"version"\s*:\s*"[^"]*"', "`"version`": `"$Version`"", 1)
+Set-Content -LiteralPath $InterfacePath -Value $InterfaceText -Encoding utf8 -NoNewline
 Copy-Item "$SourceDir\runtimes" -Recurse -Destination "$TempDir\runtimes"
 $PackageNative = Join-Path $TempDir 'runtimes\win-x64\native'
 foreach ($name in $ExpectedCpuPatchHashes.Keys) {
