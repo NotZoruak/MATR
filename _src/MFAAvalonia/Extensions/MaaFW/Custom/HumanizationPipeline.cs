@@ -22,6 +22,11 @@ public static class HumanizationPipeline
     /// 将拟人化转换合并进任务参数。任何异常都回退到原始参数，
     /// 拟人化绝不能成为任务跑不起来的原因。
     /// </summary>
+    /// <summary>拟人化开关关闭时原样返回任务参数（原生点击），开启时执行转换。</summary>
+    internal static (string Param, int Converted, string? Error) ApplyIfEnabled(
+        string param, IReadOnlyList<string> resourcePaths, bool enabled)
+        => enabled ? Apply(param, resourcePaths) : (param, 0, null);
+
     public static (string Param, int Converted, string? Error) Apply(string param, IReadOnlyList<string> resourcePaths)
     {
         try
@@ -134,16 +139,14 @@ public static class HumanizationPipeline
         var customParam = new JObject();
         if (target != null)
             customParam["target"] = target.DeepClone();
+        // custom_action/custom_action_param 直接放在 action 下，与项目现有 pipeline 约定一致
         conversions[nodeName] = new JObject
         {
             ["action"] = new JObject
             {
                 ["type"] = "Custom",
-                ["param"] = new JObject
-                {
-                    ["custom_action"] = nameof(HumanClickAction),
-                    ["custom_action_param"] = customParam,
-                },
+                ["custom_action"] = nameof(HumanClickAction),
+                ["custom_action_param"] = customParam,
             },
         };
         return true;

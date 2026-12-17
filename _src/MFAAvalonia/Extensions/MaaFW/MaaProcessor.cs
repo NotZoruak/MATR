@@ -5571,7 +5571,7 @@ public class MaaProcessor
                         .Select(Path.GetFullPath)
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .ToList();
-                    var humanized = Custom.HumanizationPipeline.Apply(submissionParam, resourcePaths);
+                    var humanized = Custom.HumanizationPipeline.ApplyIfEnabled(submissionParam, resourcePaths, enabled: true);
                     submissionParam = humanized.Param;
                     // 拟人化状态必须在界面日志可见：首次提交报转换数，失败每次都报
                     if (humanized.Error != null)
