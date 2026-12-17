@@ -100,7 +100,7 @@ public sealed class EquipmentCraftAction : IMaaCustomAction
 {
     private static readonly string[] MaterialNames = ["木炭", "玉钢", "冷却材", "砥石"];
     // 材料数字区行中心 y（数字区 x685-905）
-    private static readonly int[] MaterialRowY = [220, 325, 440, 550];
+    private static readonly int[] MaterialRowY = [227, 347, 467, 587];
     private const int MaterialDigitX = 795;
     // 顶栏资源数字中心 x，y 约 25
     private static readonly int[] TopResourceX = [400, 560, 720, 870];
@@ -164,7 +164,7 @@ public sealed class EquipmentCraftAction : IMaaCustomAction
             // OCR 复核四种材料数字与配方一致
             for (var i = 0; i < 4; i++)
             {
-                var shown = ReadNumber(context, [685, MaterialRowY[i] - 35, 220, 70]);
+                var shown = ReadNumber(context, [685, MaterialRowY[i] - 45, 220, 90]);
                 if (shown != recipe[i])
                 {
                     Log(context, $"[刀装制作] {MaterialNames[i]} 输入复核不一致：界面 {(shown.HasValue ? shown.Value.ToString() : "未识别")}，配方 {recipe[i]}，不制作");
