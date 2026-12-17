@@ -608,7 +608,6 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "post_delay": 0,
     "next": ["S_IsMarching", "S_IsMarchingGone"],
     "on_error": ["S_DetectWhereAmI"]
   },
