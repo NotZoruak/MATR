@@ -242,6 +242,34 @@
                             Width="215" />
                     </WrapPanel>
                 </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Text="GitHub 中转"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,0,0">
+                        <ComboBox
+                            ItemsSource="{Binding GitHubRelayPrefixPresets}"
+                            IsEditable="True"
+                            Text="{Binding GitHubRelayPrefix}"
+                            PlaceholderText="留空直连，如 https://gh-proxy.com/"
+                            Width="438"
+                            IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
+                            VerticalAlignment="Top" />
+                    </WrapPanel>
+                </Grid>
+                <TextBlock
+                    FontSize="12"
+                    Foreground="{DynamicResource SukiLowText}"
+                    TextWrapping="Wrap"
+                    Text="中转是第三方公共服务，能看到经它转发的下载链接与文件内容，仅用于公开仓库；GitHub Token 不会经中转发送，更新包仍会校验 SHA256。中转失效时可换一个地址，或留空恢复直连。" />
             </StackPanel>
         </suki:GlassCard>
         <suki:GlassCard Padding="25,15,25,15">
