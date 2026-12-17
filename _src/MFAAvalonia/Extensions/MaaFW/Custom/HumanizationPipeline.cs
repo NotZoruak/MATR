@@ -22,13 +22,13 @@ public static class HumanizationPipeline
     /// 将拟人化转换合并进任务参数。任何异常都回退到原始参数，
     /// 拟人化绝不能成为任务跑不起来的原因。
     /// </summary>
-    public static string Apply(string param, IReadOnlyList<string> resourcePaths)
+    public static (string Param, int Converted, string? Error) Apply(string param, IReadOnlyList<string> resourcePaths)
     {
         try
         {
             var clickTargets = LoadClickTargets(resourcePaths);
             if (clickTargets.Count == 0)
-                return param;
+                return (param, 0, "未找到 pipeline 资源，拟人化未生效");
 
             var root = string.IsNullOrWhiteSpace(param) ? new JObject() : JObject.Parse(param);
             var converted = 0;
@@ -47,12 +47,12 @@ public static class HumanizationPipeline
 
             if (converted > 0)
                 LoggerHelper.Info($"[拟人化] 已转换 {converted} 个 Click 节点为拟人化点击");
-            return root.ToString(Newtonsoft.Json.Formatting.None);
+            return (root.ToString(Newtonsoft.Json.Formatting.None), converted, null);
         }
         catch (Exception ex)
         {
             LoggerHelper.Warning($"[拟人化] Pipeline 转换失败，使用原始参数：{ex.Message}");
-            return param;
+            return (param, 0, $"Pipeline 转换失败，使用原始参数：{ex.Message}");
         }
     }
 
