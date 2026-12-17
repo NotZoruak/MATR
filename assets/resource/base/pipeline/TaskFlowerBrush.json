@@ -562,7 +562,8 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_SaveRecordPage", "TF_SaveRecordOpen"],
+    "timeout": 8000,
+    "next": ["TF_SaveRecordPage"],
     "on_error": ["TF_DissolveHub"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -576,6 +577,7 @@
       "type": "OCR",
       "param": {"roi": [565, 6, 155, 42], "expected": "部队记录"}
     },
+    "timeout": 8000,
     "next": ["TF_SaveRecordSlot"],
     "on_error": ["TF_DissolveHub"]
   },
@@ -592,7 +594,8 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200, "target": [452, 56, 63, 29]},
-    "next": ["TF_SaveRecordConfirm", "TF_SaveRecordProceed"],
+    "timeout": 8000,
+    "next": ["TF_SaveRecordConfirm"],
     "on_error": ["TF_SaveRecordConfirm"]
   },
   "TF_SaveRecordConfirm": {
@@ -602,7 +605,8 @@
     },
     "action": {"type": "Click", "param": {"target": [739, 486, 93, 50]}},
     "post_wait_freezes": {"time": 200, "target": [739, 486, 93, 50]},
-    "next": ["TF_SaveRecordLeave", "TF_SaveRecordConfirm"],
+    "timeout": 8000,
+    "next": ["TF_SaveRecordLeave"],
     "on_error": ["TF_SaveRecordLeave"]
   },
   "TF_SaveRecordLeave": {
@@ -611,7 +615,8 @@
       "param": {"roi": [577, 8, 130, 35], "template": "Common/部队记录页面.png", "green_mask": true, "threshold": [0.95]}
     },
     "action": {"type": "Click", "param": {"target": [63, 28, 17, 17]}},
-    "next": ["TF_DissolveHub", "TF_SaveRecordLeave"],
+    "timeout": 8000,
+    "next": ["TF_DissolveHub"],
     "on_error": ["TF_DissolveHub"]
   }
 }
