@@ -161,11 +161,11 @@ public sealed class EquipmentCraftAction : IMaaCustomAction
                 ActionParamHelper.SleepWithStopCheck(context, 600);
             }
 
-            // OCR 复核四种材料数字与配方一致
+            // OCR 复核四种材料数字与配方一致（整行读不到时逐位读三格数字）
             for (var i = 0; i < 4; i++)
             {
                 var shown = ReadNumber(context, [685, MaterialRowY[i] - 45, 220, 90]);
-                if (shown != recipe[i])
+                if (shown != recipe[i] && !VerifyDigits(context, MaterialRowY[i], recipe[i]))
                 {
                     Log(context, $"[刀装制作] {MaterialNames[i]} 输入复核不一致：界面 {(shown.HasValue ? shown.Value.ToString() : "未识别")}，配方 {recipe[i]}，不制作");
                     return false;
@@ -196,6 +196,21 @@ public sealed class EquipmentCraftAction : IMaaCustomAction
             return (KeypadColX[1], KeypadRowY[3]);
         var index = digit - 1;
         return (KeypadColX[index % 3], KeypadRowY[index / 3]);
+    }
+
+
+    // 逐位复核：三格数字分别 OCR，与配方三位数逐位比对
+    private static bool VerifyDigits<T>(T context, int rowY, int recipe) where T : IMaaContext
+    {
+        var expected = recipe.ToString("D3");
+        int[] cellX = [688, 763, 838];
+        for (var d = 0; d < 3; d++)
+        {
+            var shown = ReadNumber(context, [cellX[d], rowY - 45, 72, 90]);
+            if (shown != expected[d] - '0')
+                return false;
+        }
+        return true;
     }
 
     private static int? ReadNumber<T>(T context, int[] roi) where T : IMaaContext
