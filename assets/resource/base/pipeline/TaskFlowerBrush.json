@@ -235,7 +235,7 @@
       "time": 100,
       "target": [1024, 30, 35, 36]
     },
-    "next": ["TF_SaveRecordOpen"],
+    "next": ["TF_SaveRecordCheckMembers"],
     "on_error": ["TF_Hub"]
   },
   "TF_DissolveHub": {
