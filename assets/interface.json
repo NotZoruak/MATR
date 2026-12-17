@@ -2249,7 +2249,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["S_记录不足时自动装备刀装"],
+          "option": ["S_补充方式"],
           "pipeline_override": {
             "IsEquipmentShortagePopup": {"enabled": true}
           }
@@ -2257,6 +2257,53 @@
       ],
       "default_case": [],
       "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+    },
+    "S_补充方式": {
+      "name": "S_补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "cases": [
+        {
+          "name": "record",
+          "label": "记录补充",
+          "option": [
+            "S_记录不足时自动装备刀装"
+          ]
+        },
+        {
+          "name": "direct",
+          "label": "直接补充（缺了自动做）",
+          "option": [
+            "S_使用远程刀装"
+          ],
+          "pipeline_override": {
+            "IsEquipmentShortagePopup": {
+              "next": [
+                "VerifyEquipmentShortageTeamSelect",
+                "IsEquipmentShortagePopup"
+              ]
+            },
+            "IsEquipmentPanelVisible": {
+              "next": [
+                "DirectSupplyGate",
+                "DirectSupplyDone"
+              ]
+            },
+            "EnterTroopRecord": {
+              "enabled": false
+            },
+            "ConfirmRecordEquipmentShortage": {
+              "enabled": false
+            },
+            "StopOnRemainingShortage": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "record",
+      "description": "直接补充不走部队记录：缺刀装直接自动装备，库存不足时按工具页「刀装制作」的配方制作后继续装备。"
     },
     "S_记录不足时自动装备刀装": {
       "name": "S_记录不足时自动装备刀装",
@@ -5660,7 +5707,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["U_记录不足时自动装备刀装"],
+          "option": ["U_补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -5668,6 +5715,53 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+    },
+    "U_补充方式": {
+      "name": "U_补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "cases": [
+        {
+          "name": "record",
+          "label": "记录补充",
+          "option": [
+            "U_记录不足时自动装备刀装"
+          ]
+        },
+        {
+          "name": "direct",
+          "label": "直接补充（缺了自动做）",
+          "option": [
+            "U_使用远程刀装"
+          ],
+          "pipeline_override": {
+            "IsEquipmentShortagePopup": {
+              "next": [
+                "VerifyEquipmentShortageTeamSelect",
+                "IsEquipmentShortagePopup"
+              ]
+            },
+            "IsEquipmentPanelVisible": {
+              "next": [
+                "DirectSupplyGate",
+                "DirectSupplyDone"
+              ]
+            },
+            "EnterTroopRecord": {
+              "enabled": false
+            },
+            "ConfirmRecordEquipmentShortage": {
+              "enabled": false
+            },
+            "StopOnRemainingShortage": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "record",
+      "description": "直接补充不走部队记录：缺刀装直接自动装备，库存不足时按工具页「刀装制作」的配方制作后继续装备。"
     },
     "U_记录不足时自动装备刀装": {
       "name": "U_记录不足时自动装备刀装",
@@ -10651,7 +10745,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HV_记录不足时自动装备刀装"],
+          "option": ["HV_补充方式"],
           "pipeline_override": {
             "HV_PostSortieHub": {
               "next": [
@@ -11066,6 +11160,53 @@
           }
         }
       }
+    },
+    "HV_补充方式": {
+      "name": "HV_补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "cases": [
+        {
+          "name": "record",
+          "label": "记录补充",
+          "option": [
+            "HV_记录不足时自动装备刀装"
+          ]
+        },
+        {
+          "name": "direct",
+          "label": "直接补充（缺了自动做）",
+          "option": [
+            "HV_使用远程刀装"
+          ],
+          "pipeline_override": {
+            "IsEquipmentShortagePopup": {
+              "next": [
+                "VerifyEquipmentShortageTeamSelect",
+                "IsEquipmentShortagePopup"
+              ]
+            },
+            "IsEquipmentPanelVisible": {
+              "next": [
+                "DirectSupplyGate",
+                "DirectSupplyDone"
+              ]
+            },
+            "EnterTroopRecord": {
+              "enabled": false
+            },
+            "ConfirmRecordEquipmentShortage": {
+              "enabled": false
+            },
+            "StopOnRemainingShortage": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "record",
+      "description": "直接补充不走部队记录：缺刀装直接自动装备，库存不足时按工具页「刀装制作」的配方制作后继续装备。"
     },
     "HV_记录不足时自动装备刀装": {
       "name": "HV_记录不足时自动装备刀装",
@@ -14480,7 +14621,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["A_记录不足时自动装备刀装"],
+          "option": ["A_补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -14488,6 +14629,53 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+    },
+    "A_补充方式": {
+      "name": "A_补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "cases": [
+        {
+          "name": "record",
+          "label": "记录补充",
+          "option": [
+            "A_记录不足时自动装备刀装"
+          ]
+        },
+        {
+          "name": "direct",
+          "label": "直接补充（缺了自动做）",
+          "option": [
+            "A_使用远程刀装"
+          ],
+          "pipeline_override": {
+            "IsEquipmentShortagePopup": {
+              "next": [
+                "VerifyEquipmentShortageTeamSelect",
+                "IsEquipmentShortagePopup"
+              ]
+            },
+            "IsEquipmentPanelVisible": {
+              "next": [
+                "DirectSupplyGate",
+                "DirectSupplyDone"
+              ]
+            },
+            "EnterTroopRecord": {
+              "enabled": false
+            },
+            "ConfirmRecordEquipmentShortage": {
+              "enabled": false
+            },
+            "StopOnRemainingShortage": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "default_case": "record",
+      "description": "直接补充不走部队记录：缺刀装直接自动装备，库存不足时按工具页「刀装制作」的配方制作后继续装备。"
     },
     "A_记录不足时自动装备刀装": {
       "name": "A_记录不足时自动装备刀装",

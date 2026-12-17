@@ -241,6 +241,17 @@ public static class ConfigurationKeys
     public const string ProxyAddress = "ProxyAddress";
     public const string ProxyType = "ProxyType";
     public const string GitHubRelayPrefix = "GitHubRelayPrefix";
+
+    #region 刀装制作
+
+    public const string EquipmentCraftCharcoal = "EquipmentCraft.Charcoal";
+    public const string EquipmentCraftSteel = "EquipmentCraft.Steel";
+    public const string EquipmentCraftCoolant = "EquipmentCraft.Coolant";
+    public const string EquipmentCraftWhetstone = "EquipmentCraft.Whetstone";
+    public const string EquipmentCraftTenPull = "EquipmentCraft.TenPull";
+    public const string EquipmentCraftResourceFloor = "EquipmentCraft.ResourceFloor";
+
+    #endregion
     public const string CurrentTasks = "CurrentTasks";
     public const string ResourceUpdateChannelInitialized = "ResourceUpdateChannelInitialized";
 

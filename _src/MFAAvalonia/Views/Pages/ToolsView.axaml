@@ -30,6 +30,12 @@
             </TabItem>
             <TabItem Classes="tools-tab">
                 <TabItem.Header>
+                    <TextBlock Text="刀装制作" FontSize="20" />
+                </TabItem.Header>
+                <views:EquipmentCraftView />
+            </TabItem>
+            <TabItem Classes="tools-tab">
+                <TabItem.Header>
                     <TextBlock Text="剪影识别" FontSize="20" />
                 </TabItem.Header>
                 <views:SilhouetteView />

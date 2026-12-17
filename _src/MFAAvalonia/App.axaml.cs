@@ -395,6 +395,7 @@ public partial class App : Application
             .AddView<SettingsView, SettingsViewModel>(services)
             .AddView<ScreenshotView, ScreenshotViewModel>(services)
             .AddView<ForgeCalculatorView, ForgeCalculatorViewModel>(services)
+            .AddView<EquipmentCraftView, EquipmentCraftViewModel>(services)
             .AddView<SilhouetteView, SilhouetteViewModel>(services)
             .AddView<ToolsView, ToolsViewModel>(services)
             .AddView<ExperienceTableView, DataLookupViewModel>(services)
