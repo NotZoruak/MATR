@@ -103,6 +103,7 @@
         "S_首次出阵前执行自定编队",
         "S_选择部队",
         "S_部队记录",
+        "刷花记录槽",
         "S_选择阵形",
         "S_重伤处理",
         "S_疲劳处理",
@@ -129,6 +130,7 @@
         "HV_选择时代",
         "HV_选择部队",
         "HV_部队记录",
+        "刷花记录槽",
         "HV_选择阵形",
         "HV_重伤处理",
         "HV_疲劳处理",
@@ -159,6 +161,7 @@
         "A_首次出阵前执行自定编队",
         "A_选择部队",
         "A_部队记录",
+        "刷花记录槽",
         "A_疲劳处理",
         "A_重伤处理",
         "A_换队长",
@@ -207,6 +210,7 @@
         "U_层数选择",
         "U_选择部队",
         "U_部队记录",
+        "刷花记录槽",
         "U_选择阵形",
         "U_重伤处理",
         "U_疲劳处理",
@@ -264,6 +268,7 @@
         "RB_目标PT",
         "RB_选择部队",
         "RB_部队记录",
+        "刷花记录槽",
         "RB_选择难度",
         "RB_疲劳处理",
         "RB_自动行军",
@@ -348,6 +353,7 @@
         "HP_目标PT",
         "HP_选择部队",
         "HP_部队记录",
+        "刷花记录槽",
         "HP_选择难度",
         "HP_疲劳处理",
         "HP_换队长",
@@ -425,6 +431,7 @@
         "HE_目标PT",
         "HE_选择部队",
         "HE_部队记录",
+        "刷花记录槽",
         "HE_选择难度",
         "HE_疲劳处理",
         "HE_换队长",
@@ -503,6 +510,7 @@
         "HK_目标PT",
         "HK_选择部队",
         "HK_部队记录",
+        "刷花记录槽",
         "HK_防卫线难度",
         "HK_敌人部队难度",
         "HK_疲劳处理",
@@ -582,6 +590,7 @@
         "EC_行动策略",
         "EC_选择部队",
         "EC_部队记录",
+        "刷花记录槽",
         "EC_疲劳处理",
         "EC_换队长",
         "EC_购买门票",
@@ -641,6 +650,7 @@
         "TT_筛选目标刀剑",
         "TT_选择部队",
         "TT_部队记录",
+        "刷花记录槽",
         "TT_出阵条件不满足时",
         "TT_选择难度",
         "TT_固定位置",
@@ -1810,12 +1820,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -1825,12 +1829,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -1844,12 +1842,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -1861,12 +1853,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -1876,12 +1862,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3059,12 +3039,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -3074,12 +3048,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3093,12 +3061,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -3110,12 +3072,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -3125,12 +3081,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3754,12 +3704,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -3769,12 +3713,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -3788,12 +3726,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -3805,12 +3737,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -3820,12 +3746,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4246,12 +4166,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -4261,12 +4175,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4280,12 +4188,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -4297,12 +4199,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -4312,12 +4208,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4699,12 +4589,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -4714,12 +4598,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -4733,12 +4611,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -4750,12 +4622,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -4765,12 +4631,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -5509,12 +5369,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -5524,12 +5378,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -5543,12 +5391,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -5560,12 +5402,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -5575,12 +5411,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -8591,6 +8421,69 @@
         }
       ]
     },
+    "刷花记录槽": {
+      "name": "刷花记录槽",
+      "label": "刷花记录槽",
+      "description": "刷花解散前自动保存编队、刷完恢复编队用的临时记录槽，会覆盖该槽原有记录，请选一个不用的槽（默认记录五），不要与打架的部队记录槽相同。各任务共用此设置。",
+      "default_case": "记录五",
+      "cases": [
+        {
+          "name": "记录一",
+          "pipeline_override": {
+            "TF_SaveRecordSlot": {
+              "target": [1209, 140, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 140, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录二",
+          "pipeline_override": {
+            "TF_SaveRecordSlot": {
+              "target": [1209, 250, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 250, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录三",
+          "pipeline_override": {
+            "TF_SaveRecordSlot": {
+              "target": [1209, 360, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 360, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录四",
+          "pipeline_override": {
+            "TF_SaveRecordSlot": {
+              "target": [1209, 465, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 465, 30, 71]
+            }
+          }
+        },
+        {
+          "name": "记录五",
+          "pipeline_override": {
+            "TF_SaveRecordSlot": {
+              "target": [1209, 575, 30, 71]
+            },
+            "TF_UseRecord_Step2": {
+              "target": [1209, 575, 30, 71]
+            }
+          }
+        }
+      ]
+    },
     "FB_部队记录槽": {
       "name": "FB_部队记录槽",
       "label": "部队记录槽",
@@ -10475,12 +10368,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -10490,12 +10377,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -10509,12 +10390,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -10526,12 +10401,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -10541,12 +10410,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -11770,12 +11633,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -11785,12 +11642,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -11804,12 +11655,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -11821,12 +11666,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -11836,12 +11675,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -12433,12 +12266,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -12448,12 +12275,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -12467,12 +12288,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -12484,12 +12299,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -12499,12 +12308,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -14311,12 +14114,6 @@
             "SelectRecordSlot": {
               "target": [1209, 140, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 140, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 140, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 140, 30, 71]
             }
@@ -14326,12 +14123,6 @@
           "name": "记录二",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 250, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 250, 30, 71]
             },
             "THR_UseRecord_Step2": {
@@ -14345,12 +14136,6 @@
             "SelectRecordSlot": {
               "target": [1209, 360, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 360, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 360, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 360, 30, 71]
             }
@@ -14362,12 +14147,6 @@
             "SelectRecordSlot": {
               "target": [1209, 465, 30, 71]
             },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 465, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
-              "target": [1209, 465, 30, 71]
-            },
             "THR_UseRecord_Step2": {
               "target": [1209, 465, 30, 71]
             }
@@ -14377,12 +14156,6 @@
           "name": "记录五",
           "pipeline_override": {
             "SelectRecordSlot": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_UseRecord_Step2": {
-              "target": [1209, 575, 30, 71]
-            },
-            "TF_SaveRecordSlot": {
               "target": [1209, 575, 30, 71]
             },
             "THR_UseRecord_Step2": {
