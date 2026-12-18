@@ -14,6 +14,7 @@
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleResult_Title",
       "FB_IsMarchingDamage",
       "FB_IsMarching",
       "[JumpBack]FB_IsSwordDropColor",
