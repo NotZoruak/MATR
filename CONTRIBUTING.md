@@ -48,9 +48,9 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 
 ## 桌面发布（维护者）
 
-1. 将资源版本和窗口标题随发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需在资源目录创建版本公告。
+1. 将待发布改动通过发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
 2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
-3. 工作流并行生成公告和桌面包，在 Windows x64 和 macOS Apple Silicon 上分别解压并运行 `--identify`。验证通过后会生成带公告和两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
+3. 工作流以 tag 为桌面发布版本，并行生成公告和桌面包。两个平台都只在打包暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`。验证通过后会生成带公告和两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
 4. 核对附件、版本范围、贡献者和正文，合并重复条目，删去内部细节，按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。确认两个 MirrorChyan 工作流执行成功，频道与 tag 一致。
 
 正式版汇总上一正式版以来的改动。测试版只包含上一版本以来的增量，首个测试版从上一正式版开始。日期取生成草稿当天的北京时间。自动生成的正文使用提交标题，发布前可在草稿中直接修改。
@@ -61,7 +61,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.8
 ```
 
-本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
+本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。本地打包以显式传入的 `-Version` 代替 tag，两个平台打包结束后都会自动校验 ZIP。可以用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 重新检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
 
 ## 分支与 Pull Request
 
@@ -155,5 +155,5 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 ## 不要自行改动的内容
 
-- 资源版本号由维护者在发布时统一提升，版本公告由工作流生成。普通 PR 不修改 `assets/interface.json` 的 `version`、`custom_title` 和 `assets/resource/announcement/` 下的长期公告。
+- 桌面发布版本取自 tag，版本公告由工作流生成。普通 PR 不修改 `assets/interface.json` 的 `version`、`custom_title` 和 `assets/resource/announcement/` 下的长期公告。
 - `docs/` 目录下除 `docs/分支流程.md` 外都是维护者的本地文档，已被 `.gitignore` 排除，不会随仓库分发，也不需要提交。

@@ -26,7 +26,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: 核对版本、分支和已有发布记录
+      - name: 检查正式版和测试版的资源版本写入规则
+        run: python3 tools/test_release_version.py
+      - name: 核对分支、预检 tag 对应的资源接口并检查已有发布记录
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,7 +107,7 @@ jobs:
           key: matr-win-patches-${{ hashFiles('tools/patches/win-x64.json') }}
       - name: 恢复并校验 Windows 补丁
         run: ./tools/restore_patch_runtime.ps1
-      - name: 打包 Windows x64 和 macOS ARM64
+      - name: 以推送的 tag 写入资源版本并打包 Windows x64 和 macOS ARM64
         run: ./tools/pack_all.ps1 -Version $env:GITHUB_REF_NAME
       - uses: actions/upload-artifact@v6
         with:
@@ -150,7 +152,7 @@ jobs:
         with:
           name: desktop-${{ matrix.platform }}
           path: dist
-      - name: 检查成品并在目标系统启动
+      - name: 核对 ZIP 内的实际资源版本并在目标系统启动
         shell: bash
         run: python tools/verify_release.py "$GITHUB_REF_NAME" --platform "${{ matrix.platform }}" --smoke
 

@@ -12,9 +12,8 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
-NUMBER = r"(?:0|[1-9][0-9]*)"
-TAG = re.compile(rf"v{NUMBER}\.{NUMBER}\.{NUMBER}(?:-beta\.{NUMBER})?")
+from release_version import ROOT, TAG, render_interface
+
 MAC_ROOT = "MATR.app/Contents/MacOS/"
 CORE = "runtimes/libs/MFAAvalonia.Core.dll"
 EXCLUDED = (
@@ -33,7 +32,7 @@ def require(condition, message):
 def verify_interface(data, tag):
     config = json.loads(data)
     require(config["version"] == tag, f"资源版本 {config['version']} 与 {tag} 不一致")
-    require(tag in config["custom_title"].split(), f"窗口标题与 {tag} 不一致")
+    require(config["custom_title"].split()[:2] == ["MATR", tag], f"窗口标题与 {tag} 不一致")
 
 
 def verify_layout(archive, prefix, tag):
@@ -63,6 +62,9 @@ def verify_layout(archive, prefix, tag):
             required.add(path)
     require(not required - files, f"缺少文件 {sorted(required - files)}")
     require("MFAAvalonia.Core.dll" not in files, "核心程序集不能放在安装根目录")
+    # 客户端会优先加载 interface.jsonc，禁止它遮蔽实际核对的接口。
+    require(not any(path.lower() == "assets/interface.jsonc" for path in files),
+            "发布包不应包含覆盖资源版本的 interface.jsonc")
     verify_interface(archive.read(prefix + "assets/interface.json"), tag)
     deps = json.loads(archive.read(prefix + "MATR.deps.json"))
     paths = {item.get("localPath") for target in deps["targets"].values()
@@ -130,8 +132,10 @@ def main():
     if args.smoke and not args.platform:
         parser.error("启动检查需要指定平台")
     require(TAG.fullmatch(args.tag), f"版本 tag 格式错误 {args.tag}")
-    verify_interface((ROOT / "assets/interface.json").read_bytes(), args.tag)
-    if args.platform:
+    if not args.platform:
+        # 构建前只预检能否生成目标版本，成品检查必须直接读取 ZIP 原文。
+        verify_interface(render_interface((ROOT / "assets/interface.json").read_bytes(), args.tag), args.tag)
+    else:
         mac = args.platform == "macos-arm64"
         with ZipFile(ROOT / "dist" / f"MATR-{args.tag}-{args.platform}.zip") as archive:
             corrupt = archive.testzip()
@@ -143,7 +147,7 @@ def main():
                 verify_windows(archive)
             if args.smoke:
                 smoke_test(archive, mac)
-    print(f"{args.tag} {args.platform or '资源版本'} 校验通过")
+    print(f"{args.tag} {args.platform or '资源接口生成预检'} 校验通过")
 
 
 if __name__ == "__main__":

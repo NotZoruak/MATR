@@ -1,5 +1,6 @@
 ﻿param(
-[string]$Version = "v1.0.1",
+    [Parameter(Mandatory = $true)]
+    [string]$Version,
     [string]$PublishDir = ""
 )
 
@@ -94,9 +95,8 @@ if ($SourceRuntimeConfig['runtimeOptions']['configProperties']['NetBeautyLibsDir
     throw '发布加载器仍有旧的依赖搜索配置，请从当前源码重新发布。'
 }
 
-# Clean old temp dir and zip
+# 清理旧暂存目录
 if (Test-Path $TempBase) { Remove-Item -Recurse -Force $TempBase }
-if (Test-Path $ZipFile) { Remove-Item -Force $ZipFile }
 
 # Create temp dirs
 New-Item -ItemType Directory -Force -Path "$TempDir\assets" | Out-Null
@@ -117,13 +117,8 @@ Copy-Item "$SourceDir\libloader.dll" $TempDir
 Copy-Item "$Root\DependencySetup_*.bat" $TempDir
 Copy-Item "$Root\README.md" $TempDir
 Copy-Item "$Root\LICENSE" $TempDir
-Copy-Item "$Root\assets\interface.json" "$TempDir\assets\interface.json"
-# 包内版本号盖成打包版本，避免装完仍显示仓库里的旧版本、更新检查反复提示
-$InterfacePath = "$TempDir\assets\interface.json"
-$InterfaceText = Get-Content -LiteralPath $InterfacePath -Raw
-$InterfaceText = [regex]::Replace($InterfaceText, '"version"\s*:\s*"[^"]*"', "`"version`": `"$Version`"", 1)
-$InterfaceText = [regex]::Replace($InterfaceText, '("custom_title"\s*:\s*"MATR )v[^ |"]+', "`${1}$Version", 1)
-Set-Content -LiteralPath $InterfacePath -Value $InterfaceText -Encoding utf8 -NoNewline
+python (Join-Path $PSScriptRoot 'release_version.py') $Version (Join-Path $TempDir 'assets/interface.json')
+if ($LASTEXITCODE -ne 0) { throw 'Windows 资源接口生成失败。' }
 Copy-Item "$SourceDir\runtimes" -Recurse -Destination "$TempDir\runtimes"
 $PackageNative = Join-Path $TempDir 'runtimes\win-x64\native'
 foreach ($name in $ExpectedCpuPatchHashes.Keys) {
@@ -224,6 +219,8 @@ if (Test-Path -LiteralPath $AnnouncementDir) {
 
 # Package (compress temp dir contents directly, no wrapper folder)
 Compress-Archive -Path "$TempDir\*" -DestinationPath $ZipFile -Force
+python (Join-Path $PSScriptRoot 'verify_release.py') $Version --platform $Platform
+if ($LASTEXITCODE -ne 0) { throw 'Windows 成品校验失败。' }
 
 # Cleanup
 Remove-Item -LiteralPath $TempBase -Recurse -Force

@@ -1,5 +1,5 @@
 ﻿# 本地与 GitHub Actions 共用的 Windows 和 macOS 桌面打包入口
-# 用法: pwsh tools/pack_all.ps1 -Version v1.1.0-beta.9
+# 用法: pwsh tools/pack_all.ps1 -Version vX.Y.Z
 # 产物: dist/ 下的 Windows 与 macOS 发布包。
 param(
     [Parameter(Mandatory = $true)]
@@ -17,6 +17,9 @@ function Invoke-Dotnet {
     dotnet @Arguments
     if ($LASTEXITCODE -ne 0) { throw "dotnet 命令失败（退出码 $LASTEXITCODE）: dotnet $($Arguments -join ' ')" }
 }
+
+python (Join-Path $PSScriptRoot 'verify_release.py') $Version
+if ($LASTEXITCODE -ne 0) { throw '发布版本或资源接口预检失败。' }
 
 Write-Host "== Windows x64 发布 =="
 Invoke-Dotnet @('build', (Join-Path $Root '_src\SukiUI\SukiUI.csproj'), '-c', 'Release', '-t:Rebuild')
