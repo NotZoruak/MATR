@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from verify_release import TAG
+from release_version import TAG
 
 ROOT = Path(__file__).resolve().parents[1]
 
