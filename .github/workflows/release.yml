@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   meta:
-    if: github.repository == 'NotZoruak/MATR' && github.event.created
+    if: github.repository == 'NotZoruak/MATR'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
@@ -89,6 +89,8 @@ jobs:
   package:
     needs: meta
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
@@ -135,6 +137,8 @@ jobs:
           - platform: macos-arm64
             runner: macos-latest
     runs-on: ${{ matrix.runner }}
+    env:
+      PYTHONUTF8: '1'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
