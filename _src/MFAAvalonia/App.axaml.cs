@@ -230,6 +230,9 @@ public partial class App : Application
                 var window = views.CreateView<RootViewModel>(Services) as Window;
 
                 desktop.MainWindow = window;
+                // 提前初始化单例中的自动读取计时器，避免首次导航前漏采。
+                if (GameLogReaderPluginService.IsAvailable)
+                    _ = Services.GetRequiredService<HonmaruView>();
 
                 TrayIconManager.InitializeTrayIcon(this, Instances.RootView, Instances.RootViewModel);
 

@@ -130,6 +130,21 @@ public class LogScrollTests
         finally { window.Close(); }
     }
 
+    [Fact]
+    public void AutoScrollStateAllowsOnlyOnePendingScrollRequest()
+    {
+        var state = new ScrollViewerExtensions.AutoScrollState();
+
+        Assert.True(state.TryScheduleScrollToEnd());
+        Assert.False(state.TryScheduleScrollToEnd());
+
+        state.BeginScrollToEnd();
+        Assert.False(state.TryScheduleScrollToEnd());
+
+        state.EndScrollToEnd();
+        Assert.True(state.TryScheduleScrollToEnd());
+    }
+
     private static void Flush(Window window)
     {
         for (var i = 0; i < 3; i++)

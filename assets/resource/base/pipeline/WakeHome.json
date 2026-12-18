@@ -21,6 +21,7 @@
       "WH_LeaveTeamSwitch",
       "WH_ClickRetreat",
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]WH_IsSwordDrop",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",

@@ -81,6 +81,7 @@ AGENTS.md
 findings.md
 progress.md
 task_plan.md
+/.review-pr108/
 
 # Claude Code 本地配置与指令(不随仓库分发)
 /.claude/

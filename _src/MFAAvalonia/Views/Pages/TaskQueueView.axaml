@@ -1642,7 +1642,8 @@
                                             </suki:IfConditionConverter.False>
                                             <suki:IfConditionConverter.True>
                                                 <DataTemplate DataType="other:LogItemViewModel">
-                                                    <mdxaml:MarkdownScrollViewer IsVisible="{Binding UseMarkdown}"
+                                                    <mdxaml:MarkdownScrollViewer EnableVirtualization="True"
+                                                            IsVisible="{Binding UseMarkdown}"
                                                             Markdown="{Binding Content}"
                                                             Margin="0,4.8,0,0">
                                                         <mdxaml:MarkdownScrollViewer.Engine>

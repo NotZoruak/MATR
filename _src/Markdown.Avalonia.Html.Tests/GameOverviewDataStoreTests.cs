@@ -12,6 +12,60 @@ namespace Markdown.Avalonia.Html.Tests;
 public class GameOverviewDataStoreTests
 {
     [Fact]
+    public void 未打开页面时去重保存并在游戏重启后保留历史()
+    {
+        var root = Directory.CreateTempSubdirectory("MATR-history-");
+        try
+        {
+            var store = new GameOverviewDataStore(root.FullName);
+            var history = new HarvestHistoryStore(Path.Combine(root.FullName, "honmaru", "default", "harvest"), "1");
+            var snapshot = new GameOverviewSnapshot { Account = "1" };
+            snapshot.HarvestRecords.Add(new("资源", "resource", "2026-12-15 22:12:38", "冷却材", 65, null, null, null, "资源点"));
+            snapshot.DutyRecords.Add(new("结算", "2026-12-15 22:12:38", "耕作", "1", "2", 1, 1, true, false, new JObject()));
+            store.Save(snapshot);
+            store.Save(snapshot);
+            var next = new GameOverviewSnapshot { Account = "1" };
+            next.HarvestRecords.Add(new("掉落", "sword", "2026-12-16 10:42:27", "刀剑", 1, "2", null, null, "战斗"));
+            store.Save(next);
+            Assert.Single(store.LoadLatest()!.Snapshot.HarvestRecords);
+            Assert.Equal(2, history.LoadHarvest().Count);
+            Assert.Single(history.LoadDuties());
+            history.Clear("sword");
+            Assert.Equal(65, Assert.Single(history.LoadHarvest()).Amount);
+            var path = Directory.GetFiles(Path.Combine(root.FullName, "honmaru", "default", "harvest"), "harvest-*.json").Single();
+            File.WriteAllText(path, "{");
+            Assert.ThrowsAny<Newtonsoft.Json.JsonException>(() => store.Save(next));
+            Assert.Equal("{", File.ReadAllText(path));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
+    public void 收获暂停只影响指定本丸且不影响快照()
+    {
+        var root = Directory.CreateTempSubdirectory("MATR-paused-");
+        try
+        {
+            var settings = new HonmaruUiSettings(root.FullName);
+            settings.Write("PausedPages:second", new[] { "harvest" });
+            var snapshot = new GameOverviewSnapshot { Account = "1" };
+            snapshot.HarvestRecords.Add(new("奖励", "resource", "2026-12-16 10:16:07", "委托符", 1, null, null, null, "资源点"));
+            var store = new GameOverviewDataStore(root.FullName, "second");
+            store.Save(snapshot);
+            new GameOverviewDataStore(root.FullName).Save(snapshot);
+            HarvestHistoryStore History(string id, string account) => new(Path.Combine(root.FullName, "honmaru", id, "harvest"), account);
+            Assert.Single(store.LoadLatest()!.Snapshot.HarvestRecords);
+            Assert.Empty(History("second", "1").LoadHarvest());
+            Assert.Single(History("default", "1").LoadHarvest());
+            Assert.Empty(History("default", "2").LoadHarvest());
+            settings.Write("PausedPages:second", Array.Empty<string>());
+            store.Save(snapshot);
+            Assert.Single(History("second", "1").LoadHarvest());
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
     public void 快照在本丸目录按账号隔离并保留字段时间()
     {
         var root = Path.Combine(Path.GetTempPath(), "MATR-overview-store-" + Guid.NewGuid().ToString("N"));

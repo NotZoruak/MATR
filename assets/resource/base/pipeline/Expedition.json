@@ -6,6 +6,7 @@
       "[JumpBack]E_IsInSorties",
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "E_DetectExpeditionScreen",
       "E_IsMenuDirectory",
       "E_IsTeamStatusPanel",
@@ -32,6 +33,7 @@
       "[JumpBack]IsConnectionInterrupted",
       "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
+      "E_ClickDirectoryTop",
       "[JumpBack]FallbackWait"
     ],
     "on_error": ["E_RestartGame"]
@@ -1012,6 +1014,7 @@
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "E_FlowerNavigate",
       "E_FlowerIsSwordDropColor",
       "E_FlowerMarching",

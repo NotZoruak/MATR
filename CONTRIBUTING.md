@@ -46,6 +46,23 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 - `temp/` 中现有工具链、NuGet/Gradle 缓存及固定路径的上游检出仍被构建脚本使用，清理或迁移前须先检查引用；不能把整个目录视为可随意删除的缓存。
 - `dist/`、`temp/` 和运行数据不提交 Git；也不复制进发布包。目录迁移须同步修改构建脚本、说明文档及已知调用方。
 
+## 桌面发布（维护者）
+
+1. 将资源版本和窗口标题随发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需在资源目录创建版本公告。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+3. 工作流并行生成公告和桌面包，在 Windows x64 和 macOS Apple Silicon 上分别解压并运行 `--identify`。验证通过后会生成带公告和两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
+4. 核对附件、版本范围、贡献者和正文，合并重复条目，删去内部细节，按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。确认两个 MirrorChyan 工作流执行成功，频道与 tag 一致。
+
+正式版汇总上一正式版以来的改动。测试版只包含上一版本以来的增量，首个测试版从上一正式版开始。日期取生成草稿当天的北京时间。自动生成的正文使用提交标题，发布前可在草稿中直接修改。
+
+如需在打 tag 前离线预览，安装 `git-cliff==2.14.2` 后，在仓库根目录执行以下示例。预览读取起始 tag 到当前 `HEAD` 的提交，不查询贡献者账号，也不会创建 tag 或发布版本。
+
+```powershell
+python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.8
+```
+
+本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
+
 ## 分支与 Pull Request
 
 完整的分支模型、命令和常见误区见 [docs/分支流程.md](docs/分支流程.md)。贡献者需要知道的是：
@@ -76,11 +93,19 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 [可选表情] <type>(<scope>): <中文摘要>
 ```
 
-- `scope` 写受影响的任务 pipeline 文件名或 `.cs` 文件名，没有对应文件时才可省略。
+- `scope` 通常写受影响的任务 pipeline 文件名或 `.cs` 文件名，没有对应文件时才可省略。公告中的依赖更新和可见重构使用下文约定的专用 scope。
 - 标题使用中文，说明用户能感知到的变化，建议控制在 72 个字符以内。
 - 一个提交只包含一个逻辑变化，不要把无关的格式化、重命名或临时调试混进来。
 - 修复 Issue 时在标题或正文末尾注明 `fix #123`，并说明问题是什么。
 - 不要添加 `Co-authored-by` 行。
+
+### 提交如何进入版本公告
+
+[公告模板](.github/cliff.toml) 只提取标题摘要，省略类型和 scope。请用用户能理解的中文描述结果，避免把文件名或调试细节写入摘要。
+
+- `feat`、`fix`、`chore(deps)`、`perf` 分别进入「新增」「修复」「依赖更新」「优化」。有用户可见变化的重构用 `refactor(user)` 归入「优化」。
+- 其他类型、普通重构及 scope 以 `.yml`、`.yaml`、`Test.cs`、`Tests.cs` 结尾的提交默认隐藏。即使是 `fix`，若只涉及内部实现或本版本开发中的中间状态，也应在标题或正文里加 `[skip changelog]`。
+- 示例为 `fix(ScrollViewerExtensions.cs): 修复日志自动滚动时偶发闪退的问题` 和 `fix(FormationEquipStateMachine.cs): 降低导航超时日志级别 [skip changelog]`。
 
 ## 代码风格
 
@@ -130,5 +155,5 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 
 ## 不要自行改动的内容
 
-- 资源版本号与更新公告由维护者在发布时统一提升。PR 中不要修改 `assets/interface.json` 的 `version`、`custom_title` 以及 `assets/resource/announcement/` 下的公告文件，避免多个 PR 互相冲突；如果改动涉及新增任务或识别逻辑，在 PR 描述里说明即可。
+- 资源版本号由维护者在发布时统一提升，版本公告由工作流生成。普通 PR 不修改 `assets/interface.json` 的 `version`、`custom_title` 和 `assets/resource/announcement/` 下的长期公告。
 - `docs/` 目录下除 `docs/分支流程.md` 外都是维护者的本地文档，已被 `.gitignore` 排除，不会随仓库分发，也不需要提交。

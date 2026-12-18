@@ -13,10 +13,11 @@
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleResult_Title",
       "FB_IsMarchingDamage",
       "FB_IsMarching",
-      "[JumpBack]IsBattleResult_Exp",
-      "FB_IsSwordDropColor",
+      "[JumpBack]FB_IsSwordDropColor",
       "FB_IsFormationSelect",
       "FB_IsSwordSelect",
       "[JumpBack]IsFatigueRecoveryPage",
@@ -24,8 +25,8 @@
       "FB_IsEraSelect",
       "FB_IsRegionSelect",
       "FB_IsSortieActivity",
-      "FB_IsMenuDirectory",
       "FB_CheckHomeBrightness",
+      "FB_ClickSortieInMenu",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
       "IsTeamStatusPanel",
@@ -65,7 +66,7 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["FB_ClickRetreat"],
+    "next": ["FB_ClickRetreat", "FB_IsMarchingDamage"],
     "on_error": ["FB_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -135,8 +136,7 @@
       "param": {
         "target": [947, 533, 67, 75]
       }
-    },
-    "next": ["FB_DetectWhereAmI"]
+    }
   },
   "FB_IsFormationSelect": {
     "recognition": {
@@ -148,33 +148,14 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_SelectFormation"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_SelectFormation": {
-    "next": ["FB_ClickFormation1"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_ClickFormation1": {
-    "pre_delay": 100,
     "action": {
       "type": "Click",
       "param": {
         "target": [1017, 421, 1, 1]
       }
     },
-    "post_delay": 500,
-    "next": ["FB_ClickFormation2"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_ClickFormation2": {
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1017, 421, 1, 1]
-      }
-    },
+    "repeat": 2,
+    "repeat_delay": 500,
     "next": ["FB_DetectWhereAmI"]
   },
   "FB_IsMarching": {
@@ -187,10 +168,10 @@
         "threshold": [0.97]
       }
     },
-    "pre_delay": 100,
+    "pre_delay": 0,
     "action": {"type": "Click"},
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "post_delay": 0,
+    "next": ["FB_DetectWhereAmI"]
   },
   "FB_IsSwordSelect": {
     "recognition": {
@@ -224,11 +205,21 @@
   },
   "FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [341, 191, 33, 18],
-        "expected": ["100"],
-        "only_rec": true
+        "all_of": [
+          "FB_IsTeamSelectAfterSwordSelection",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [341, 191, 33, 18],
+                "expected": ["100"],
+                "only_rec": true
+              }
+            }
+          }
+        ]
       }
     },
     "action": {
@@ -661,12 +652,7 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_NavigateToSortie"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_NavigateToSortie": {
-    "next": ["FB_ClickMenuForSortie"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": ["FB_ClickMenuForSortie", "FB_DetectWhereAmI"]
   },
   "FB_ClickMenuForSortie": {
     "recognition": {
@@ -676,10 +662,8 @@
         "expected": "目"
       }
     },
-    "pre_delay": 100,
     "action": {"type": "Click"},
-    "next": ["FB_VerifyMenuOpened"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": ["FB_ClickSortieInMenu", "FB_ClickMenuForSortie", "FB_DetectWhereAmI"]
   },
   "FB_ClickSortieInMenu": {
     "recognition": {
@@ -691,202 +675,7 @@
     },
     "pre_delay": 100,
     "action": {"type": "Click"},
-    "next": ["FB_VerifySortieMenuClosed", "FB_DetectWhereAmI"]
-  },
-  "FB_DetectAfterMarching": {
-    "next": [
-      "FB_PostExpeditionReturn_Exp",
-      "FB_PostExpeditionReturn_Title",
-      "FB_PostMarching",
-      "FB_PostBattleResult_Exp",
-      "FB_PostSwordDropColor",
-      "FB_PostFormationSelect",
-      "FB_CheckPostHomeBright",
-      "[JumpBack]IsAdvertisementPopup",
-      "[JumpBack]IsFatigueRecoveryPage",
-      "[JumpBack]IsGameIcon",
-      "[JumpBack]IsServerSelection",
-      "[JumpBack]IsLoginButton",
-      "[JumpBack]IsOtherDeviceLogin",
-      "[JumpBack]IsSystemErrorFeedback",
-      "[JumpBack]FallbackWait"
-    ],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostExpeditionReturn_Exp": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [388, 59, 54, 25]
-      }
-    },
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostExpeditionReturn_Title": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [558, 1, 162, 52],
-        "expected": "远征结果"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [388, 59, 54, 25]
-      }
-    },
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostBattleResult_Exp": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [388, 59, 54, 25]
-      }
-    },
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostSwordDropColor": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [598, 543, 66, 1],
-        "lower": [88, 48, 2],
-        "upper": [96, 56, 10]
-      }
-    },
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [947, 533, 67, 75]
-      }
-    },
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostFormationSelect": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "next": ["FB_PostSelectFormation"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostSelectFormation": {
-    "next": ["FB_PostClickFormation1"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostClickFormation1": {
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1017, 421, 1, 1]
-      }
-    },
-    "post_delay": 500,
-    "next": ["FB_PostClickFormation2"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostClickFormation2": {
-    "pre_delay": 100,
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [1017, 421, 1, 1]
-      }
-    },
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostMarching": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "pre_delay": 100,
-    "action": {"type": "Click"},
-    "next": ["FB_DetectAfterMarching"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_PostHome": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
-        "green_mask": true,
-        "threshold": [0.97]
-      }
-    },
-    "next": ["FB_NavigateToSortie"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_VerifyMenuOpened": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
-      }
-    },
-    "next": ["FB_ClickSortieInMenu"],
-    "on_error": ["FB_ClickMenuForSortie"]
-  },
-  "FB_VerifyLeftMenuSortie": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
-      }
-    },
-    "next": ["FB_ClickSortieInMenu", "FB_DetectWhereAmI"]
-  },
-  "FB_VerifySortieMenuClosed": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
-      }
-    },
-    "next": ["FB_TryClickSortie", "FB_DetectWhereAmI"]
-  },
-  "FB_TryClickSortie": {
-    "next": ["FB_ClickSortieInMenu", "FB_DetectWhereAmI"]
+    "next": ["FB_DetectWhereAmI"]
   },
   "FB_CheckHomeBrightness": {
     "recognition": {
@@ -899,30 +688,6 @@
       }
     },
     "next": ["FB_IsHome", "FB_DetectWhereAmI"]
-  },
-  "FB_CheckPostHomeBright": {
-    "recognition": {
-      "type": "ColorMatch",
-      "param": {
-        "roi": [66, 58, 11, 13],
-        "lower": [23, 95, 15],
-        "upper": [40, 155, 30]
-      }
-    },
-    "next": ["FB_PostHome"],
-    "on_error": ["FB_DetectWhereAmI"]
-  },
-  "FB_IsMenuDirectory": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
-      }
-    },
-    "pre_delay": 100,
-    "next": ["FB_ClickSortieInMenu"],
-    "on_error": ["FB_DetectWhereAmI"]
   },
   "FB_RestartGame": {
     "max_hit": 3,

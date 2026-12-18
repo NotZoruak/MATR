@@ -212,7 +212,8 @@ public class FormationEquipStateMachine : IMaaCustomAction
             }
             ActionParamHelper.SleepWithStopCheck(context, 300);
         }
-        LoggerHelper.Warning("[FormationEquipStateMachine] 等待导航切换超时，继续流程");
+        // 这是可恢复的识别等待超时，下一轮循环仍会重新确认当前槽位；不作为用户可见的特殊情况。
+        LoggerHelper.Info("[FormationEquipStateMachine] 等待导航切换超时，继续流程");
     }
 
     /// <summary>OCR 后位编号是否为「一」</summary>

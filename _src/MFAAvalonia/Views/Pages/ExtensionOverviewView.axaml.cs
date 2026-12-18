@@ -181,9 +181,13 @@ public partial class ExtensionOverviewView : UserControl
                 if (snapshot == null) swords.ClearSnapshot(); else swords.SetSnapshot(snapshot);
                 break;
             case HarvestRecordsView harvest when snapshot != null:
-                // 停用后只加载记录文件，不能从旧快照重新导入已被用户清除的记录。
-                harvest.AddRecords(snapshot.Account, paused ? [] : snapshot.HarvestRecords);
-                harvest.AddDutyRecords(snapshot.Account, paused ? [] : snapshot.DutyRecords);
+                // 页面只展示已经保存的历史，不从旧快照重新导入已清除的记录。
+                try { harvest.Reload(snapshot.Account); }
+                catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+                {
+                    ReadStatusText.Text = "收获历史加载失败，请检查记录文件及访问权限。";
+                    LoggerHelper.Warning($"收获历史加载失败：{exception.GetType().Name}");
+                }
                 break;
         }
     }
@@ -444,6 +448,7 @@ public partial class ExtensionOverviewView : UserControl
             }
             var collectedAt = DateTimeOffset.Now;
             await Task.Run(() => new GameOverviewDataStore(_configDirectory, honmaruId).Save(snapshot, collectedAt));
+            LoggerHelper.Debug($"实例 {instanceId} 已保存游戏快照，包含收获 {snapshot.HarvestRecords.Count} 条、内番 {snapshot.DutyRecords.Count} 条。");
             if (honmaruId != HonmaruProfileService.SelectedId) return;
             _snapshotHonmaruId = honmaruId;
             _snapshot = snapshot;
@@ -460,7 +465,7 @@ public partial class ExtensionOverviewView : UserControl
                 ReadStatusText.Text = exception is InvalidOperationException or ArgumentException ? exception.Message : "读取失败，请检查模拟器连接。";
                 UpdatePages("读取失败，保留上次结果");
             }
-            LoggerHelper.Warning($"实例 {targetTab?.InstanceId ?? "<未知>"} 的游戏数据读取失败，类型：{exception.GetType().Name}");
+            LoggerHelper.Warning($"实例 {targetTab?.InstanceId ?? "<未知>"} 的游戏数据读取失败（自动读取={automatic}），类型：{exception.GetType().Name}，{exception.Message}");
         }
         finally
         {

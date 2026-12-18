@@ -253,8 +253,8 @@ public static class ScrollViewerExtensions
             // 初始状态：假设在底部
             state.ShouldAutoScroll = true;
 
-            // 初始滚动到底部
-            scrollViewer.ScrollToEnd();
+            // 初始滚动请求延后到布局完成后执行，避免在 ScrollChanged 回调中同步重入。
+            RequestScrollToEnd(scrollViewer, state, DispatcherPriority.Loaded);
 
             // 移除旧的处理器（如果有）
             scrollViewer.ScrollChanged -= OnScrollChanged;
@@ -286,7 +286,7 @@ public static class ScrollViewerExtensions
                 return;
 
             state.ShouldAutoScroll = true;
-            scroll.ScrollToEnd();
+            RequestScrollToEnd(scroll, state, DispatcherPriority.Loaded);
         }, DispatcherPriority.Loaded);
     }
 
@@ -309,8 +309,39 @@ public static class ScrollViewerExtensions
         // 当内容高度变化时（新内容添加或移除），如果应该自动滚动则滚动到底部
         if (state.ShouldAutoScroll && Math.Abs(e.ExtentDelta.Y) >= 0.1)
         {
-            scroll.ScrollToEnd();
+            RequestScrollToEnd(scroll, state, DispatcherPriority.Background);
         }
+    }
+
+    private static void RequestScrollToEnd(
+        ScrollViewer scroll,
+        AutoScrollState state,
+        DispatcherPriority priority)
+    {
+        if (!state.TryScheduleScrollToEnd())
+            return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!scroll.IsLoaded
+                || !GetAutoScroll(scroll)
+                || !ReferenceEquals(scroll.Tag, state)
+                || !state.ShouldAutoScroll)
+            {
+                state.CancelScrollToEnd();
+                return;
+            }
+
+            state.BeginScrollToEnd();
+            try
+            {
+                scroll.ScrollToEnd();
+            }
+            finally
+            {
+                state.EndScrollToEnd();
+            }
+        }, priority);
     }
 
     private static void SetupListBoxAutoScroll(ListBox listBox, bool alwaysScrollToEnd)
@@ -483,6 +514,36 @@ public static class ScrollViewerExtensions
     internal class AutoScrollState
     {
         public bool ShouldAutoScroll { get; set; } = true;
+
+        private bool IsScrollToEndPending { get; set; }
+
+        private bool IsScrollingToEnd { get; set; }
+
+        public bool TryScheduleScrollToEnd()
+        {
+            if (!ShouldAutoScroll || IsScrollToEndPending || IsScrollingToEnd)
+                return false;
+
+            IsScrollToEndPending = true;
+            return true;
+        }
+
+        public void BeginScrollToEnd()
+        {
+            IsScrollToEndPending = false;
+            IsScrollingToEnd = true;
+        }
+
+        public void EndScrollToEnd()
+        {
+            IsScrollingToEnd = false;
+        }
+
+        public void CancelScrollToEnd()
+        {
+            IsScrollToEndPending = false;
+            IsScrollingToEnd = false;
+        }
     }
 
     /// <summary>

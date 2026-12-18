@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Globalization;
 using System.Collections.Generic;
 using System;
@@ -16,18 +14,17 @@ using Avalonia.VisualTree;
 using System.Collections.ObjectModel;
 using Newtonsoft.Json.Linq;
 using MFAAvalonia.Services;
-using Newtonsoft.Json;
 using SukiUI.Controls;
 using SukiUI.MessageBox;
 
 namespace MFAAvalonia.Views.Pages;
 
-/// <summary>显示并保存日志明确记录的刀剑与资源收获。</summary>
+/// <summary>显示日志明确记录的刀剑与资源收获。</summary>
 public partial class HarvestRecordsView : UserControl
 {
     private readonly string _directory;
     private readonly DutyRecordsView _dutyRecordsView;
-    private readonly List<GameOverviewHarvestEntry> _records = [];
+    private List<GameOverviewHarvestEntry> _records = [];
     private readonly ObservableCollection<Row> _visibleRows = [];
     private string _account = "";
     private string _appliedSearch = "";
@@ -94,107 +91,22 @@ public partial class HarvestRecordsView : UserControl
         ShowTable();
     }
 
-    public void AddDutyRecords(string account, IEnumerable<GameOverviewDutyRecord> records) =>
-        _dutyRecordsView.AddRecords(account, records);
+    private DateTime _lastWrite;
 
-    public void AddRecords(string account, IEnumerable<GameOverviewHarvestEntry> records)
+    public void Reload(string account)
     {
         if (string.IsNullOrWhiteSpace(account)) return;
-        var accountChanged = _account != account;
-        var changed = accountChanged;
-        if (accountChanged)
+        var store = new HarvestHistoryStore(_directory, account);
+        var changed = account != _account;
+        var written = store.LastHarvestWrite;
+        if (changed || written != _lastWrite)
         {
+            _records = store.LoadHarvest();
             _account = account;
-            _records.Clear();
-            try
-            {
-                var path = StorePath();
-                if (File.Exists(path))
-                    _records.AddRange((JsonConvert.DeserializeObject<List<GameOverviewHarvestEntry>>(File.ReadAllText(path)) ?? [])
-                        .Where(record => !record.Id.Contains(":forge-history:", StringComparison.Ordinal))
-                        .Select(NormalizeSwordReward));
-            }
-            catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException) { }
+            _lastWrite = written;
+            ShowTable(preservePosition: !changed);
         }
-        var known = new Dictionary<string, int>(StringComparer.Ordinal);
-        for (var index = 0; index < _records.Count; index++)
-            known.TryAdd(EventIdentity(_records[index]), index);
-        foreach (var incoming in records)
-        {
-            var record = NormalizeSwordReward(incoming);
-            var identity = EventIdentity(record);
-            // 来源修正会改变记录标识，将同一响应的旧未知记录替换为已确认的任务奖励。
-            if (record.Source == "任务奖励")
-            {
-                var unknown = record with { Id = record.Id.Replace(":任务奖励:", ":未知:", StringComparison.Ordinal), Source = "未知" };
-                var unknownIdentity = EventIdentity(unknown);
-                if (!known.ContainsKey(identity) && known.TryGetValue(unknownIdentity, out var unknownIndex)
-                    && _records[unknownIndex].Source == "未知" && _records[unknownIndex].Time == record.Time)
-                {
-                    known.Remove(unknownIdentity);
-                    known[identity] = unknownIndex;
-                }
-            }
-            if (known.TryGetValue(identity, out var index))
-            {
-                if (_records[index] != record)
-                {
-                    _records[index] = record;
-                    changed = true;
-                }
-                continue;
-            }
-            known[identity] = _records.Count;
-            _records.Add(record);
-            changed = true;
-        }
-        if (!changed) return;
-        Directory.CreateDirectory(_directory);
-        File.WriteAllText(StorePath(), JsonConvert.SerializeObject(_records));
-        ShowTable(preservePosition: !accountChanged);
-    }
-
-    private static GameOverviewHarvestEntry NormalizeSwordReward(GameOverviewHarvestEntry record)
-    {
-        if (record.Kind != "resource") return record;
-        var parts = record.Id.Split(':');
-        if (parts.Length < 7 || parts[5] != "2" || string.IsNullOrWhiteSpace(parts[4])) return record;
-        return record with { Kind = "sword", SwordId = parts[4] };
-    }
-
-    private string StorePath() => Path.Combine(_directory, "harvest-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_account))).ToLowerInvariant() + ".json");
-
-    private static string EventIdentity(GameOverviewHarvestEntry record)
-    {
-        if (record.Kind == "resource")
-        {
-            var parts = record.Id.Split(':');
-            if (parts.Length >= 7)
-                return string.Join(':', parts.Take(parts[5] == "1" && UsesStableResourceIdentity(parts[4]) ? 3 : 4)) + ":resource:" + parts[5] + ":" + parts[4];
-            if (parts.Length >= 4)
-                return string.Join(':', parts.Take(4)) + ":resource:" + (LegacyRewardItemId(record.Name) ?? record.Name);
-        }
-        return record.Id;
-    }
-
-    private static bool UsesStableResourceIdentity(string itemId) => itemId is "4206" or "6101" or "6103" or "6105" or "6107" or "6109" or "6111" or "6113";
-
-    private static string? LegacyRewardItemId(string name)
-    {
-        var knownId = name switch
-        {
-            "委托符" => "1",
-            "木炭" => "2",
-            "玉钢" => "3",
-            "冷却材" => "4",
-            "砥石" => "5",
-            _ => null
-        };
-        if (knownId != null) return knownId;
-        var markerIndex = name.LastIndexOf("ID ", StringComparison.Ordinal);
-        if (markerIndex < 0) return null;
-        var endIndex = name.IndexOf('）', markerIndex);
-        return name[(markerIndex + 3)..(endIndex < 0 ? name.Length : endIndex)];
+        _dutyRecordsView.Reload(account);
     }
 
     private void HarvestKindChanged(object? sender, SelectionChangedEventArgs e)
@@ -476,23 +388,24 @@ public partial class HarvestRecordsView : UserControl
             IconPreset = SukiMessageBoxIcons.Warning,
         }, new SukiMessageBoxOptions { Title = "清除收获记录" });
         if (result is not SukiMessageBoxResult.Yes) return;
-        if (duties)
+        try
         {
-            _dutyRecordsView.ClearRecords();
-        }
-        else
-        {
-            _records.RemoveAll(record => record.Kind == kind);
-            var path = StorePath();
-            if (_records.Count == 0)
+            if (duties)
             {
-                if (File.Exists(path)) File.Delete(path);
+                _dutyRecordsView.ClearRecords();
             }
             else
             {
-                Directory.CreateDirectory(_directory);
-                File.WriteAllText(path, JsonConvert.SerializeObject(_records));
+                var store = new HarvestHistoryStore(_directory, _account);
+                store.Clear(kind);
+                _records = store.LoadHarvest();
             }
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or Newtonsoft.Json.JsonException)
+        {
+            LoggerHelper.Warning($"清除收获历史失败：{exception.GetType().Name}");
+            ToastHelper.Warn("清除失败", "请检查收获记录文件及访问权限。");
+            return;
         }
         ShowTable();
     }

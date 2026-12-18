@@ -13,7 +13,13 @@ public enum NewMixTargetSelectionOutcome
 }
 
 /// <summary>一个习合目标位的识别结果。</summary>
-public readonly record struct NewMixTargetSlot(bool HasSword, bool IsLocked, int? Level);
+public readonly record struct NewMixTargetSlot(
+    bool HasSword,
+    bool IsLocked,
+    int? Level,
+    string? Name = null,
+    bool IsAllowed = true,
+    int RowTop = 0);
 
 /// <summary>新习合目标扫描的纯决策逻辑。</summary>
 public static class NewMixTargetSelectionDecision
@@ -27,7 +33,7 @@ public static class NewMixTargetSelectionDecision
         for (var index = 0; index < slots.Count; index++)
         {
             var slot = slots[index];
-            if (!slot.HasSword)
+            if (!slot.HasSword || !slot.IsAllowed)
                 continue;
 
             if (slot.IsLocked)

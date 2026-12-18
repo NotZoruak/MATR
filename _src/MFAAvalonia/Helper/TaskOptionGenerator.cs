@@ -372,9 +372,9 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
     private Control CreateAllowListEntryRow()
     {
         var grid = CreateGlobalEntryGrid();
-        var labelPanel = CreateGlobalEntryLabel("刀解/合成许可名单", "设置许可名单", () =>
+        var labelPanel = CreateGlobalEntryLabel("刀解/合成/习合许可名单", "设置许可名单", () =>
         {
-            viewModel.SubPageTitle = "刀解/合成许可名单";
+            viewModel.SubPageTitle = "刀解/合成/习合许可名单";
             viewModel.SubPageContent = new AllowListUserControl();
             viewModel.IsSubPageOpen = true;
         });
@@ -2077,6 +2077,15 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
                     if (field?.IsCheckbox == true) return 2;
                     return field?.IsSwitch == true ? 1 : 0;
                 }).ToList();
+
+                // 首次编队必须紧邻当前活动的选择部队选项，并显示在其上方。
+                var formation = activeOptions.FirstOrDefault(item => item.Name == "A_首次出阵前执行自定编队");
+                var team = activeOptions.FirstOrDefault(item => item.Name?.EndsWith("_选择部队", StringComparison.Ordinal) == true);
+                if (formation != null && team != null)
+                {
+                    activeOptions.Remove(formation);
+                    activeOptions.Insert(activeOptions.IndexOf(team), formation);
+                }
             }
             AddOptionsWithCheckboxGrid(subOptionsContainer, source, activeOptions, inlineSubOptions: activityTask == null);
         }

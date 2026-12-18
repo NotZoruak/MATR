@@ -37,6 +37,11 @@ public sealed class GameOverviewDataStore(string configDirectory, string honmaru
         ArgumentException.ThrowIfNullOrWhiteSpace(snapshot.Account);
         var directory = Path.Combine(configDirectory, "honmaru", ValidateId(honmaruId), "snapshots");
         Directory.CreateDirectory(directory);
+        var section = honmaruId == "default" ? "PausedPages" : "PausedPages:" + honmaruId;
+        var paused = new HonmaruUiSettings(configDirectory).Read<string[]>(section) ?? [];
+        if (!paused.Contains("harvest"))
+            new HarvestHistoryStore(Path.Combine(configDirectory, "honmaru", honmaruId, "harvest"), snapshot.Account).Merge(snapshot);
+
         var path = Path.Combine(directory, Hash(snapshot.Account) + ".json");
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try

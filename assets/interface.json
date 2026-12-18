@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.0-beta.8",
+  "version": "v1.1.0-beta.9",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.0-beta.8 | 狐狐小助手",
+  "custom_title": "MATR v1.1.0-beta.9 | 狐狐小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -696,7 +696,7 @@
       "default_check": false,
       "repeatable": true,
       "repeat_count": 1,
-      "option": ["FB_选择部队", "FB_重伤处理", "FB_最大滑动次数", "FB_刀剑筛选"],
+      "option": ["FB_选择部队", "FB_选择阵形", "FB_重伤处理", "FB_最大滑动次数", "FB_刀剑筛选"],
       "label": "刷花回气",
       "description": "按自选刀种与状态筛选后，固定按樱吹雪升序选择最上方已上锁且可选的刀剑，为其装备刀装后单骑出阵1-1刷花。每次出阵前检查当前刀剑的疲劳值，不足100时继续让同一把刀出阵，达到100后卸装并完成一圈，下一圈再选择下一把刀。重复次数即刷满至100的刃数，未找到可选的上锁刀剑或全部符合条件的刀剑疲劳值均已达到100时提前结束本次刷花。",
       "group": ["常规"]
@@ -718,7 +718,7 @@
         "薙"
       ],
       "label": "刀解清仓",
-      "description": "自动刀解 + 邮箱领取循环。可开启「仅刀解许可名单内刀剑」，先按刀种筛选，再按全局「刀解/合成许可名单」选刀；上锁刀剑始终排除。没有可刀解对象时，仅在有空刀位的情况下继续领取邮箱，刀位已满时正常结束。邮箱领取范围保持所选刀种。关闭该选项时保持原有全选流程。",
+      "description": "自动刀解 + 邮箱领取循环。可开启「仅刀解许可名单内刀剑」，先按刀种筛选，再按全局「刀解/合成/习合许可名单」选刀；上锁刀剑始终排除。没有可刀解对象时，仅在有空刀位的情况下继续领取邮箱，刀位已满时正常结束。邮箱领取范围保持所选刀种。关闭该选项时保持原有全选流程。",
       "group": ["常规"]
     },
     {
@@ -728,7 +728,7 @@
       "repeatable": false,
       "repeat_count": 0,
       "option": [
-        "NM_NoFilter",
+        "NM_OnlyAllowedSwords",
         "NM_ShortSword",
         "NM_Wakizashi",
         "NM_Uchigatana",
@@ -738,7 +738,7 @@
         "NM_Naginata"
       ],
       "label": "习合搓糖",
-      "description": "自动习合操作。请提前勾选“隐藏无法习合的刀剑”，并先自行处理要保留的刀剑！仅按搓糖规则处理：未上锁刀剑达到乱舞等级7级后跳过，上锁刀剑不受等级限制。前6把可见未上锁刀剑均达到乱舞等级7级时任务自动停止。邮箱为空时任务自动停止。但是当选择不筛选，且邮箱内存在无法收取的物品（如刀装位已满时的刀装）时，会陷入循环，需手动停止任务。",
+      "description": "自动习合操作。请提前勾选“隐藏无法习合的刀剑”，并先自行处理要保留的刀剑！仅按搓糖规则处理：未上锁刀剑达到乱舞等级7级后跳过，上锁刀剑不受等级限制。可开启“仅习合许可名单内刀剑”，复用设置中的刀解/合成/习合许可名单。选刀时会按乱舞文本动态读取刀名和等级，并在当前页没有目标时继续滚动；列表到底后自动结束。不选择刀种时等同于不筛选。邮箱为空时任务自动停止。但是当未选择刀种，且邮箱内存在无法收取的物品（如刀装位已满时的刀装）时，会陷入循环，需手动停止任务。",
       "group": ["常规"]
     },
     {
@@ -1885,6 +1885,49 @@
             "S_ClickEra": {
               "target": [246, 389, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1903,6 +1946,42 @@
             "S_ClickEra": {
               "target": [345, 516, 1, 1]
             },
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1921,6 +2000,45 @@
             "S_ClickEra": {
               "target": [447, 379, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1939,6 +2057,43 @@
             "S_ClickEra": {
               "target": [546, 511, 3, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1957,6 +2112,43 @@
             "S_ClickEra": {
               "target": [644, 375, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1975,6 +2167,43 @@
             "S_ClickEra": {
               "target": [750, 508, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -1993,6 +2222,43 @@
             "S_ClickEra": {
               "target": [849, 378, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -2011,6 +2277,41 @@
             "S_ClickEra": {
               "target": [956, 519, 1, 1]
             },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
             "S_VerifyEra": {
               "recognition": {
                 "type": "OCR",
@@ -2035,7 +2336,38 @@
           "pipeline_override": {
             "S_ClickRegion": {
               "target": [191, 308, 62, 3]
-            }
+            },
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false}
           }
         },
         {
@@ -2044,7 +2376,40 @@
           "pipeline_override": {
             "S_ClickRegion": {
               "target": [495, 307, 42, 3]
-            }
+            },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false}
           }
         },
         {
@@ -2053,7 +2418,38 @@
           "pipeline_override": {
             "S_ClickRegion": {
               "target": [804, 307, 53, 3]
-            }
+            },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R4": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R4": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R4": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R4_1": {"enabled": false},
+            "S_Boss_E5_R4_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R4": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R4": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R4": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R4": {"enabled": false}
           }
         },
         {
@@ -2062,7 +2458,41 @@
           "pipeline_override": {
             "S_ClickRegion": {
               "target": [984, 307, 48, 3]
-            }
+            },
+            "S_Boss_E2_R1": {"enabled": false},
+            "S_Boss_E2_R2_1": {"enabled": false},
+            "S_Boss_E2_R2_2": {"enabled": false},
+            "S_Boss_E2_R3_1": {"enabled": false},
+            "S_Boss_E2_R3_2": {"enabled": false},
+            "S_Boss_E2_R3_3": {"enabled": false},
+            "S_Boss_E3_R1": {"enabled": false},
+            "S_Boss_E3_R2": {"enabled": false},
+            "S_Boss_E3_R3": {"enabled": false},
+            "S_Boss_E4_R1": {"enabled": false},
+            "S_Boss_E4_R2": {"enabled": false},
+            "S_Boss_E4_R3": {"enabled": false},
+            "S_Boss_E5_R1": {"enabled": false},
+            "S_Boss_E5_R2": {"enabled": false},
+            "S_Boss_E5_R3": {"enabled": false},
+            "S_Boss_E5_R3_2": {"enabled": false},
+            "S_Boss_E6_R1": {"enabled": false},
+            "S_Boss_E6_R1_2": {"enabled": false},
+            "S_Boss_E6_R2": {"enabled": false},
+            "S_Boss_E6_R3": {"enabled": false},
+            "S_Boss_E7_R1": {"enabled": false},
+            "S_Boss_E7_R2_1": {"enabled": false},
+            "S_Boss_E7_R2_2": {"enabled": false},
+            "S_Boss_E7_R3_1": {"enabled": false},
+            "S_Boss_E7_R3_2": {"enabled": false},
+            "S_Boss_E8_R1": {"enabled": false},
+            "S_Boss_E8_R2": {"enabled": false},
+            "S_Boss_E8_R3": {"enabled": false},
+            "S_MidRetreat_E4_R1_1": {"enabled": false},
+            "S_MidRetreat_E4_R1_2": {"enabled": false},
+            "S_MidRetreat_E6_R1": {"enabled": false},
+            "S_MidRetreat_E8_R1": {"enabled": false},
+            "S_MidRetreat_E8_R2": {"enabled": false},
+            "S_MidRetreat_E8_R3": {"enabled": false}
           }
         }
       ]
@@ -2149,15 +2579,8 @@
     "S_选择阵形": {
       "name": "S_选择阵形",
       "label": "选择阵形",
-      "default_case": "逆行阵",
+      "default_case": "鱼鳞阵",
       "cases": [
-        {
-          "name": "不启用",
-          "DisplayName": "不启用",
-          "pipeline_override": {
-            "S_IsFormationSelect": {"enabled": false}
-          }
-        },
         {
           "name": "鱼鳞阵",
           "DisplayName": "鱼鳞阵",
@@ -5430,15 +5853,8 @@
     "U_选择阵形": {
       "name": "U_选择阵形",
       "label": "选择阵形",
-      "default_case": "逆行阵",
+      "default_case": "鱼鳞阵",
       "cases": [
-        {
-          "name": "不启用",
-          "DisplayName": "不启用",
-          "pipeline_override": {
-            "U_IsFormationSelect": {"enabled": false}
-          }
-        },
         {
           "name": "鱼鳞阵",
           "DisplayName": "鱼鳞阵",
@@ -7832,7 +8248,7 @@
     "D_OnlyAllowedSwords": {
       "name": "D_OnlyAllowedSwords",
       "label": "仅刀解许可名单内刀剑",
-      "description": "使用设置中的「刀解/合成许可名单」，在当前刀种筛选结果中逐把选刀，不改变邮箱领取范围。没有可刀解对象且无空刀位时正常结束任务。",
+      "description": "使用设置中的「刀解/合成/习合许可名单」，在当前刀种筛选结果中逐把选刀，不改变邮箱领取范围。没有可刀解对象且无空刀位时正常结束任务。",
       "type": "switch",
       "default_case": "No",
       "cases": [
@@ -7959,25 +8375,6 @@
       ],
       "default_case": []
     },
-    "NM_NoFilter": {
-      "name": "NM_NoFilter",
-      "type": "checkbox",
-      "label": "不筛选",
-      "cases": [
-        {
-          "name": "",
-          "pipeline_override": {
-            "NM_IsUnmixableHidden": {
-              "next": ["NM_SelectMixTarget"]
-            },
-            "NM_ClickItemTypeForMail": {
-              "next": ["NM_FilterConfirmForMail"]
-            }
-          }
-        }
-      ],
-      "default_case": []
-    },
     "NM_ShortSword": {
       "name": "NM_ShortSword",
       "type": "checkbox",
@@ -8082,6 +8479,82 @@
         }
       ],
       "default_case": []
+    },
+    "NM_OnlyAllowedSwords": {
+      "name": "NM_OnlyAllowedSwords",
+      "label": "仅习合许可名单内刀剑",
+      "description": "使用设置中的刀解/合成/习合许可名单，仅处理名单内刀剑；刀名无法确认时跳过该刀剑。关闭时保持原有习合选刀规则。",
+      "type": "switch",
+      "inline_sub_options": true,
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["NM_IncludeLockedSwords"],
+          "pipeline_override": {
+            "NM_SelectMixTarget": {
+              "action": {
+                "custom_action_param": {
+                  "only_allowed": true,
+                  "include_locked": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "NM_SelectMixTarget": {
+              "action": {
+                "custom_action_param": {
+                  "only_allowed": false,
+                  "include_locked": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NM_IncludeLockedSwords": {
+      "name": "NM_IncludeLockedSwords",
+      "label": "允许名单外的上锁刀剑",
+      "description": "仅在“仅习合许可名单内刀剑”开启时生效。开启后，名单外的上锁刀剑也允许习合；所有上锁刀剑均不受乱舞等级限制。",
+      "type": "switch",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "NM_SelectMixTarget": {
+              "action": {
+                "custom_action_param": {
+                  "only_allowed": true,
+                  "include_locked": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "NM_SelectMixTarget": {
+              "action": {
+                "custom_action_param": {
+                  "only_allowed": true,
+                  "include_locked": false
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "卡死重启": {
       "name": "卡死重启",
@@ -8385,6 +8858,67 @@
         }
       ]
     },
+    "FB_选择阵形": {
+      "name": "FB_选择阵形",
+      "label": "选择阵形",
+      "default_case": "鱼鳞阵",
+      "cases": [
+        {
+          "name": "鱼鳞阵",
+          "DisplayName": "鱼鳞阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [212, 234, 1, 1]
+            }
+          }
+        },
+        {
+          "name": "横队阵",
+          "DisplayName": "横队阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [591, 234, 1, 1]
+            }
+          }
+        },
+        {
+          "name": "雁行阵",
+          "DisplayName": "雁行阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [1037, 222, 1, 1]
+            }
+          }
+        },
+        {
+          "name": "鹤翼阵",
+          "DisplayName": "鹤翼阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [195, 431, 1, 1]
+            }
+          }
+        },
+        {
+          "name": "方阵",
+          "DisplayName": "方阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [625, 407, 1, 1]
+            }
+          }
+        },
+        {
+          "name": "逆行阵",
+          "DisplayName": "逆行阵",
+          "pipeline_override": {
+            "FB_IsFormationSelect": {
+              "target": [1017, 421, 1, 1]
+            }
+          }
+        }
+      ]
+    },
     "FB_刀剑筛选": {
       "name": "FB_刀剑筛选",
       "label": "刀剑筛选",
@@ -8610,33 +9144,6 @@
           }
         },
         {
-          "name": "普白山修刀",
-          "DisplayName": "普白山修刀",
-          "pipeline_override": {
-            "IsPreDamage": {"enabled": false},
-            "THR_IsPreDamage": {"enabled": true},
-            "FB_StopOnDamagePopup": {"enabled": false},
-            "THR_ClickHakusanTypeFilter": {"enabled": true}
-          }
-        },
-        {
-          "name": "极白山修刀",
-          "DisplayName": "极白山修刀",
-          "pipeline_override": {
-            "IsPreDamage": {"enabled": false},
-            "THR_IsPreDamage": {"enabled": true},
-            "FB_StopOnDamagePopup": {"enabled": false},
-            "THR_ClickHakusanTypeFilter": {
-              "enabled": true,
-              "action": {
-                "param": {
-                  "target": [414, 435, 70, 34]
-                }
-              }
-            }
-          }
-        },
-        {
           "name": "停止",
           "DisplayName": "停止",
           "pipeline_override": {
@@ -8645,8 +9152,7 @@
             "THR_IsPreDamage": {"enabled": false}
           }
         }
-      ],
-      "description": "白山修刀注意事项：  \n使用白山修刀前，请自行将需要使用的白山吉光标记为「喜爱」。  \n待修复刀剑必须提前装备御守。  \n出阵前，若白山吉光疲劳值低于35，会先自动为白山刷花至满疲劳。  \n出阵前会自动为白山吉光和待修复刀剑重新使用「自动装备刀装」，装备非远程刀装，并卸下待修复刀剑的马匹。请保证有足够的刀装可供使用。待修复刀剑为薙刀或大太刀时，请自行确保其在上述装备状态下的速度低于白山吉光。  \n使用本功能导致的一切后果自负。"
+      ]
     },
     "疲劳阈值": {
       "name": "疲劳阈值",
@@ -9278,7 +9784,7 @@
           }
         }
       ],
-      "description": "固定选择第一把刀剑作为强化对象，并按刀解/合成许可名单选择一把未上锁刀剑作为材料；找不到可合成对象或无可用素材时，本次运行跳过合成，不记为今日已完成。"
+      "description": "固定选择第一把刀剑作为强化对象，并按刀解/合成/习合许可名单选择一把未上锁刀剑作为材料；找不到可合成对象或无可用素材时，本次运行跳过合成，不记为今日已完成。"
     },
     "DT_刀解锻刀": {
       "name": "DT_刀解锻刀",
@@ -9499,15 +10005,8 @@
       "name": "DT_演练阵形",
       "label": "选择阵形",
       "type": "select",
-      "default_case": "不启用",
+      "default_case": "鱼鳞阵",
       "cases": [
-        {
-          "name": "不启用",
-          "label": "不启用",
-          "pipeline_override": {
-            "DT_DrillIsInFormationSelect": {"enabled": false}
-          }
-        },
         {
           "name": "鱼鳞阵",
           "label": "鱼鳞阵",
@@ -10187,15 +10686,8 @@
     "HV_选择阵形": {
       "name": "HV_选择阵形",
       "label": "选择阵形",
-      "default_case": "逆行阵",
+      "default_case": "鱼鳞阵",
       "cases": [
-        {
-          "name": "不启用",
-          "DisplayName": "不启用",
-          "pipeline_override": {
-            "HV_IsFormationSelect": {"enabled": false}
-          }
-        },
         {
           "name": "鱼鳞阵",
           "DisplayName": "鱼鳞阵",

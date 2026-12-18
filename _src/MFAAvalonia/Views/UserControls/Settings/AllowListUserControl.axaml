@@ -18,7 +18,7 @@
                 <TextBlock
                     FontSize="12"
                     Foreground="Gray"
-                    Text="供日课合成、锻刀前刀解等消耗刀剑功能共同使用的全局名单。名称只允许来自刀剑名册，上锁刀剑始终排除，普通与极化形态按名称共享许可状态。"
+                    Text="供刀解、习合、日课合成等消耗刀剑功能共同使用的全局名单。名称只允许来自刀剑名册；是否处理上锁刀剑由具体任务规则决定，普通与极化形态按名称共享许可状态。"
                     TextWrapping="Wrap" />
                 <StackPanel x:Name="SwordSearchPanel" Spacing="4">
                     <TextBox

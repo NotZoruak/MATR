@@ -1,5 +1,11 @@
 # MaaFW CPU OCR 补丁
 
+## 从固定发布包恢复
+
+在仓库根目录执行 `pwsh tools/restore_patch_runtime.ps1`。脚本优先校验 `runtimes/patches/win-x64/native`，缓存不完整时从 `NotZoruak/MATR` 的固定版本下载 Windows ZIP，校验整包 SHA-256 后只提取四个 DLL，全部通过校验后才写入缓存。需要代理时可传入 `-Proxy`。
+
+[win-x64.json](win-x64.json) 是恢复、打包和成品校验共用的清单。升级时先准备含新补丁的可信来源包，再同步更新来源版本、整包摘要和四个 DLL 摘要。保留被清单引用的 Release 附件，避免干净环境无法恢复。
+
 ## 当前使用：MaaFramework 5.16.0
 
 运行库依赖升级为 `Maa.Framework.Runtimes 5.16.0`，托管封装保留稳定版 `Maa.Framework 5.10.0`。Windows 使用 `MaaFramework-5.16.0-cpu-ocr-no-spin.patch`，源码提交为 `11ea6b57fdd50322a462a3d39d77f110a8326335`。保留新版 `InferenceContext` 同步机制，仅在 CPU OCR 会话保留四个推理线程并关闭空闲自旋；macOS 使用官方 5.16.0 dylib。

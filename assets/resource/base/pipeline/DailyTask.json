@@ -177,6 +177,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -300,6 +301,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -494,6 +496,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -689,6 +692,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -1116,7 +1120,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 178, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check2", "DT_ForgeAll50Reset2"],
@@ -1127,7 +1132,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 310, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check3", "DT_ForgeAll50Reset3"],
@@ -1138,7 +1144,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 442, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeAll50Check4", "DT_ForgeAll50Reset4"],
@@ -1149,7 +1156,8 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 575, 209, 86],
-        "template": "Common/all50锻刀公式.png"
+        "template": "Common/all50锻刀公式.png",
+        "threshold": [0.97]
       }
     },
     "next": ["DT_ForgeClickStart"],
@@ -1272,6 +1280,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -1665,7 +1674,7 @@
         "expected": "演练对手情报"
       }
     },
-    "next": ["DT_DrillDangerCheck", "DT_DrillEnterTraining", "DT_SortieSuccess"],
+    "next": ["DT_DrillDangerCheck", "DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillEntry"]
   },
   "DT_DrillDangerCheck": {
@@ -1675,7 +1684,7 @@
       "custom_action": "DrillDangerCheckAction",
       "custom_action_param": {"threshold": 6}
     },
-    "next": ["DT_DrillEnterTraining", "DT_SortieSuccess"],
+    "next": ["DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillLeaveStrong"]
   },
   "DT_DrillLeaveStrong": {
@@ -1718,7 +1727,7 @@
   },
   "DT_DrillBattleHub": {
     "timeout": 120000,
-    "next": ["DT_DrillIsInTeamSelect", "DT_DrillIsInFormationSelect", "DT_DrillBattleFinished", "DT_DrillIsBattleResult", "DT_SortieSuccess"],
+    "next": ["DT_DrillIsInTeamSelect", "DT_DrillIsInFormationSelect", "DT_DrillBattleFinished", "DT_DrillIsBattleResult", "[Anchor]DT_DrillSortieSuccess"],
     "on_error": ["DT_DrillEntry"]
   },
   "DT_SortieSuccess": {
@@ -1730,6 +1739,7 @@
         "upper": [178, 27, 27]
       }
     },
+    "anchor": {"DT_DrillSortieSuccess": ""},
     "next": ["DT_DrillBattleHub"],
     "focus": {
       "Node.Action.Succeeded": {
@@ -1777,6 +1787,7 @@
       }
     },
     "action": {"type": "Click"},
+    "anchor": {"DT_DrillSortieSuccess": "DT_SortieSuccess"},
     "next": ["DT_DrillBattleHub"]
   },
   "DT_DrillIsInFormationSelect": {
@@ -1883,6 +1894,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -2049,6 +2061,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -2275,6 +2288,7 @@
     "next": [
       "DT_ReturnHomeCheckHomeBrightness",
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
