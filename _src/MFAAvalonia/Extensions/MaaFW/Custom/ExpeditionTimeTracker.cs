@@ -36,7 +36,7 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     public const int ClosePanelY = 16;
 
     /// <summary>今日内番表剩余时间 OCR 区域</summary>
-    public static readonly int[] NaibanRemainingTimeRoi = [1050, 310, 88, 24];
+    public static readonly int[] NaibanRemainingTimeRoi = [980, 305, 175, 34];
 
     /// <summary>
     /// 扫描队伍状态面板，计算最早远征或内番完成剩余秒数并存入 ExpeditionReturnTracker。
@@ -156,10 +156,11 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     /// <summary>判断 OCR 文本是否明确表示该部队当前没有进行中远征。</summary>
     public static bool IsRecognizedInactiveStatus(string? text)
     {
-        if (string.IsNullOrWhiteSpace(text))
-            return false;
-
-        var clean = text.Trim();
+        var clean = text?.Trim() ?? string.Empty;
+        // 空部队在面板上只有部队名、状态区为空，OCR 无文本即视为无远征，
+        // 否则五队未编满时永远凑不齐「全部识别」，后勤计时 10 秒复查死循环。
+        if (clean.Length == 0)
+            return true;
         return clean.Contains("待机", StringComparison.Ordinal)
             || clean.Contains("空闲", StringComparison.Ordinal)
             || clean.Contains("休息", StringComparison.Ordinal)
