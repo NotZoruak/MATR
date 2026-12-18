@@ -1,5 +1,5 @@
 ﻿# 本地与 GitHub Actions 共用的 Windows 和 macOS 桌面打包入口
-# 用法: pwsh tools/pack_all.ps1 -Version v1.1.0-beta.8
+# 用法: pwsh tools/pack_all.ps1 -Version v1.1.0-beta.9
 # 产物: dist/ 下的 Windows 与 macOS 发布包。
 param(
     [Parameter(Mandatory = $true)]
