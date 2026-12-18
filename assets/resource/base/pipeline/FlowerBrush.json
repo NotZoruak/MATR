@@ -13,6 +13,7 @@
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "FB_IsMarchingDamage",
       "FB_IsMarching",
       "[JumpBack]IsBattleResult_Exp",

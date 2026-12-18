@@ -66,6 +66,7 @@
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInMenu",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",

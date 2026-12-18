@@ -10,6 +10,7 @@
       "D_DetectEmptyMailbox",
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "D_CheckHomeBrightness",
       "D_DetectMenu",
       "D_DetectForge",

@@ -31,6 +31,7 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "FC_ForceRecallReturnToFormation",
       "FC_ResumeSortie",
       "FC_IsInMenu",

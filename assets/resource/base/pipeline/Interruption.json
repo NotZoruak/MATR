@@ -108,6 +108,25 @@
       }
     }
   },
+  "IsFormationSelect": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [570, 1, 139, 45],
+        "template": "Common/阵形选择.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [212, 234, 1, 1]
+      }
+    },
+    "repeat": 2,
+    "repeat_delay": 500
+  },
   "IsBattleResult_Exp": {
     "recognition": {
       "type": "OCR",

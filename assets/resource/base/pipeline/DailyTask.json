@@ -177,6 +177,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -300,6 +301,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -494,6 +496,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -689,6 +692,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -1276,6 +1280,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -1889,6 +1894,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -2055,6 +2061,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -2281,6 +2288,7 @@
     "next": [
       "DT_ReturnHomeCheckHomeBrightness",
       "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
