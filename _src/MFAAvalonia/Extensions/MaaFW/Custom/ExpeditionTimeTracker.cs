@@ -20,6 +20,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
 {
     public string Name { get; set; } = nameof(ExpeditionTimeTracker);
 
+    private static readonly string[] TeamOptionNames = ["部队一", "部队二", "部队三", "部队四", "部队五"];
+
     /// <summary>五个部队剩余时间的 OCR ROI（可经由 action_param 覆盖）</summary>
     /// 与 E_CheckTeam1~5 的 OCR ROI 保持一致
     public static readonly int[][] DefaultRois =
@@ -67,12 +69,27 @@ public class ExpeditionTimeTracker : IMaaCustomAction
 
         var expeditionRemainingSeconds = new List<int?>(expeditionEnabled ? 5 : 0);
         var expeditionStatusesRecognized = new List<bool>(expeditionEnabled ? 5 : 0);
+        var restingTeams = expeditionEnabled
+            ? TeamOptionNames
+                .Select(team => ExpeditionOptionResolver.IsTeamConfiguredToRest(tasks, team))
+                .ToArray()
+            : Array.Empty<bool>();
 
-        using var image = context.GetImage();
+        using var image = (expeditionEnabled && restingTeams.Any(isResting => !isResting)) || naibanEnabled
+            ? context.GetImage()
+            : null;
         if (expeditionEnabled)
         {
             for (int i = 0; i < 5; i++)
             {
+                if (restingTeams[i])
+                {
+                    expeditionRemainingSeconds.Add(null);
+                    expeditionStatusesRecognized.Add(true);
+                    LoggerHelper.Info($"[后勤计时] 部队{i + 1}已配置休息，跳过 OCR");
+                    continue;
+                }
+
                 var roi = DefaultRois[i];
                 var text = image != null
                     ? context.GetText(roi[0], roi[1], roi[2], roi[3], image)
@@ -156,11 +173,10 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     /// <summary>判断 OCR 文本是否明确表示该部队当前没有进行中远征。</summary>
     public static bool IsRecognizedInactiveStatus(string? text)
     {
-        var clean = text?.Trim() ?? string.Empty;
-        // 空部队在面板上只有部队名、状态区为空，OCR 无文本即视为无远征，
-        // 否则五队未编满时永远凑不齐「全部识别」，后勤计时 10 秒复查死循环。
-        if (clean.Length == 0)
-            return true;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        var clean = text.Trim();
         return clean.Contains("待机", StringComparison.Ordinal)
             || clean.Contains("空闲", StringComparison.Ordinal)
             || clean.Contains("休息", StringComparison.Ordinal)
