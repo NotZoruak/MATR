@@ -21,7 +21,7 @@ public sealed class NaibanReportPipelineTests
         Assert.Equal(3, parameters["sections"]!.AsArray().Count);
 
         var freezes = node["pre_wait_freezes"]!.AsObject();
-        Assert.Equal(200, freezes["time"]!.GetValue<int>());
+        Assert.Equal(500, freezes["time"]!.GetValue<int>());
         Assert.Equal([50, 445, 1171, 157], freezes["target"]!.AsArray()
             .Select(value => value!.GetValue<int>()).ToArray());
 
