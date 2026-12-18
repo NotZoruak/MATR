@@ -3,9 +3,13 @@
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 from compress_json import fmt
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[1]
 NUMBER = r"(?:0|[1-9][0-9]*)"
