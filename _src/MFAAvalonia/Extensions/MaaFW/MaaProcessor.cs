@@ -5649,9 +5649,41 @@ public class MaaProcessor
                     await Task.Run(() => Custom.RestartGameAction.RestartAndReloadGame(
                         logAutoRecovery: false, processor: this, token: token,
                         emulatorUnresponsive: emulatorUnresponsive), token);
-                    if (await stopping.WaitAsync(TimeSpan.FromSeconds(30), token) != MaaJobStatus.Succeeded)
-                        throw new InvalidOperationException("卡死恢复时底层执行器未能停止。");
-                    await completion.WaitAsync(TimeSpan.FromSeconds(30), token);
+                    MaaJobStatus? stopStatus = null;
+                    try
+                    {
+                        stopStatus = await stopping.WaitAsync(TimeSpan.FromSeconds(30), token);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogRestartEvent("重启游戏", $"旧任务执行器停止异常，继续重建连接：{ex.Message}", true);
+                    }
+
+                    if (stopStatus == MaaJobStatus.Succeeded)
+                    {
+                        try
+                        {
+                            await completion.WaitAsync(TimeSpan.FromSeconds(30), token);
+                        }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            LogRestartEvent("重启游戏", $"旧任务完成等待异常，继续重建连接：{ex.Message}", true);
+                        }
+                    }
+                    else
+                    {
+                        LogRestartEvent("重启游戏",
+                            $"旧任务执行器停止返回 {stopStatus?.ToString() ?? "异常"}，跳过旧任务等待并重建连接", true);
+                    }
+
                     token.ThrowIfCancellationRequested();
                     // 模拟器重启后不能复用仍报告已连接的旧控制器。
                     SetTasker();
@@ -5806,6 +5838,10 @@ public class MaaProcessor
                     ToastHelper.Warn(LangKeys.NoTaskToStop.ToLocalization());
 
                     TaskQueue.Clear();
+                    DispatcherHelper.PostOnMainThread(() =>
+                    {
+                        if (ViewModel != null) ViewModel.ToggleEnable = true;
+                    });
                     CompleteStopOperation();
                     return Task.CompletedTask;
                 }
