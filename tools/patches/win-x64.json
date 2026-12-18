@@ -1,6 +1,6 @@
 {
-  "version": "v1.1.0-beta.8",
-  "archiveSha256": "d353e75ee1ebc6276c97412c8a5383d4ea740dfe5cd026d69eeb8e80c9e74953",
+  "version": "v1.1.0-beta.7",
+  "archiveSha256": "e73529fd0169624473dda82cbb8c1a773205515c1c42c2ba10d1a7aee7d5367a",
   "files": {
     "MaaFramework.dll": "06E7A49B431EC55375D8552200E943750C328703198DDFE03AD731BE57547653",
     "fastdeploy_ppocr_maa.dll": "671FEAEEAA4D8F34719B8E75F279C810CC80C0DB37F100778975F75D12C2F192",
