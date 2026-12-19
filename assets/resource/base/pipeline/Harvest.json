@@ -2475,7 +2475,7 @@
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[刷收获物] 疲劳撤退",
-        "display": "log"
+        "display": "file"
       }
     }
   },
@@ -2732,7 +2732,7 @@
   },
   "HV_GuiFatigueLog": {
     "post_delay": 500,
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": ["TF_FatigueBrushClickRetreat", "HV_ClickRetreat", "HV_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[疲劳检测] 检测到刀剑疲劳，撤退",
@@ -2783,7 +2783,7 @@
     "next": ["HV_DetectWhereAmI"]
   },
   "HV_CaptainHub": {
-    "next": ["HV_DragCaptain", "HV_IsPreSortieConfirm"],
+    "next": ["[JumpBack]SP_DragCaptain", "HV_IsPreSortieConfirm"],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_WaitRefresh": {
@@ -3327,19 +3327,6 @@
       "custom_action_param": {"log_auto_recovery": false}
     },
     "next": ["HV_DetectWhereAmI"]
-  },
-  "HV_DragCaptain": {
-    "enabled": false,
-    "action": {
-      "type": "Custom",
-      "custom_action": "DragCaptainAction"
-    },
-    "post_wait_freezes": {
-      "time": 200,
-      "target": [301, 169, 115, 50]
-    },
-    "next": ["HV_FatigueCheck", "HV_IsPreSortieConfirm"],
-    "on_error": "HV_DetectWhereAmI"
   },
   "HV_CompleteCurrentTaskAfterFatigue": {
     "enabled": false,

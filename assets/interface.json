@@ -5236,7 +5236,16 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "SP_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "TF_FatigueBrushClickRetreat": {"enabled": true},
+            "TF_FatigueBrushConfirmRetreat": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[常驻作战] 返回本丸",
+                  "display": "file"
+                }
+              }
+            }
           }
         },
         {
@@ -6441,7 +6450,16 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "SP_FatigueCheck": {"enabled": true}
+            "SP_FatigueCheck": {"enabled": true},
+            "TF_FatigueBrushClickRetreat": {"enabled": true},
+            "TF_FatigueBrushConfirmRetreat": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[大阪挖地] 返回本丸",
+                  "display": "file"
+                }
+              }
+            }
           }
         }
       ],
@@ -10833,7 +10851,16 @@
           "DisplayName": "刷花",
           "option": ["疲劳处理刷花阈值"],
           "pipeline_override": {
-            "HV_FatigueCheck": {"enabled": true}
+            "HV_FatigueCheck": {"enabled": true},
+            "TF_FatigueBrushClickRetreat": {"enabled": true},
+            "TF_FatigueBrushConfirmRetreat": {
+              "focus": {
+                "Node.Action.Succeeded": {
+                  "content": "[刷收获物] 返回本丸",
+                  "display": "file"
+                }
+              }
+            }
           }
         },
         {
@@ -11367,7 +11394,7 @@
           "name": "",
           "option": ["HV_跳过位置", "按疲劳值升序重排全队"],
           "pipeline_override": {
-            "HV_DragCaptain": {"enabled": true}
+            "SP_DragCaptain": {"enabled": true}
           }
         }
       ],

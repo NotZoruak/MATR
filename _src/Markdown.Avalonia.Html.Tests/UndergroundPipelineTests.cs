@@ -71,6 +71,41 @@ public class UndergroundPipelineTests
         Assert.Null(node["on_error"]);
     }
 
+    [Fact]
+    public void 地下城疲劳刷花撤退应转入刷花主枢纽并只在刷花选项启用()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var sortiePrepare = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "resource", "base", "pipeline", "SortiePrepare.json")))!.AsObject();
+        var taskFlower = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "resource", "base", "pipeline", "TaskFlowerBrush.json")))!.AsObject();
+        var interfaceConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "interface.json")))!.AsObject();
+
+        Assert.Equal(
+            ["TF_FatigueBrushClickRetreat", "U_ReturnHomeAfterMarch"],
+            pipeline["U_FatigueDetect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(
+            "file",
+            pipeline["U_FatigueDetect"]!["focus"]!["Node.Action.Succeeded"]!["display"]!.GetValue<string>());
+        Assert.False(sortiePrepare.ContainsKey("SP_FatigueBrushClickRetreat"));
+        Assert.False(sortiePrepare.ContainsKey("SP_FatigueBrushConfirmRetreat"));
+        Assert.False(taskFlower["TF_FatigueBrushClickRetreat"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal(
+            ["TF_FatigueBrushConfirmRetreat", "TF_FatigueBrushClickRetreat"],
+            taskFlower["TF_FatigueBrushClickRetreat"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(["[Anchor]Hub"], taskFlower["TF_FatigueBrushClickRetreat"]!["on_error"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(["TF_FatigueBrushConfirmRetreat", "TF_StartFlowerBrushLog"], taskFlower["TF_FatigueBrushConfirmRetreat"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.False(pipeline.ContainsKey("U_FatigueBrushReturnHome"));
+        Assert.False(pipeline.ContainsKey("U_FatigueBrushConfirmReturnHome"));
+
+        var cases = interfaceConfig["option"]!["U_疲劳处理"]!["cases"]!.AsArray()
+            .Select(item => item!.AsObject())
+            .ToDictionary(item => item["name"]!.GetValue<string>());
+        Assert.True(cases["刷花"]["pipeline_override"]!["TF_FatigueBrushClickRetreat"]!["enabled"]!.GetValue<bool>());
+        Assert.Null(cases["无"]["pipeline_override"]);
+        Assert.Null(cases["停止"]["pipeline_override"]!["TF_FatigueBrushClickRetreat"]);
+    }
+
     private static string FindPipelinePath()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
