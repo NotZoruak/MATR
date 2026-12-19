@@ -9,7 +9,9 @@
       "DT_RouteReward": "DT_StepReward",
       "DT_RouteMail": "DT_StepMail"
     },
-    "next": ["DT_ProjectRouter"]
+    "next": [
+      "DT_ProjectRouter"
+    ]
   },
   "DT_ProjectRouter": {
     "next": [
@@ -37,7 +39,9 @@
         }
       }
     },
-    "next": ["DT_SyncLogisticsEntry"]
+    "next": [
+      "DT_SyncLogisticsEntry"
+    ]
   },
   "DT_StepLoginReward": {
     "enabled": false,
@@ -51,7 +55,9 @@
         }
       }
     },
-    "next": ["DT_LoginRewardEntry"]
+    "next": [
+      "DT_LoginRewardEntry"
+    ]
   },
   "DT_StepWarmGift": {
     "enabled": false,
@@ -65,7 +71,9 @@
         }
       }
     },
-    "next": ["DT_WarmGiftEntry"]
+    "next": [
+      "DT_WarmGiftEntry"
+    ]
   },
   "DT_StepMix": {
     "enabled": false,
@@ -79,7 +87,9 @@
         }
       }
     },
-    "next": ["DT_MixEntry"]
+    "next": [
+      "DT_MixEntry"
+    ]
   },
   "DT_StepForge": {
     "enabled": false,
@@ -93,7 +103,9 @@
         }
       }
     },
-    "next": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_StepDisassemble": {
     "enabled": false,
@@ -107,7 +119,9 @@
         }
       }
     },
-    "next": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_StepDrill": {
     "enabled": false,
@@ -121,7 +135,9 @@
         }
       }
     },
-    "next": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_StepReward": {
     "enabled": false,
@@ -135,7 +151,9 @@
         }
       }
     },
-    "next": ["DT_RewardEntry"]
+    "next": [
+      "DT_RewardEntry"
+    ]
   },
   "DT_StepMail": {
     "enabled": false,
@@ -149,11 +167,15 @@
         }
       }
     },
-    "next": ["DT_MailEntry"]
+    "next": [
+      "DT_MailEntry"
+    ]
   },
   "DT_SyncLogisticsEntry": {
     "timeout": 120000,
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   },
   "DT_WaitRefresh": {
     "recognition": {
@@ -166,12 +188,18 @@
       }
     },
     "post_delay": 1000,
-    "next": ["E_CheckTeamStatus"],
-    "on_error": ["DT_ProjectRouter"]
+    "next": [
+      "E_CheckTeamStatus"
+    ],
+    "on_error": [
+      "DT_ProjectRouter"
+    ]
   },
   "DT_SyncLogisticsSkipCurrentRun": {
     "anchor": {"DT_RouteSyncLogistics": ""},
-    "next": ["DT_ProjectRouter"]
+    "next": [
+      "DT_ProjectRouter"
+    ]
   },
   "DT_LoginRewardEntry": {
     "timeout": 120000,
@@ -220,7 +248,9 @@
         "target": [1111, 359, 29, 31]
       }
     },
-    "next": ["DT_LoginRewardEntry"]
+    "next": [
+      "DT_LoginRewardEntry"
+    ]
   },
   "DT_LoginRewardSignIn": {
     "recognition": {
@@ -234,7 +264,10 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["DT_LoginRewardClaim", "DT_LoginRewardEntry"]
+    "next": [
+      "DT_LoginRewardClaim",
+      "DT_LoginRewardEntry"
+    ]
   },
   "DT_LoginRewardClaim": {
     "recognition": {
@@ -250,7 +283,10 @@
       "time": 200,
       "target": [820, 581, 168, 46]
     },
-    "next": ["DT_LoginRewardClosePopup", "DT_LoginRewardEntry"]
+    "next": [
+      "DT_LoginRewardClosePopup",
+      "DT_LoginRewardEntry"
+    ]
   },
   "DT_LoginRewardClosePopup": {
     "recognition": {
@@ -267,7 +303,11 @@
       "time": 200,
       "target": [1184, 13, 32, 31]
     },
-    "next": ["DT_LoginRewardClosePopupCheck", "DT_LoginRewardClosePopup", "DT_LoginRewardEntry"]
+    "next": [
+      "DT_LoginRewardClosePopupCheck",
+      "DT_LoginRewardClosePopup",
+      "DT_LoginRewardEntry"
+    ]
   },
   "DT_LoginRewardClosePopupCheck": {
     "recognition": {
@@ -278,7 +318,9 @@
         "only_rec": true
       }
     },
-    "next": ["DT_LoginRewardMarkCompleted"]
+    "next": [
+      "DT_LoginRewardMarkCompleted"
+    ]
   },
   "DT_LoginRewardMarkCompleted": {
     "action": {
@@ -289,7 +331,9 @@
         "required_count": 1
       }
     },
-    "next": ["DT_ProjectRouter"],
+    "next": [
+      "DT_ProjectRouter"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 登录奖励 领取完成",
@@ -348,7 +392,9 @@
       "time": 200,
       "target": [1042, 272, 84, 34]
     },
-    "next": ["DT_WarmGiftEntry"]
+    "next": [
+      "DT_WarmGiftEntry"
+    ]
   },
   "DT_WarmGiftIsInShop": {
     "recognition": {
@@ -359,8 +405,16 @@
         "only_rec": true
       }
     },
-    "next": ["DT_WarmGiftClaim1", "DT_WarmGiftClaim2", "DT_WarmGiftClaim3", "DT_WarmGiftClaim4", "DT_WarmGiftLeaveShop"],
-    "on_error": ["DT_WarmGiftEntry"]
+    "next": [
+      "DT_WarmGiftClaim1",
+      "DT_WarmGiftClaim2",
+      "DT_WarmGiftClaim3",
+      "DT_WarmGiftClaim4",
+      "DT_WarmGiftLeaveShop"
+    ],
+    "on_error": [
+      "DT_WarmGiftEntry"
+    ]
   },
   "DT_WarmGiftClaim1": {
     "recognition": {
@@ -375,7 +429,9 @@
       "time": 200,
       "target": [510, 308, 82, 26]
     },
-    "next": ["DT_WarmGiftFinishClaimHub"]
+    "next": [
+      "DT_WarmGiftFinishClaimHub"
+    ]
   },
   "DT_WarmGiftClaim2": {
     "recognition": {
@@ -390,7 +446,9 @@
       "time": 200,
       "target": [1100, 307, 83, 27]
     },
-    "next": ["DT_WarmGiftFinishClaimHub"]
+    "next": [
+      "DT_WarmGiftFinishClaimHub"
+    ]
   },
   "DT_WarmGiftClaim3": {
     "recognition": {
@@ -405,7 +463,9 @@
       "time": 200,
       "target": [515, 543, 84, 28]
     },
-    "next": ["DT_WarmGiftFinishClaimHub"]
+    "next": [
+      "DT_WarmGiftFinishClaimHub"
+    ]
   },
   "DT_WarmGiftClaim4": {
     "recognition": {
@@ -420,11 +480,16 @@
       "time": 200,
       "target": [1100, 545, 85, 29]
     },
-    "next": ["DT_WarmGiftFinishClaimHub"]
+    "next": [
+      "DT_WarmGiftFinishClaimHub"
+    ]
   },
   "DT_WarmGiftFinishClaimHub": {
     "timeout": 120000,
-    "next": ["DT_WarmGiftPurchaseDetail", "DT_WarmGiftCloseClaimPopup"]
+    "next": [
+      "DT_WarmGiftPurchaseDetail",
+      "DT_WarmGiftCloseClaimPopup"
+    ]
   },
   "DT_WarmGiftPurchaseDetail": {
     "recognition": {
@@ -440,7 +505,9 @@
         "target": [593, 479, 97, 48]
       }
     },
-    "next": ["DT_WarmGiftFinishClaimHub"]
+    "next": [
+      "DT_WarmGiftFinishClaimHub"
+    ]
   },
   "DT_WarmGiftCloseClaimPopup": {
     "action": {
@@ -449,7 +516,9 @@
         "target": [122, 73, 36, 39]
       }
     },
-    "next": ["DT_WarmGiftEntry"]
+    "next": [
+      "DT_WarmGiftEntry"
+    ]
   },
   "DT_WarmGiftLeaveShop": {
     "recognition": {
@@ -461,8 +530,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_WarmGiftLeaveShopCheck", "DT_WarmGiftLeaveShop"],
-    "on_error": ["DT_WarmGiftEntry"]
+    "next": [
+      "DT_WarmGiftLeaveShopCheck",
+      "DT_WarmGiftLeaveShop"
+    ],
+    "on_error": [
+      "DT_WarmGiftEntry"
+    ]
   },
   "DT_WarmGiftLeaveShopCheck": {
     "recognition": {
@@ -473,7 +547,9 @@
         "only_rec": true
       }
     },
-    "next": ["DT_WarmGiftMarkCompleted"]
+    "next": [
+      "DT_WarmGiftMarkCompleted"
+    ]
   },
   "DT_WarmGiftMarkCompleted": {
     "action": {
@@ -484,7 +560,9 @@
         "required_count": 1
       }
     },
-    "next": ["DT_ProjectRouter"],
+    "next": [
+      "DT_ProjectRouter"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 暖心礼包 领取完成",
@@ -541,7 +619,9 @@
         "target": [455, 277, 80, 33]
       }
     },
-    "next": ["DT_MixEntry"]
+    "next": [
+      "DT_MixEntry"
+    ]
   },
   "DT_MixIsSelectSword": {
     "recognition": {
@@ -551,7 +631,11 @@
         "expected": "刀剑"
       }
     },
-    "next": ["DT_MixHideUnmixableSword", "DT_MixFindSelectSword", "DT_MixNoAllowedMaterial"]
+    "next": [
+      "DT_MixHideUnmixableSword",
+      "DT_MixFindSelectSword",
+      "DT_MixNoAllowedMaterial"
+    ]
   },
   "DT_MixHideUnmixableSword": {
     "recognition": {
@@ -569,8 +653,12 @@
         "target": [169, 98, 11, 8]
       }
     },
-    "next": ["DT_MixIsSelectSword"],
-    "on_error": ["DT_MixEntry"]
+    "next": [
+      "DT_MixIsSelectSword"
+    ],
+    "on_error": [
+      "DT_MixEntry"
+    ]
   },
   "DT_MixFindSelectSword": {
     "recognition": {
@@ -586,8 +674,14 @@
       "time": 200,
       "target": [1186, 129, 65, 486]
     },
-    "next": ["DT_MixCancelSwordSelection", "DT_MixMaterialPage", "DT_MixFindSelectSword"],
-    "on_error": ["DT_MixEntry"]
+    "next": [
+      "DT_MixCancelSwordSelection",
+      "DT_MixMaterialPage",
+      "DT_MixFindSelectSword"
+    ],
+    "on_error": [
+      "DT_MixEntry"
+    ]
   },
   "DT_MixCancelSwordSelection": {
     "recognition": {
@@ -603,7 +697,10 @@
         "target": [452, 611, 83, 31]
       }
     },
-    "next": ["DT_MixCancelSwordSelection", "DT_MixEntry"]
+    "next": [
+      "DT_MixCancelSwordSelection",
+      "DT_MixEntry"
+    ]
   },
   "DT_MixMaterialPage": {
     "recognition": {
@@ -613,7 +710,9 @@
         "expected": "强化项目"
       }
     },
-    "next": ["DT_MixFindAllowedMaterial"]
+    "next": [
+      "DT_MixFindAllowedMaterial"
+    ]
   },
   "DT_MixFindAllowedMaterial": {
     "action": {
@@ -624,8 +723,12 @@
       "time": 200,
       "target": [1156, 600, 91, 58]
     },
-    "next": ["DT_MixEntry"],
-    "on_error": ["DT_MixNoAllowedMaterial"]
+    "next": [
+      "DT_MixEntry"
+    ],
+    "on_error": [
+      "DT_MixNoAllowedMaterial"
+    ]
   },
   "DT_MixClickCombine": {
     "recognition": {
@@ -643,8 +746,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["DT_MixClickCombineCheck", "DT_MixClickCombine"],
-    "on_error": ["DT_MixEntry"]
+    "next": [
+      "DT_MixClickCombineCheck",
+      "DT_MixClickCombine"
+    ],
+    "on_error": [
+      "DT_MixEntry"
+    ]
   },
   "DT_MixClickCombineCheck": {
     "recognition": {
@@ -656,7 +764,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_MixMarkCompleted"]
+    "next": [
+      "DT_MixMarkCompleted"
+    ]
   },
   "DT_MixMarkCompleted": {
     "action": {
@@ -667,7 +777,9 @@
         "required_count": 1
       }
     },
-    "next": ["DT_ProjectRouter"],
+    "next": [
+      "DT_ProjectRouter"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 合成 完成",
@@ -676,7 +788,9 @@
     }
   },
   "DT_MixNoAllowedMaterial": {
-    "next": ["DT_MixSkipCurrentRun"],
+    "next": [
+      "DT_MixSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 合成 未找到可合成对象，或无可用素材",
@@ -686,7 +800,9 @@
   },
   "DT_MixSkipCurrentRun": {
     "anchor": {"DT_RouteMix": ""},
-    "next": ["DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_ForgeEntry": {
     "timeout": 120000,
@@ -736,7 +852,9 @@
         "target": [743, 274, 78, 35]
       }
     },
-    "next": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeIsInStatus": {
     "recognition": {
@@ -747,15 +865,23 @@
         "only_rec": true
       }
     },
-    "next": ["DT_ForgeCheckCapacity"]
+    "next": [
+      "DT_ForgeCheckCapacity"
+    ]
   },
   "DT_ForgeCheckCapacity": {
     "action": {
       "type": "Custom",
       "custom_action": "ForgeCapacityCheckAction"
     },
-    "next": ["DT_ForgeDailyDisassembleOnceCheck", "DT_ForgeClaimCompletedHub", "DT_ForgeSkipForge"],
-    "on_error": ["DT_ForgeSkipDisassemble"]
+    "next": [
+      "DT_ForgeDailyDisassembleOnceCheck",
+      "DT_ForgeClaimCompletedHub",
+      "DT_ForgeSkipForge"
+    ],
+    "on_error": [
+      "DT_ForgeSkipDisassemble"
+    ]
   },
   "DT_ForgeDailyDisassembleOnceCheck": {
     "enabled": false,
@@ -769,12 +895,19 @@
         }
       }
     },
-    "next": ["DT_ForgeNavigateToDisassemble"]
+    "next": [
+      "DT_ForgeNavigateToDisassemble"
+    ]
   },
   "DT_ForgeNavigateToDisassemble": {
     "timeout": 120000,
-    "next": ["DT_ForgeClickDisassemble", "DT_ForgeIsInDisassembleSelect"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeClickDisassemble",
+      "DT_ForgeIsInDisassembleSelect"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeClickDisassemble": {
     "recognition": {
@@ -790,7 +923,9 @@
         "target": [10, 305, 30, 67]
       }
     },
-    "next": ["DT_ForgeNavigateToDisassemble"]
+    "next": [
+      "DT_ForgeNavigateToDisassemble"
+    ]
   },
   "DT_ForgeIsInDisassembleSelect": {
     "recognition": {
@@ -800,7 +935,10 @@
         "expected": "刀解选择"
       }
     },
-    "next": ["DT_ForgeHideProtectedSwords", "DT_ForgeSelectAllowedSwords"]
+    "next": [
+      "DT_ForgeHideProtectedSwords",
+      "DT_ForgeSelectAllowedSwords"
+    ]
   },
   "DT_ForgeHideProtectedSwords": {
     "recognition": {
@@ -816,8 +954,12 @@
       "time": 200,
       "target": [137, 141, 4, 4]
     },
-    "next": ["DT_ForgeIsInDisassembleSelect"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeIsInDisassembleSelect"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeSelectAllowedSwords": {
     "action": {
@@ -825,8 +967,12 @@
       "custom_action": "ForgeDisassembleSelectAction",
       "custom_action_param": {"minimum_count": 1}
     },
-    "next": ["DT_ForgeClickDisassembleConfirm"],
-    "on_error": ["DT_ForgeSkipCurrentRun"]
+    "next": [
+      "DT_ForgeClickDisassembleConfirm"
+    ],
+    "on_error": [
+      "DT_ForgeSkipCurrentRun"
+    ]
   },
   "DT_ForgeClickDisassembleConfirm": {
     "recognition": {
@@ -838,8 +984,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClickDisassembleConfirmPopup", "DT_ForgeClickDisassembleConfirm"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeClickDisassembleConfirmPopup",
+      "DT_ForgeClickDisassembleConfirm"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeClickDisassembleConfirmPopup": {
     "recognition": {
@@ -854,8 +1005,13 @@
       "time": 200,
       "target": [735, 605, 103, 45]
     },
-    "next": ["DT_ForgeMarkDisassembleCompleted", "DT_ForgeClickBackToStatus"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeMarkDisassembleCompleted",
+      "DT_ForgeClickBackToStatus"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeMarkDisassembleCompleted": {
     "recognition": {
@@ -876,7 +1032,9 @@
         "required_count": 1
       }
     },
-    "next": ["DT_ForgeClickBackToStatus"],
+    "next": [
+      "DT_ForgeClickBackToStatus"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 刀解 完成",
@@ -891,10 +1049,15 @@
         "target": [5, 167, 39, 84]
       }
     },
-    "next": ["DT_ForgeIsInStatus", "DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeIsInStatus",
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeSkipDisassemble": {
-    "next": ["DT_ForgeSkipCurrentRun"],
+    "next": [
+      "DT_ForgeSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 锻刀 待收取刀剑超过空余刀位，未开启刀解，跳过收刀与锻刀",
@@ -903,7 +1066,9 @@
     }
   },
   "DT_ForgeSkipForge": {
-    "next": ["DT_ReturnHomeHub"],
+    "next": [
+      "DT_ReturnHomeHub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 锻刀 未开启，跳过收刀与锻刀",
@@ -916,7 +1081,9 @@
       "DT_RouteForge": "",
       "DT_RouteDisassemble": ""
     },
-    "next": ["DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_ForgeClaimCompletedHub": {
     "enabled": false,
@@ -929,7 +1096,9 @@
       "DT_ForgeClaimTenClaim",
       "DT_ForgeIsIdle"
     ],
-    "on_error": ["DT_ForgeNoFreeSlot"]
+    "on_error": [
+      "DT_ForgeNoFreeSlot"
+    ]
   },
   "DT_ForgeClaimSkipDropAnimation": {
     "recognition": {
@@ -941,7 +1110,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClaimCompletedHub"]
+    "next": [
+      "DT_ForgeClaimCompletedHub"
+    ]
   },
   "DT_ForgeClaimIsSwordDropColor": {
     "recognition": {
@@ -962,8 +1133,12 @@
         "timeout": 120000
       }
     },
-    "next": ["DT_ForgeClaimCompletedHub"],
-    "on_error": ["DT_RestartGame"]
+    "next": [
+      "DT_ForgeClaimCompletedHub"
+    ],
+    "on_error": [
+      "DT_RestartGame"
+    ]
   },
   "DT_ForgeClaimCompleted": {
     "recognition": {
@@ -974,7 +1149,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClaimCompletedHub"]
+    "next": [
+      "DT_ForgeClaimCompletedHub"
+    ]
   },
   "DT_ForgeClaimTenCompleted": {
     "recognition": {
@@ -985,7 +1162,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClaimCompletedHub"]
+    "next": [
+      "DT_ForgeClaimCompletedHub"
+    ]
   },
   "DT_ForgeClaimTenClaim": {
     "recognition": {
@@ -996,7 +1175,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClaimCompletedHub"]
+    "next": [
+      "DT_ForgeClaimCompletedHub"
+    ]
   },
   "DT_ForgeIsIdle": {
     "recognition": {
@@ -1006,7 +1187,10 @@
         "expected": "空闲中"
       }
     },
-    "next": ["DT_ForgeCheckQuota", "DT_ForgeCompletedLog"]
+    "next": [
+      "DT_ForgeCheckQuota",
+      "DT_ForgeCompletedLog"
+    ]
   },
   "DT_ForgeCheckQuota": {
     "recognition": {
@@ -1019,11 +1203,18 @@
         }
       }
     },
-    "next": ["DT_ForgeFindFreeSlot", "DT_ForgeClaimCompletedHub"],
-    "on_error": ["DT_ForgeCompletedLog"]
+    "next": [
+      "DT_ForgeFindFreeSlot",
+      "DT_ForgeClaimCompletedHub"
+    ],
+    "on_error": [
+      "DT_ForgeCompletedLog"
+    ]
   },
   "DT_ForgeCompletedLog": {
-    "next": ["DT_ReturnHomeHub"],
+    "next": [
+      "DT_ReturnHomeHub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 锻刀 已完成3次锻刀",
@@ -1032,7 +1223,9 @@
     }
   },
   "DT_ForgeNoFreeSlot": {
-    "next": ["DT_ForgeSkipCurrentRun"],
+    "next": [
+      "DT_ForgeSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 锻刀 已无空闲锻刀位",
@@ -1049,8 +1242,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeDetectResourceInput", "DT_ForgeFindFreeSlot"],
-    "on_error": ["DT_ForgeClaimCompletedHub"]
+    "next": [
+      "DT_ForgeDetectResourceInput",
+      "DT_ForgeFindFreeSlot"
+    ],
+    "on_error": [
+      "DT_ForgeClaimCompletedHub"
+    ]
   },
   "DT_ForgeDetectResourceInput": {
     "enabled": false,
@@ -1061,16 +1259,28 @@
         "expected": "锻刀资源投入"
       }
     },
-    "next": ["DT_ForgeFormulaLimited", "DT_ForgeFormulaLimitedFirst", "DT_ForgeFormulaAll50"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeFormulaLimited",
+      "DT_ForgeFormulaLimitedFirst",
+      "DT_ForgeFormulaAll50"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeFormulaLimited": {
     "enabled": false,
-    "next": ["DT_ForgeLimitedDetect", "DT_ForgeSkipCurrentRun"]
+    "next": [
+      "DT_ForgeLimitedDetect",
+      "DT_ForgeSkipCurrentRun"
+    ]
   },
   "DT_ForgeFormulaLimitedFirst": {
     "enabled": false,
-    "next": ["DT_ForgeLimitedDetect", "DT_ForgeFormulaAll50"]
+    "next": [
+      "DT_ForgeLimitedDetect",
+      "DT_ForgeFormulaAll50"
+    ]
   },
   "DT_ForgeLimitedDetect": {
     "recognition": {
@@ -1082,7 +1292,10 @@
         "count": 10
       }
     },
-    "next": ["DT_ForgeLimitedChecked", "DT_ForgeLimitedClick"]
+    "next": [
+      "DT_ForgeLimitedChecked",
+      "DT_ForgeLimitedClick"
+    ]
   },
   "DT_ForgeLimitedChecked": {
     "recognition": {
@@ -1094,8 +1307,12 @@
         "count": 20
       }
     },
-    "next": ["DT_ForgeClickStart"],
-    "on_error": ["DT_ForgeSkipCurrentRun"]
+    "next": [
+      "DT_ForgeClickStart"
+    ],
+    "on_error": [
+      "DT_ForgeSkipCurrentRun"
+    ]
   },
   "DT_ForgeLimitedClick": {
     "action": {
@@ -1108,12 +1325,21 @@
       "time": 200,
       "target": [939, 139, 30, 29]
     },
-    "next": ["DT_ForgeLimitedDetect"],
-    "on_error": ["DT_ForgeSkipCurrentRun"]
+    "next": [
+      "DT_ForgeLimitedDetect"
+    ],
+    "on_error": [
+      "DT_ForgeSkipCurrentRun"
+    ]
   },
   "DT_ForgeFormulaAll50": {
-    "next": ["DT_ForgeAll50Check1", "DT_ForgeAll50Reset1"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Check1",
+      "DT_ForgeAll50Reset1"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Check1": {
     "recognition": {
@@ -1124,8 +1350,13 @@
         "threshold": [0.97]
       }
     },
-    "next": ["DT_ForgeAll50Check2", "DT_ForgeAll50Reset2"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Check2",
+      "DT_ForgeAll50Reset2"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Check2": {
     "recognition": {
@@ -1136,8 +1367,13 @@
         "threshold": [0.97]
       }
     },
-    "next": ["DT_ForgeAll50Check3", "DT_ForgeAll50Reset3"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Check3",
+      "DT_ForgeAll50Reset3"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Check3": {
     "recognition": {
@@ -1148,8 +1384,13 @@
         "threshold": [0.97]
       }
     },
-    "next": ["DT_ForgeAll50Check4", "DT_ForgeAll50Reset4"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Check4",
+      "DT_ForgeAll50Reset4"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Check4": {
     "recognition": {
@@ -1160,8 +1401,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["DT_ForgeClickStart"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeClickStart"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Reset1": {
     "action": {
@@ -1170,8 +1415,12 @@
         "target": [695, 178, 209, 86]
       }
     },
-    "next": ["DT_ForgeAll50Initialize"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Initialize"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Reset2": {
     "action": {
@@ -1180,8 +1429,12 @@
         "target": [695, 310, 209, 86]
       }
     },
-    "next": ["DT_ForgeAll50Initialize"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Initialize"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Reset3": {
     "action": {
@@ -1190,8 +1443,12 @@
         "target": [695, 442, 209, 86]
       }
     },
-    "next": ["DT_ForgeAll50Initialize"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Initialize"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Reset4": {
     "action": {
@@ -1200,8 +1457,12 @@
         "target": [695, 575, 209, 86]
       }
     },
-    "next": ["DT_ForgeAll50Initialize"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Initialize"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Initialize": {
     "recognition": {
@@ -1213,8 +1474,12 @@
     },
     "action": {"type": "Click"},
     "post_delay": 300,
-    "next": ["DT_ForgeAll50Confirm"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Confirm"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeAll50Confirm": {
     "action": {
@@ -1223,8 +1488,12 @@
         "target": [593, 584, 93, 34]
       }
     },
-    "next": ["DT_ForgeAll50Check1"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeAll50Check1"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeClickStart": {
     "recognition": {
@@ -1235,8 +1504,12 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_ForgeClickStartClose"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeClickStartClose"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeClickStartClose": {
     "recognition": {
@@ -1253,8 +1526,13 @@
       }
     },
     "post_delay": 500,
-    "next": ["DT_ForgeClickStartClose", "DT_ForgeMarkProgress"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeClickStartClose",
+      "DT_ForgeMarkProgress"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_ForgeMarkProgress": {
     "recognition": {
@@ -1273,8 +1551,13 @@
         "required_count": 3
       }
     },
-    "next": ["DT_ForgeCheckQuota", "DT_ForgeCompletedLog"],
-    "on_error": ["DT_ForgeEntry"]
+    "next": [
+      "DT_ForgeCheckQuota",
+      "DT_ForgeCompletedLog"
+    ],
+    "on_error": [
+      "DT_ForgeEntry"
+    ]
   },
   "DT_DrillEntry": {
     "timeout": 120000,
@@ -1327,7 +1610,9 @@
         "target": [169, 381, 73, 38]
       }
     },
-    "next": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillIsInOpponentSelect": {
     "recognition": {
@@ -1337,7 +1622,9 @@
         "expected": "演练对手选择"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentSelectCheck": {
     "next": [
@@ -1369,8 +1656,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry1"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry1"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentRetry1": {
     "recognition": {
@@ -1381,8 +1673,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry1"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry1"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponent2": {
     "max_hit": 1,
@@ -1394,8 +1691,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry2"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry2"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentRetry2": {
     "recognition": {
@@ -1406,8 +1708,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry2"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry2"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponent3": {
     "max_hit": 1,
@@ -1419,8 +1726,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry3"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry3"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentRetry3": {
     "recognition": {
@@ -1431,8 +1743,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry3"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry3"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponent4": {
     "max_hit": 1,
@@ -1444,8 +1761,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry4"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry4"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentRetry4": {
     "recognition": {
@@ -1456,8 +1778,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry4"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry4"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponent5": {
     "max_hit": 1,
@@ -1470,8 +1797,13 @@
     },
     "action": {"type": "Click"},
     "post_delay": 1000,
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry5"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry5"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentRetry5": {
     "recognition": {
@@ -1483,8 +1815,13 @@
     },
     "action": {"type": "Click"},
     "post_delay": 1000,
-    "next": ["DT_DrillOpponentInfo", "DT_DrillOpponentRetry5"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillOpponentInfo",
+      "DT_DrillOpponentRetry5"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillOpponentFailure1": {
     "max_hit": 1,
@@ -1495,7 +1832,9 @@
         "expected": "失败"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 演练 战败了",
@@ -1512,7 +1851,9 @@
         "expected": "失败"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 演练 战败了",
@@ -1529,7 +1870,9 @@
         "expected": "失败"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 演练 战败了",
@@ -1546,7 +1889,9 @@
         "expected": "失败"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 演练 战败了",
@@ -1563,7 +1908,9 @@
         "expected": "失败"
       }
     },
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:日课 演练 战败了",
@@ -1588,7 +1935,10 @@
         "required_count": 3
       }
     },
-    "next": ["DT_DrillVictoryLimit", "DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillVictoryLimit",
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentVictory2": {
     "max_hit": 1,
@@ -1607,7 +1957,10 @@
         "required_count": 3
       }
     },
-    "next": ["DT_DrillVictoryLimit", "DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillVictoryLimit",
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentVictory3": {
     "max_hit": 1,
@@ -1626,7 +1979,10 @@
         "required_count": 3
       }
     },
-    "next": ["DT_DrillVictoryLimit", "DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillVictoryLimit",
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentVictory4": {
     "max_hit": 1,
@@ -1645,7 +2001,10 @@
         "required_count": 3
       }
     },
-    "next": ["DT_DrillVictoryLimit", "DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillVictoryLimit",
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentVictory5": {
     "max_hit": 1,
@@ -1664,7 +2023,10 @@
         "required_count": 3
       }
     },
-    "next": ["DT_DrillVictoryLimit", "DT_DrillOpponentSelectCheck"]
+    "next": [
+      "DT_DrillVictoryLimit",
+      "DT_DrillOpponentSelectCheck"
+    ]
   },
   "DT_DrillOpponentInfo": {
     "recognition": {
@@ -1674,8 +2036,14 @@
         "expected": "演练对手情报"
       }
     },
-    "next": ["DT_DrillDangerCheck", "DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillDangerCheck",
+      "DT_DrillEnterTraining",
+      "[Anchor]DT_DrillSortieSuccess"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_DrillDangerCheck": {
     "enabled": false,
@@ -1684,8 +2052,13 @@
       "custom_action": "DrillDangerCheckAction",
       "custom_action_param": {"threshold": 6}
     },
-    "next": ["DT_DrillEnterTraining", "[Anchor]DT_DrillSortieSuccess"],
-    "on_error": ["DT_DrillLeaveStrong"]
+    "next": [
+      "DT_DrillEnterTraining",
+      "[Anchor]DT_DrillSortieSuccess"
+    ],
+    "on_error": [
+      "DT_DrillLeaveStrong"
+    ]
   },
   "DT_DrillLeaveStrong": {
     "action": {
@@ -1694,10 +2067,14 @@
         "target": [134, 6, 33, 37]
       }
     },
-    "next": ["DT_DrillStrongLog"]
+    "next": [
+      "DT_DrillStrongLog"
+    ]
   },
   "DT_DrillStrongLog": {
-    "next": ["DT_DrillOpponentSelectCheck"],
+    "next": [
+      "DT_DrillOpponentSelectCheck"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 演练 跳过强敌",
@@ -1723,12 +2100,22 @@
       "time": 200,
       "target": [1146, 581, 109, 92]
     },
-    "next": ["DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillBattleHub": {
     "timeout": 120000,
-    "next": ["DT_DrillIsInTeamSelect", "DT_DrillIsInFormationSelect", "DT_DrillBattleFinished", "DT_DrillIsBattleResult", "[Anchor]DT_DrillSortieSuccess"],
-    "on_error": ["DT_DrillEntry"]
+    "next": [
+      "DT_DrillIsInTeamSelect",
+      "DT_DrillIsInFormationSelect",
+      "DT_DrillBattleFinished",
+      "DT_DrillIsBattleResult",
+      "[Anchor]DT_DrillSortieSuccess"
+    ],
+    "on_error": [
+      "DT_DrillEntry"
+    ]
   },
   "DT_SortieSuccess": {
     "recognition": {
@@ -1740,7 +2127,9 @@
       }
     },
     "anchor": {"DT_DrillSortieSuccess": ""},
-    "next": ["DT_DrillBattleHub"],
+    "next": [
+      "DT_DrillBattleHub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[一键日课] 出阵",
@@ -1756,7 +2145,9 @@
         "expected": "部队选择"
       }
     },
-    "next": ["DT_DrillSelectTeam"]
+    "next": [
+      "DT_DrillSelectTeam"
+    ]
   },
   "DT_DrillSelectTeam": {
     "action": {
@@ -1765,7 +2156,11 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["DT_DrillConfirmTeam", "DT_DrillClickSortie", "DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillConfirmTeam",
+      "DT_DrillClickSortie",
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillConfirmTeam": {
     "recognition": {
@@ -1776,7 +2171,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["DT_DrillSelectTeam"]
+    "next": [
+      "DT_DrillSelectTeam"
+    ]
   },
   "DT_DrillClickSortie": {
     "recognition": {
@@ -1788,7 +2185,9 @@
     },
     "action": {"type": "Click"},
     "anchor": {"DT_DrillSortieSuccess": "DT_SortieSuccess"},
-    "next": ["DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillIsInFormationSelect": {
     "recognition": {
@@ -1800,7 +2199,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["DT_DrillSelectFormation"]
+    "next": [
+      "DT_DrillSelectFormation"
+    ]
   },
   "DT_DrillSelectFormation": {
     "action": {
@@ -1811,7 +2212,9 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillBattleFinished": {
     "recognition": {
@@ -1821,7 +2224,10 @@
         "expected": "演练对手选择"
       }
     },
-    "next": ["DT_DrillIsInOpponentSelect", "DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillIsInOpponentSelect",
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillIsBattleResult": {
     "recognition": {
@@ -1855,7 +2261,9 @@
         "target": [241, 45, 8, 6]
       }
     },
-    "next": ["DT_DrillBattleHub"]
+    "next": [
+      "DT_DrillBattleHub"
+    ]
   },
   "DT_DrillVictoryLimit": {
     "recognition": {
@@ -1869,7 +2277,9 @@
       }
     },
     "inverse": true,
-    "next": ["DT_ReturnHomeHub"],
+    "next": [
+      "DT_ReturnHomeHub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 演练 已完成 3 胜",
@@ -1878,7 +2288,9 @@
     }
   },
   "DT_DrillFinishFive": {
-    "next": ["DT_DrillSkipCurrentRun"],
+    "next": [
+      "DT_DrillSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 演练 已完成 5 个位置",
@@ -1888,7 +2300,9 @@
   },
   "DT_DrillSkipCurrentRun": {
     "anchor": {"DT_RouteDrill": ""},
-    "next": ["DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_RewardEntry": {
     "timeout": 120000,
@@ -1937,7 +2351,9 @@
         "target": [1061, 478, 1, 1]
       }
     },
-    "next": ["DT_RewardEntry"]
+    "next": [
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardIsInTaskList": {
     "recognition": {
@@ -1955,7 +2371,9 @@
       "DT_RewardSelectActivity",
       "DT_RewardFinishedLog"
     ],
-    "on_error": ["DT_RewardEntry"]
+    "on_error": [
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardClickClaim": {
     "recognition": {
@@ -1971,7 +2389,10 @@
       "time": 200,
       "target": [1136, 570, 26, 21]
     },
-    "next": ["DT_RewardIsInTaskList", "DT_RewardEntry"]
+    "next": [
+      "DT_RewardIsInTaskList",
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardSelectDaily": {
     "enabled": false,
@@ -1984,7 +2405,10 @@
     },
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["DT_RewardIsInTaskList", "DT_RewardEntry"]
+    "next": [
+      "DT_RewardIsInTaskList",
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardSelectMonthly": {
     "enabled": false,
@@ -1997,7 +2421,10 @@
     },
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["DT_RewardIsInTaskList", "DT_RewardEntry"]
+    "next": [
+      "DT_RewardIsInTaskList",
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardSelectMainline": {
     "enabled": false,
@@ -2010,7 +2437,10 @@
     },
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["DT_RewardIsInTaskList", "DT_RewardEntry"]
+    "next": [
+      "DT_RewardIsInTaskList",
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardSelectActivity": {
     "enabled": false,
@@ -2023,10 +2453,15 @@
     },
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["DT_RewardIsInTaskList", "DT_RewardEntry"]
+    "next": [
+      "DT_RewardIsInTaskList",
+      "DT_RewardEntry"
+    ]
   },
   "DT_RewardFinishedLog": {
-    "next": ["DT_RewardSkipCurrentRun"],
+    "next": [
+      "DT_RewardSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 任务奖励领取完成",
@@ -2036,11 +2471,16 @@
   },
   "DT_RewardSkipCurrentRun": {
     "anchor": {"DT_RouteReward": ""},
-    "next": ["DT_RewardClosePopupHub"]
+    "next": [
+      "DT_RewardClosePopupHub"
+    ]
   },
   "DT_RewardClosePopupHub": {
     "timeout": 120000,
-    "next": ["DT_RewardClosePopup", "DT_ReturnHomeHub"]
+    "next": [
+      "DT_RewardClosePopup",
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_RewardClosePopup": {
     "recognition": {
@@ -2055,7 +2495,9 @@
       "time": 300,
       "target": [1234, 11, 34, 36]
     },
-    "next": ["DT_RewardClosePopupHub"]
+    "next": [
+      "DT_RewardClosePopupHub"
+    ]
   },
   "DT_MailEntry": {
     "timeout": 120000,
@@ -2105,7 +2547,9 @@
         "target": [1060, 403, 1, 1]
       }
     },
-    "next": ["DT_MailEntry"]
+    "next": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailOpenFilter": {
     "recognition": {
@@ -2121,7 +2565,9 @@
         "target": [965, 111, 48, 24]
       }
     },
-    "next": ["DT_MailEntry"]
+    "next": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailIsInFilterSelect": {
     "recognition": {
@@ -2140,7 +2586,9 @@
       "DT_MailSelectFilter6",
       "DT_MailConfirmFilter"
     ],
-    "on_error": ["DT_MailEntry"]
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter1": {
     "enabled": false,
@@ -2159,7 +2607,9 @@
       "DT_MailSelectFilter6",
       "DT_MailConfirmFilter"
     ],
-    "on_error": ["DT_MailEntry"]
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter2": {
     "enabled": false,
@@ -2170,8 +2620,16 @@
       }
     },
     "post_delay": 200,
-    "next": ["DT_MailSelectFilter3", "DT_MailSelectFilter4", "DT_MailSelectFilter5", "DT_MailSelectFilter6", "DT_MailConfirmFilter"],
-    "on_error": ["DT_MailEntry"]
+    "next": [
+      "DT_MailSelectFilter3",
+      "DT_MailSelectFilter4",
+      "DT_MailSelectFilter5",
+      "DT_MailSelectFilter6",
+      "DT_MailConfirmFilter"
+    ],
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter3": {
     "enabled": false,
@@ -2182,8 +2640,15 @@
       }
     },
     "post_delay": 200,
-    "next": ["DT_MailSelectFilter4", "DT_MailSelectFilter5", "DT_MailSelectFilter6", "DT_MailConfirmFilter"],
-    "on_error": ["DT_MailEntry"]
+    "next": [
+      "DT_MailSelectFilter4",
+      "DT_MailSelectFilter5",
+      "DT_MailSelectFilter6",
+      "DT_MailConfirmFilter"
+    ],
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter4": {
     "enabled": false,
@@ -2194,8 +2659,14 @@
       }
     },
     "post_delay": 200,
-    "next": ["DT_MailSelectFilter5", "DT_MailSelectFilter6", "DT_MailConfirmFilter"],
-    "on_error": ["DT_MailEntry"]
+    "next": [
+      "DT_MailSelectFilter5",
+      "DT_MailSelectFilter6",
+      "DT_MailConfirmFilter"
+    ],
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter5": {
     "enabled": false,
@@ -2206,8 +2677,13 @@
       }
     },
     "post_delay": 200,
-    "next": ["DT_MailSelectFilter6", "DT_MailConfirmFilter"],
-    "on_error": ["DT_MailEntry"]
+    "next": [
+      "DT_MailSelectFilter6",
+      "DT_MailConfirmFilter"
+    ],
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailSelectFilter6": {
     "enabled": false,
@@ -2218,8 +2694,12 @@
       }
     },
     "post_delay": 200,
-    "next": ["DT_MailConfirmFilter"],
-    "on_error": ["DT_MailEntry"]
+    "next": [
+      "DT_MailConfirmFilter"
+    ],
+    "on_error": [
+      "DT_MailEntry"
+    ]
   },
   "DT_MailConfirmFilter": {
     "recognition": {
@@ -2234,7 +2714,11 @@
       "time": 200,
       "target": [603, 603, 73, 46]
     },
-    "next": ["DT_MailClickClaim", "DT_MailIsInFilterSelect", "DT_MailCloseMailboxHub"]
+    "next": [
+      "DT_MailClickClaim",
+      "DT_MailIsInFilterSelect",
+      "DT_MailCloseMailboxHub"
+    ]
   },
   "DT_MailClickClaim": {
     "recognition": {
@@ -2248,11 +2732,17 @@
     "pre_delay": 500,
     "action": {"type": "Click"},
     "post_delay": 500,
-    "next": ["DT_MailClickClaim", "DT_MailCloseMailboxHub"]
+    "next": [
+      "DT_MailClickClaim",
+      "DT_MailCloseMailboxHub"
+    ]
   },
   "DT_MailCloseMailboxHub": {
     "timeout": 120000,
-    "next": ["DT_MailCloseMailbox", "DT_MailFinishedLog"]
+    "next": [
+      "DT_MailCloseMailbox",
+      "DT_MailFinishedLog"
+    ]
   },
   "DT_MailCloseMailbox": {
     "recognition": {
@@ -2267,11 +2757,17 @@
       "time": 100,
       "target": [1234, 11, 34, 36]
     },
-    "next": ["DT_MailCloseMailboxHub"],
-    "on_error": ["DT_MailCloseMailboxHub"]
+    "next": [
+      "DT_MailCloseMailboxHub"
+    ],
+    "on_error": [
+      "DT_MailCloseMailboxHub"
+    ]
   },
   "DT_MailFinishedLog": {
-    "next": ["DT_MailSkipCurrentRun"],
+    "next": [
+      "DT_MailSkipCurrentRun"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "日课 邮件领取完成",
@@ -2281,7 +2777,9 @@
   },
   "DT_MailSkipCurrentRun": {
     "anchor": {"DT_RouteMail": ""},
-    "next": ["DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_ReturnHomeHub": {
     "timeout": 120000,
@@ -2325,13 +2823,20 @@
         "count": 143
       }
     },
-    "next": ["DT_ReturnHomeIsHome", "DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeIsHome",
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_ReturnHomeIsHome": {
-    "next": ["DT_ProjectRouter"]
+    "next": [
+      "DT_ProjectRouter"
+    ]
   },
   "DT_ProjectRecover": {
-    "next": ["DT_ReturnHomeHub"]
+    "next": [
+      "DT_ReturnHomeHub"
+    ]
   },
   "DT_Finish": {},
   "DT_IsSwordDropColor": {
@@ -2383,7 +2888,11 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["DT_ProjectRouter"],
-    "on_error": ["DT_RestartGame"]
+    "next": [
+      "DT_ProjectRouter"
+    ],
+    "on_error": [
+      "DT_RestartGame"
+    ]
   }
 }

@@ -1,6 +1,8 @@
 {
   "NewMix": {
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_DetectWhereAmI": {
     "timeout": 60000,
@@ -25,7 +27,10 @@
         "count": 143
       }
     },
-    "next": ["NM_DetectHome", "NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectHome",
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_DetectHome": {
     "recognition": {
@@ -43,7 +48,9 @@
         "target": [1179, 8, 95, 56]
       }
     },
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsInMenu": {
     "recognition": {
@@ -59,7 +66,9 @@
         "target": [453, 278, 84, 32]
       }
     },
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_EnterMixTarget": {
     "recognition": {
@@ -71,7 +80,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsSelectingMixTarget": {
     "recognition": {
@@ -81,8 +92,13 @@
         "expected": "习合"
       }
     },
-    "next": ["NM_HideUnmixable", "NM_IsUnmixableHidden"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_HideUnmixable",
+      "NM_IsUnmixableHidden"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_HideUnmixable": {
     "recognition": {
@@ -95,7 +111,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsUnmixableHidden": {
     "recognition": {
@@ -106,8 +124,12 @@
         "upper": [181, 36, 35]
       }
     },
-    "next": ["NM_OpenFilterForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_OpenFilterForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_OpenFilterForMix": {
     "recognition": {
@@ -118,8 +140,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_IsFilterForMix", "NM_OpenFilterForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsFilterForMix",
+      "NM_OpenFilterForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsFilterForMix": {
     "recognition": {
@@ -135,7 +162,9 @@
         "target": [754, 137, 94, 27]
       }
     },
-    "next": ["NM_FilterSwordHub"]
+    "next": [
+      "NM_FilterSwordHub"
+    ]
   },
   "NM_FilterSwordHub": {
     "next": [
@@ -148,7 +177,9 @@
       "NM_FilterSword7",
       "NM_FilterConfirmForMix"
     ],
-    "on_error": ["NM_DetectWhereAmI"]
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword1": {
     "enabled": false,
@@ -167,7 +198,9 @@
       "NM_FilterSword7",
       "NM_FilterConfirmForMix"
     ],
-    "on_error": ["NM_DetectWhereAmI"]
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword2": {
     "enabled": false,
@@ -185,7 +218,9 @@
       "NM_FilterSword7",
       "NM_FilterConfirmForMix"
     ],
-    "on_error": ["NM_DetectWhereAmI"]
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword3": {
     "enabled": false,
@@ -195,8 +230,16 @@
         "target": [596, 218, 56, 27]
       }
     },
-    "next": ["NM_FilterSword4", "NM_FilterSword5", "NM_FilterSword6", "NM_FilterSword7", "NM_FilterConfirmForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterSword4",
+      "NM_FilterSword5",
+      "NM_FilterSword6",
+      "NM_FilterSword7",
+      "NM_FilterConfirmForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword4": {
     "enabled": false,
@@ -206,8 +249,15 @@
         "target": [772, 215, 63, 32]
       }
     },
-    "next": ["NM_FilterSword5", "NM_FilterSword6", "NM_FilterSword7", "NM_FilterConfirmForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterSword5",
+      "NM_FilterSword6",
+      "NM_FilterSword7",
+      "NM_FilterConfirmForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword5": {
     "enabled": false,
@@ -217,8 +267,14 @@
         "target": [241, 289, 74, 33]
       }
     },
-    "next": ["NM_FilterSword6", "NM_FilterSword7", "NM_FilterConfirmForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterSword6",
+      "NM_FilterSword7",
+      "NM_FilterConfirmForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword6": {
     "enabled": false,
@@ -228,8 +284,13 @@
         "target": [423, 290, 52, 31]
       }
     },
-    "next": ["NM_FilterSword7", "NM_FilterConfirmForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterSword7",
+      "NM_FilterConfirmForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterSword7": {
     "enabled": false,
@@ -239,8 +300,12 @@
         "target": [588, 287, 68, 34]
       }
     },
-    "next": ["NM_FilterConfirmForMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterConfirmForMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterConfirmForMix": {
     "recognition": {
@@ -251,8 +316,12 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_SelectMixTarget"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_SelectMixTarget"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_SelectMixTarget": {
     "recognition": {
@@ -266,7 +335,12 @@
       "type": "Custom",
       "custom_action": "NewMixTargetSelectionAction"
     },
-    "next": ["NM_IsLockedTargetSelected", "NM_IsNormalTargetSelected", "NM_AreAllMixTargetsCompleted", "NM_IsFirstMixTargetEmpty"]
+    "next": [
+      "NM_IsLockedTargetSelected",
+      "NM_IsNormalTargetSelected",
+      "NM_AreAllMixTargetsCompleted",
+      "NM_IsFirstMixTargetEmpty"
+    ]
   },
   "NM_IsLockedTargetSelected": {
     "recognition": {
@@ -276,7 +350,9 @@
         "custom_recognition_param": {"outcome": "Locked"}
       }
     },
-    "next": ["NM_IsLockedMixMaterialSelection"]
+    "next": [
+      "NM_IsLockedMixMaterialSelection"
+    ]
   },
   "NM_IsNormalTargetSelected": {
     "recognition": {
@@ -286,7 +362,9 @@
         "custom_recognition_param": {"outcome": "Normal"}
       }
     },
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_AreAllMixTargetsCompleted": {
     "recognition": {
@@ -305,7 +383,9 @@
         "custom_recognition_param": {"outcome": "NoSword"}
       }
     },
-    "next": ["NM_OpenMenuForMailbox"]
+    "next": [
+      "NM_OpenMenuForMailbox"
+    ]
   },
   "NM_OpenMenuForMailbox": {
     "recognition": {
@@ -320,8 +400,13 @@
       "time": 100,
       "target": [1179, 8, 95, 56]
     },
-    "next": ["NM_OpenMailbox", "NM_OpenMenuForMailbox"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_OpenMailbox",
+      "NM_OpenMenuForMailbox"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_OpenMailbox": {
     "recognition": {
@@ -337,8 +422,13 @@
         "target": [1060, 403, 1, 1]
       }
     },
-    "next": ["NM_IsInMailbox", "NM_OpenMailbox"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsInMailbox",
+      "NM_OpenMailbox"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsInMailbox": {
     "recognition": {
@@ -348,7 +438,9 @@
         "expected": "收件箱"
       }
     },
-    "next": ["NM_OpenFilterForMail"]
+    "next": [
+      "NM_OpenFilterForMail"
+    ]
   },
   "NM_OpenFilterForMail": {
     "action": {
@@ -361,7 +453,10 @@
       "time": 200,
       "target": [961, 112, 58, 26]
     },
-    "next": ["NM_IsFilterForMail", "NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsFilterForMail",
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsFilterForMail": {
     "recognition": {
@@ -377,7 +472,9 @@
         "target": [753, 145, 101, 26]
       }
     },
-    "next": ["NM_ClickItemTypeForMail"]
+    "next": [
+      "NM_ClickItemTypeForMail"
+    ]
   },
   "NM_ClickItemTypeForMail": {
     "action": {
@@ -386,7 +483,9 @@
         "target": [956, 285, 112, 36]
       }
     },
-    "next": ["NM_FilterSwordHubForMail"]
+    "next": [
+      "NM_FilterSwordHubForMail"
+    ]
   },
   "NM_FilterSwordHubForMail": {
     "next": [
@@ -443,7 +542,13 @@
         "target": [596, 218, 56, 27]
       }
     },
-    "next": ["NM_FilterSword4ForMail", "NM_FilterSword5ForMail", "NM_FilterSword6ForMail", "NM_FilterSword7ForMail", "NM_FilterConfirmForMail"]
+    "next": [
+      "NM_FilterSword4ForMail",
+      "NM_FilterSword5ForMail",
+      "NM_FilterSword6ForMail",
+      "NM_FilterSword7ForMail",
+      "NM_FilterConfirmForMail"
+    ]
   },
   "NM_FilterSword4ForMail": {
     "enabled": false,
@@ -453,7 +558,12 @@
         "target": [772, 215, 63, 32]
       }
     },
-    "next": ["NM_FilterSword5ForMail", "NM_FilterSword6ForMail", "NM_FilterSword7ForMail", "NM_FilterConfirmForMail"]
+    "next": [
+      "NM_FilterSword5ForMail",
+      "NM_FilterSword6ForMail",
+      "NM_FilterSword7ForMail",
+      "NM_FilterConfirmForMail"
+    ]
   },
   "NM_FilterSword5ForMail": {
     "enabled": false,
@@ -463,7 +573,11 @@
         "target": [241, 289, 74, 33]
       }
     },
-    "next": ["NM_FilterSword6ForMail", "NM_FilterSword7ForMail", "NM_FilterConfirmForMail"]
+    "next": [
+      "NM_FilterSword6ForMail",
+      "NM_FilterSword7ForMail",
+      "NM_FilterConfirmForMail"
+    ]
   },
   "NM_FilterSword6ForMail": {
     "enabled": false,
@@ -473,7 +587,10 @@
         "target": [423, 290, 52, 31]
       }
     },
-    "next": ["NM_FilterSword7ForMail", "NM_FilterConfirmForMail"]
+    "next": [
+      "NM_FilterSword7ForMail",
+      "NM_FilterConfirmForMail"
+    ]
   },
   "NM_FilterSword7ForMail": {
     "enabled": false,
@@ -483,7 +600,9 @@
         "target": [588, 287, 68, 34]
       }
     },
-    "next": ["NM_FilterConfirmForMail"]
+    "next": [
+      "NM_FilterConfirmForMail"
+    ]
   },
   "NM_FilterConfirmForMail": {
     "recognition": {
@@ -499,8 +618,12 @@
       "target": [603, 603, 75, 43]
     },
     "timeout": 10000,
-    "next": ["NM_FilterLoadedForMail"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_FilterLoadedForMail"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_FilterLoadedForMail": {
     "desc": "筛选确认后，左下角加载樱花消失时再判断收件箱状态",
@@ -511,8 +634,14 @@
       }
     },
     "inverse": true,
-    "next": ["NM_ClaimMailboxForMail", "NM_IsMailboxEmpty", "NM_IsFilterForMail"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_ClaimMailboxForMail",
+      "NM_IsMailboxEmpty",
+      "NM_IsFilterForMail"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_ClaimMailboxForMail": {
     "recognition": {
@@ -527,8 +656,13 @@
     "repeat": 2,
     "repeat_delay": 500,
     "timeout": 10000,
-    "next": ["NM_IsClaimMailboxPopup", "NM_ClaimLoadedForMail"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsClaimMailboxPopup",
+      "NM_ClaimLoadedForMail"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_ClaimLoadedForMail": {
     "desc": "过渡：一键领取后等待左下角樱花（加载中）消失；随后等「奖励确认」标题区域稳定，避免弹窗淡入前误判为未领取",
@@ -543,8 +677,14 @@
       "time": 500,
       "target": [571, 48, 138, 48]
     },
-    "next": ["NM_IsClaimMailboxPopup", "NM_RetryClaimMailboxForMail", "NM_CloseClaimMailboxPopup"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsClaimMailboxPopup",
+      "NM_RetryClaimMailboxForMail",
+      "NM_CloseClaimMailboxPopup"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_RetryClaimMailboxForMail": {
     "desc": "一键领取后加载已结束但未出现「奖励确认」，且按钮仍可点，说明点击未生效，重新领取",
@@ -560,8 +700,13 @@
     "repeat": 2,
     "repeat_delay": 500,
     "timeout": 10000,
-    "next": ["NM_IsClaimMailboxPopup", "NM_ClaimLoadedForMail"],
-    "on_error": ["NM_DetectWhereAmI"],
+    "next": [
+      "NM_IsClaimMailboxPopup",
+      "NM_ClaimLoadedForMail"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[新习合] 一键领取未生效，重新领取",
@@ -577,8 +722,13 @@
         "expected": "奖励确认"
       }
     },
-    "next": ["NM_CloseClaimRewardPopup", "NM_CloseClaimMailboxPopup"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_CloseClaimRewardPopup",
+      "NM_CloseClaimMailboxPopup"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_CloseClaimRewardPopup": {
     "desc": "关闭「奖励确认」弹窗自身的关闭按钮；弹窗打开时收件箱右上角的关闭按钮被遮罩压暗",
@@ -596,8 +746,12 @@
       "time": 200,
       "target": [1112, 12, 68, 64]
     },
-    "next": ["NM_CloseClaimMailboxPopup"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_CloseClaimMailboxPopup"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_CloseClaimMailboxPopup": {
     "recognition": {
@@ -614,8 +768,13 @@
       "time": 100,
       "target": [1234, 11, 34, 36]
     },
-    "next": ["NM_CloseClaimMailboxPopup", "NM_IsSelectingMixTarget"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_CloseClaimMailboxPopup",
+      "NM_IsSelectingMixTarget"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsMailboxEmpty": {
     "recognition": {
@@ -626,11 +785,20 @@
         "upper": [154, 154, 154]
       }
     },
-    "next": ["NM_EmptyMailboxHub"]
+    "next": [
+      "NM_EmptyMailboxHub"
+    ]
   },
   "NM_EmptyMailboxHub": {
-    "next": ["NM_IsHomeAfterEmptyMailbox", "NM_ClickHomeAfterEmptyMailbox", "NM_OpenMenuAfterEmptyMailbox", "NM_CloseEmptyMailbox"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsHomeAfterEmptyMailbox",
+      "NM_ClickHomeAfterEmptyMailbox",
+      "NM_OpenMenuAfterEmptyMailbox",
+      "NM_CloseEmptyMailbox"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsHomeAfterEmptyMailbox": {
     "recognition": {
@@ -656,7 +824,9 @@
       "time": 100,
       "target": [1040, 165, 94, 48]
     },
-    "next": ["NM_EmptyMailboxHub"]
+    "next": [
+      "NM_EmptyMailboxHub"
+    ]
   },
   "NM_OpenMenuAfterEmptyMailbox": {
     "recognition": {
@@ -671,7 +841,9 @@
       "time": 100,
       "target": [1179, 8, 95, 56]
     },
-    "next": ["NM_EmptyMailboxHub"]
+    "next": [
+      "NM_EmptyMailboxHub"
+    ]
   },
   "NM_CloseEmptyMailbox": {
     "recognition": {
@@ -687,7 +859,9 @@
       "time": 100,
       "target": [1248, 11, 5, 6]
     },
-    "next": ["NM_EmptyMailboxHub"]
+    "next": [
+      "NM_EmptyMailboxHub"
+    ]
   },
   "NM_IsMixMaterialSelection": {
     "recognition": {
@@ -701,7 +875,13 @@
       "time": 800,
       "target": [415, 124, 699, 562]
     },
-    "next": ["NM_CloseProtectedSwordDisplay", "NM_SortMixMaterialAscending", "NM_IsMixLevelCompleted", "NM_IsNoMixMaterial", "NM_HasMixMaterial"]
+    "next": [
+      "NM_CloseProtectedSwordDisplay",
+      "NM_SortMixMaterialAscending",
+      "NM_IsMixLevelCompleted",
+      "NM_IsNoMixMaterial",
+      "NM_HasMixMaterial"
+    ]
   },
   "NM_CloseProtectedSwordDisplay": {
     "recognition": {
@@ -717,7 +897,10 @@
       "time": 100,
       "target": [137, 106, 3, 5]
     },
-    "next": ["NM_IsMixMaterialSelection", "NM_DetectWhereAmI"]
+    "next": [
+      "NM_IsMixMaterialSelection",
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_SortMixMaterialAscending": {
     "recognition": {
@@ -729,7 +912,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_IsMixMaterialSelection"]
+    "next": [
+      "NM_IsMixMaterialSelection"
+    ]
   },
   "NM_IsMixLevelCompleted": {
     "recognition": {
@@ -739,7 +924,9 @@
         "expected": ["7", "8", "9", "10"]
       }
     },
-    "next": ["NM_LeaveMixWithoutMaterial"]
+    "next": [
+      "NM_LeaveMixWithoutMaterial"
+    ]
   },
   "NM_IsNoMixMaterial": {
     "recognition": {
@@ -749,7 +936,9 @@
         "expected": "没有习合对象"
       }
     },
-    "next": ["NM_LeaveMixWithoutMaterial"]
+    "next": [
+      "NM_LeaveMixWithoutMaterial"
+    ]
   },
   "NM_HasMixMaterial": {
     "recognition": {
@@ -760,14 +949,19 @@
         "upper": [46, 46, 46]
       }
     },
-    "next": ["NM_IsMixLevelCompleted", "NM_HandleMixMaterialSelection"]
+    "next": [
+      "NM_IsMixLevelCompleted",
+      "NM_HandleMixMaterialSelection"
+    ]
   },
   "NM_HandleMixMaterialSelection": {
     "action": {
       "type": "Custom",
       "custom_action": "MixGreedySelectionAction"
     },
-    "next": ["NM_ClickMix"]
+    "next": [
+      "NM_ClickMix"
+    ]
   },
   "NM_ClickMix": {
     "recognition": {
@@ -779,8 +973,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_ConfirmMix", "NM_ClickMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_ConfirmMix",
+      "NM_ClickMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_ConfirmMix": {
     "recognition": {
@@ -793,7 +992,9 @@
     },
     "action": {"type": "Click"},
     "post_delay": 500,
-    "next": ["NM_ConfirmMixAgain"]
+    "next": [
+      "NM_ConfirmMixAgain"
+    ]
   },
   "NM_ConfirmMixAgain": {
     "action": {
@@ -803,7 +1004,10 @@
       }
     },
     "post_delay": 800,
-    "next": ["NM_IsMixMaterialSelection", "NM_ConfirmMixAgain"]
+    "next": [
+      "NM_IsMixMaterialSelection",
+      "NM_ConfirmMixAgain"
+    ]
   },
   "NM_LeaveMixWithoutMaterial": {
     "pre_delay": 500,
@@ -817,7 +1021,10 @@
       "time": 100,
       "target": [137, 5, 31, 35]
     },
-    "next": ["NM_SelectMixTarget", "NM_DetectWhereAmI"]
+    "next": [
+      "NM_SelectMixTarget",
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_IsLockedMixMaterialSelection": {
     "recognition": {
@@ -835,7 +1042,10 @@
       }
     },
     "post_delay": 300,
-    "next": ["NM_ClickLockedMix", "NM_LeaveLockedMixNoMaterial"]
+    "next": [
+      "NM_ClickLockedMix",
+      "NM_LeaveLockedMixNoMaterial"
+    ]
   },
   "NM_ClickLockedMix": {
     "recognition": {
@@ -851,8 +1061,13 @@
       "time": 100,
       "target": [1173, 589, 52, 16]
     },
-    "next": ["NM_ConfirmLockedMix", "NM_ClickLockedMix"],
-    "on_error": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_ConfirmLockedMix",
+      "NM_ClickLockedMix"
+    ],
+    "on_error": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_ConfirmLockedMix": {
     "recognition": {
@@ -864,7 +1079,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["NM_ConfirmLockedMixAgain"]
+    "next": [
+      "NM_ConfirmLockedMixAgain"
+    ]
   },
   "NM_ConfirmLockedMixAgain": {
     "pre_delay": 500,
@@ -874,7 +1091,10 @@
         "target": [718, 626, 27, 4]
       }
     },
-    "next": ["NM_IsLockedMixMaterialSelection", "NM_ConfirmLockedMixAgain"]
+    "next": [
+      "NM_IsLockedMixMaterialSelection",
+      "NM_ConfirmLockedMixAgain"
+    ]
   },
   "NM_LeaveLockedMixNoMaterial": {
     "action": {
@@ -887,7 +1107,9 @@
       "time": 100,
       "target": [139, 8, 28, 32]
     },
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   },
   "NM_LeaveFilter": {
     "recognition": {
@@ -903,6 +1125,8 @@
         "target": [1159, 49, 9, 12]
       }
     },
-    "next": ["NM_DetectWhereAmI"]
+    "next": [
+      "NM_DetectWhereAmI"
+    ]
   }
 }

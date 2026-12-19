@@ -64,7 +64,13 @@
         "target": [1181, 7, 87, 62]
       }
     },
-    "next": ["EQC_Enter", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_Enter",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_MenuTitle": {
     "recognition": {
@@ -101,7 +107,13 @@
         "target": [737, 376, 92, 44]
       }
     },
-    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_Read",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Page": {
     "recognition": {
@@ -368,7 +380,9 @@
         "all_of": ["EQC_Page", "EQC_Inventory", "EQC_Different"]
       }
     },
-    "next": ["EQC_Read"]
+    "next": [
+      "EQC_Read"
+    ]
   },
   "EQC_OpenHistory": {
     "recognition": {
@@ -440,7 +454,13 @@
         "target": [467, 94, 98, 25]
       }
     },
-    "next": ["EQC_Favorites", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_Favorites",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_FavoriteTab": {
     "recognition": {
@@ -636,7 +656,13 @@
         "target": [1028, 139, 71, 72]
       }
     },
-    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_VerifyRecipe",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Button2": {
     "recognition": {
@@ -752,7 +778,13 @@
         "target": [1028, 241, 71, 72]
       }
     },
-    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_VerifyRecipe",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Button3": {
     "recognition": {
@@ -868,7 +900,13 @@
         "target": [1028, 343, 71, 72]
       }
     },
-    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_VerifyRecipe",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Button4": {
     "recognition": {
@@ -984,7 +1022,13 @@
         "target": [1028, 445, 71, 72]
       }
     },
-    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_VerifyRecipe",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Button5": {
     "recognition": {
@@ -1100,7 +1144,13 @@
         "target": [1028, 547, 71, 72]
       }
     },
-    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_VerifyRecipe",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Amount1": {
     "recognition": {
@@ -1157,7 +1207,9 @@
         "all_of": ["EQC_Page", "EQC_Recipe"]
       }
     },
-    "next": ["EQC_Read"]
+    "next": [
+      "EQC_Read"
+    ]
   },
   "EQC_Prepare": {
     "desc": "同帧核对配方、库存和资源后才保存提交基准",
@@ -1220,7 +1272,13 @@
       "time": 800,
       "target": [952, 571, 138, 115]
     },
-    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_Read",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Ten": {
     "enabled": false,
@@ -1258,7 +1316,13 @@
       "time": 800,
       "target": [1112, 571, 138, 115]
     },
-    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+    "next": [
+      "EQC_Read",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
   },
   "EQC_Success": {
     "enabled": false,
@@ -1278,7 +1342,9 @@
         "all_of": ["EQC_MenuTitle"]
       }
     },
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "EQC_Leave": {
     "recognition": {

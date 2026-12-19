@@ -7,7 +7,9 @@
       "SupplyDone": "HK_DetectWhereAmI",
       "GrindDone": "HK_DetectWhereAmI"
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_DetectWhereAmI": {
     "pre_delay": 0,
@@ -54,7 +56,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HK_RestartGame"]
+    "on_error": [
+      "HK_RestartGame"
+    ]
   },
   "HK_CheckHomeBrightness": {
     "recognition": {
@@ -66,7 +70,10 @@
         "count": 143
       }
     },
-    "next": ["HK_IsHome", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_IsHome",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsHome": {
     "recognition": {
@@ -78,7 +85,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HK_NavigateToActivity", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_NavigateToActivity",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsMarching": {
     "recognition": {
@@ -96,7 +106,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HK_DetectWhereAmI"],
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼迎击] 点击行军",
@@ -124,8 +136,12 @@
         "timeout": 120000
       }
     },
-    "next": ["HK_DetectWhereAmI"],
-    "on_error": ["HK_RestartGame"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HK_RestartGame"
+    ]
   },
   "HK_IsTeamSelect": {
     "recognition": {
@@ -146,7 +162,9 @@
       "SP_FatigueCheck",
       "HK_IsPreSortieConfirm"
     ],
-    "on_error": ["HK_DetectWhereAmI"]
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsEventPage2": {
     "recognition": {
@@ -182,7 +200,11 @@
         "target": [1145, 528, 23, 20]
       }
     },
-    "next": ["HK_StrongEnemy", "HK_IsTeamSelect", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_StrongEnemy",
+      "HK_IsTeamSelect",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SelectDefenseLineDifficulty": {
     "recognition": {
@@ -199,8 +221,13 @@
       }
     },
     "timeout": 3000,
-    "next": ["HK_SelectEnemyTeamDifficulty", "HK_ExitWrongDefenseLineDifficulty"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_SelectEnemyTeamDifficulty",
+      "HK_ExitWrongDefenseLineDifficulty"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SelectEnemyTeamDifficulty": {
     "recognition": {
@@ -217,8 +244,13 @@
         "target": [1106, 642, 10, 15]
       }
     },
-    "next": ["HK_SelectEnemyTeamDifficulty", "HK_IsTeamSelect"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_SelectEnemyTeamDifficulty",
+      "HK_IsTeamSelect"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_ExitWrongDefenseLineDifficulty": {
     "recognition": {
@@ -235,7 +267,10 @@
         "target": [588, 459, 105, 79]
       }
     },
-    "next": ["HK_ExitWrongDefenseLineDifficulty", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_ExitWrongDefenseLineDifficulty",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsPreSortieConfirm": {
     "recognition": {
@@ -256,8 +291,12 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HK_PostSortieHub"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_PostSortieHub"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_TerminateRound": {
     "anchor": {"HK_RoundDone": ""},
@@ -278,7 +317,9 @@
       "HK_SortieSuccess",
       "HK_IsPreSortieConfirm"
     ],
-    "on_error": ["HK_DetectWhereAmI"]
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SortieSuccess": {
     "recognition": {
@@ -290,7 +331,9 @@
       }
     },
     "anchor": {"HK_RoundDone": "HK_TerminateRound"},
-    "next": ["HK_DetectWhereAmI"],
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼迎击] 出阵",
@@ -304,7 +347,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_WaitRefresh": {
     "enabled": false,
@@ -319,10 +364,15 @@
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HK_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsEventPage1": {
     "recognition": {
@@ -340,6 +390,8 @@
         "target": [1150, 612, 110, 58]
       }
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   }
 }

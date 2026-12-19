@@ -7,7 +7,9 @@
       "SupplyDone": "RB_DetectWhereAmI",
       "GrindDone": "RB_DetectWhereAmI"
     },
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_DetectWhereAmI": {
     "pre_delay": 0,
@@ -57,7 +59,9 @@
       "RB_HalfRoundDone",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["RB_RestartGame"]
+    "on_error": [
+      "RB_RestartGame"
+    ]
   },
   "RB_IsRegimentBattleSortieInProgress": {
     "recognition": {
@@ -73,7 +77,9 @@
         "target": [479, 446, 36, 45]
       }
     },
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsEventPage": {
     "recognition": {
@@ -85,7 +91,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["AC_CheckGoalPt", "RB_IsRainbowBattle", "RB_SelectDifficulty", "RB_DetectWhereAmI"]
+    "next": [
+      "AC_CheckGoalPt",
+      "RB_IsRainbowBattle",
+      "RB_SelectDifficulty",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsRainbowBattle": {
     "enabled": false,
@@ -98,7 +109,11 @@
         "threshold": [0.97]
       }
     },
-    "next": ["RB_CheckRainbowShell", "RB_CloseRainbowBattle", "RB_SelectDifficulty"]
+    "next": [
+      "RB_CheckRainbowShell",
+      "RB_CloseRainbowBattle",
+      "RB_SelectDifficulty"
+    ]
   },
   "RB_CheckRainbowShell": {
     "recognition": {
@@ -108,7 +123,9 @@
         "expected": "99|1[01][0-9]"
       }
     },
-    "next": ["RB_SelectDifficulty"]
+    "next": [
+      "RB_SelectDifficulty"
+    ]
   },
   "RB_CloseRainbowBattle": {
     "recognition": {
@@ -127,7 +144,10 @@
     },
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["RB_CloseRainbowBattle", "RB_SelectDifficulty"]
+    "next": [
+      "RB_CloseRainbowBattle",
+      "RB_SelectDifficulty"
+    ]
   },
   "RB_SelectDifficulty": {
     "action": {
@@ -136,7 +156,10 @@
         "target": [984, 307, 48, 3]
       }
     },
-    "next": ["RB_EnterEvent", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_EnterEvent",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_EnterEvent": {
     "recognition": {
@@ -151,7 +174,10 @@
       "time": 200,
       "target": [1144, 617, 118, 42]
     },
-    "next": ["RB_IsTeamSelect", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_IsTeamSelect",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsTeamSelect": {
     "recognition": {
@@ -173,7 +199,9 @@
       "SP_FatigueCheck",
       "RB_IsPreSortieConfirm"
     ],
-    "on_error": ["RB_DetectWhereAmI"]
+    "on_error": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_CloseImmediateSortiePopup": {
     "recognition": {
@@ -189,7 +217,10 @@
         "target": [1127, 26, 41, 39]
       }
     },
-    "next": ["RB_IsTeamSelect", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_IsTeamSelect",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsPreSortieConfirm": {
     "recognition": {
@@ -205,7 +236,9 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["RB_PostSortieHub"]
+    "next": [
+      "RB_PostSortieHub"
+    ]
   },
   "RB_PostSortieHub": {
     "timeout": 30000,
@@ -217,7 +250,9 @@
       "RB_SortieSuccess",
       "RB_IsPreSortieConfirm"
     ],
-    "on_error": ["RB_DetectWhereAmI"]
+    "on_error": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsSortiePopup": {
     "recognition": {
@@ -227,7 +262,9 @@
         "expected": "出阵"
       }
     },
-    "next": ["RB_PostSortieHub"]
+    "next": [
+      "RB_PostSortieHub"
+    ]
   },
   "RB_SortieSuccess": {
     "recognition": {
@@ -240,8 +277,12 @@
       }
     },
     "anchor": {"RB_RoundDone": "RB_TerminateRound"},
-    "next": ["RB_SortieSuccessDone"],
-    "on_error": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_SortieSuccessDone"
+    ],
+    "on_error": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_SortieSuccessDone": {
     "recognition": {
@@ -254,7 +295,9 @@
       }
     },
     "inverse": true,
-    "next": ["RB_DetectWhereAmI"],
+    "next": [
+      "RB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[海陆联队] 出阵",
@@ -272,7 +315,10 @@
         "count": 143
       }
     },
-    "next": ["RB_IsHome", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_IsHome",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsSwordDropColor": {
     "recognition": {
@@ -294,8 +340,12 @@
         "timeout": 120000
       }
     },
-    "next": ["RB_DetectWhereAmI"],
-    "on_error": ["RB_RestartGame"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ],
+    "on_error": [
+      "RB_RestartGame"
+    ]
   },
   "RB_HalfRoundDone": {
     "recognition": {
@@ -311,7 +361,9 @@
         "target": [1117, 671, 2, 2]
       }
     },
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_TerminateRound": {
     "recognition": {
@@ -339,7 +391,13 @@
       }
     },
     "anchor": {"RB_RoundDone": "RB_TerminateRound"},
-    "next": ["RB_TrySwitchTeam", "RB_CheckCaptainDamage", "RB_ClickContinueBattle", "RB_ExitTeamSwitch", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_TrySwitchTeam",
+      "RB_CheckCaptainDamage",
+      "RB_ClickContinueBattle",
+      "RB_ExitTeamSwitch",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_ExitTeamSwitch": {
     "recognition": {
@@ -352,7 +410,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_TrySwitchTeam": {
     "enabled": false,
@@ -364,8 +424,13 @@
         "initial_team": "{initial_team}"
       }
     },
-    "next": ["RB_CheckCaptainDamage", "RB_ClickContinueBattle"],
-    "on_error": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_CheckCaptainDamage",
+      "RB_ClickContinueBattle"
+    ],
+    "on_error": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_CheckCaptainDamage": {
     "recognition": {
@@ -383,8 +448,13 @@
       }
     },
     "post_delay": 500,
-    "next": ["RB_CheckCaptainDamage", "RB_ConfirmCaptainRetreat"],
-    "on_error": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_CheckCaptainDamage",
+      "RB_ConfirmCaptainRetreat"
+    ],
+    "on_error": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_ConfirmCaptainRetreat": {
     "recognition": {
@@ -399,7 +469,9 @@
       "time": 100,
       "target": [466, 447, 60, 41]
     },
-    "next": ["RB_DetectWhereAmI"],
+    "next": [
+      "RB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[海陆联队] 队长重伤撤退",
@@ -423,7 +495,9 @@
       }
     },
     "post_delay": 100,
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_IsHome": {
     "recognition": {
@@ -435,10 +509,16 @@
         "threshold": [0.97]
       }
     },
-    "next": ["RB_NavigateToActivity", "RB_DetectWhereAmI"]
+    "next": [
+      "RB_NavigateToActivity",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "RB_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "RB_DetectWhereAmI"
+    ]
   },
   "RB_RestartGame": {
     "max_hit": 3,
@@ -446,6 +526,8 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["RB_DetectWhereAmI"]
+    "next": [
+      "RB_DetectWhereAmI"
+    ]
   }
 }

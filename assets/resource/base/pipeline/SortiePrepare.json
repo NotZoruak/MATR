@@ -6,7 +6,9 @@
       "custom_action": "FormationConfigAction",
       "custom_action_param": {"stage": "begin"}
     },
-    "next": ["FC_IsTeamSelect"]
+    "next": [
+      "FC_IsTeamSelect"
+    ]
   },
   "SP_SelectTeam": {
     "recognition": {
@@ -45,8 +47,12 @@
       "time": 100,
       "target": [1151, 396, 105, 28]
     },
-    "next": ["SP_ClickAutoMarchConfirm"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "SP_ClickAutoMarchConfirm"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_EnableAutoMarch": {
     "enabled": false,
@@ -68,8 +74,12 @@
       "time": 100,
       "target": [1176, 390, 1, 2]
     },
-    "next": ["SP_ClickAutoMarchConfirm"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "SP_ClickAutoMarchConfirm"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_ClickAutoMarchConfirm": {
     "recognition": {
@@ -84,7 +94,9 @@
       "time": 100,
       "target": [440, 584, 110, 38]
     },
-    "next": ["SP_ReturnFromAutoMarch"]
+    "next": [
+      "SP_ReturnFromAutoMarch"
+    ]
   },
   "SP_ReturnFromAutoMarch": {
     "action": {
@@ -97,8 +109,12 @@
       "time": 100,
       "target": [1024, 30, 35, 36]
     },
-    "next": ["SP_VerifyTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "SP_VerifyTeamSelect"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_VerifyTeamSelect": {
     "recognition": {
@@ -108,7 +124,9 @@
         "expected": "部队选择"
       }
     },
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_DragCaptain": {
     "enabled": false,
@@ -137,8 +155,13 @@
         }
       }
     },
-    "next": ["SP_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "SP_CompleteCurrentTaskAfterFatigue",
+      "TF_EnterFromTeamSelect"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_CompleteCurrentTaskAfterFatigue": {
     "enabled": false,
@@ -147,7 +170,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "疲劳停止"}
     },
-    "on_error": ["[Anchor]Hub"]
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SP_ConfirmSortie": {
     "enabled": false,

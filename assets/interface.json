@@ -758,7 +758,9 @@
         "E_StandaloneClosePanel": {"enabled": true},
         "E_AllTeamsBusy": {
           "action": "DoNothing",
-          "next": ["E_TrackerOCR"]
+          "next": [
+            "E_TrackerOCR"
+          ]
         },
         "E_TrackerOCR": {"enabled": true}
       },
@@ -1456,10 +1458,14 @@
             "UD_RunWarehouse": {"enabled": true},
             "UD_RunSwordBook": {"enabled": false},
             "Warehouse_IsItemList": {
-              "next": ["UD_SaveWarehouse"]
+              "next": [
+                "UD_SaveWarehouse"
+              ]
             },
             "UD_IsHomeAfterDirectory": {
-              "next": ["UD_MarkSuccess"]
+              "next": [
+                "UD_MarkSuccess"
+              ]
             }
           }
         },
@@ -1478,7 +1484,9 @@
             "UD_RunWarehouse": {"enabled": true},
             "UD_RunSwordBook": {"enabled": true},
             "Warehouse_IsItemList": {
-              "next": ["UD_SaveWarehouse"]
+              "next": [
+                "UD_SaveWarehouse"
+              ]
             }
           }
         }
@@ -3798,7 +3806,9 @@
           "name": "",
           "pipeline_override": {
             "RB_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -3807,18 +3817,26 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["RB_DetectWhereAmI"]
+              "next": [
+                "RB_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["RB_NavigateToActivity"]
+              "next": [
+                "RB_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             }
           }
         }
@@ -4458,7 +4476,9 @@
           "name": "",
           "pipeline_override": {
             "HP_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -4467,19 +4487,29 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HP_WaitRefresh"],
-              "on_error": ["HP_DetectWhereAmI"]
+              "next": [
+                "HP_WaitRefresh"
+              ],
+              "on_error": [
+                "HP_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HP_NavigateToActivity"]
+              "next": [
+                "HP_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HP_WaitRefresh": {"enabled": true}
           }
@@ -4906,7 +4936,9 @@
           "name": "",
           "pipeline_override": {
             "EC_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -4915,19 +4947,29 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["EC_WaitRefresh"],
-              "on_error": ["EC_DetectWhereAmI"]
+              "next": [
+                "EC_WaitRefresh"
+              ],
+              "on_error": [
+                "EC_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["EC_NavigateToActivity"]
+              "next": [
+                "EC_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "EC_WaitRefresh": {"enabled": true}
           }
@@ -5417,7 +5459,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["S_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "S_CompleteCurrentTaskAfterDamageRepair"
+              ]
             }
           }
         },
@@ -5580,7 +5624,10 @@
           "pipeline_override": {
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_CheckHomeBrightness", "E_GoHome"]
+              "next": [
+                "E_CheckHomeBrightness",
+                "E_GoHome"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -5589,15 +5636,23 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["S_WaitRefresh"],
-              "on_error": ["S_DetectWhereAmI"]
+              "next": [
+                "S_WaitRefresh"
+              ],
+              "on_error": [
+                "S_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["S_NavigateToSortie"]
+              "next": [
+                "S_NavigateToSortie"
+              ]
             },
             "S_WaitRefresh": {"enabled": true}
           }
@@ -5617,7 +5672,11 @@
           "DisplayName": "过去",
           "pipeline_override": {
             "S_CheckHomeBrightness": {
-              "next": ["[Anchor]S_RoundDone", "S_IsHome", "S_DetectWhereAmI"]
+              "next": [
+                "[Anchor]S_RoundDone",
+                "S_IsHome",
+                "S_DetectWhereAmI"
+              ]
             }
           },
           "option": ["S_王点前撤退", "S_道中撤退", "S_避战检非"]
@@ -5628,16 +5687,25 @@
           "pipeline_override": {
             "S_CompleteCurrentTaskAfterIsekaiBlocked": {"enabled": true},
             "S_IsPastEraSelect": {
-              "next": ["S_ClickIsekaiTab"]
+              "next": [
+                "S_ClickIsekaiTab"
+              ]
             },
             "S_IsIsekaiEraSelect": {
-              "next": ["S_ClickEra"]
+              "next": [
+                "S_ClickEra"
+              ]
             },
             "S_IsPastRegionSelect": {
-              "next": ["S_ClickBackToEra"]
+              "next": [
+                "S_ClickBackToEra"
+              ]
             },
             "S_IsIsekaiRegionSelect": {
-              "next": ["S_VerifyEra", "S_ClickBackToEra"]
+              "next": [
+                "S_VerifyEra",
+                "S_ClickBackToEra"
+              ]
             },
             "S_VerifyEra": {
               "recognition": {
@@ -5665,7 +5733,9 @@
             "S_IsKebiishi": {
               "action": {},
               "repeat": 1,
-              "next": ["S_AvoidKebiRestart"],
+              "next": [
+                "S_AvoidKebiRestart"
+              ],
               "focus": {
                 "Node.Action.Succeeded": {
                   "content": "[重启游戏] 遭遇检非",
@@ -5697,7 +5767,10 @@
                 "time": 100,
                 "target": [582, 593, 113, 40]
               },
-              "next": ["S_IsIsekaiConfirmPurchase", "S_IsIsekaiNoTicket"]
+              "next": [
+                "S_IsIsekaiConfirmPurchase",
+                "S_IsIsekaiNoTicket"
+              ]
             }
           }
         }
@@ -5727,7 +5800,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -5757,7 +5832,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -5787,7 +5864,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -5817,7 +5896,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -5847,7 +5928,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -6971,7 +7054,10 @@
           "name": "不启用",
           "pipeline_override": {
             "U_IsEventPage": {
-              "next": ["U_EnterUnderground", "U_DetectWhereAmI"]
+              "next": [
+                "U_EnterUnderground",
+                "U_DetectWhereAmI"
+              ]
             }
           }
         },
@@ -6980,7 +7066,9 @@
           "DisplayName": "1",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "1",
                 "floor_roi": [279, 167, 38, 50],
@@ -6997,7 +7085,9 @@
           "DisplayName": "2",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "2",
                 "floor_roi": [279, 167, 38, 50],
@@ -7014,7 +7104,9 @@
           "DisplayName": "3",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "3",
                 "floor_roi": [279, 167, 38, 50],
@@ -7031,7 +7123,9 @@
           "DisplayName": "4",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "4",
                 "floor_roi": [279, 167, 38, 50],
@@ -7048,7 +7142,9 @@
           "DisplayName": "5",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "5",
                 "floor_roi": [279, 167, 38, 50],
@@ -7065,7 +7161,9 @@
           "DisplayName": "6",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "6",
                 "floor_roi": [279, 167, 38, 50],
@@ -7082,7 +7180,9 @@
           "DisplayName": "7",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "7",
                 "floor_roi": [279, 167, 38, 50],
@@ -7099,7 +7199,9 @@
           "DisplayName": "8",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "8",
                 "floor_roi": [279, 167, 38, 50],
@@ -7116,7 +7218,9 @@
           "DisplayName": "9",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "9",
                 "floor_roi": [279, 167, 38, 50],
@@ -7133,7 +7237,9 @@
           "DisplayName": "10",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "10",
                 "floor_roi": [279, 167, 38, 50],
@@ -7150,7 +7256,9 @@
           "DisplayName": "11",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "11",
                 "floor_roi": [279, 167, 38, 50],
@@ -7167,7 +7275,9 @@
           "DisplayName": "12",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "12",
                 "floor_roi": [279, 167, 38, 50],
@@ -7184,7 +7294,9 @@
           "DisplayName": "13",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "13",
                 "floor_roi": [279, 167, 38, 50],
@@ -7201,7 +7313,9 @@
           "DisplayName": "14",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "14",
                 "floor_roi": [279, 167, 38, 50],
@@ -7218,7 +7332,9 @@
           "DisplayName": "15",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "15",
                 "floor_roi": [279, 167, 38, 50],
@@ -7235,7 +7351,9 @@
           "DisplayName": "16",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "16",
                 "floor_roi": [279, 167, 38, 50],
@@ -7252,7 +7370,9 @@
           "DisplayName": "17",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "17",
                 "floor_roi": [279, 167, 38, 50],
@@ -7269,7 +7389,9 @@
           "DisplayName": "18",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "18",
                 "floor_roi": [279, 167, 38, 50],
@@ -7286,7 +7408,9 @@
           "DisplayName": "19",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "19",
                 "floor_roi": [279, 167, 38, 50],
@@ -7303,7 +7427,9 @@
           "DisplayName": "20",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "20",
                 "floor_roi": [279, 167, 38, 50],
@@ -7320,7 +7446,9 @@
           "DisplayName": "21",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "21",
                 "floor_roi": [279, 167, 38, 50],
@@ -7337,7 +7465,9 @@
           "DisplayName": "22",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "22",
                 "floor_roi": [279, 167, 38, 50],
@@ -7354,7 +7484,9 @@
           "DisplayName": "23",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "23",
                 "floor_roi": [279, 167, 38, 50],
@@ -7371,7 +7503,9 @@
           "DisplayName": "24",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "24",
                 "floor_roi": [279, 167, 38, 50],
@@ -7388,7 +7522,9 @@
           "DisplayName": "25",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "25",
                 "floor_roi": [279, 167, 38, 50],
@@ -7405,7 +7541,9 @@
           "DisplayName": "26",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "26",
                 "floor_roi": [279, 167, 38, 50],
@@ -7422,7 +7560,9 @@
           "DisplayName": "27",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "27",
                 "floor_roi": [279, 167, 38, 50],
@@ -7439,7 +7579,9 @@
           "DisplayName": "28",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "28",
                 "floor_roi": [279, 167, 38, 50],
@@ -7456,7 +7598,9 @@
           "DisplayName": "29",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "29",
                 "floor_roi": [279, 167, 38, 50],
@@ -7473,7 +7617,9 @@
           "DisplayName": "30",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "30",
                 "floor_roi": [279, 167, 38, 50],
@@ -7490,7 +7636,9 @@
           "DisplayName": "31",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "31",
                 "floor_roi": [279, 167, 38, 50],
@@ -7507,7 +7655,9 @@
           "DisplayName": "32",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "32",
                 "floor_roi": [279, 167, 38, 50],
@@ -7524,7 +7674,9 @@
           "DisplayName": "33",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "33",
                 "floor_roi": [279, 167, 38, 50],
@@ -7541,7 +7693,9 @@
           "DisplayName": "34",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "34",
                 "floor_roi": [279, 167, 38, 50],
@@ -7558,7 +7712,9 @@
           "DisplayName": "35",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "35",
                 "floor_roi": [279, 167, 38, 50],
@@ -7575,7 +7731,9 @@
           "DisplayName": "36",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "36",
                 "floor_roi": [279, 167, 38, 50],
@@ -7592,7 +7750,9 @@
           "DisplayName": "37",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "37",
                 "floor_roi": [279, 167, 38, 50],
@@ -7609,7 +7769,9 @@
           "DisplayName": "38",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "38",
                 "floor_roi": [279, 167, 38, 50],
@@ -7626,7 +7788,9 @@
           "DisplayName": "39",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "39",
                 "floor_roi": [279, 167, 38, 50],
@@ -7643,7 +7807,9 @@
           "DisplayName": "40",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "40",
                 "floor_roi": [279, 167, 38, 50],
@@ -7660,7 +7826,9 @@
           "DisplayName": "41",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "41",
                 "floor_roi": [279, 167, 38, 50],
@@ -7677,7 +7845,9 @@
           "DisplayName": "42",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "42",
                 "floor_roi": [279, 167, 38, 50],
@@ -7694,7 +7864,9 @@
           "DisplayName": "43",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "43",
                 "floor_roi": [279, 167, 38, 50],
@@ -7711,7 +7883,9 @@
           "DisplayName": "44",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "44",
                 "floor_roi": [279, 167, 38, 50],
@@ -7728,7 +7902,9 @@
           "DisplayName": "45",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "45",
                 "floor_roi": [279, 167, 38, 50],
@@ -7745,7 +7921,9 @@
           "DisplayName": "46",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "46",
                 "floor_roi": [279, 167, 38, 50],
@@ -7762,7 +7940,9 @@
           "DisplayName": "47",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "47",
                 "floor_roi": [279, 167, 38, 50],
@@ -7779,7 +7959,9 @@
           "DisplayName": "48",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "48",
                 "floor_roi": [279, 167, 38, 50],
@@ -7796,7 +7978,9 @@
           "DisplayName": "49",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "49",
                 "floor_roi": [279, 167, 38, 50],
@@ -7813,7 +7997,9 @@
           "DisplayName": "50",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "50",
                 "floor_roi": [279, 167, 38, 50],
@@ -7830,7 +8016,9 @@
           "DisplayName": "51",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "51",
                 "floor_roi": [279, 167, 38, 50],
@@ -7847,7 +8035,9 @@
           "DisplayName": "52",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "52",
                 "floor_roi": [279, 167, 38, 50],
@@ -7864,7 +8054,9 @@
           "DisplayName": "53",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "53",
                 "floor_roi": [279, 167, 38, 50],
@@ -7881,7 +8073,9 @@
           "DisplayName": "54",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "54",
                 "floor_roi": [279, 167, 38, 50],
@@ -7898,7 +8092,9 @@
           "DisplayName": "55",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "55",
                 "floor_roi": [279, 167, 38, 50],
@@ -7915,7 +8111,9 @@
           "DisplayName": "56",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "56",
                 "floor_roi": [279, 167, 38, 50],
@@ -7932,7 +8130,9 @@
           "DisplayName": "57",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "57",
                 "floor_roi": [279, 167, 38, 50],
@@ -7949,7 +8149,9 @@
           "DisplayName": "58",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "58",
                 "floor_roi": [279, 167, 38, 50],
@@ -7966,7 +8168,9 @@
           "DisplayName": "59",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "59",
                 "floor_roi": [279, 167, 38, 50],
@@ -7983,7 +8187,9 @@
           "DisplayName": "60",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "60",
                 "floor_roi": [279, 167, 38, 50],
@@ -8000,7 +8206,9 @@
           "DisplayName": "61",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "61",
                 "floor_roi": [279, 167, 38, 50],
@@ -8017,7 +8225,9 @@
           "DisplayName": "62",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "62",
                 "floor_roi": [279, 167, 38, 50],
@@ -8034,7 +8244,9 @@
           "DisplayName": "63",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "63",
                 "floor_roi": [279, 167, 38, 50],
@@ -8051,7 +8263,9 @@
           "DisplayName": "64",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "64",
                 "floor_roi": [279, 167, 38, 50],
@@ -8068,7 +8282,9 @@
           "DisplayName": "65",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "65",
                 "floor_roi": [279, 167, 38, 50],
@@ -8085,7 +8301,9 @@
           "DisplayName": "66",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "66",
                 "floor_roi": [279, 167, 38, 50],
@@ -8102,7 +8320,9 @@
           "DisplayName": "67",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "67",
                 "floor_roi": [279, 167, 38, 50],
@@ -8119,7 +8339,9 @@
           "DisplayName": "68",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "68",
                 "floor_roi": [279, 167, 38, 50],
@@ -8136,7 +8358,9 @@
           "DisplayName": "69",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "69",
                 "floor_roi": [279, 167, 38, 50],
@@ -8153,7 +8377,9 @@
           "DisplayName": "70",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "70",
                 "floor_roi": [279, 167, 38, 50],
@@ -8170,7 +8396,9 @@
           "DisplayName": "71",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "71",
                 "floor_roi": [279, 167, 38, 50],
@@ -8187,7 +8415,9 @@
           "DisplayName": "72",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "72",
                 "floor_roi": [279, 167, 38, 50],
@@ -8204,7 +8434,9 @@
           "DisplayName": "73",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "73",
                 "floor_roi": [279, 167, 38, 50],
@@ -8221,7 +8453,9 @@
           "DisplayName": "74",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "74",
                 "floor_roi": [279, 167, 38, 50],
@@ -8238,7 +8472,9 @@
           "DisplayName": "75",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "75",
                 "floor_roi": [279, 167, 38, 50],
@@ -8255,7 +8491,9 @@
           "DisplayName": "76",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "76",
                 "floor_roi": [279, 167, 38, 50],
@@ -8272,7 +8510,9 @@
           "DisplayName": "77",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "77",
                 "floor_roi": [279, 167, 38, 50],
@@ -8289,7 +8529,9 @@
           "DisplayName": "78",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "78",
                 "floor_roi": [279, 167, 38, 50],
@@ -8306,7 +8548,9 @@
           "DisplayName": "79",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "79",
                 "floor_roi": [279, 167, 38, 50],
@@ -8323,7 +8567,9 @@
           "DisplayName": "80",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "80",
                 "floor_roi": [279, 167, 38, 50],
@@ -8340,7 +8586,9 @@
           "DisplayName": "81",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "81",
                 "floor_roi": [279, 167, 38, 50],
@@ -8357,7 +8605,9 @@
           "DisplayName": "82",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "82",
                 "floor_roi": [279, 167, 38, 50],
@@ -8374,7 +8624,9 @@
           "DisplayName": "83",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "83",
                 "floor_roi": [279, 167, 38, 50],
@@ -8391,7 +8643,9 @@
           "DisplayName": "84",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "84",
                 "floor_roi": [279, 167, 38, 50],
@@ -8408,7 +8662,9 @@
           "DisplayName": "85",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "85",
                 "floor_roi": [279, 167, 38, 50],
@@ -8425,7 +8681,9 @@
           "DisplayName": "86",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "86",
                 "floor_roi": [279, 167, 38, 50],
@@ -8442,7 +8700,9 @@
           "DisplayName": "87",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "87",
                 "floor_roi": [279, 167, 38, 50],
@@ -8459,7 +8719,9 @@
           "DisplayName": "88",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "88",
                 "floor_roi": [279, 167, 38, 50],
@@ -8476,7 +8738,9 @@
           "DisplayName": "89",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "89",
                 "floor_roi": [279, 167, 38, 50],
@@ -8493,7 +8757,9 @@
           "DisplayName": "90",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "90",
                 "floor_roi": [279, 167, 38, 50],
@@ -8510,7 +8776,9 @@
           "DisplayName": "91",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "91",
                 "floor_roi": [279, 167, 38, 50],
@@ -8527,7 +8795,9 @@
           "DisplayName": "92",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "92",
                 "floor_roi": [279, 167, 38, 50],
@@ -8544,7 +8814,9 @@
           "DisplayName": "93",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "93",
                 "floor_roi": [279, 167, 38, 50],
@@ -8561,7 +8833,9 @@
           "DisplayName": "94",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "94",
                 "floor_roi": [279, 167, 38, 50],
@@ -8578,7 +8852,9 @@
           "DisplayName": "95",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "95",
                 "floor_roi": [279, 167, 38, 50],
@@ -8595,7 +8871,9 @@
           "DisplayName": "96",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "96",
                 "floor_roi": [279, 167, 38, 50],
@@ -8612,7 +8890,9 @@
           "DisplayName": "97",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "97",
                 "floor_roi": [279, 167, 38, 50],
@@ -8629,7 +8909,9 @@
           "DisplayName": "98",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "98",
                 "floor_roi": [279, 167, 38, 50],
@@ -8646,7 +8928,9 @@
           "DisplayName": "99",
           "pipeline_override": {
             "U_SelectFloor": {
-              "on_error": ["U_DetectWhereAmI"],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ],
               "custom_action_param": {
                 "target_floor": "99",
                 "floor_roi": [279, 167, 38, 50],
@@ -8670,7 +8954,9 @@
           "name": "",
           "pipeline_override": {
             "U_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -8679,19 +8965,30 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["U_WaitRefresh", "E_VerifyMenuDir"],
-              "on_error": ["U_DetectWhereAmI"]
+              "next": [
+                "U_WaitRefresh",
+                "E_VerifyMenuDir"
+              ],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["U_NavigateToActivity"]
+              "next": [
+                "U_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "U_WaitRefresh": {"enabled": true}
           }
@@ -8709,7 +9006,9 @@
           "name": "",
           "pipeline_override": {
             "TT_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -8718,19 +9017,29 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["TT_WaitRefresh"],
-              "on_error": ["TT_DetectWhereAmI"]
+              "next": [
+                "TT_WaitRefresh"
+              ],
+              "on_error": [
+                "TT_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["TT_NavigateToActivity"]
+              "next": [
+                "TT_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "TT_WaitRefresh": {"enabled": true}
           }
@@ -9062,43 +9371,69 @@
           "pipeline_override": {
             "FallbackWait": {"enabled": false},
             "DT_LoginRewardEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_WarmGiftEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_MixEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_ForgeEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_ForgeNavigateToDisassemble": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_DrillEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_RewardEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_MailEntry": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_ReturnHomeHub": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_WarmGiftFinishClaimHub": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_DrillBattleHub": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_RewardClosePopupHub": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             },
             "DT_MailCloseMailboxHub": {
-              "on_error": ["DT_RestartGame"]
+              "on_error": [
+                "DT_RestartGame"
+              ]
             }
           }
         },
@@ -9632,7 +9967,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["FB_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "FB_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "FB_StopOnDamagePopup": {"enabled": false}
           }
@@ -10211,8 +10548,12 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["DT_WaitRefresh"],
-              "on_error": ["DT_ProjectRouter"]
+              "next": [
+                "DT_WaitRefresh"
+              ],
+              "on_error": [
+                "DT_ProjectRouter"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": {
@@ -10223,7 +10564,9 @@
               },
               "repeat": 2,
               "repeat_delay": 500,
-              "next": ["DT_SyncLogisticsSkipCurrentRun"]
+              "next": [
+                "DT_SyncLogisticsSkipCurrentRun"
+              ]
             },
             "DT_StepSyncLogistics": {"enabled": true}
           }
@@ -10334,7 +10677,9 @@
             "DT_StepDisassemble": {"enabled": true},
             "DT_ForgeDailyDisassembleOnceCheck": {"enabled": true},
             "DT_ForgeCheckCapacity": {
-              "on_error": ["DT_ForgeNavigateToDisassemble"]
+              "on_error": [
+                "DT_ForgeNavigateToDisassemble"
+              ]
             }
           }
         }
@@ -11270,7 +11615,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["HV_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "HV_CompleteCurrentTaskAfterDamageRepair"
+              ]
             }
           }
         },
@@ -12150,7 +12497,9 @@
           "pipeline_override": {
             "HV_IsKebiishi1": {
               "action": {},
-              "next": ["HV_AvoidKebiRestart"],
+              "next": [
+                "HV_AvoidKebiRestart"
+              ],
               "focus": {
                 "Node.Action.Succeeded": {
                   "content": "[重启游戏] 遭遇检非",
@@ -12161,7 +12510,9 @@
             "HV_IsKebiishi2": {
               "action": {},
               "repeat": 1,
-              "next": ["HV_AvoidKebiRestart"],
+              "next": [
+                "HV_AvoidKebiRestart"
+              ],
               "focus": {
                 "Node.Action.Succeeded": {
                   "content": "[重启游戏] 遭遇检非",
@@ -12171,7 +12522,9 @@
             },
             "HV_PostKebiishi1": {
               "action": {},
-              "next": ["HV_AvoidKebiRestart"],
+              "next": [
+                "HV_AvoidKebiRestart"
+              ],
               "focus": {
                 "Node.Action.Succeeded": {
                   "content": "[重启游戏] 遭遇检非",
@@ -12182,7 +12535,9 @@
             "HV_PostKebiishi2": {
               "action": {},
               "repeat": 1,
-              "next": ["HV_AvoidKebiRestart"],
+              "next": [
+                "HV_AvoidKebiRestart"
+              ],
               "focus": {
                 "Node.Action.Succeeded": {
                   "content": "[重启游戏] 遭遇检非",
@@ -12717,7 +13072,9 @@
           "name": "",
           "pipeline_override": {
             "HK_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -12726,19 +13083,29 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HK_WaitRefresh"],
-              "on_error": ["HK_DetectWhereAmI"]
+              "next": [
+                "HK_WaitRefresh"
+              ],
+              "on_error": [
+                "HK_DetectWhereAmI"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HK_NavigateToActivity"]
+              "next": [
+                "HK_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HK_WaitRefresh": {"enabled": true}
           }
@@ -13344,7 +13711,9 @@
           "name": "",
           "pipeline_override": {
             "HE_IsHome": {
-              "next": ["Expedition"]
+              "next": [
+                "Expedition"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -13353,18 +13722,26 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HE_WaitRefresh"]
+              "next": [
+                "HE_WaitRefresh"
+              ]
             },
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HE_NavigateToActivity"]
+              "next": [
+                "HE_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
               "enabled": true,
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HE_WaitRefresh": {"enabled": true}
           }
@@ -13411,7 +13788,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13441,7 +13820,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13471,7 +13852,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13501,7 +13884,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13531,7 +13916,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13873,7 +14260,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13903,7 +14292,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13933,7 +14324,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13963,7 +14356,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -13993,7 +14388,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14363,7 +14760,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14393,7 +14792,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14423,7 +14824,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14453,7 +14856,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14483,7 +14888,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14853,7 +15260,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14883,7 +15292,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14913,7 +15324,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14943,7 +15356,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -14973,7 +15388,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15343,7 +15760,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15373,7 +15792,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15403,7 +15824,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15433,7 +15856,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15463,7 +15888,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15805,7 +16232,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15835,7 +16264,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15865,7 +16296,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15895,7 +16328,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -15925,7 +16360,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -16641,7 +17078,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -16671,7 +17110,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["AC_CompleteCurrentTaskAfterDamageRepair"]
+              "next": [
+                "AC_CompleteCurrentTaskAfterDamageRepair"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -16701,7 +17142,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -16731,7 +17174,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -16761,7 +17206,9 @@
               }
             },
             "LogRepairCost": {
-              "next": ["[Anchor]PublicFlowDone"]
+              "next": [
+                "[Anchor]PublicFlowDone"
+              ]
             },
             "THR_ClickHakusanTypeFilter": {
               "enabled": true,
@@ -17122,7 +17569,9 @@
             "AC_SyncLogistics": {"enabled": true},
             "E_AllTeamsBusy": {
               "action": "DoNothing",
-              "next": ["E_TimerStart"]
+              "next": [
+                "E_TimerStart"
+              ]
             },
             "E_CheckTimerExpired": {"enabled": true}
           }
@@ -17254,10 +17703,16 @@
               }
             },
             "Activity": {
-              "next": ["Underground"]
+              "next": [
+                "Underground"
+              ]
             },
             "U_IsHome": {
-              "next": ["AC_SyncLogistics", "U_NavigateToActivity", "U_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "U_NavigateToActivity",
+                "U_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17266,14 +17721,23 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["U_WaitRefresh", "E_VerifyMenuDir"],
-              "on_error": ["U_DetectWhereAmI"]
+              "next": [
+                "U_WaitRefresh",
+                "E_VerifyMenuDir"
+              ],
+              "on_error": [
+                "U_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["U_NavigateToActivity"]
+              "next": [
+                "U_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "U_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
@@ -17347,10 +17811,16 @@
               }
             },
             "Activity": {
-              "next": ["RegimentBattle"]
+              "next": [
+                "RegimentBattle"
+              ]
             },
             "RB_IsHome": {
-              "next": ["AC_SyncLogistics", "RB_NavigateToActivity", "RB_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "RB_NavigateToActivity",
+                "RB_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17359,13 +17829,19 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["RB_DetectWhereAmI"]
+              "next": [
+                "RB_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["RB_NavigateToActivity"]
+              "next": [
+                "RB_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "EC_IsActionSelect": {"enabled": true},
             "EC_ShouldRetreatOnLastAction": {"enabled": true},
@@ -17437,10 +17913,16 @@
               }
             },
             "Activity": {
-              "next": ["Hanapai"]
+              "next": [
+                "Hanapai"
+              ]
             },
             "HP_IsHome": {
-              "next": ["AC_SyncLogistics", "HP_NavigateToActivity", "HP_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "HP_NavigateToActivity",
+                "HP_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17449,14 +17931,22 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HP_WaitRefresh"],
-              "on_error": ["HP_DetectWhereAmI"]
+              "next": [
+                "HP_WaitRefresh"
+              ],
+              "on_error": [
+                "HP_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HP_NavigateToActivity"]
+              "next": [
+                "HP_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HP_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
@@ -17529,10 +18019,16 @@
               }
             },
             "Activity": {
-              "next": ["HyakkiEnhance"]
+              "next": [
+                "HyakkiEnhance"
+              ]
             },
             "HE_IsHome": {
-              "next": ["AC_SyncLogistics", "HE_NavigateToActivity", "HE_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "HE_NavigateToActivity",
+                "HE_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17541,13 +18037,19 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HE_WaitRefresh"]
+              "next": [
+                "HE_WaitRefresh"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HE_NavigateToActivity"]
+              "next": [
+                "HE_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HE_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
@@ -17620,10 +18122,16 @@
               }
             },
             "Activity": {
-              "next": ["Hyakki"]
+              "next": [
+                "Hyakki"
+              ]
             },
             "HK_IsHome": {
-              "next": ["AC_SyncLogistics", "HK_NavigateToActivity", "HK_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "HK_NavigateToActivity",
+                "HK_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17632,14 +18140,22 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["HK_WaitRefresh"],
-              "on_error": ["HK_DetectWhereAmI"]
+              "next": [
+                "HK_WaitRefresh"
+              ],
+              "on_error": [
+                "HK_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["HK_NavigateToActivity"]
+              "next": [
+                "HK_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "HK_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},
@@ -17689,10 +18205,16 @@
               }
             },
             "Activity": {
-              "next": ["EdoCastle"]
+              "next": [
+                "EdoCastle"
+              ]
             },
             "EC_IsHome": {
-              "next": ["AC_SyncLogistics", "EC_NavigateToActivity", "EC_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "EC_NavigateToActivity",
+                "EC_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17701,14 +18223,22 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["EC_WaitRefresh"],
-              "on_error": ["EC_DetectWhereAmI"]
+              "next": [
+                "EC_WaitRefresh"
+              ],
+              "on_error": [
+                "EC_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["EC_NavigateToActivity"]
+              "next": [
+                "EC_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "EC_WaitRefresh": {"enabled": true},
             "SP_DisableAutoMarch": {"enabled": true},
@@ -17779,10 +18309,16 @@
               }
             },
             "Activity": {
-              "next": ["TacticalTraining"]
+              "next": [
+                "TacticalTraining"
+              ]
             },
             "TT_IsHome": {
-              "next": ["AC_SyncLogistics", "TT_NavigateToActivity", "TT_DetectWhereAmI"]
+              "next": [
+                "AC_SyncLogistics",
+                "TT_NavigateToActivity",
+                "TT_DetectWhereAmI"
+              ]
             },
             "E_ClickBackToHome": {
               "action": {
@@ -17791,14 +18327,22 @@
                   "target": [1037, 169, 110, 44]
                 }
               },
-              "next": ["TT_WaitRefresh"],
-              "on_error": ["TT_DetectWhereAmI"]
+              "next": [
+                "TT_WaitRefresh"
+              ],
+              "on_error": [
+                "TT_DetectWhereAmI"
+              ]
             },
             "E_TimerStart": {
-              "next": ["TT_NavigateToActivity"]
+              "next": [
+                "TT_NavigateToActivity"
+              ]
             },
             "E_CheckTimerExpired": {
-              "next": ["E_GoHome"]
+              "next": [
+                "E_GoHome"
+              ]
             },
             "TT_WaitRefresh": {"enabled": true},
             "EC_IsActionSelect": {"enabled": true},

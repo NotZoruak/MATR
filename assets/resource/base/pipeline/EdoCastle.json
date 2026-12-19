@@ -7,8 +7,12 @@
       "PublicFlowDone": "EC_DetectWhereAmI",
       "SupplyDone": "EC_DetectWhereAmI"
     },
-    "next": ["EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_DetectWhereAmI": {
     "pre_delay": 0,
@@ -61,7 +65,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["EC_RestartGame"]
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_DeclineUmeboshiUse": {
     "recognition": {
@@ -77,7 +83,9 @@
         "target": [462, 457, 75, 44]
       }
     },
-    "next": ["EC_TerminateRound"]
+    "next": [
+      "EC_TerminateRound"
+    ]
   },
   "EC_IsResourcePoint": {
     "recognition": {
@@ -114,8 +122,13 @@
       "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"江户潜入\"}"
     },
     "post_delay": 0,
-    "next": ["[JumpBack]IsTrainingApplication", "EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "[JumpBack]IsTrainingApplication",
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_CheckHomeBrightness": {
     "recognition": {
@@ -127,7 +140,10 @@
         "count": 143
       }
     },
-    "next": ["EC_IsHome", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsHome",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsHome": {
     "recognition": {
@@ -139,7 +155,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["EC_NavigateToActivity"]
+    "next": [
+      "EC_NavigateToActivity"
+    ]
   },
   "EC_IsSwordDropColor": {
     "recognition": {
@@ -161,8 +179,12 @@
         "timeout": 120000
       }
     },
-    "next": ["EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_IsTeamSelect": {
     "recognition": {
@@ -183,7 +205,9 @@
       "SP_FatigueCheck",
       "EC_IsPreSortieConfirm"
     ],
-    "on_error": ["EC_DetectWhereAmI"]
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsEventPage": {
     "recognition": {
@@ -195,7 +219,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["EC_SelectDifficulty", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_SelectDifficulty",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_SelectDifficulty": {
     "recognition": {
@@ -213,7 +240,10 @@
         "target": [984, 307, 48, 3]
       }
     },
-    "next": ["EC_IsTeamSelect", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsTeamSelect",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSpecialDrop": {
     "recognition": {
@@ -231,7 +261,9 @@
         "target": [993, 634, 32, 34]
       }
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsPreSortieConfirm": {
     "recognition": {
@@ -247,7 +279,9 @@
         "target": [1204, 629, 1, 1]
       }
     },
-    "next": ["EC_PostSortieHub"]
+    "next": [
+      "EC_PostSortieHub"
+    ]
   },
   "EC_TerminateRound": {
     "recognition": {
@@ -288,8 +322,13 @@
         "expected": "继续"
       }
     },
-    "next": ["E_CheckTimerExpired", "EC_ClickContinueNextRound"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "E_CheckTimerExpired",
+      "EC_ClickContinueNextRound"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_ClickContinueNextRound": {
     "action": {
@@ -298,7 +337,9 @@
         "target": [1087, 548, 80, 38]
       }
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_BeginRetreat": {
     "action": {
@@ -308,7 +349,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["EC_ConfirmRetreat", "EC_BeginRetreat"]
+    "next": [
+      "EC_ConfirmRetreat",
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ConfirmRetreat": {
     "recognition": {
@@ -320,7 +364,10 @@
     },
     "action": {"type": "Click"},
     "post_delay": 500,
-    "next": ["EC_ConfirmReturnHome", "EC_BeginRetreat"]
+    "next": [
+      "EC_ConfirmReturnHome",
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ConfirmReturnHome": {
     "recognition": {
@@ -337,12 +384,20 @@
       }
     },
     "post_delay": 500,
-    "next": ["EC_RetreatTerminate"]
+    "next": [
+      "EC_RetreatTerminate"
+    ]
   },
   "EC_RetreatTerminate": {
     "timeout": 10000,
-    "next": ["EC_IsSpecialDropRetreat", "EC_WaitForEventPageRetreat", "EC_ConfirmReturnHome"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsSpecialDropRetreat",
+      "EC_WaitForEventPageRetreat",
+      "EC_ConfirmReturnHome"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSpecialDropRetreat": {
     "recognition": {
@@ -355,7 +410,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["EC_RetreatTerminate"]
+    "next": [
+      "EC_RetreatTerminate"
+    ]
   },
   "EC_WaitForEventPageRetreat": {
     "recognition": {
@@ -367,7 +424,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["EC_TerminateRetreat"]
+    "next": [
+      "EC_TerminateRetreat"
+    ]
   },
   "EC_IsActionSelect": {
     "enabled": false,
@@ -383,8 +442,13 @@
     "pre_delay": 100,
     "anchor": {"EC_RoundComplete": "EC_RoundComplete"},
     "post_delay": 100,
-    "next": ["EC_ShouldRetreatOnLastAction", "EC_ActionSelect"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_ShouldRetreatOnLastAction",
+      "EC_ActionSelect"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_ShouldRetreatOnLastAction": {
     "enabled": false,
@@ -395,7 +459,9 @@
         "custom_recognition_param": {"strategy": "balanced"}
       }
     },
-    "next": ["EC_BeginRetreat"]
+    "next": [
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ActionSelect": {
     "enabled": false,
@@ -404,10 +470,14 @@
       "custom_action": "EdoActionSelectAction",
       "custom_action_param": {"strategy": "balanced"}
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_TerminateRetreat": {
-    "next": ["EC_TerminateRound"],
+    "next": [
+      "EC_TerminateRound"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[江户潜入] 剩余一步且王点不可达，撤退",
@@ -424,7 +494,9 @@
       "EC_ClickEnterBattleDone",
       "EC_IsPreSortieConfirm"
     ],
-    "on_error": ["EC_DetectWhereAmI"]
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSortiePopup": {
     "recognition": {
@@ -434,7 +506,9 @@
         "expected": "出阵"
       }
     },
-    "next": ["EC_PostSortieHub"]
+    "next": [
+      "EC_PostSortieHub"
+    ]
   },
   "EC_ClickEnterBattleDone": {
     "recognition": {
@@ -449,7 +523,9 @@
       "time": 200,
       "target": [590, 593, 84, 17]
     },
-    "next": ["EC_DetectWhereAmI"],
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[江户潜入] 出阵",
@@ -463,7 +539,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_WaitRefresh": {
     "enabled": false,
@@ -478,13 +556,18 @@
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_NavigateToActivity": {
     "pre_wait_freezes": {
       "time": 200,
       "target": [1182, 10, 91, 518]
     },
-    "next": ["AC_ClickMenu", "EC_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "EC_DetectWhereAmI"
+    ]
   }
 }

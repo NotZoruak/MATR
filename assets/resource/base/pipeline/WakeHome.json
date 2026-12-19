@@ -1,7 +1,11 @@
 {
   "WakeHome": {
-    "next": ["WH_RestartGame"],
-    "on_error": ["WH_RestartGame"]
+    "next": [
+      "WH_RestartGame"
+    ],
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_RestartGame": {
     "action": {
@@ -12,8 +16,12 @@
         "skip_if_running": false
       }
     },
-    "next": ["WH_MainHub"],
-    "on_error": ["WH_RestartGame"]
+    "next": [
+      "WH_MainHub"
+    ],
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_MainHub": {
     "timeout": 120000,
@@ -46,7 +54,9 @@
       "[JumpBack]WH_OpenMenu",
       "WH_IsInMenu"
     ],
-    "on_error": ["WH_RestartGame"]
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_ClickRetreat": {
     "enabled": true,
@@ -64,7 +74,11 @@
       }
     },
     "post_delay": 200,
-    "next": ["WH_ConfirmRetreat", "WH_ClickRetreat", "WH_MainHub"]
+    "next": [
+      "WH_ConfirmRetreat",
+      "WH_ClickRetreat",
+      "WH_MainHub"
+    ]
   },
   "WH_LeaveTeamSwitch": {
     "recognition": {
@@ -77,7 +91,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["WH_MainHub"]
+    "next": [
+      "WH_MainHub"
+    ]
   },
   "WH_ConfirmRetreat": {
     "enabled": true,
@@ -98,8 +114,13 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["WH_CheckHomeBrightness", "WH_ConfirmRetreat"],
-    "on_error": ["WH_MainHub"]
+    "next": [
+      "WH_CheckHomeBrightness",
+      "WH_ConfirmRetreat"
+    ],
+    "on_error": [
+      "WH_MainHub"
+    ]
   },
   "WH_IsSwordDrop": {
     "recognition": {
@@ -149,8 +170,13 @@
       "time": 200,
       "target": [1037, 169, 110, 44]
     },
-    "next": ["WH_CheckHomeBrightness", "WH_IsInMenu"],
-    "on_error": ["WH_MainHub"]
+    "next": [
+      "WH_CheckHomeBrightness",
+      "WH_IsInMenu"
+    ],
+    "on_error": [
+      "WH_MainHub"
+    ]
   },
   "WH_CheckHomeBrightness": {
     "recognition": {
@@ -162,7 +188,10 @@
         "count": 143
       }
     },
-    "next": ["WH_CheckIsHome", "WH_MainHub"]
+    "next": [
+      "WH_CheckIsHome",
+      "WH_MainHub"
+    ]
   },
   "WH_CheckIsHome": {
     "recognition": {
@@ -174,6 +203,8 @@
         "threshold": [0.97]
       }
     },
-    "on_error": ["WH_MainHub"]
+    "on_error": [
+      "WH_MainHub"
+    ]
   }
 }

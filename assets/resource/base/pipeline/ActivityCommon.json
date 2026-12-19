@@ -9,7 +9,11 @@
         "threshold": [0.9]
       }
     },
-    "next": ["AC_RepairDamage", "AC_HakusanDamage", "AC_StopOnDamagePopup"]
+    "next": [
+      "AC_RepairDamage",
+      "AC_HakusanDamage",
+      "AC_StopOnDamagePopup"
+    ]
   },
   "AC_RepairDamage": {
     "recognition": {
@@ -31,7 +35,9 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["NavigateToRepair"],
+    "next": [
+      "NavigateToRepair"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[重伤检测] 检测到刀剑男士重伤，进入修复流程",
@@ -60,7 +66,9 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["THR_NavigateClickMenu"],
+    "next": [
+      "THR_NavigateClickMenu"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[白山修刀] 检测到刀剑男士重伤，开始白山修刀",
@@ -83,8 +91,12 @@
       "time": 100,
       "target": [423, 484, 145, 56]
     },
-    "next": ["IsEquipmentShortagePopup"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "IsEquipmentShortagePopup"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_StopOnEquipmentPopup": {
     "enabled": false,
@@ -102,8 +114,12 @@
       "time": 200,
       "target": [427, 269, 426, 130]
     },
-    "next": ["AC_CompleteCurrentTaskAfterEquipmentBreak"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "AC_CompleteCurrentTaskAfterEquipmentBreak"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_StopOnDamagePopup": {
     "enabled": false,
@@ -126,11 +142,17 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["AC_LogStopOnDamage"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "AC_LogStopOnDamage"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_LogStopOnDamage": {
-    "next": ["AC_CompleteCurrentTaskAfterDamage"],
+    "next": [
+      "AC_CompleteCurrentTaskAfterDamage"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
@@ -151,7 +173,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "重伤修刀后停止"}
     },
-    "on_error": ["[Anchor]Hub"]
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_CompleteCurrentTaskAfterEquipmentBreak": {
     "action": {
@@ -170,7 +194,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["AC_SupplyEquipment", "AC_StopOnEquipmentPopup"]
+    "next": [
+      "AC_SupplyEquipment",
+      "AC_StopOnEquipmentPopup"
+    ]
   },
   "AC_CheckGoalPt": {
     "enabled": false,
@@ -207,8 +234,13 @@
       "time": 100,
       "target": [750, 448, 75, 40]
     },
-    "next": ["AC_CompleteCurrentTaskAfterNoTicket", "AC_ReplenishTicket"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "AC_CompleteCurrentTaskAfterNoTicket",
+      "AC_ReplenishTicket"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_CompleteCurrentTaskAfterNoTicket": {
     "action": {
@@ -233,8 +265,12 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["AC_ClickTicketConfirm"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "AC_ClickTicketConfirm"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_ClickTicketConfirm": {
     "action": {
@@ -247,8 +283,12 @@
       "time": 100,
       "target": [604, 588, 66, 42]
     },
-    "next": ["AC_IsConfirmPurchase"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "AC_IsConfirmPurchase"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_IsConfirmPurchase": {
     "recognition": {
@@ -264,7 +304,9 @@
         "target": [729, 581, 101, 43]
       }
     },
-    "next": ["[Anchor]Hub"],
+    "next": [
+      "[Anchor]Hub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[秘宝之里] 补充门票",
@@ -282,10 +324,14 @@
     },
     "pre_delay": 100,
     "action": {"type": "Click"},
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "AC_SyncLogistics": {
     "enabled": false,
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   }
 }
