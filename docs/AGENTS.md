@@ -17,6 +17,12 @@
 
 如果任务涉及 MaaFramework Pipeline，可以参考 [M9A Pipeline 编写指南](https://1999.fan/zh_cn/develop/pipeline.html) 了解通用概念、识别、动作、`next` 和 `[JumpBack]`。该文档中的项目命令、目录结构、版本假设和业务逻辑属于 M9A，不要直接复制到 MATR。
 
+## MaaFramework 参考资料与推荐 Skill
+
+涉及 MaaFramework 协议、Pipeline、识别算法或自定义 action 时，优先查阅 [MaaFramework 官方文档](https://maafw.com/docs/)，并在需要核对实现和版本行为时参考 [MaaFramework GitHub 仓库](https://github.com/MaaXYZ/MaaFramework)。
+
+推荐使用项目内的 `pipeline-guide` Skill（MaaHub 标识为 `KhazixW2/pipeline-guide`）辅助编写和审查 Pipeline。它覆盖节点命名、识别算法、动作类型、`next`、`[JumpBack]`、可复用节点和常见反模式。Skill 的建议不能替代本仓库的 `AGENTS.md`、贡献指南和本地项目规范。
+
 ## 先判断改动类型
 
 | 改动目标 | 优先查看的位置 | 常见交付物 |
