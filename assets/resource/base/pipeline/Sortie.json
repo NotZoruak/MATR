@@ -1281,11 +1281,10 @@
     },
     "post_delay": 0,
     "next": ["S_GuiFatigueLog"],
-    "on_error": ["S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[常驻作战] 疲劳撤退",
-        "display": "log"
+        "display": "file"
       }
     }
   },
@@ -1542,7 +1541,7 @@
   },
   "S_GuiFatigueLog": {
     "post_delay": 500,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": ["TF_FatigueBrushClickRetreat", "S_ClickRetreat", "S_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[疲劳检测] 检测到刀剑疲劳，撤退",
@@ -1569,28 +1568,6 @@
         "display": "log"
       }
     }
-  },
-  "S_ConfirmReturnHome": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "roi": [564, 305, 152, 33],
-        "template": "Common/合战场_确认返回本丸.png",
-        "green_mask": true,
-        "threshold": [0.9]
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [490, 469, 10, 10]
-      }
-    },
-    "post_wait_freezes": {
-      "time": 500,
-      "target": [490, 469, 10, 10]
-    },
-    "next": ["S_DetectWhereAmI"]
   },
   "S_WaitRefresh": {
     "recognition": {

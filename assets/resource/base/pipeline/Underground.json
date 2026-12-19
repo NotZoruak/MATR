@@ -708,12 +708,12 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["U_ReturnHomeAfterMarch"],
+    "next": ["TF_FatigueBrushClickRetreat", "U_ReturnHomeAfterMarch"],
     "on_error": ["U_DetectWhereAmI"],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[大阪挖地] 疲劳撤退",
-        "display": "log"
+        "display": "file"
       }
     }
   },

@@ -38,7 +38,7 @@
 pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome <JDK目录>
 ```
 
-默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。中间资源、Agent 发布文件和品牌资源留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../CONTRIBUTING.md#项目文件放置规范)。
+默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。中间资源、Agent 发布文件和品牌资源留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 

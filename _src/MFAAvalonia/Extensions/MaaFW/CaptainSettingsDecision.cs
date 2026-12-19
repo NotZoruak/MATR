@@ -14,7 +14,7 @@ public static class CaptainSettingsDecision
     {
         "Activity" => "SP_DragCaptain",
         "Sortie" => "SP_DragCaptain",
-        "Harvest" => "HV_DragCaptain",
+        "Harvest" => "SP_DragCaptain",
         "Underground" => "SP_DragCaptain",
         "RegimentBattle" => "SP_DragCaptain",
         "Hanapai" => "SP_DragCaptain",

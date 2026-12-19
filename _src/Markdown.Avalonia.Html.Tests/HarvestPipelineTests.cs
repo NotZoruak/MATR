@@ -80,6 +80,20 @@ public class HarvestPipelineTests
     }
 
     [Fact]
+    public void 收获物主流程和换队长选项应调用SP换队长()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var interfaceRoot = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+        var captainNext = pipeline["HV_CaptainHub"]!["next"]!.AsArray()
+            .Select(item => item!.GetValue<string>())
+            .ToArray();
+        var captainOverride = interfaceRoot["option"]!["HV_换队长"]!["cases"]![0]!["pipeline_override"]!;
+
+        Assert.Equal("[JumpBack]SP_DragCaptain", captainNext[0]);
+        Assert.True(captainOverride["SP_DragCaptain"]!["enabled"]!.GetValue<bool>());
+    }
+
+    [Fact]
     public void 收获物时代确认后应先识别地域页面再验证时代()
     {
         var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
@@ -148,6 +162,41 @@ public class HarvestPipelineTests
         Assert.Equal(200, regionSelectHub["post_wait_freezes"]!["time"]!.GetValue<int>());
         Assert.Equal("[123,72,34,37]", regionSelectHub["post_wait_freezes"]!["target"]!.ToJsonString());
         Assert.Equal("HV_DetectWhereAmI", regionSelectHub["next"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void 收获物疲劳刷花撤退应转入刷花主枢纽并只在刷花选项启用()
+    {
+        var pipelinePath = FindPipelinePath();
+        var repositoryRoot = Directory.GetParent(Path.GetDirectoryName(pipelinePath)!)!.Parent!.Parent!.Parent!.FullName;
+        var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
+        var sortiePrepare = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "resource", "base", "pipeline", "SortiePrepare.json")))!.AsObject();
+        var taskFlower = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "resource", "base", "pipeline", "TaskFlowerBrush.json")))!.AsObject();
+        var interfaceConfig = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+
+        Assert.Equal(
+            ["TF_FatigueBrushClickRetreat", "HV_ClickRetreat", "HV_DetectWhereAmI"],
+            pipeline["HV_GuiFatigueLog"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(
+            "file",
+            pipeline["HV_FatigueDetect"]!["focus"]!["Node.Action.Succeeded"]!["display"]!.GetValue<string>());
+        Assert.False(sortiePrepare.ContainsKey("SP_FatigueBrushClickRetreat"));
+        Assert.False(sortiePrepare.ContainsKey("SP_FatigueBrushConfirmRetreat"));
+        Assert.False(taskFlower["TF_FatigueBrushClickRetreat"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal(
+            ["TF_FatigueBrushConfirmRetreat", "TF_FatigueBrushClickRetreat"],
+            taskFlower["TF_FatigueBrushClickRetreat"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(["[Anchor]Hub"], taskFlower["TF_FatigueBrushClickRetreat"]!["on_error"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.Equal(["TF_FatigueBrushConfirmRetreat", "TF_StartFlowerBrushLog"], taskFlower["TF_FatigueBrushConfirmRetreat"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        Assert.False(pipeline.ContainsKey("HV_FatigueBrushClickRetreat"));
+        Assert.False(pipeline.ContainsKey("HV_FatigueBrushConfirmRetreat"));
+
+        var cases = interfaceConfig["option"]!["HV_疲劳处理"]!["cases"]!.AsArray()
+            .Select(item => item!.AsObject())
+            .ToDictionary(item => item["name"]!.GetValue<string>());
+        Assert.True(cases["刷花"]["pipeline_override"]!["TF_FatigueBrushClickRetreat"]!["enabled"]!.GetValue<bool>());
+        Assert.Null(cases["无"]["pipeline_override"]);
+        Assert.Null(cases["停止"]["pipeline_override"]!["TF_FatigueBrushClickRetreat"]);
     }
 
     private static string FindPipelinePath()
