@@ -18,41 +18,13 @@ $SourceDir = if ([string]::IsNullOrWhiteSpace($PublishDir)) {
 } else {
     (Resolve-Path $PublishDir).Path
 }
-$CpuPatchRuntime = Join-Path $Root 'runtimes\patches\win-x64\native'
-$LegacyCpuPatchRuntime = Join-Path $Root 'runtimes\win-x64\native'
-$ExpectedCpuPatchHashes = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'patches/win-x64.json') -Raw | ConvertFrom-Json -AsHashtable).files
-if ($ExpectedCpuPatchHashes.Count -ne 4) { throw '补丁清单必须包含四个运行库。' }
-foreach ($name in $ExpectedCpuPatchHashes.Keys) {
-    $path = Join-Path $CpuPatchRuntime $name
-    $actualHash = if (Test-Path -LiteralPath $path -PathType Leaf) {
-        (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-    }
-    else {
-        ''
-    }
-    if ($actualHash -ne $ExpectedCpuPatchHashes[$name]) {
-        $legacyPath = Join-Path $LegacyCpuPatchRuntime $name
-        if (Test-Path -LiteralPath $legacyPath -PathType Leaf) {
-            $legacyHash = (Get-FileHash -LiteralPath $legacyPath -Algorithm SHA256).Hash
-            if ($legacyHash -eq $ExpectedCpuPatchHashes[$name]) {
-                New-Item -ItemType Directory -Force -Path $CpuPatchRuntime | Out-Null
-                Copy-Item -LiteralPath $legacyPath -Destination $path -Force
-                $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-            }
-        }
-    }
-    if ($actualHash -ne $ExpectedCpuPatchHashes[$name]) {
-        throw "MaaFW 5.16.0 补丁依赖校验失败：$name；缓存路径：$path；兼容路径：$(Join-Path $LegacyCpuPatchRuntime $name)；实际摘要：$actualHash。请按 tools/patches 中的说明构建并放置。"
-    }
-}
-
-$SourceFramework = Join-Path $SourceDir 'runtimes\win-x64\native\MaaFramework.dll'
-if (-not (Test-Path -LiteralPath $SourceFramework -PathType Leaf)) {
-    throw "发布目录缺少 MaaFramework.dll：$SourceFramework"
-}
-$SourceFrameworkHash = (Get-FileHash -LiteralPath $SourceFramework -Algorithm SHA256).Hash
-if ($SourceFrameworkHash -notin @('434809C1F4504D3A39B4E24C609A4F1DAD502418AAF30326F3EB480CA218237E', $ExpectedCpuPatchHashes['MaaFramework.dll'])) {
-    throw '发布目录不是预期的官方 5.16.0 或当前四线程补丁构建，拒绝混入其他版本控制器。'
+& (Join-Path $PSScriptRoot 'restore_patch_runtime.ps1')
+$CpuPatchRuntime = Join-Path $Root 'runtimes/patches/win-x64/native'
+$PatchHash = (Get-Content (Join-Path $CpuPatchRuntime 'cpu-nospin.json') -Raw | ConvertFrom-Json).sha256
+$Expected = (Get-Content (Join-Path $PSScriptRoot 'maafw-runtime.json') -Raw | ConvertFrom-Json -AsHashtable)['win-x64']
+$SourceFramework = Join-Path $SourceDir 'runtimes/win-x64/native/MaaFramework.dll'
+if ((Get-FileHash $SourceFramework -Algorithm SHA256).Hash -notin @($Expected['MaaFramework.dll'], $PatchHash)) {
+    throw '发布目录中的 MaaFramework.dll 与当前版本不匹配。'
 }
 
 # 核心程序集必须由宿主依赖清单绑定到依赖目录，禁止打出仍会探测根目录的旧宿主包。
@@ -120,18 +92,8 @@ Copy-Item "$Root\LICENSE" $TempDir
 python (Join-Path $PSScriptRoot 'release_version.py') $Version (Join-Path $TempDir 'assets/interface.json')
 if ($LASTEXITCODE -ne 0) { throw 'Windows 资源接口生成失败。' }
 Copy-Item "$SourceDir\runtimes" -Recurse -Destination "$TempDir\runtimes"
-$PackageNative = Join-Path $TempDir 'runtimes\win-x64\native'
-foreach ($name in $ExpectedCpuPatchHashes.Keys) {
-    $packagePath = Join-Path $PackageNative $name
-    if (-not (Test-Path -LiteralPath $packagePath -PathType Leaf)) {
-        throw "Windows 发布目录缺少原生运行库：$packagePath"
-    }
-    Copy-Item -LiteralPath (Join-Path $CpuPatchRuntime $name) -Destination $packagePath -Force
-    if ((Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash -ne $ExpectedCpuPatchHashes[$name]) {
-        throw "打包暂存区运行库校验失败：$name"
-    }
-}
-Write-Host '已校验 MaaFW 5.16.0 配套依赖，并注入四线程 CPU OCR 关闭自旋补丁。'
+$PackageNative = Join-Path $TempDir 'runtimes/win-x64/native'
+Copy-Item (Join-Path $CpuPatchRuntime 'MaaFramework.dll') -Destination $PackageNative -Force
 $KeepDirs = @("libs", "plugins", $Platform)
 Get-ChildItem "$TempDir\runtimes" -Directory | ForEach-Object {
     if ($KeepDirs -notcontains $_.Name) { Remove-Item -Recurse -Force $_.FullName }
