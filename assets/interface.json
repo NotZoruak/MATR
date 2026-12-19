@@ -2644,18 +2644,44 @@
       "cases": [
         {
           "name": "",
-          "option": ["S_记录不足时自动装备刀装"],
+          "option": ["S_刀装补充方式"],
           "pipeline_override": {
             "IsEquipmentShortagePopup": {"enabled": true}
           }
         }
       ],
       "default_case": [],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "S_刀装补充方式": {
+      "name": "S_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["S_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["S_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "S_记录不足时自动装备刀装": {
       "name": "S_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
@@ -2671,7 +2697,6 @@
         {
           "name": "No",
           "label": "关闭",
-          "option": ["S_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -5958,18 +5983,44 @@
       "cases": [
         {
           "name": "",
-          "option": ["U_记录不足时自动装备刀装"],
+          "option": ["U_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "U_刀装补充方式": {
+      "name": "U_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["U_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["U_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "U_记录不足时自动装备刀装": {
       "name": "U_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
@@ -5985,7 +6036,6 @@
         {
           "name": "No",
           "label": "关闭",
-          "option": ["U_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -10882,25 +10932,40 @@
       "cases": [
         {
           "name": "",
-          "option": ["HV_记录不足时自动装备刀装"],
+          "option": ["HV_刀装补充方式"],
           "pipeline_override": {
-            "HV_PostSortieHub": {
-              "next": [
-                "IsPreDamage",
-                "HV_StopOnDamagePopup",
-                "IsEquipmentShortagePopup",
-                "HV_StopOnEquipmentPopup",
-                "HV_PostKebiishi1",
-                "HV_PostKebiishi2",
-                "HV_IsPreSortieConfirm",
-                "HV_SortieSuccess"
-              ]
-            }
+            "HV_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
       "default_case": [],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HV_刀装补充方式": {
+      "name": "HV_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["HV_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["HV_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "HV_刀装保护": {
       "name": "HV_刀装保护",
@@ -11300,7 +11365,7 @@
     },
     "HV_记录不足时自动装备刀装": {
       "name": "HV_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
@@ -11316,7 +11381,6 @@
         {
           "name": "No",
           "label": "关闭",
-          "option": ["HV_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -12851,25 +12915,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["RB_记录不足时自动装备刀装"],
+          "option": ["RB_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "RB_刀装补充方式": {
+      "name": "RB_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["RB_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["RB_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "RB_记录不足时自动装备刀装": {
       "name": "RB_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["RB_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -13075,25 +13164,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["HP_记录不足时自动装备刀装"],
+          "option": ["HP_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HP_刀装补充方式": {
+      "name": "HP_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["HP_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["HP_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "HP_记录不足时自动装备刀装": {
       "name": "HP_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["HP_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -13327,25 +13441,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["HE_记录不足时自动装备刀装"],
+          "option": ["HE_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HE_刀装补充方式": {
+      "name": "HE_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["HE_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["HE_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "HE_记录不足时自动装备刀装": {
       "name": "HE_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["HE_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -13579,25 +13718,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["HK_记录不足时自动装备刀装"],
+          "option": ["HK_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HK_刀装补充方式": {
+      "name": "HK_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["HK_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["HK_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "HK_记录不足时自动装备刀装": {
       "name": "HK_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["HK_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -13831,25 +13995,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["EC_记录不足时自动装备刀装"],
+          "option": ["EC_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "EC_刀装补充方式": {
+      "name": "EC_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["EC_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["EC_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "EC_记录不足时自动装备刀装": {
       "name": "EC_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["EC_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -14055,25 +14244,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["TT_记录不足时自动装备刀装"],
+          "option": ["TT_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "TT_刀装补充方式": {
+      "name": "TT_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["TT_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["TT_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "TT_记录不足时自动装备刀装": {
       "name": "TT_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["TT_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}
@@ -14653,25 +14867,50 @@
       "cases": [
         {
           "name": "",
-          "option": ["A_记录不足时自动装备刀装"],
+          "option": ["A_刀装补充方式"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
           }
         }
       ],
-      "description": "出阵前检测刀装不足弹窗并自动补充。使用前请将部队保存至对应的记录槽。"
+      "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "A_刀装补充方式": {
+      "name": "A_刀装补充方式",
+      "label": "补充方式",
+      "type": "select",
+      "inline_sub_options": true,
+      "default_case": "使用部队记录",
+      "cases": [
+        {
+          "name": "使用部队记录",
+          "option": ["A_记录不足时自动装备刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": true},
+            "EnterDirectAutoEquip": {"enabled": false}
+          }
+        },
+        {
+          "name": "使用一键装备",
+          "option": ["A_使用远程刀装"],
+          "pipeline_override": {
+            "EnterTroopRecord": {"enabled": false},
+            "EnterDirectAutoEquip": {"enabled": true},
+            "StopOnRemainingShortage": {"enabled": false}
+          }
+        }
+      ]
     },
     "A_记录不足时自动装备刀装": {
       "name": "A_记录不足时自动装备刀装",
-      "label": "记录中刀装不足时使用自动装备刀装",
+      "label": "记录中刀装不足时使用一键装备",
       "type": "switch",
       "inline_sub_options": true,
       "cases": [
         {
           "name": "No",
           "label": "关闭",
-          "option": ["A_使用远程刀装"],
           "pipeline_override": {
             "ConfirmRecordEquipmentShortage": {"enabled": false},
             "StopOnRemainingShortage": {"enabled": true}

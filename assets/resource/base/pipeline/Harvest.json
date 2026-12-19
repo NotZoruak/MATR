@@ -1524,6 +1524,7 @@
       "THR_IsPreDamage",
       "HV_StopOnDamagePopup",
       "HV_StopOnEquipmentPopup",
+      "IsEquipmentShortagePopup",
       "HV_PostKebiishi1",
       "HV_PostKebiishi2",
       "HV_IsPostSwordDrop",

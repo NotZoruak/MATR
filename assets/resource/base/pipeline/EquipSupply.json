@@ -36,7 +36,7 @@
       "time": 100,
       "target": [423, 484, 145, 56]
     },
-    "next": ["EnterTroopRecord", "IsEquipmentShortagePopup"],
+    "next": ["EnterTroopRecord", "EnterDirectAutoEquip", "IsEquipmentShortagePopup"],
     "on_error": ["[Anchor]Hub"]
   },
   "EnterTroopRecord": {
@@ -143,6 +143,13 @@
         "display": "file"
       }
     }
+  },
+  "EnterDirectAutoEquip": {
+    "desc": "跳过部队记录，复用部队选择页确认和缺装检查",
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["VerifyEquipmentShortageTeamSelect"]
   },
   "VerifyEquipmentShortageTeamSelect": {
     "recognition": {
