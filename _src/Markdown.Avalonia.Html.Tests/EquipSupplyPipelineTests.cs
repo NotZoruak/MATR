@@ -142,6 +142,30 @@ public class EquipSupplyPipelineTests
     }
 
     [Fact]
+    public void 自动装备稳定后仅在按钮变灰且刀装栏仍有空位时停止当前任务()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var confirm = pipeline["ConfirmAutoEquip"]!;
+        var button = new[] { 550, 77, 137, 35 };
+        Assert.Equal(500, confirm["post_wait_freezes"]!["time"]!.GetValue<int>());
+        Assert.Equal(button, Numbers(confirm["post_wait_freezes"]!["target"]!));
+        Assert.Equal(new[] { "StopOnAutoEquipShortage", "LeaveAutoEquip" },
+            confirm["next"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
+
+        var stop = pipeline["StopOnAutoEquipShortage"]!;
+        Assert.Equal("And", stop["recognition"]!["type"]!.GetValue<string>());
+        var checks = stop["recognition"]!["param"]!["all_of"]!.AsArray();
+        var gray = checks.Single(c => c!["recognition"]!["type"]!.GetValue<string>() == "ColorMatch")!["recognition"]!["param"]!;
+        Assert.Equal(button, Numbers(gray["roi"]!));
+        var empty = checks.Single(c => c!["recognition"]!["type"]!.GetValue<string>() == "TemplateMatch")!["recognition"]!["param"]!;
+        Assert.Equal(new[] { 322, 136, 57, 256 }, Numbers(empty["roi"]!));
+        Assert.Equal("Common/装备为空.png", empty["template"]!.GetValue<string>());
+        var leave = pipeline["LeaveAutoEquip"]!;
+        Assert.Equal("更换装备", leave["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("VerifyEquipmentShortageTeamSelect", Assert.Single(leave["next"]!.AsArray())!.GetValue<string>());
+    }
+
+    [Fact]
     public void 缺少刀装检查合并为大区域匹配并点击命中位置()
     {
         var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();

@@ -251,20 +251,64 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {
-      "time": 200,
-      "target": [556, 81, 126, 28]
+      "time": 500,
+      "target": [550, 77, 137, 35]
     },
-    "next": ["LeaveAutoEquip"]
+    "next": ["StopOnAutoEquipShortage", "LeaveAutoEquip"]
+  },
+  "StopOnAutoEquipShortage": {
+    "desc": "自动装备按钮已变灰且左侧刀装栏仍有空位时结束当前任务",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [550, 77, 137, 35],
+                "method": 4,
+                "lower": [180, 180, 180],
+                "upper": [200, 200, 200],
+                "count": 1500
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [322, 136, 57, 256],
+                "template": "Common/装备为空.png",
+                "green_mask": true,
+                "threshold": [0.9]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装不足"}
+    }
   },
   "LeaveAutoEquip": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [578, 9, 127, 35],
+        "expected": "更换装备"
+      }
+    },
     "action": {
       "type": "Click",
       "param": {
         "target": [136, 7, 31, 34]
       }
     },
-    "next": ["VerifyEquipmentShortageTeamSelect", "ConfirmAutoEquip"],
-    "on_error": ["[Anchor]Hub"]
+    "next": ["VerifyEquipmentShortageTeamSelect"]
   },
   "ClickEquipmentPanel": {
     "action": {
