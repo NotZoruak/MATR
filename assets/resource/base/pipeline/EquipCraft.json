@@ -1,0 +1,1309 @@
+{
+  "EquipCraft": {
+    "desc": "先检查当前队列项的成功批次上限，再离开装备页",
+    "enabled": false,
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {
+        "limit": "3",
+        "minimum": "10000",
+        "row": 1,
+        "ten": false,
+        "fallback": false
+      }
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_OpenMenu",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Stop": {
+    "enabled": false,
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装制作配置无效"}
+    }
+  },
+  "EQC_MenuButton": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [1181, 7, 87, 62],
+        "expected": "^目录$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_OpenMenu": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_MenuButton",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [564, 4, 155, 45],
+                "expected": "更换装备"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1181, 7, 87, 62]
+      }
+    },
+    "next": ["EQC_Enter", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_MenuTitle": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [596, 36, 83, 43],
+        "expected": "^目录$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Enter": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_MenuTitle",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [737, 376, 92, 44],
+                "expected": "^刀装$",
+                "only_rec": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [737, 376, 92, 44]
+      }
+    },
+    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Page": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [500, 60, 284, 41],
+                "expected": "刀装制作资源投入",
+                "only_rec": true
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [950, 134, 135, 38],
+                "method": 4,
+                "lower": [0, 88, 100],
+                "upper": [20, 120, 132],
+                "count": 1100
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "EQC_Inventory": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [968, 67, 120, 32],
+        "expected": "^([0-9]+)/([0-9]+)$",
+        "replace": [
+          [" +", ""]
+        ],
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_SameInventory": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [968, 67, 120, 32],
+        "expected": "^未记录$",
+        "replace": [
+          [" +", ""]
+        ],
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Read": {
+    "desc": "先核对上次提交，包括迟到的成功，再检查本次资源和容量",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_Inventory"]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "inventory"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Success",
+      "EQC_CheckResources",
+      "EQC_LowResources",
+      "EQC_Changed",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Charcoal": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [395, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 > 10000"
+      }
+    }
+  },
+  "EQC_Steel": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [533, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 > 10000"
+      }
+    }
+  },
+  "EQC_Coolant": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [673, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 > 10000"
+      }
+    }
+  },
+  "EQC_Stone": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [811, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 > 10000"
+      }
+    }
+  },
+  "EQC_Enough": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Charcoal", "EQC_Steel", "EQC_Coolant", "EQC_Stone"]
+      }
+    }
+  },
+  "EQC_CheckResources": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_SameInventory", "EQC_Enough"]
+      }
+    },
+    "next": [
+      "EQC_Prepare",
+      "EQC_OpenHistory",
+      "EQC_LowResources",
+      "EQC_Changed",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_CharcoalLow": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [395, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 <= 10000"
+      }
+    }
+  },
+  "EQC_SteelLow": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [533, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 <= 10000"
+      }
+    }
+  },
+  "EQC_CoolantLow": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [673, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 <= 10000"
+      }
+    }
+  },
+  "EQC_StoneLow": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [811, 12, 90, 30],
+        "expected": "^([0-9]+)$",
+        "replace": [
+          ["^([0-9]{1,3})[,，]([0-9]{3})$", "$1$2"]
+        ],
+        "only_rec": true,
+        "condition": "$1 <= 10000"
+      }
+    }
+  },
+  "EQC_LowResources": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Page",
+          "EQC_SameInventory",
+          {
+            "recognition": {
+              "type": "Or",
+              "param": {
+                "any_of": ["EQC_CharcoalLow", "EQC_SteelLow", "EQC_CoolantLow", "EQC_StoneLow"]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装制作资源已达下限"}
+    }
+  },
+  "EQC_Different": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [968, 67, 120, 32],
+        "expected": "^[0-9]+/[0-9]+$",
+        "replace": [
+          [" +", ""]
+        ],
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Changed": {
+    "desc": "库存有变化时重新读数，禁止直接重复提交",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_Inventory", "EQC_Different"]
+      }
+    },
+    "next": ["EQC_Read"]
+  },
+  "EQC_OpenHistory": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Page",
+          "EQC_SameInventory",
+          "EQC_Enough",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [950, 134, 135, 38],
+                "expected": "刀装履历"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [950, 134, 135, 38]
+      }
+    },
+    "next": [
+      "EQC_Favorites",
+      "EQC_SelectFavorites",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_SelectFavorites": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [430, 88, 190, 41],
+                "expected": "我的收藏"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [466, 92, 112, 30],
+                "method": 4,
+                "lower": [178, 178, 178],
+                "upper": [200, 200, 200],
+                "count": 1100
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [467, 94, 98, 25]
+      }
+    },
+    "next": ["EQC_Favorites", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_FavoriteTab": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [430, 88, 190, 41],
+                "expected": "我的收藏"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [466, 92, 112, 30],
+                "method": 4,
+                "lower": [0, 88, 100],
+                "upper": [20, 120, 132],
+                "count": 1100
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "EQC_Favorites": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "sub_name": "SelectedPage",
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [448, 644, 364, 30],
+                "method": 4,
+                "lower": [0, 88, 100],
+                "upper": [20, 120, 132],
+                "count": 240
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": "SelectedPage",
+                "expected": "^1$",
+                "only_rec": true,
+                "roi_offset": [-1, -2, 1, 4]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "next": [
+      "EQC_Row1",
+      "EQC_Empty1",
+      "EQC_Row2",
+      "EQC_Empty2",
+      "EQC_Row3",
+      "EQC_Empty3",
+      "EQC_Row4",
+      "EQC_Empty4",
+      "EQC_Row5",
+      "EQC_Empty5",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Button1": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1028, 139, 71, 72],
+        "method": 4,
+        "lower": [30, 30, 30],
+        "upper": [58, 58, 58],
+        "count": 2200
+      }
+    }
+  },
+  "EQC_Row1": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Favorites",
+          "EQC_Button1",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 138, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 138, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 180, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 180, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "recipe"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Apply1",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Empty1": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1028, 139, 71, 72],
+                "method": 4,
+                "lower": [213, 213, 213],
+                "upper": [227, 227, 227],
+                "count": 4500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "指定刀装收藏配方不存在"}
+    }
+  },
+  "EQC_Apply1": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Favorites", "EQC_Button1"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1028, 139, 71, 72]
+      }
+    },
+    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Button2": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1028, 241, 71, 72],
+        "method": 4,
+        "lower": [30, 30, 30],
+        "upper": [58, 58, 58],
+        "count": 2200
+      }
+    }
+  },
+  "EQC_Row2": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Favorites",
+          "EQC_Button2",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 240, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 240, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 282, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 282, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "recipe"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Apply2",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Empty2": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1028, 241, 71, 72],
+                "method": 4,
+                "lower": [213, 213, 213],
+                "upper": [227, 227, 227],
+                "count": 4500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "指定刀装收藏配方不存在"}
+    }
+  },
+  "EQC_Apply2": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Favorites", "EQC_Button2"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1028, 241, 71, 72]
+      }
+    },
+    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Button3": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1028, 343, 71, 72],
+        "method": 4,
+        "lower": [30, 30, 30],
+        "upper": [58, 58, 58],
+        "count": 2200
+      }
+    }
+  },
+  "EQC_Row3": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Favorites",
+          "EQC_Button3",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 342, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 342, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 384, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 384, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "recipe"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Apply3",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Empty3": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1028, 343, 71, 72],
+                "method": 4,
+                "lower": [213, 213, 213],
+                "upper": [227, 227, 227],
+                "count": 4500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "指定刀装收藏配方不存在"}
+    }
+  },
+  "EQC_Apply3": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Favorites", "EQC_Button3"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1028, 343, 71, 72]
+      }
+    },
+    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Button4": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1028, 445, 71, 72],
+        "method": 4,
+        "lower": [30, 30, 30],
+        "upper": [58, 58, 58],
+        "count": 2200
+      }
+    }
+  },
+  "EQC_Row4": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Favorites",
+          "EQC_Button4",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 444, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 444, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 486, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 486, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "recipe"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Apply4",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Empty4": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1028, 445, 71, 72],
+                "method": 4,
+                "lower": [213, 213, 213],
+                "upper": [227, 227, 227],
+                "count": 4500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "指定刀装收藏配方不存在"}
+    }
+  },
+  "EQC_Apply4": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Favorites", "EQC_Button4"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1028, 445, 71, 72]
+      }
+    },
+    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Button5": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1028, 547, 71, 72],
+        "method": 4,
+        "lower": [30, 30, 30],
+        "upper": [58, 58, 58],
+        "count": 2200
+      }
+    }
+  },
+  "EQC_Row5": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Favorites",
+          "EQC_Button5",
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 546, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 546, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [694, 588, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "roi": [817, 588, 58, 36],
+                "expected": "^[0-9]{1,3}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "recipe"}
+    },
+    "next": [
+      "EQC_Stop",
+      "EQC_Apply5",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Empty5": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_FavoriteTab",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1028, 547, 71, 72],
+                "method": 4,
+                "lower": [213, 213, 213],
+                "upper": [227, 227, 227],
+                "count": 4500
+              }
+            }
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "指定刀装收藏配方不存在"}
+    }
+  },
+  "EQC_Apply5": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Favorites", "EQC_Button5"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1028, 547, 71, 72]
+      }
+    },
+    "next": ["EQC_VerifyRecipe", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Amount1": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [684, 162, 229, 116],
+        "expected": "^未套用$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Amount2": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [684, 294, 229, 116],
+        "expected": "^未套用$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Amount3": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [684, 426, 229, 116],
+        "expected": "^未套用$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Amount4": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [684, 558, 229, 116],
+        "expected": "^未套用$",
+        "only_rec": true
+      }
+    }
+  },
+  "EQC_Recipe": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Amount1", "EQC_Amount2", "EQC_Amount3", "EQC_Amount4"]
+      }
+    }
+  },
+  "EQC_VerifyRecipe": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_Recipe"]
+      }
+    },
+    "next": ["EQC_Read"]
+  },
+  "EQC_Prepare": {
+    "desc": "同帧核对配方、库存和资源后才保存提交基准",
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_SameInventory", "EQC_Enough", "EQC_Recipe"]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "custom_action": "EquipCraftAction",
+      "custom_action_param": {"step": "prepare"}
+    },
+    "next": [
+      "EQC_Single",
+      "EQC_Ten",
+      "EQC_LowResources",
+      "EQC_Changed",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Single": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Page",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [952, 571, 138, 115],
+                "method": 4,
+                "lower": [0, 88, 100],
+                "upper": [20, 120, 132],
+                "count": 8000
+              }
+            }
+          },
+          "EQC_SameInventory",
+          "EQC_Enough",
+          "EQC_Recipe"
+        ]
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [952, 571, 138, 115]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 800,
+      "target": [952, 571, 138, 115]
+    },
+    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Ten": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "EQC_Page",
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [1112, 571, 138, 115],
+                "method": 4,
+                "lower": [0, 88, 100],
+                "upper": [20, 120, 132],
+                "count": 8000
+              }
+            }
+          },
+          "EQC_SameInventory",
+          "EQC_Enough",
+          "EQC_Recipe"
+        ]
+      }
+    },
+    "pre_delay": 0,
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1112, 571, 138, 115]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 800,
+      "target": [1112, 571, 138, 115]
+    },
+    "next": ["EQC_Read", "[JumpBack]IsNetworkRequestTimeout", "[JumpBack]IsConnectionInterrupted", "[JumpBack]IsSystemErrorFeedback", "IsServerMaintenance"]
+  },
+  "EQC_Success": {
+    "enabled": false,
+    "next": [
+      "EQC_Return",
+      "EQC_Leave",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  },
+  "EQC_Return": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_MenuTitle"]
+      }
+    },
+    "next": ["[Anchor]Hub"]
+  },
+  "EQC_Leave": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": ["EQC_Page", "EQC_MenuButton"]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1181, 7, 87, 62]
+      }
+    },
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [1181, 7, 87, 62]
+    },
+    "next": [
+      "EQC_Return",
+      "EQC_Leave",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSystemErrorFeedback",
+      "IsServerMaintenance"
+    ]
+  }
+}

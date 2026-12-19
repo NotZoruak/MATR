@@ -254,10 +254,10 @@
       "time": 500,
       "target": [550, 77, 137, 35]
     },
-    "next": ["StopOnAutoEquipShortage", "LeaveAutoEquip"]
+    "next": ["CheckAutoEquipShortage", "LeaveAutoEquip"]
   },
-  "StopOnAutoEquipShortage": {
-    "desc": "自动装备按钮已变灰且左侧刀装栏仍有空位时结束当前任务",
+  "CheckAutoEquipShortage": {
+    "desc": "按钮变灰且左侧刀装栏仍有空位时按开关分流",
     "recognition": {
       "type": "And",
       "param": {
@@ -288,6 +288,9 @@
         ]
       }
     },
+    "next": ["EquipCraft", "StopOnAutoEquipShortage"]
+  },
+  "StopOnAutoEquipShortage": {
     "action": {
       "type": "Custom",
       "custom_action": "CompleteCurrentTaskAction",

@@ -163,10 +163,12 @@ public class EquipSupplyPipelineTests
         var button = new[] { 550, 77, 137, 35 };
         Assert.Equal(500, confirm["post_wait_freezes"]!["time"]!.GetValue<int>());
         Assert.Equal(button, Numbers(confirm["post_wait_freezes"]!["target"]!));
-        Assert.Equal(new[] { "StopOnAutoEquipShortage", "LeaveAutoEquip" },
+        Assert.Equal(new[] { "CheckAutoEquipShortage", "LeaveAutoEquip" },
             confirm["next"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
 
-        var stop = pipeline["StopOnAutoEquipShortage"]!;
+        var stop = pipeline["CheckAutoEquipShortage"]!;
+        Assert.Equal(new[] { "EquipCraft", "StopOnAutoEquipShortage" },
+            stop["next"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
         Assert.Equal("And", stop["recognition"]!["type"]!.GetValue<string>());
         var checks = stop["recognition"]!["param"]!["all_of"]!.AsArray();
         var gray = checks.Single(c => c!["recognition"]!["type"]!.GetValue<string>() == "ColorMatch")!["recognition"]!["param"]!;
@@ -336,6 +338,36 @@ public class EquipSupplyPipelineTests
         Assert.Equal("U_刀装补充方式", original.Name);
         Assert.Equal(0, Assert.Single(original.SubOptions!).Index);
         Assert.Equal(1, Assert.Single(original.SubOptions![0].SubOptions!).Index);
+    }
+
+    [Fact]
+    public void 两种制作均在本次点击位置冻结并返回库存与资源检查()
+    {
+        var file = Path.Combine(Path.GetDirectoryName(FindPipelinePath())!, "EquipCraft.json");
+        var pipeline = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        Assert.False(pipeline["EquipCraft"]!["enabled"]!.GetValue<bool>());
+        Assert.Equal("EQC_Stop", pipeline["EquipCraft"]!["next"]![0]!.GetValue<string>());
+        foreach (var name in new[] { "EQC_Ten", "EQC_Single" })
+        {
+            var item = pipeline[name]!;
+            Assert.Equal(800, item["post_wait_freezes"]!["time"]!.GetValue<int>());
+            Assert.Equal(Numbers(item["action"]!["param"]!["target"]!), Numbers(item["post_wait_freezes"]!["target"]!));
+            Assert.Equal("EQC_Read", item["next"]![0]!.GetValue<string>());
+            var checks = item["recognition"]!["param"]!["all_of"]!.AsArray();
+            foreach (var guard in new[] { "EQC_SameInventory", "EQC_Enough", "EQC_Recipe" })
+                Assert.Contains(checks, check => check?.ToString() == guard);
+        }
+        Assert.Equal(4, pipeline["EQC_Enough"]!["recognition"]!["param"]!["all_of"]!.AsArray().Count);
+        var routes = pipeline["EQC_Read"]!["next"]!.AsArray().Select(x => x!.ToString()).ToArray();
+        Assert.Equal(new[] { "EQC_Stop", "EQC_Success", "EQC_CheckResources" }, routes.Take(3));
+        Assert.Equal("[Anchor]Hub", Assert.Single(pipeline["EQC_Return"]!["next"]!.AsArray())!.ToString());
+        foreach (var item in pipeline.Select(pair => pair.Value!))
+        {
+            Assert.Null(item["max_hit"]);
+            if (item["action"]?["custom_action"]?.ToString() != "CompleteCurrentTaskAction") continue;
+            Assert.Null(item["focus"]);
+            Assert.Null(item["action"]!["custom_action_param"]!["stop_queue"]);
+        }
     }
 
     private static int[] Numbers(JsonNode node)

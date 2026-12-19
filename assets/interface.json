@@ -2644,7 +2644,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["S_刀装补充方式"],
+          "option": ["S_刀装补充方式", "S_刀装不足时自动制作"],
           "pipeline_override": {
             "IsEquipmentShortagePopup": {"enabled": true}
           }
@@ -2652,6 +2652,219 @@
       ],
       "default_case": [],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "S_刀装不足时自动制作": {
+      "name": "S_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["S_十连制作刀装", "S_刀装配方", "S_资源下限", "S_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "S_十连制作刀装": {
+      "name": "S_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["S_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "S_刀装位不足时改单次": {
+      "name": "S_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "S_刀装配方": {
+      "name": "S_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "S_资源下限": {
+      "name": "S_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "S_最多制作次数": {
+      "name": "S_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "S_刀装补充方式": {
       "name": "S_刀装补充方式",
@@ -5983,7 +6196,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["U_刀装补充方式"],
+          "option": ["U_刀装补充方式", "U_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -5991,6 +6204,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "U_刀装不足时自动制作": {
+      "name": "U_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["U_十连制作刀装", "U_刀装配方", "U_资源下限", "U_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "U_十连制作刀装": {
+      "name": "U_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["U_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "U_刀装位不足时改单次": {
+      "name": "U_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "U_刀装配方": {
+      "name": "U_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "U_资源下限": {
+      "name": "U_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "U_最多制作次数": {
+      "name": "U_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "U_刀装补充方式": {
       "name": "U_刀装补充方式",
@@ -10932,7 +11358,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HV_刀装补充方式"],
+          "option": ["HV_刀装补充方式", "HV_刀装不足时自动制作"],
           "pipeline_override": {
             "HV_StopOnEquipmentPopup": {"enabled": false}
           }
@@ -10940,6 +11366,219 @@
       ],
       "default_case": [],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HV_刀装不足时自动制作": {
+      "name": "HV_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HV_十连制作刀装", "HV_刀装配方", "HV_资源下限", "HV_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "HV_十连制作刀装": {
+      "name": "HV_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HV_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HV_刀装位不足时改单次": {
+      "name": "HV_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HV_刀装配方": {
+      "name": "HV_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HV_资源下限": {
+      "name": "HV_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "HV_最多制作次数": {
+      "name": "HV_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "HV_刀装补充方式": {
       "name": "HV_刀装补充方式",
@@ -12915,7 +13554,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["RB_刀装补充方式"],
+          "option": ["RB_刀装补充方式", "RB_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -12923,6 +13562,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "RB_刀装不足时自动制作": {
+      "name": "RB_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["RB_十连制作刀装", "RB_刀装配方", "RB_资源下限", "RB_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "RB_十连制作刀装": {
+      "name": "RB_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["RB_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RB_刀装位不足时改单次": {
+      "name": "RB_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RB_刀装配方": {
+      "name": "RB_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RB_资源下限": {
+      "name": "RB_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "RB_最多制作次数": {
+      "name": "RB_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "RB_刀装补充方式": {
       "name": "RB_刀装补充方式",
@@ -13164,7 +14016,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HP_刀装补充方式"],
+          "option": ["HP_刀装补充方式", "HP_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -13172,6 +14024,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HP_刀装不足时自动制作": {
+      "name": "HP_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HP_十连制作刀装", "HP_刀装配方", "HP_资源下限", "HP_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "HP_十连制作刀装": {
+      "name": "HP_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HP_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HP_刀装位不足时改单次": {
+      "name": "HP_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HP_刀装配方": {
+      "name": "HP_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HP_资源下限": {
+      "name": "HP_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "HP_最多制作次数": {
+      "name": "HP_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "HP_刀装补充方式": {
       "name": "HP_刀装补充方式",
@@ -13441,7 +14506,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HE_刀装补充方式"],
+          "option": ["HE_刀装补充方式", "HE_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -13449,6 +14514,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HE_刀装不足时自动制作": {
+      "name": "HE_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HE_十连制作刀装", "HE_刀装配方", "HE_资源下限", "HE_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "HE_十连制作刀装": {
+      "name": "HE_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HE_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HE_刀装位不足时改单次": {
+      "name": "HE_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HE_刀装配方": {
+      "name": "HE_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HE_资源下限": {
+      "name": "HE_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "HE_最多制作次数": {
+      "name": "HE_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "HE_刀装补充方式": {
       "name": "HE_刀装补充方式",
@@ -13718,7 +14996,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["HK_刀装补充方式"],
+          "option": ["HK_刀装补充方式", "HK_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -13726,6 +15004,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "HK_刀装不足时自动制作": {
+      "name": "HK_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HK_十连制作刀装", "HK_刀装配方", "HK_资源下限", "HK_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "HK_十连制作刀装": {
+      "name": "HK_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["HK_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HK_刀装位不足时改单次": {
+      "name": "HK_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HK_刀装配方": {
+      "name": "HK_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HK_资源下限": {
+      "name": "HK_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "HK_最多制作次数": {
+      "name": "HK_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "HK_刀装补充方式": {
       "name": "HK_刀装补充方式",
@@ -13995,7 +15486,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["EC_刀装补充方式"],
+          "option": ["EC_刀装补充方式", "EC_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -14003,6 +15494,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "EC_刀装不足时自动制作": {
+      "name": "EC_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["EC_十连制作刀装", "EC_刀装配方", "EC_资源下限", "EC_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "EC_十连制作刀装": {
+      "name": "EC_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["EC_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EC_刀装位不足时改单次": {
+      "name": "EC_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EC_刀装配方": {
+      "name": "EC_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EC_资源下限": {
+      "name": "EC_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "EC_最多制作次数": {
+      "name": "EC_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "EC_刀装补充方式": {
       "name": "EC_刀装补充方式",
@@ -14244,7 +15948,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["TT_刀装补充方式"],
+          "option": ["TT_刀装补充方式", "TT_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -14252,6 +15956,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "TT_刀装不足时自动制作": {
+      "name": "TT_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["TT_十连制作刀装", "TT_刀装配方", "TT_资源下限", "TT_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "TT_十连制作刀装": {
+      "name": "TT_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["TT_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TT_刀装位不足时改单次": {
+      "name": "TT_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TT_刀装配方": {
+      "name": "TT_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TT_资源下限": {
+      "name": "TT_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "TT_最多制作次数": {
+      "name": "TT_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "TT_刀装补充方式": {
       "name": "TT_刀装补充方式",
@@ -14867,7 +16784,7 @@
       "cases": [
         {
           "name": "",
-          "option": ["A_刀装补充方式"],
+          "option": ["A_刀装补充方式", "A_刀装不足时自动制作"],
           "pipeline_override": {
             "AC_SupplyEquipment": {"enabled": true},
             "AC_StopOnEquipmentPopup": {"enabled": false}
@@ -14875,6 +16792,219 @@
         }
       ],
       "description": "出阵前检测刀装不足弹窗并自动补充。选择使用部队记录时，请提前将部队保存至对应的记录槽。"
+    },
+    "A_刀装不足时自动制作": {
+      "name": "A_刀装不足时自动制作",
+      "label": "刀装不足时自动制作",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "仅在一键装备后仍缺装时制作，每次成功一批后返回主流程。请先在刀装履历中收藏配方。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {"enabled": false}
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["A_十连制作刀装", "A_刀装配方", "A_资源下限", "A_最多制作次数"],
+          "pipeline_override": {
+            "EquipCraft": {"enabled": true}
+          }
+        }
+      ]
+    },
+    "A_十连制作刀装": {
+      "name": "A_十连制作刀装",
+      "label": "十连制作刀装",
+      "type": "switch",
+      "inline_sub_options": true,
+      "description": "每批尝试制作十件刀装。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "option": ["A_刀装位不足时改单次"],
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"ten": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "A_刀装位不足时改单次": {
+      "name": "A_刀装位不足时改单次",
+      "label": "刀装位不足时改单次",
+      "type": "switch",
+      "description": "剩余刀装位为 1 至 9 个时仅本批改单次。关闭时结束当前任务。",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": false}
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"fallback": true}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "A_刀装配方": {
+      "name": "A_刀装配方",
+      "label": "刀装配方",
+      "type": "select",
+      "default_case": "收藏配方一",
+      "cases": [
+        {
+          "name": "收藏配方一",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 1}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方二",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 2}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方三",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 3}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方四",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 4}
+              }
+            }
+          }
+        },
+        {
+          "name": "收藏配方五",
+          "pipeline_override": {
+            "EquipCraft": {
+              "action": {
+                "type": "Custom",
+                "custom_action": "EquipCraftAction",
+                "custom_action_param": {"row": 5}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "A_资源下限": {
+      "name": "A_资源下限",
+      "label": "资源下限",
+      "type": "input",
+      "description": "制作前四种资源均须大于该值。制作后资源可能低于下限。",
+      "inputs": [
+        {
+          "name": "minimum",
+          "default": "10000",
+          "pipeline_type": "string",
+          "verify": "^[0-9]+$",
+          "pattern_msg": "请输入非负整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"minimum": "{minimum}"}
+          }
+        }
+      }
+    },
+    "A_最多制作次数": {
+      "name": "A_最多制作次数",
+      "label": "最多制作次数",
+      "type": "input",
+      "description": "当前任务全部重复轮次共用上限。单次和十连均按成功批次计数，失败不计。",
+      "inputs": [
+        {
+          "name": "limit",
+          "default": "3",
+          "pipeline_type": "string",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
+        }
+      ],
+      "pipeline_override": {
+        "EquipCraft": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "EquipCraftAction",
+            "custom_action_param": {"limit": "{limit}"}
+          }
+        }
+      }
     },
     "A_刀装补充方式": {
       "name": "A_刀装补充方式",

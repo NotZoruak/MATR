@@ -61,6 +61,12 @@ $desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/i
 $tasksPath = New-Item -ItemType Directory -Path (Join-Path $piRoot 'tasks')
 $interface = Get-Content -Raw (Join-Path $androidResources 'interface.json') | ConvertFrom-Json -AsHashtable
 # 安卓与桌面共用资源版本，应用版本按固定的上游提交单独维护。
+# 仅桌面宿主提供跨轮次制作状态，安卓保留一键装备后缺装即结束的行为。
+foreach ($definition in $desktopInterface.option.Values) {
+    if ($definition.name -like '*_补充刀装') {
+        $definition.cases[0].option = @($definition.cases[0].option | Where-Object { $_ -notlike '*_刀装不足时自动制作' })
+    }
+}
 $interface.version = $desktopInterface.version
 if (!$interface.version -or !$pinned.maafwapp_version) { throw '缺少 MATR 资源版本或 MaaFwApp 应用版本。' }
 $interface | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath (Join-Path $piRoot 'interface.json') -Encoding utf8NoBOM
@@ -69,7 +75,9 @@ foreach ($fragmentPath in $interface.import) {
 }
 $sharedResourcePath = Join-Path $piRoot 'resource/base'
 New-Item -ItemType Directory -Force -Path $sharedResourcePath | Out-Null
-Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Destination $sharedResourcePath -Recurse -Force
+Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Exclude pipeline -Destination $sharedResourcePath -Recurse -Force
+$pipelineDirectory = New-Item -ItemType Directory -Force -Path (Join-Path $sharedResourcePath 'pipeline')
+Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/pipeline/*.json') -Exclude EquipCraft.json -Destination $pipelineDirectory.FullName
 
 Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Join-Path $sharedResourcePath 'pipeline')
 
@@ -77,6 +85,9 @@ Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Jo
 $timeoutRestarts = [Collections.Generic.List[string]]::new()
 foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourcePath 'pipeline') -Filter '*.json') {
     $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
+    if ($pipelinePath.Name -eq 'EquipSupply.json') {
+        $pipeline.CheckAutoEquipShortage.next = @('StopOnAutoEquipShortage')
+    }
     if ($pipelinePath.Name -eq 'Interruption.json') {
         # 安卓由控制器按包名启动游戏，保留共享引用但跳过全屏图标匹配。
         $pipeline.IsGameIcon.enabled = $false

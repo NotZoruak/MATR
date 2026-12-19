@@ -15,6 +15,8 @@ namespace MFAAvalonia.Helper.ValueType;
 
 public partial class MFATask : ObservableObject
 {
+    internal EquipCraftRun EquipCraft { get; private set; } = new();
+
     public enum MFATaskType
     {
         MFA,
@@ -54,6 +56,7 @@ public partial class MFATask : ObservableObject
 
     public async Task<RunResult> Run(CancellationToken token)
     {
+        EquipCraft = new();
         var instanceId = OwnerViewModel?.Processor.InstanceId;
         if (instanceId != null)
             TelemetryService.StartTask(instanceId, this);
