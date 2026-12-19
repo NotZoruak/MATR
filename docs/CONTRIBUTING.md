@@ -1,6 +1,6 @@
 # 贡献指南
 
-本文件说明参与 MATR 开发需要遵守的规则，适用于提交 Issue、Pull Request 以及维护 fork 的开发者。只想知道怎么用，请看 README 的「反馈与建议」章节。
+本文件说明参与 MATR 开发需要遵守的规则，适用于提交 Issue、Pull Request 以及维护 fork 的开发者。只想知道怎么使用，请查看 [README](../README.md) 和 [用户手册](用户手册.md)。
 
 ## 反馈问题与提出建议
 
@@ -30,26 +30,26 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 | `assets/` | 共享任务、pipeline、图像、模型与公告；不放测试日志或发布压缩包 |
 | `_src/MATR.Android/` | 安卓 Agent、测试和构建配方，安卓资源在 `assets/resource/android/`，共享资源在 `assets/resource/base/` |
 | `tools/` | 可重复使用的开发、校验、同步与打包脚本 |
-| `screenshots/` | README、使用说明所引用的项目截图；问题现场截图随对应诊断资料保存 |
+| `docs/images/` | README、使用说明所引用的项目截图；问题现场截图随对应诊断资料保存 |
 | `dist/` | 最终可交付的 Windows/macOS ZIP 和安卓 APK，保留带版本或构建号的完整文件名 |
 | `temp/` | 构建暂存、解包日志、实验脚本及本地验证输出；按任务分目录，不向根目录散放 |
-| `docs/` | 本地设计、排查记录和工作笔记；当前不纳入 Git，团队需要的规则写入本贡献指南 |
+| `docs/` | 可追踪的用户手册、贡献指南和发布流程，以及本地设计、排查记录和工作笔记 |
 | `_reference/` | 只读参考仓库，不作为项目源码或构建产物目录 |
 | `runtimes/` | 本地部署依赖与原生运行库，保留现有加载布局 |
 | `config/`、`backup/`、`debug/`、`plugins/` | 程序运行数据，按现有程序约定生成，不混入源码目录 |
 
-- 根目录保留仓库说明与开发配置，不再部署桌面运行环境。桌面构建直接发布到 `_src/bin/AnyCPU/Release/win-x64/publish/` 后打包，最终 ZIP 位于 `dist/`；默认不执行 `tools/sync_win_publish.ps1`。
-- 三平台最终发布包默认输出到 `dist/`；Android 的显式 `-OutputPath` 仍可指定其它交付位置。不要再通过根目录或随机构建目录保存默认交付包。
+- 根目录仅保留仓库说明与开发配置，不部署桌面运行环境。桌面构建直接发布到 `_src/bin/AnyCPU/Release/win-x64/publish/` 后打包，最终 ZIP 位于 `dist/`。
+- 三平台最终发布包默认输出到 `dist/`；Android 的显式 `-OutputPath` 仍可指定其它交付位置。默认交付包统一保存在约定的输出目录。
 - Windows/macOS 打包暂存分别位于 `temp/pack/windows/`、`temp/pack/macos/`；安卓每次构建暂存位于 `temp/android-build/<构建标识>/`。
 - 新的诊断资料建议放在 `temp/diagnostics/<日期>-<问题>/`，一次性验证放在 `temp/experiments/<主题>/`，工作记录放在 `docs/worklogs/`。可复用脚本整理到 `tools/` 或对应平台的测试目录后再提交。
-- 任务计划、发现记录、进度日志统一放在 `docs/worklogs/<日期>-<主题>/`，同一任务的 `task_plan.md`、`findings.md`、`progress.md` 放在同一目录，根目录不新增这些临时文档。根目录保留 `README.md`、`CONTRIBUTING.md`、`AGENTS.md` 三份入口文件。
+- 任务计划、发现记录、进度日志统一放在 `docs/worklogs/<日期>-<主题>/`，同一任务的 `task_plan.md`、`findings.md`、`progress.md` 放在同一目录，根目录不新增这些临时文档。根目录保留 `README.md` 和 `AGENTS.md`，贡献指南与用户手册位于 `docs/`。
 - `temp/` 中现有工具链、NuGet/Gradle 缓存及固定路径的上游检出仍被构建脚本使用，清理或迁移前须先检查引用；不能把整个目录视为可随意删除的缓存。
 - `dist/`、`temp/` 和运行数据不提交 Git；也不复制进发布包。目录迁移须同步修改构建脚本、说明文档及已知调用方。
 
 ## 桌面发布（维护者）
 
 1. 将待发布改动通过发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
-2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
 3. 工作流以 tag 为桌面发布版本，并行生成公告和桌面包。两个平台都只在打包暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`。验证通过后会生成带公告和两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
 4. 核对附件、版本范围、贡献者和正文，合并重复条目，删去内部细节，按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。确认两个 MirrorChyan 工作流执行成功，频道与 tag 一致。
 
@@ -61,11 +61,11 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.8
 ```
 
-本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。本地打包以显式传入的 `-Version` 代替 tag，两个平台打包结束后都会自动校验 ZIP。可以用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 重新检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
+本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](../tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。本地打包以显式传入的 `-Version` 代替 tag，两个平台打包结束后都会自动校验 ZIP。可以用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 重新检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
 
 ## 分支与 Pull Request
 
-完整的分支模型、命令和常见误区见 [docs/分支流程.md](docs/分支流程.md)。贡献者需要知道的是：
+完整的分支模型、命令和常见误区见 [分支流程.md](分支流程.md)。贡献者需要知道的是：
 
 - 仓库默认分支是 `develop`，所有 PR 都提交到 `develop`。
 - 从 `develop` 切出自己的分支：新功能用 `feat/<feature-name>`，修复用 `fix/<scope>`。
@@ -101,7 +101,7 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 ### 提交如何进入版本公告
 
-[公告模板](.github/cliff.toml) 只提取标题摘要，省略类型和 scope。请用用户能理解的中文描述结果，避免把文件名或调试细节写入摘要。
+[公告模板](../.github/cliff.toml) 只提取标题摘要，省略类型和 scope。请用用户能理解的中文描述结果，避免把文件名或调试细节写入摘要。
 
 - `feat`、`fix`、`chore(deps)`、`perf` 分别进入「新增」「修复」「依赖更新」「优化」。有用户可见变化的重构用 `refactor(user)` 归入「优化」。
 - 其他类型、普通重构及 scope 以 `.yml`、`.yaml`、`Test.cs`、`Tests.cs` 结尾的提交默认隐藏。即使是 `fix`，若只涉及内部实现或本版本开发中的中间状态，也应在标题或正文里加 `[skip changelog]`。
@@ -156,4 +156,4 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 ## 不要自行改动的内容
 
 - 桌面发布版本取自 tag，版本公告由工作流生成。普通 PR 不修改 `assets/interface.json` 的 `version`、`custom_title` 和 `assets/resource/announcement/` 下的长期公告。
-- `docs/` 目录下除 `docs/分支流程.md` 外都是维护者的本地文档，已被 `.gitignore` 排除，不会随仓库分发，也不需要提交。
+- `docs/` 中的用户手册、贡献指南和分支流程属于可追踪的项目文档；设计记录、排查记录和工作日志仍按 `.gitignore` 规则保留为本地资料，不随仓库分发。
