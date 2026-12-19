@@ -21,6 +21,7 @@
       "S_IsFormationSelect",
       "[JumpBack]IsFatigueRecoveryPage",
       "S_IsTeamSelect",
+      "[JumpBack]BackFromSwordSelect",
       "S_IsPastEraSelect",
       "S_IsIsekaiEraSelect",
       "S_IsPastRegionSelect",
@@ -201,6 +202,7 @@
   "S_PostSortieHub": {
     "timeout": 30000,
     "next": [
+      "[JumpBack]BackFromSwordSelect",
       "IsPreDamage",
       "THR_IsPreDamage",
       "S_StopOnDamagePopup",
@@ -337,6 +339,7 @@
       }
     },
     "next": [
+      "[JumpBack]BackFromSwordSelect",
       "E_CheckTimerExpired",
       "SP_InitialFormation",
       "[JumpBack]SP_SelectTeam",

@@ -423,6 +423,39 @@
       }
     }
   },
+  "BackFromSwordSelect": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [530, 6, 224, 45],
+        "expected": "刀剑男士选择"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [137, 11, 31, 30]
+      }
+    },
+    "next": ["VerifyTeamSelectAfterSwordBack"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "检测到刀剑男士选择，已点击返回",
+        "display": "file"
+      }
+    }
+  },
+  "VerifyTeamSelectAfterSwordBack": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0
+  },
   "IsTrainingApplication": {
     "recognition": {
       "type": "TemplateMatch",

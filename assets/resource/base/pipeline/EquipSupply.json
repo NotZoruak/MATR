@@ -116,6 +116,7 @@
     "on_error": ["[Anchor]Hub"]
   },
   "ConfirmRecordEquipmentShortage": {
+    "desc": "记录确认只点击一次，避开弹窗下方五号位的替换按钮",
     "enabled": false,
     "recognition": {
       "type": "OCR",
@@ -127,15 +128,21 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [1045, 524, 64, 43]
+        "target": [1106, 542, 38, 19]
       }
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [1045, 524, 64, 43]
+      "target": [1106, 542, 38, 19]
     },
-    "next": ["VerifyEquipmentShortageTeamSelect", "ConfirmRecordEquipmentShortage"],
-    "on_error": ["[Anchor]Hub"]
+    "next": ["VerifyEquipmentShortageTeamSelect", "[JumpBack]BackFromSwordSelect"],
+    "on_error": ["[Anchor]Hub"],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[刀装补充] 已点击记录确认，等待部队选择",
+        "display": "file"
+      }
+    }
   },
   "VerifyEquipmentShortageTeamSelect": {
     "recognition": {

@@ -51,13 +51,15 @@ public class EquipSupplyPipelineTests
             "记录确认",
             equipmentShortage["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal("Click", equipmentShortage["action"]!["type"]!.GetValue<string>());
+        // 确认区域避开弹窗下方五号位的替换按钮，转场时不再点击确认。
         Assert.Equal(
-            new[] { 1045, 524, 64, 43 },
+            new[] { 1106, 542, 38, 19 },
             equipmentShortage["action"]!["param"]!["target"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
+        Assert.Null(equipmentShortage["repeat"]);
         Assert.Equal(
-            new[] { "VerifyEquipmentShortageTeamSelect", "ConfirmRecordEquipmentShortage" },
+            new[] { "VerifyEquipmentShortageTeamSelect", "[JumpBack]BackFromSwordSelect" },
             equipmentShortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
         Assert.Equal(
             new[] { "[Anchor]Hub" },

@@ -9,6 +9,29 @@ namespace Markdown.Avalonia.Html.Tests;
 public class SortiePipelineTests
 {
     [Fact]
+    public void 常驻作战误入选刀页后经公共流程确认部队选择再跳回()
+    {
+        var path = FindPipelinePath();
+        var pipeline = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var common = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(path)!, "Interruption.json")))!;
+        foreach (var source in new[] { "S_DetectWhereAmI", "S_IsTeamSelect", "S_PostSortieHub" })
+            Assert.Contains(pipeline[source]!["next"]!.AsArray(), item => item!.GetValue<string>() == "[JumpBack]BackFromSwordSelect");
+
+        var recovery = common["BackFromSwordSelect"]!;
+        var recognition = recovery["recognition"]!;
+        Assert.Equal("OCR", recognition["type"]!.GetValue<string>());
+        Assert.Equal("刀剑男士选择", recognition["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("[530,6,224,45]", recognition["param"]!["roi"]!.ToJsonString());
+        Assert.Equal("Click", recovery["action"]!["type"]!.GetValue<string>());
+        Assert.Equal("[137,11,31,30]", recovery["action"]!["param"]!["target"]!.ToJsonString());
+        Assert.Null(recovery["repeat"]);
+        var verify = common[Assert.Single(recovery["next"]!.AsArray())!.GetValue<string>()]!;
+        Assert.Equal("部队选择", verify["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Null(verify["action"]);
+        Assert.Null(verify["next"]);
+    }
+
+    [Fact]
     public void 常驻作战与活动综合分别挂载首次编队选项()
     {
         var root = Directory.GetParent(Path.GetDirectoryName(FindPipelinePath())!)!.Parent!.Parent!.Parent!.FullName;
@@ -182,7 +205,7 @@ public class SortiePipelineTests
         Assert.Null(pipeline["S_IsTeamSelect"]!["action"]);
         Assert.Null(pipeline["S_CaptainHub"]);
         var teamNext = pipeline["S_IsTeamSelect"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
-        Assert.Equal(new[] { "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
+        Assert.Equal(new[] { "[JumpBack]BackFromSwordSelect", "E_CheckTimerExpired", "SP_InitialFormation", "[JumpBack]SP_SelectTeam", "SP_DisableAutoMarch",
             "SP_EnableAutoMarch", "SP_ClickAutoMarchConfirm", "[JumpBack]SP_DragCaptain",
             "SP_FatigueCheck", "S_IsPreSortieConfirm" }, teamNext);
         Assert.False(prepare["SP_DragCaptain"]!["enabled"]!.GetValue<bool>());
