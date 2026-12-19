@@ -89,6 +89,15 @@ public static class ExpeditionOptionResolver
         => GetExpeditionOptionsForSync(logisticsTask)
             .FirstOrDefault(option => option.Name == teamOptionName);
 
+    /// <summary>判断指定部队是否配置为休息；地图序号 0 表示休息。</summary>
+    public static bool IsTeamConfiguredToRest(
+        IEnumerable<MaaInterface.MaaInterfaceTask> tasks,
+        string teamOptionName)
+    {
+        var logistics = tasks.FirstOrDefault(task => task.Name == "后勤" && task.Entry == "Expedition");
+        return FindTeamMapOption(logistics, teamOptionName)?.Index == 0;
+    }
+
     /// <summary>读取指定队伍当前选择的必需成员名单。</summary>
     public static string? FindTeamMembers(
         MaaInterface.MaaInterfaceTask? logisticsTask,

@@ -20,6 +20,8 @@ public class ExpeditionTimeTracker : IMaaCustomAction
 {
     public string Name { get; set; } = nameof(ExpeditionTimeTracker);
 
+    private static readonly string[] TeamOptionNames = ["部队一", "部队二", "部队三", "部队四", "部队五"];
+
     /// <summary>五个部队剩余时间的 OCR ROI（可经由 action_param 覆盖）</summary>
     /// 与 E_CheckTeam1~5 的 OCR ROI 保持一致
     public static readonly int[][] DefaultRois =
@@ -36,7 +38,7 @@ public class ExpeditionTimeTracker : IMaaCustomAction
     public const int ClosePanelY = 16;
 
     /// <summary>今日内番表剩余时间 OCR 区域</summary>
-    public static readonly int[] NaibanRemainingTimeRoi = [1050, 310, 88, 24];
+    public static readonly int[] NaibanRemainingTimeRoi = [980, 305, 175, 34];
 
     /// <summary>
     /// 扫描队伍状态面板，计算最早远征或内番完成剩余秒数并存入 ExpeditionReturnTracker。
@@ -67,12 +69,27 @@ public class ExpeditionTimeTracker : IMaaCustomAction
 
         var expeditionRemainingSeconds = new List<int?>(expeditionEnabled ? 5 : 0);
         var expeditionStatusesRecognized = new List<bool>(expeditionEnabled ? 5 : 0);
+        var restingTeams = expeditionEnabled
+            ? TeamOptionNames
+                .Select(team => ExpeditionOptionResolver.IsTeamConfiguredToRest(tasks, team))
+                .ToArray()
+            : Array.Empty<bool>();
 
-        using var image = context.GetImage();
+        using var image = (expeditionEnabled && restingTeams.Any(isResting => !isResting)) || naibanEnabled
+            ? context.GetImage()
+            : null;
         if (expeditionEnabled)
         {
             for (int i = 0; i < 5; i++)
             {
+                if (restingTeams[i])
+                {
+                    expeditionRemainingSeconds.Add(null);
+                    expeditionStatusesRecognized.Add(true);
+                    LoggerHelper.Info($"[后勤计时] 部队{i + 1}已配置休息，跳过 OCR");
+                    continue;
+                }
+
                 var roi = DefaultRois[i];
                 var text = image != null
                     ? context.GetText(roi[0], roi[1], roi[2], roi[3], image)

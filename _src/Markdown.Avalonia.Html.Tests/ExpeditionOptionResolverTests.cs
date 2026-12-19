@@ -114,7 +114,35 @@ public class ExpeditionOptionResolverTests
 
         Assert.Same(teamOption, ExpeditionOptionResolver.FindTeamMapOption(logistics, "部队一"));
         Assert.Equal(5, ExpeditionOptionResolver.FindTeamMapOption(logistics, "部队一")?.Index);
+        Assert.False(ExpeditionOptionResolver.IsTeamConfiguredToRest([logistics], "部队一"));
         Assert.Equal(["远征"], ExpeditionOptionResolver.GetSyncOptionNames(logistics, ["部队一", "部队二"]));
+    }
+
+    [Fact]
+    public void 应识别配置为休息的部队()
+    {
+        var logistics = new MaaInterface.MaaInterfaceTask
+        {
+            Name = "后勤",
+            Entry = "Expedition",
+            Option =
+            [
+                new MaaInterface.MaaInterfaceSelectOption
+                {
+                    Name = "远征",
+                    Index = 0,
+                    SubOptions =
+                    [
+                        new MaaInterface.MaaInterfaceSelectOption { Name = "部队一", Index = 0 },
+                        new MaaInterface.MaaInterfaceSelectOption { Name = "部队二", Index = 5 }
+                    ]
+                }
+            ]
+        };
+
+        Assert.True(ExpeditionOptionResolver.IsTeamConfiguredToRest([logistics], "部队一"));
+        Assert.False(ExpeditionOptionResolver.IsTeamConfiguredToRest([logistics], "部队二"));
+        Assert.False(ExpeditionOptionResolver.IsTeamConfiguredToRest([logistics], "部队三"));
     }
 
     [Fact]
