@@ -18,9 +18,23 @@ public class EquipSupplyPipelineTests
             .Select(item => item!.GetValue<string>()).ToArray();
         Assert.Equal(new[] { "StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone" }, next);
         Assert.Equal("LogStopOnRemainingShortage", pipeline["StopOnRemainingShortage"]!["next"]![0]!.GetValue<string>());
-        Assert.Equal("CompleteCurrentTaskAction", pipeline["LogStopOnRemainingShortage"]!["action"]!["custom_action"]!.GetValue<string>());
         Assert.Contains("EnsureRangedEquipmentEnabled", pipeline["FindEquipmentShortageSword"]!["next"]!.AsArray()
             .Select(item => item!.GetValue<string>()));
+    }
+
+    [Theory]
+    [InlineData("LogStopOnRemainingShortage")]
+    [InlineData("StopOnAutoEquipShortage")]
+    [InlineData("LogRecordShortage")]
+    public void 刀装不足仅由当前任务输出结束原因且不额外通知(string name)
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        var stop = pipeline[name]!;
+        Assert.Equal("CompleteCurrentTaskAction", stop["action"]!["custom_action"]!.GetValue<string>());
+        Assert.Equal("刀装不足", stop["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
+        Assert.Null(stop["action"]!["custom_action_param"]!["stop_queue"]);
+        Assert.Null(stop["focus"]);
+        Assert.Null(stop["next"]);
     }
 
     [Fact]
