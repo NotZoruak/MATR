@@ -2507,6 +2507,88 @@ public static class VersionChecker
     }
 
 
+
+    #region GitHub 中转
+
+    // 只使用用户在更新设置里明确配置的中转前缀，不自动探测/切换到其他公共中转，
+    // 避免把更新链路的信任范围扩大到用户未选择过的第三方服务。
+    // 设置页的预置列表仅供用户挑选填入，填入即视为用户明确配置。
+    private static string ConfiguredRelayPrefix =>
+        Instances.VersionUpdateSettingsUserControlModel.GitHubRelayPrefix?.Trim() ?? string.Empty;
+
+    private static bool RelayEnabled => !string.IsNullOrWhiteSpace(ConfiguredRelayPrefix);
+
+    /// <summary>给 GitHub 链接拼中转前缀；未启用中转或非 GitHub 链接原样返回。</summary>
+    private static string ApplyGitHubRelay(string url)
+    {
+        if (!RelayEnabled || string.IsNullOrWhiteSpace(url))
+            return url;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            return url;
+        var host = uri.Host;
+        var isGitHub = host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("codeload.github.com", StringComparison.OrdinalIgnoreCase);
+        if (!isGitHub)
+            return url;
+        var prefix = ConfiguredRelayPrefix.TrimEnd('/');
+        return $"{prefix}/{url}";
+    }
+
+    /// <summary>
+    /// 启用中转时先探测用户配置的中转是否可用：请求公开仓库的 releases 列表
+    /// （不携带 Token），且响应必须是结构有效的 GitHub API JSON
+    /// （release 对象数组，元素含 tag_name/assets），仅返回 200 不算可用。
+    /// 探测失败直接报错，不自动切换到其他中转。
+    /// </summary>
+    private static async Task ProbeGitHubRelayAsync(string owner, string repo)
+    {
+        if (!RelayEnabled)
+            return;
+
+        var prefix = ConfiguredRelayPrefix;
+        try
+        {
+            using var client = CreateHttpClientWithProxy();
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.DefaultRequestHeaders.UserAgent.TryParseAdd("request");
+            var probeUrl = $"{prefix.TrimEnd('/')}/https://api.github.com/repos/{owner}/{repo}/releases?per_page=1";
+            using var response = await client.GetAsync(probeUrl).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                throw new Exception($"返回 {(int)response.StatusCode} {response.StatusCode}");
+            var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!IsValidGitHubReleasesJson(body))
+                throw new Exception("响应不是有效的 GitHub API releases JSON");
+            LoggerHelper.Info($"[GitHub中转] 使用用户配置的中转 {prefix}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new Exception(
+                $"GitHub 中转 {prefix} 不可用：{ex.Message}。请在更新设置里换一个中转地址，或留空恢复直连。", ex);
+        }
+    }
+
+    /// <summary>校验响应是 GitHub API releases 列表结构：JSON 数组，元素为含 tag_name 与 assets 的对象（空数组视为有效）。</summary>
+    internal static bool IsValidGitHubReleasesJson(string body)
+    {
+        try
+        {
+            if (JToken.Parse(body) is not JArray releases)
+                return false;
+            return releases.All(r => r is JObject obj
+                && obj["tag_name"]?.Type == JTokenType.String
+                && obj["assets"] is JArray);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    #endregion
+
     public static async Task<(string url, string latestVersion, string sha256)> GetLatestVersionAndDownloadUrlFromGithubAsync(
         string owner = "MaaXYZ",
         string repo = "MFAAvalonia",
@@ -2523,12 +2605,13 @@ public static class VersionChecker
         if (string.IsNullOrWhiteSpace(owner) || string.IsNullOrWhiteSpace(repo))
             return (url, latestVersion, sha256);
 
-        var releaseUrl = $"https://api.github.com/repos/{owner}/{repo}/releases";
+        await ProbeGitHubRelayAsync(owner, repo).ConfigureAwait(false);
+        var releaseUrl = ApplyGitHubRelay($"https://api.github.com/repos/{owner}/{repo}/releases");
         int page = 1;
         const int perPage = 30;
         using var httpClient = CreateHttpClientWithProxy();
 
-        if (!string.IsNullOrWhiteSpace(Instances.VersionUpdateSettingsUserControlModel.GitHubToken))
+        if (!RelayEnabled && !string.IsNullOrWhiteSpace(Instances.VersionUpdateSettingsUserControlModel.GitHubToken))
         {
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
@@ -2842,12 +2925,12 @@ public static class VersionChecker
         var cpuArch = GetNormalizedArchitecture();
         LoggerHelper.Info($"目标系统：平台={osPlatform}，系统家族={osFamily}，架构={cpuArch}");
 
-        var releaseUrl = $"https://api.github.com/repos/{owner}/{repo}/releases/tags/{version}";
+        var releaseUrl = ApplyGitHubRelay($"https://api.github.com/repos/{owner}/{repo}/releases/tags/{version}");
         using var httpClient = CreateHttpClientWithProxy();
         httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd("MFAComponentUpdater/1.0");
         httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 
-        if (!string.IsNullOrWhiteSpace(Instances.VersionUpdateSettingsUserControlModel.GitHubToken))
+        if (!RelayEnabled && !string.IsNullOrWhiteSpace(Instances.VersionUpdateSettingsUserControlModel.GitHubToken))
         {
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
@@ -2869,7 +2952,9 @@ public static class VersionChecker
                         {
                             // The API asset URL supports authenticated downloads for private repositories.
                             // Keep browser_download_url as a fallback for older/non-standard API responses.
-                            Url = asset["url"]?.ToString() ?? asset["browser_download_url"]?.ToString(),
+                            Url = RelayEnabled
+                                ? asset["browser_download_url"]?.ToString() ?? asset["url"]?.ToString()
+                                : asset["url"]?.ToString() ?? asset["browser_download_url"]?.ToString(),
                             Name = asset["name"]?.ToString().ToLower(),
                             Sha256 = ExtractSha256FromDigest(asset["digest"]?.ToString())
                         })
@@ -2890,7 +2975,7 @@ public static class VersionChecker
                             && a.Name?.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) == true
                             && GetAssetPriority(a.Name, osPlatform, osFamily, cpuArch) > 0)
                         : orderedAssets.FirstOrDefault(a => a.Url != null);
-                    downloadUrl = bestAsset?.Url ?? string.Empty;
+                    downloadUrl = ApplyGitHubRelay(bestAsset?.Url ?? string.Empty);
                     sha256 = bestAsset?.Sha256 ?? string.Empty;
                 }
             }
@@ -4064,7 +4149,10 @@ public static class VersionChecker
     {
         bool disableSSL = File.Exists(Path.Combine(AppContext.BaseDirectory, "NO_SSL"));
 
-        var _proxyAddress = Instances.VersionUpdateSettingsUserControlModel.ProxyAddress;
+        // 启用 GitHub 中转时直连中转，不再走代理（中转的意义就是无代理直连）
+        var _proxyAddress = RelayEnabled
+            ? string.Empty
+            : Instances.VersionUpdateSettingsUserControlModel.ProxyAddress;
         NetworkCredential? credentials = null;
 
         // 创建带有 SSL 处理的 HttpClientHandler
