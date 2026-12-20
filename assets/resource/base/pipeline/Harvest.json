@@ -10,7 +10,9 @@
       "HV_Era7Active": "HV_Era7_Enter",
       "HV_Era8Active": "HV_Era8_Enter"
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Confirm": {
     "action": {
@@ -23,7 +25,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era1_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era1_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Confirm": {
     "action": {
@@ -36,7 +41,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era2_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era2_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Confirm": {
     "action": {
@@ -49,7 +57,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era3_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era3_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Confirm": {
     "action": {
@@ -62,7 +73,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era4_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era4_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Confirm": {
     "action": {
@@ -75,7 +89,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era5_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era5_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Confirm": {
     "action": {
@@ -88,7 +105,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era6_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era6_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Confirm": {
     "action": {
@@ -101,7 +121,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era7_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era7_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Confirm": {
     "action": {
@@ -114,7 +137,10 @@
       "time": 200,
       "target": [1206, 642, 1, 1]
     },
-    "next": ["HV_Era8_IsRegionSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era8_IsRegionSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_EraRouter": {
     "next": [
@@ -138,7 +164,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era1_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era1_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Verify": {
     "recognition": {
@@ -148,7 +177,13 @@
         "expected": ["一"]
       }
     },
-    "next": ["HV_Era1_Region1_Check", "HV_Era1_Region2_Check", "HV_Era1_Region3_Check", "HV_Era1_Region4_Check", "HV_Era1_Done"]
+    "next": [
+      "HV_Era1_Region1_Check",
+      "HV_Era1_Region2_Check",
+      "HV_Era1_Region3_Check",
+      "HV_Era1_Region4_Check",
+      "HV_Era1_Done"
+    ]
   },
   "HV_Era1_IsRegionSelect": {
     "recognition": {
@@ -160,7 +195,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era1_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era1_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Region1_Check": {
     "recognition": {
@@ -184,8 +222,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era1_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era1_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Region2_Check": {
     "recognition": {
@@ -209,8 +252,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era1_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era1_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Region3_Check": {
     "recognition": {
@@ -234,8 +282,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era1_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era1_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Region4_Check": {
     "recognition": {
@@ -259,8 +312,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era1_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era1_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era1_Done": {
     "action": {
@@ -274,7 +332,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代1收获物已获取",
@@ -291,7 +351,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era2_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era2_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Verify": {
     "recognition": {
@@ -301,7 +364,13 @@
         "expected": ["二"]
       }
     },
-    "next": ["HV_Era2_Region1_Check", "HV_Era2_Region2_Check", "HV_Era2_Region3_Check", "HV_Era2_Region4_Check", "HV_Era2_Done"]
+    "next": [
+      "HV_Era2_Region1_Check",
+      "HV_Era2_Region2_Check",
+      "HV_Era2_Region3_Check",
+      "HV_Era2_Region4_Check",
+      "HV_Era2_Done"
+    ]
   },
   "HV_Era2_IsRegionSelect": {
     "recognition": {
@@ -313,7 +382,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era2_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era2_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Region1_Check": {
     "recognition": {
@@ -337,8 +409,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era2_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era2_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Region2_Check": {
     "recognition": {
@@ -362,8 +439,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era2_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era2_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Region3_Check": {
     "recognition": {
@@ -387,8 +469,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era2_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era2_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Region4_Check": {
     "recognition": {
@@ -412,8 +499,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era2_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era2_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era2_Done": {
     "action": {
@@ -427,7 +519,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代2收获物已获取",
@@ -444,7 +538,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era3_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era3_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Verify": {
     "recognition": {
@@ -454,7 +551,13 @@
         "expected": ["三"]
       }
     },
-    "next": ["HV_Era3_Region1_Check", "HV_Era3_Region2_Check", "HV_Era3_Region3_Check", "HV_Era3_Region4_Check", "HV_Era3_Done"]
+    "next": [
+      "HV_Era3_Region1_Check",
+      "HV_Era3_Region2_Check",
+      "HV_Era3_Region3_Check",
+      "HV_Era3_Region4_Check",
+      "HV_Era3_Done"
+    ]
   },
   "HV_Era3_IsRegionSelect": {
     "recognition": {
@@ -466,7 +569,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era3_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era3_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Region1_Check": {
     "recognition": {
@@ -490,8 +596,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era3_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era3_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Region2_Check": {
     "recognition": {
@@ -515,8 +626,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era3_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era3_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Region3_Check": {
     "recognition": {
@@ -540,8 +656,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era3_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era3_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Region4_Check": {
     "recognition": {
@@ -565,8 +686,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era3_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era3_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era3_Done": {
     "action": {
@@ -580,7 +706,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代3收获物已获取",
@@ -597,7 +725,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era4_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era4_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Verify": {
     "recognition": {
@@ -607,7 +738,13 @@
         "expected": ["四"]
       }
     },
-    "next": ["HV_Era4_Region1_Check", "HV_Era4_Region2_Check", "HV_Era4_Region3_Check", "HV_Era4_Region4_Check", "HV_Era4_Done"]
+    "next": [
+      "HV_Era4_Region1_Check",
+      "HV_Era4_Region2_Check",
+      "HV_Era4_Region3_Check",
+      "HV_Era4_Region4_Check",
+      "HV_Era4_Done"
+    ]
   },
   "HV_Era4_IsRegionSelect": {
     "recognition": {
@@ -619,7 +756,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era4_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era4_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Region1_Check": {
     "recognition": {
@@ -643,8 +783,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era4_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era4_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Region2_Check": {
     "recognition": {
@@ -668,8 +813,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era4_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era4_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Region3_Check": {
     "recognition": {
@@ -693,8 +843,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era4_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era4_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Region4_Check": {
     "recognition": {
@@ -718,8 +873,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era4_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era4_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era4_Done": {
     "action": {
@@ -733,7 +893,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代4收获物已获取",
@@ -750,7 +912,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era5_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era5_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Verify": {
     "recognition": {
@@ -760,7 +925,13 @@
         "expected": ["五", "h"]
       }
     },
-    "next": ["HV_Era5_Region1_Check", "HV_Era5_Region2_Check", "HV_Era5_Region3_Check", "HV_Era5_Region4_Check", "HV_Era5_Done"]
+    "next": [
+      "HV_Era5_Region1_Check",
+      "HV_Era5_Region2_Check",
+      "HV_Era5_Region3_Check",
+      "HV_Era5_Region4_Check",
+      "HV_Era5_Done"
+    ]
   },
   "HV_Era5_IsRegionSelect": {
     "recognition": {
@@ -772,7 +943,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era5_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era5_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Region1_Check": {
     "recognition": {
@@ -796,8 +970,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era5_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era5_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Region2_Check": {
     "recognition": {
@@ -821,8 +1000,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era5_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era5_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Region3_Check": {
     "recognition": {
@@ -846,8 +1030,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era5_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era5_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Region4_Check": {
     "recognition": {
@@ -871,8 +1060,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era5_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era5_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era5_Done": {
     "action": {
@@ -886,7 +1080,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代5收获物已获取",
@@ -903,7 +1099,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era6_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era6_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Verify": {
     "recognition": {
@@ -913,7 +1112,13 @@
         "expected": ["六"]
       }
     },
-    "next": ["HV_Era6_Region1_Check", "HV_Era6_Region2_Check", "HV_Era6_Region3_Check", "HV_Era6_Region4_Check", "HV_Era6_Done"]
+    "next": [
+      "HV_Era6_Region1_Check",
+      "HV_Era6_Region2_Check",
+      "HV_Era6_Region3_Check",
+      "HV_Era6_Region4_Check",
+      "HV_Era6_Done"
+    ]
   },
   "HV_Era6_IsRegionSelect": {
     "recognition": {
@@ -925,7 +1130,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era6_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era6_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Region1_Check": {
     "recognition": {
@@ -949,8 +1157,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era6_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era6_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Region2_Check": {
     "recognition": {
@@ -974,8 +1187,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era6_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era6_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Region3_Check": {
     "recognition": {
@@ -999,8 +1217,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era6_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era6_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Region4_Check": {
     "recognition": {
@@ -1024,8 +1247,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era6_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era6_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era6_Done": {
     "action": {
@@ -1039,7 +1267,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代6收获物已获取",
@@ -1056,7 +1286,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era7_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era7_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Verify": {
     "recognition": {
@@ -1066,7 +1299,13 @@
         "expected": ["七"]
       }
     },
-    "next": ["HV_Era7_Region1_Check", "HV_Era7_Region2_Check", "HV_Era7_Region3_Check", "HV_Era7_Region4_Check", "HV_Era7_Done"]
+    "next": [
+      "HV_Era7_Region1_Check",
+      "HV_Era7_Region2_Check",
+      "HV_Era7_Region3_Check",
+      "HV_Era7_Region4_Check",
+      "HV_Era7_Done"
+    ]
   },
   "HV_Era7_IsRegionSelect": {
     "recognition": {
@@ -1078,7 +1317,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era7_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era7_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Region1_Check": {
     "recognition": {
@@ -1102,8 +1344,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era7_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era7_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Region2_Check": {
     "recognition": {
@@ -1127,8 +1374,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era7_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era7_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Region3_Check": {
     "recognition": {
@@ -1152,8 +1404,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era7_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era7_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Region4_Check": {
     "recognition": {
@@ -1177,8 +1434,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era7_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era7_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era7_Done": {
     "action": {
@@ -1192,7 +1454,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代7收获物已获取",
@@ -1209,7 +1473,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["HV_Era8_Confirm", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era8_Confirm",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Verify": {
     "recognition": {
@@ -1219,7 +1486,13 @@
         "expected": ["八"]
       }
     },
-    "next": ["HV_Era8_Region1_Check", "HV_Era8_Region2_Check", "HV_Era8_Region3_Check", "HV_Era8_Region4_Check", "HV_Era8_Done"]
+    "next": [
+      "HV_Era8_Region1_Check",
+      "HV_Era8_Region2_Check",
+      "HV_Era8_Region3_Check",
+      "HV_Era8_Region4_Check",
+      "HV_Era8_Done"
+    ]
   },
   "HV_Era8_IsRegionSelect": {
     "recognition": {
@@ -1231,7 +1504,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_Era8_Verify", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_Era8_Verify",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Region1_Check": {
     "recognition": {
@@ -1255,8 +1531,13 @@
       "time": 100,
       "target": [191, 308, 62, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era8_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era8_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Region2_Check": {
     "recognition": {
@@ -1280,8 +1561,13 @@
       "time": 100,
       "target": [495, 307, 42, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era8_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era8_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Region3_Check": {
     "recognition": {
@@ -1305,8 +1591,13 @@
       "time": 100,
       "target": [804, 307, 53, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era8_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era8_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Region4_Check": {
     "recognition": {
@@ -1330,8 +1621,13 @@
       "time": 100,
       "target": [984, 307, 48, 3]
     },
-    "next": ["HV_IsTeamSelect", "HV_Era8_Verify"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_Era8_Verify"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Era8_Done": {
     "action": {
@@ -1345,7 +1641,9 @@
       "time": 100,
       "target": [127, 77, 26, 28]
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 时代8收获物已获取",
@@ -1445,8 +1743,13 @@
       "custom_action": "ResourcePointLogAction",
       "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"刷收获物\"}"
     },
-    "next": ["HV_IsTrainingApplication", "HV_DetectWhereAmI"],
-    "on_error": ["HV_RestartGame"]
+    "next": [
+      "HV_IsTrainingApplication",
+      "HV_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HV_RestartGame"
+    ]
   },
   "HV_IsMarching": {
     "recognition": {
@@ -1458,7 +1761,13 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_IsMarchingDamage", "HV_FatigueDetect", "HV_EqCheck", "HV_CheckBoss", "HV_PostClickMarching"]
+    "next": [
+      "HV_IsMarchingDamage",
+      "HV_FatigueDetect",
+      "HV_EqCheck",
+      "HV_CheckBoss",
+      "HV_PostClickMarching"
+    ]
   },
   "HV_IsSwordDropColor": {
     "recognition": {
@@ -1479,8 +1788,13 @@
         "timeout": 120000
       }
     },
-    "next": ["HV_IsMarching", "HV_DetectWhereAmI"],
-    "on_error": ["HV_RestartGame"]
+    "next": [
+      "HV_IsMarching",
+      "HV_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HV_RestartGame"
+    ]
   },
   "HV_IsFormationSelect": {
     "recognition": {
@@ -1500,7 +1814,9 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsPreSortieConfirm": {
     "recognition": {
@@ -1515,7 +1831,9 @@
       "time": 200,
       "target": [1156, 584, 96, 47]
     },
-    "next": ["HV_PostSortieHub"]
+    "next": [
+      "HV_PostSortieHub"
+    ]
   },
   "HV_PostSortieHub": {
     "timeout": 30000,
@@ -1524,13 +1842,16 @@
       "THR_IsPreDamage",
       "HV_StopOnDamagePopup",
       "HV_StopOnEquipmentPopup",
+      "IsEquipmentShortagePopup",
       "HV_PostKebiishi1",
       "HV_PostKebiishi2",
       "HV_IsPostSwordDrop",
       "HV_IsPreSortieConfirm",
       "HV_SortieSuccess"
     ],
-    "on_error": ["HV_DetectWhereAmI"]
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_PostKebiishi1": {
     "recognition": {
@@ -1543,7 +1864,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["HV_PostSortieHub"]
+    "next": [
+      "HV_PostSortieHub"
+    ]
   },
   "HV_PostKebiishi2": {
     "recognition": {
@@ -1558,7 +1881,9 @@
     "action": {"type": "Click"},
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["HV_PostSortieHub"]
+    "next": [
+      "HV_PostSortieHub"
+    ]
   },
   "HV_IsPostSwordDrop": {
     "recognition": {
@@ -1575,7 +1900,9 @@
         "target": [1067, 558, 120, 79]
       }
     },
-    "next": ["HV_PostSortieHub"]
+    "next": [
+      "HV_PostSortieHub"
+    ]
   },
   "HV_SortieSuccess": {
     "recognition": {
@@ -1586,7 +1913,9 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 出阵",
@@ -1608,7 +1937,13 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["HV_ConfirmTeam", "HV_DisableAutoMarch", "HV_EnableAutoMarch", "HV_ClickAutoMarchNoOrYesDelegate", "HV_CaptainHub"]
+    "next": [
+      "HV_ConfirmTeam",
+      "HV_DisableAutoMarch",
+      "HV_EnableAutoMarch",
+      "HV_ClickAutoMarchNoOrYesDelegate",
+      "HV_CaptainHub"
+    ]
   },
   "HV_ConfirmTeam": {
     "recognition": {
@@ -1619,8 +1954,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["HV_IsTeamSelect"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_DisableAutoMarch": {
     "enabled": true,
@@ -1643,7 +1982,9 @@
       "time": 100,
       "target": [1151, 396, 105, 28]
     },
-    "next": ["HV_ClickAutoMarchNoOrYesDelegate"],
+    "next": [
+      "HV_ClickAutoMarchNoOrYesDelegate"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_EnableAutoMarch": {
@@ -1666,7 +2007,9 @@
       "time": 100,
       "target": [1176, 390, 1, 2]
     },
-    "next": ["HV_ClickAutoMarchNoOrYesDelegate"],
+    "next": [
+      "HV_ClickAutoMarchNoOrYesDelegate"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_ClickAutoMarchNoOrYesDelegate": {
@@ -1682,7 +2025,9 @@
       "time": 100,
       "target": [440, 584, 110, 38]
     },
-    "next": ["HV_ReturnFromAutoMarch"]
+    "next": [
+      "HV_ReturnFromAutoMarch"
+    ]
   },
   "HV_ReturnFromAutoMarch": {
     "action": {
@@ -1695,7 +2040,9 @@
       "time": 100,
       "target": [1024, 30, 35, 36]
     },
-    "next": ["HV_IsTeamSelect"],
+    "next": [
+      "HV_IsTeamSelect"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_IsPastEraSelect": {
@@ -1708,7 +2055,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_EraRouter"]
+    "next": [
+      "HV_EraRouter"
+    ]
   },
   "HV_ClickPastTab": {
     "action": {
@@ -1717,7 +2066,9 @@
         "target": [846, 78, 58, 29]
       }
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_ClickEra": {
     "action": {
@@ -1727,7 +2078,9 @@
       }
     },
     "post_delay": 200,
-    "next": ["HV_ConfirmEra"]
+    "next": [
+      "HV_ConfirmEra"
+    ]
   },
   "HV_ConfirmEra": {
     "action": {
@@ -1737,7 +2090,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsPastRegionSelect": {
     "recognition": {
@@ -1749,7 +2104,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_VerifyEra", "HV_ClickBackToEra"]
+    "next": [
+      "HV_VerifyEra",
+      "HV_ClickBackToEra"
+    ]
   },
   "HV_VerifyEra": {
     "recognition": {
@@ -1759,7 +2117,10 @@
         "expected": "一"
       }
     },
-    "next": ["HV_ClickRegion", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_ClickRegion",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_ClickBackToEra": {
     "action": {
@@ -1768,7 +2129,9 @@
         "target": [127, 77, 26, 28]
       }
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_ClickRegion": {
     "action": {
@@ -1778,7 +2141,10 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["HV_IsTeamSelect", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsTeamSelect",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsInActivity": {
     "recognition": {
@@ -1797,7 +2163,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsHome": {
     "recognition": {
@@ -1809,10 +2177,14 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_NavigateToSortie"]
+    "next": [
+      "HV_NavigateToSortie"
+    ]
   },
   "HV_NavigateToSortie": {
-    "next": ["HV_ClickMenu"],
+    "next": [
+      "HV_ClickMenu"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_ClickMenu": {
@@ -1825,7 +2197,9 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_CheckBoss": {
     "pre_delay": 0,
@@ -1884,7 +2258,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HV_DetectWhereAmI"],
+    "next": [
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 点击行军",
@@ -1902,7 +2278,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -1920,7 +2299,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -1938,7 +2320,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -1956,7 +2341,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -1974,7 +2362,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -1992,7 +2383,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2010,7 +2404,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2028,7 +2425,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2046,7 +2446,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2064,7 +2467,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -2082,7 +2488,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -2100,7 +2509,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -2118,7 +2530,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2136,7 +2551,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2154,7 +2572,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2172,7 +2593,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2190,7 +2614,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2209,7 +2636,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2228,7 +2658,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2247,7 +2680,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2266,7 +2702,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2285,7 +2724,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2304,7 +2746,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2323,7 +2768,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2342,7 +2790,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2361,7 +2812,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2380,7 +2834,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2404,7 +2861,11 @@
       }
     },
     "post_delay": 200,
-    "next": ["HV_ConfirmRetreat", "HV_ClickRetreat", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_ConfirmRetreat",
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_ConfirmRetreat": {
     "enabled": true,
@@ -2425,7 +2886,10 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["HV_CheckHomeBrightness", "HV_ConfirmRetreat"],
+    "next": [
+      "HV_CheckHomeBrightness",
+      "HV_ConfirmRetreat"
+    ],
     "on_error": "HV_DetectWhereAmI",
     "focus": {
       "Node.Action.Succeeded": {
@@ -2450,7 +2914,9 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["HV_LogMarchingDamageWord"],
+    "next": [
+      "HV_LogMarchingDamageWord"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_FatigueDetect": {
@@ -2470,7 +2936,9 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["HV_GuiFatigueLog"],
+    "next": [
+      "HV_GuiFatigueLog"
+    ],
     "on_error": "HV_DetectWhereAmI",
     "focus": {
       "Node.Action.Succeeded": {
@@ -2481,7 +2949,12 @@
   },
   "HV_EqCheck": {
     "enabled": false,
-    "next": ["HV_EqCheckTemplate", "HV_EqCheckNearDamage", "HV_CheckBoss", "HV_PostClickMarching"],
+    "next": [
+      "HV_EqCheckTemplate",
+      "HV_EqCheckNearDamage",
+      "HV_CheckBoss",
+      "HV_PostClickMarching"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_EqCheckTemplate": {
@@ -2500,7 +2973,9 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["HV_GuiEqDamageLog"],
+    "next": [
+      "HV_GuiEqDamageLog"
+    ],
     "on_error": "HV_DetectWhereAmI",
     "focus": {
       "Node.Action.Succeeded": {
@@ -2721,7 +3196,9 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["HV_GuiEqNearDamageLog"],
+    "next": [
+      "HV_GuiEqNearDamageLog"
+    ],
     "on_error": "HV_DetectWhereAmI",
     "focus": {
       "Node.Action.Succeeded": {
@@ -2732,7 +3209,11 @@
   },
   "HV_GuiFatigueLog": {
     "post_delay": 500,
-    "next": ["TF_FatigueBrushClickRetreat", "HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "TF_FatigueBrushClickRetreat",
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[疲劳检测] 检测到刀剑疲劳，撤退",
@@ -2742,7 +3223,10 @@
   },
   "HV_GuiEqDamageLog": {
     "post_delay": 500,
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刀装检测] 检测到刀装破坏，撤退",
@@ -2752,7 +3236,10 @@
   },
   "HV_GuiEqNearDamageLog": {
     "post_delay": 500,
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刀装检测] 检测到刀装近破坏，撤退",
@@ -2780,10 +3267,15 @@
       "time": 500,
       "target": [490, 469, 10, 10]
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_CaptainHub": {
-    "next": ["[JumpBack]SP_DragCaptain", "HV_IsPreSortieConfirm"],
+    "next": [
+      "[JumpBack]SP_DragCaptain",
+      "HV_IsPreSortieConfirm"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_WaitRefresh": {
@@ -2797,7 +3289,9 @@
       }
     },
     "post_delay": 1000,
-    "next": ["E_CheckTeamStatus"],
+    "next": [
+      "E_CheckTeamStatus"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_IsKebiishi1": {
@@ -2811,7 +3305,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsKebiishi2": {
     "recognition": {
@@ -2826,7 +3322,9 @@
     "action": {"type": "Click"},
     "repeat": 3,
     "repeat_delay": 500,
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_IsTrainingApplication": {
     "recognition": {
@@ -2846,7 +3344,10 @@
     },
     "repeat": 10,
     "repeat_delay": 500,
-    "next": ["HV_ClickTrainingApplication", "HV_CancelTrainingApplication"],
+    "next": [
+      "HV_ClickTrainingApplication",
+      "HV_CancelTrainingApplication"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_ClickTrainingApplication": {
@@ -2865,7 +3366,10 @@
         "target": [96, 558, 54, 38]
       }
     },
-    "next": ["HV_CancelTrainingApplication", "HV_ClickTrainingApplication"],
+    "next": [
+      "HV_CancelTrainingApplication",
+      "HV_ClickTrainingApplication"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_CancelTrainingApplication": {
@@ -2882,7 +3386,10 @@
         "target": [460, 587, 69, 37]
       }
     },
-    "next": ["HV_CancelTrainingApplication", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_CancelTrainingApplication",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_Boss_E5_R3_2": {
     "enabled": false,
@@ -2894,7 +3401,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2912,7 +3422,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2930,7 +3443,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2948,7 +3464,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2966,7 +3485,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -2984,7 +3506,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3002,7 +3527,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3020,7 +3548,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3038,7 +3569,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3056,7 +3590,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3074,7 +3611,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3092,7 +3632,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 命中王点",
@@ -3115,7 +3658,9 @@
       "time": 200,
       "target": [240, 104, 803, 561]
     },
-    "next": ["HV_LoginRewardClick2"],
+    "next": [
+      "HV_LoginRewardClick2"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_LoginRewardClick2": {
@@ -3129,7 +3674,9 @@
       "time": 200,
       "target": [240, 104, 803, 561]
     },
-    "next": ["HV_LoginRewardClick3"],
+    "next": [
+      "HV_LoginRewardClick3"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_LoginRewardClick3": {
@@ -3140,7 +3687,9 @@
       }
     },
     "timeout": 3000,
-    "next": ["HV_IsLoginReward"],
+    "next": [
+      "HV_IsLoginReward"
+    ],
     "on_error": "HV_DetectWhereAmI"
   },
   "HV_MidRetreat_E8_R1": {
@@ -3154,7 +3703,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -3173,7 +3725,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -3192,7 +3747,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -3211,7 +3769,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷收获物] 道中撤退",
@@ -3229,7 +3790,10 @@
         "count": 143
       }
     },
-    "next": ["HV_IsHome", "HV_DetectWhereAmI"]
+    "next": [
+      "HV_IsHome",
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_StopOnEquipmentPopup": {
     "recognition": {
@@ -3246,7 +3810,9 @@
       "time": 200,
       "target": [427, 269, 426, 130]
     },
-    "next": ["HV_CompleteCurrentTaskAfterEquipmentDamage"]
+    "next": [
+      "HV_CompleteCurrentTaskAfterEquipmentDamage"
+    ]
   },
   "HV_StopOnDamagePopup": {
     "enabled": false,
@@ -3269,10 +3835,15 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["HV_LogStopOnDamage"]
+    "next": [
+      "HV_LogStopOnDamage"
+    ]
   },
   "HV_LogMarchingDamage": {
-    "next": ["HV_ClickRetreat", "HV_DetectWhereAmI"],
+    "next": [
+      "HV_ClickRetreat",
+      "HV_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[重伤检测] 检测到刀剑男士重伤，撤退撤退",
@@ -3281,7 +3852,9 @@
     }
   },
   "HV_LogStopOnDamage": {
-    "next": ["HV_CompleteCurrentTaskAfterDamage"],
+    "next": [
+      "HV_CompleteCurrentTaskAfterDamage"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[重伤检测] 检测到刀剑男士重伤，停止任务",
@@ -3318,7 +3891,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_AvoidKebiRestart": {
     "action": {
@@ -3326,7 +3901,9 @@
       "custom_action": "RestartGameAction",
       "custom_action_param": {"log_auto_recovery": false}
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_CompleteCurrentTaskAfterFatigue": {
     "enabled": false,
@@ -3335,7 +3912,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "疲劳停止"}
     },
-    "on_error": ["HV_DetectWhereAmI"]
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_FatigueCheck": {
     "enabled": false,
@@ -3349,11 +3928,18 @@
         }
       }
     },
-    "next": ["HV_CompleteCurrentTaskAfterFatigue", "TF_EnterFromTeamSelect"],
-    "on_error": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_CompleteCurrentTaskAfterFatigue",
+      "TF_EnterFromTeamSelect"
+    ],
+    "on_error": [
+      "HV_DetectWhereAmI"
+    ]
   },
   "HV_LogMarchingDamageWord": {
-    "next": ["HV_LogMarchingDamage"],
+    "next": [
+      "HV_LogMarchingDamage"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[刷收获物] 重伤撤退",
@@ -3381,6 +3967,8 @@
       "time": 200,
       "target": [123, 72, 34, 37]
     },
-    "next": ["HV_DetectWhereAmI"]
+    "next": [
+      "HV_DetectWhereAmI"
+    ]
   }
 }

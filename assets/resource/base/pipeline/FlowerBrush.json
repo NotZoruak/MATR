@@ -1,7 +1,9 @@
 {
   "FlowerBrush": {
     "anchor": {"FB_AfterUnequip": "FB_ClickCaptainSlot"},
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_DetectWhereAmI": {
     "pre_delay": 0,
@@ -11,10 +13,6 @@
     },
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
-      "[JumpBack]IsExpeditionReturn_Title",
-      "[JumpBack]IsBattleResult_Exp",
-      "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsFormationSelect",
       "FB_IsMarchingDamage",
       "FB_IsMarching",
@@ -28,6 +26,10 @@
       "FB_IsSortieActivity",
       "FB_CheckHomeBrightness",
       "FB_ClickSortieInMenu",
+      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
       "IsTeamStatusPanel",
@@ -49,7 +51,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["FB_RestartGame"]
+    "on_error": [
+      "FB_RestartGame"
+    ]
   },
   "FB_IsMarchingDamage": {
     "recognition": {
@@ -67,8 +71,13 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["FB_ClickRetreat", "FB_IsMarchingDamage"],
-    "on_error": ["FB_DetectWhereAmI"],
+    "next": [
+      "FB_ClickRetreat",
+      "FB_IsMarchingDamage"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[刷花回气] 重伤撤退",
@@ -92,7 +101,11 @@
       }
     },
     "post_delay": 200,
-    "next": ["FB_ConfirmRetreat", "FB_ClickRetreat", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_ConfirmRetreat",
+      "FB_ClickRetreat",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ConfirmRetreat": {
     "enabled": true,
@@ -113,8 +126,13 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["FB_CheckHomeBrightness", "FB_ConfirmRetreat"],
-    "on_error": ["FB_DetectWhereAmI"],
+    "next": [
+      "FB_CheckHomeBrightness",
+      "FB_ConfirmRetreat"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷花回气] 返回本丸",
@@ -157,7 +175,9 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsMarching": {
     "recognition": {
@@ -172,7 +192,9 @@
     "pre_delay": 0,
     "action": {"type": "Click"},
     "post_delay": 0,
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsSwordSelect": {
     "recognition": {
@@ -191,8 +213,13 @@
       "time": 100,
       "target": [530, 6, 224, 45]
     },
-    "next": ["FB_IsTeamSelectAfterSwordSelection", "FB_DetectWhereAmI"],
-    "on_error": ["FB_CompleteCurrentTaskAfterNoLockedSword"]
+    "next": [
+      "FB_IsTeamSelectAfterSwordSelection",
+      "FB_DetectWhereAmI"
+    ],
+    "on_error": [
+      "FB_CompleteCurrentTaskAfterNoLockedSword"
+    ]
   },
   "FB_IsTeamSelectAfterSwordSelection": {
     "recognition": {
@@ -202,7 +229,11 @@
         "expected": "部队选择"
       }
     },
-    "next": ["FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered", "FB_ClickSortieNow", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered",
+      "FB_ClickSortieNow",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered": {
     "recognition": {
@@ -252,7 +283,9 @@
       }
     },
     "anchor": {"FB_AfterUnequip": "FB_EndCurrentSwordIteration"},
-    "next": ["FB_PostSortieHub"]
+    "next": [
+      "FB_PostSortieHub"
+    ]
   },
   "FB_PostSortieHub": {
     "pre_delay": 0,
@@ -265,7 +298,9 @@
       "FB_CheckEquipmentPopup",
       "FB_SortieSuccess"
     ],
-    "on_error": ["FB_DetectWhereAmI"]
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_SortieSuccess": {
     "recognition": {
@@ -276,7 +311,9 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["FB_DetectWhereAmI"],
+    "next": [
+      "FB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷花回气] 出阵",
@@ -297,8 +334,12 @@
       "time": 200,
       "target": [331, 140, 618, 440]
     },
-    "next": ["FB_ClickCaptainSlot"],
-    "on_error": ["FB_DetectWhereAmI"],
+    "next": [
+      "FB_ClickCaptainSlot"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刷花回气] 部队为空，转为替换队长选刀",
@@ -327,7 +368,9 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["FB_CompleteCurrentTaskAfterDamage"]
+    "next": [
+      "FB_CompleteCurrentTaskAfterDamage"
+    ]
   },
   "FB_CompleteCurrentTaskAfterDamage": {
     "action": {
@@ -335,7 +378,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "重伤停止"}
     },
-    "on_error": ["FB_DetectWhereAmI"]
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_CheckEquipmentPopup": {
     "recognition": {
@@ -352,8 +397,13 @@
       "time": 200,
       "target": [427, 269, 426, 130]
     },
-    "next": ["FB_CheckEquipmentPopup", "FB_ClickEquipmentSlot"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_CheckEquipmentPopup",
+      "FB_ClickEquipmentSlot"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickEquipmentSlot": {
     "recognition": {
@@ -364,8 +414,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FB_ConfirmAutoEquip", "FB_ClickEquipmentSlot"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ConfirmAutoEquip",
+      "FB_ClickEquipmentSlot"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickEquipmentSlotForUnequip": {
     "recognition": {
@@ -376,8 +431,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FB_ConfirmAutoUnequip", "FB_ClickEquipmentSlotForUnequip"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ConfirmAutoUnequip",
+      "FB_ClickEquipmentSlotForUnequip"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ConfirmAutoEquip": {
     "recognition": {
@@ -390,7 +450,10 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FB_LeaveEquipmentPage", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_LeaveEquipmentPage",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ConfirmAutoUnequip": {
     "recognition": {
@@ -401,7 +464,10 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FB_LeaveEquipmentPageAfterUnequip", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_LeaveEquipmentPageAfterUnequip",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_LeaveEquipmentPage": {
     "recognition": {
@@ -421,8 +487,14 @@
       "time": 200,
       "target": [134, 8, 32, 33]
     },
-    "next": ["FB_ClickSortieNow", "FB_LeaveEquipmentPage", "FB_IsRegionSelect"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickSortieNow",
+      "FB_LeaveEquipmentPage",
+      "FB_IsRegionSelect"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_LeaveEquipmentPageAfterUnequip": {
     "recognition": {
@@ -443,8 +515,13 @@
       "target": [395, 53, 310, 148]
     },
     "post_delay": 500,
-    "next": ["FB_IsTeamSelectAfterUnequip", "FB_LeaveEquipmentPageAfterUnequip"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_IsTeamSelectAfterUnequip",
+      "FB_LeaveEquipmentPageAfterUnequip"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsTeamSelectAfterUnequip": {
     "recognition": {
@@ -454,7 +531,9 @@
         "expected": "部队选择"
       }
     },
-    "next": ["[Anchor]FB_AfterUnequip"]
+    "next": [
+      "[Anchor]FB_AfterUnequip"
+    ]
   },
   "FB_EndCurrentSwordIteration": {},
   "FB_CompleteCurrentTaskAfterDamageRepair": {
@@ -472,7 +551,9 @@
         "expected": "部队选择"
       }
     },
-    "next": ["FB_ClickTeam"]
+    "next": [
+      "FB_ClickTeam"
+    ]
   },
   "FB_ClickTeam": {
     "action": {
@@ -481,7 +562,10 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["FB_ConfirmTeam", "FB_Dissolve"]
+    "next": [
+      "FB_ConfirmTeam",
+      "FB_Dissolve"
+    ]
   },
   "FB_ConfirmTeam": {
     "recognition": {
@@ -492,11 +576,19 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["FB_ClickTeam"]
+    "next": [
+      "FB_ClickTeam"
+    ]
   },
   "FB_Dissolve": {
-    "next": ["FB_DissolveCheck", "FB_CheckCaptainFatigue", "FB_ClickSortieNow"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DissolveCheck",
+      "FB_CheckCaptainFatigue",
+      "FB_ClickSortieNow"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_DissolveCheck": {
     "recognition": {
@@ -508,7 +600,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FB_Dissolve"]
+    "next": [
+      "FB_Dissolve"
+    ]
   },
   "FB_CheckCaptainFatigue": {
     "recognition": {
@@ -519,8 +613,12 @@
         "only_rec": true
       }
     },
-    "next": ["FB_ClickEquipmentSlotForUnequip"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickEquipmentSlotForUnequip"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickCaptainSlot": {
     "action": {
@@ -533,7 +631,9 @@
       "time": 200,
       "target": [1024, 140, 30, 50]
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsEraSelect": {
     "recognition": {
@@ -545,12 +645,20 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_SelectEra"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_SelectEra"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_SelectEra": {
-    "next": ["FB_ClickFirstEra"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickFirstEra"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickFirstEra": {
     "pre_delay": 100,
@@ -561,8 +669,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FB_ClickEraConfirm"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickEraConfirm"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickEraConfirm": {
     "pre_delay": 100,
@@ -572,7 +684,9 @@
         "target": [1199, 633, 3, 1]
       }
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsRegionSelect": {
     "recognition": {
@@ -584,8 +698,13 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_VerifyEra", "FB_ClickBackToEra"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_VerifyEra",
+      "FB_ClickBackToEra"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_VerifyEra": {
     "recognition": {
@@ -595,7 +714,10 @@
         "expected": ["一", "l", "1"]
       }
     },
-    "next": ["FB_SelectRegion", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_SelectRegion",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickBackToEra": {
     "action": {
@@ -604,11 +726,17 @@
         "target": [127, 77, 26, 28]
       }
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_SelectRegion": {
-    "next": ["FB_ClickRegion1_1"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickRegion1_1"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickRegion1_1": {
     "pre_delay": 100,
@@ -618,7 +746,9 @@
         "target": [191, 308, 62, 3]
       }
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsSortieActivity": {
     "recognition": {
@@ -630,8 +760,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_ClickBattlefieldTab"],
-    "on_error": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickBattlefieldTab"
+    ],
+    "on_error": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickBattlefieldTab": {
     "pre_delay": 100,
@@ -641,7 +775,9 @@
         "target": [23, 202, 1, 1]
       }
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_IsHome": {
     "recognition": {
@@ -653,7 +789,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["FB_ClickMenuForSortie", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickMenuForSortie",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickMenuForSortie": {
     "recognition": {
@@ -664,7 +803,11 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FB_ClickSortieInMenu", "FB_ClickMenuForSortie", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_ClickSortieInMenu",
+      "FB_ClickMenuForSortie",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_ClickSortieInMenu": {
     "recognition": {
@@ -676,7 +819,9 @@
     },
     "pre_delay": 100,
     "action": {"type": "Click"},
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_CheckHomeBrightness": {
     "recognition": {
@@ -688,7 +833,10 @@
         "count": 143
       }
     },
-    "next": ["FB_IsHome", "FB_DetectWhereAmI"]
+    "next": [
+      "FB_IsHome",
+      "FB_DetectWhereAmI"
+    ]
   },
   "FB_RestartGame": {
     "max_hit": 3,
@@ -696,6 +844,8 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["FB_DetectWhereAmI"]
+    "next": [
+      "FB_DetectWhereAmI"
+    ]
   }
 }

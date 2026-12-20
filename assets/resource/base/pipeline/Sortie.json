@@ -1,7 +1,9 @@
 {
   "Sortie": {
     "anchor": {"S_RoundDone": ""},
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_DetectWhereAmI": {
     "pre_delay": 0,
@@ -21,6 +23,7 @@
       "S_IsFormationSelect",
       "[JumpBack]IsFatigueRecoveryPage",
       "S_IsTeamSelect",
+      "[JumpBack]BackFromSwordSelect",
       "S_IsPastEraSelect",
       "S_IsIsekaiEraSelect",
       "S_IsPastRegionSelect",
@@ -55,7 +58,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["S_RestartGame"]
+    "on_error": [
+      "S_RestartGame"
+    ]
   },
   "S_IsIsekaiBlocked": {
     "recognition": {
@@ -71,7 +76,10 @@
         "target": [605, 490, 68, 40]
       }
     },
-    "next": ["S_CompleteCurrentTaskAfterIsekaiBlocked", "S_DetectWhereAmI"]
+    "next": [
+      "S_CompleteCurrentTaskAfterIsekaiBlocked",
+      "S_DetectWhereAmI"
+    ]
   },
   "S_CompleteCurrentTaskAfterIsekaiBlocked": {
     "enabled": false,
@@ -117,8 +125,13 @@
       "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"常驻作战\"}"
     },
     "post_delay": 0,
-    "next": ["[JumpBack]IsTrainingApplication", "S_DetectWhereAmI"],
-    "on_error": ["S_RestartGame"]
+    "next": [
+      "[JumpBack]IsTrainingApplication",
+      "S_DetectWhereAmI"
+    ],
+    "on_error": [
+      "S_RestartGame"
+    ]
   },
   "S_IsMarching": {
     "recognition": {
@@ -160,8 +173,13 @@
         "timeout": 120000
       }
     },
-    "next": ["S_IsMarching", "S_DetectWhereAmI"],
-    "on_error": ["S_RestartGame"]
+    "next": [
+      "S_IsMarching",
+      "S_DetectWhereAmI"
+    ],
+    "on_error": [
+      "S_RestartGame"
+    ]
   },
   "S_IsFormationSelect": {
     "recognition": {
@@ -181,7 +199,9 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsPreSortieConfirm": {
     "recognition": {
@@ -196,11 +216,14 @@
       "time": 200,
       "target": [1156, 584, 96, 47]
     },
-    "next": ["S_PostSortieHub"]
+    "next": [
+      "S_PostSortieHub"
+    ]
   },
   "S_PostSortieHub": {
     "timeout": 30000,
     "next": [
+      "[JumpBack]BackFromSwordSelect",
       "IsPreDamage",
       "THR_IsPreDamage",
       "S_StopOnDamagePopup",
@@ -214,7 +237,9 @@
       "S_IsPreSortieConfirm",
       "S_SortieSuccess"
     ],
-    "on_error": ["S_DetectWhereAmI"]
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsKebiishi": {
     "recognition": {
@@ -265,7 +290,9 @@
         "target": [1067, 558, 120, 79]
       }
     },
-    "next": ["S_PostSortieHub"]
+    "next": [
+      "S_PostSortieHub"
+    ]
   },
   "S_SortieSuccess": {
     "recognition": {
@@ -277,7 +304,9 @@
       }
     },
     "anchor": {"S_RoundDone": "S_CompleteRound"},
-    "next": ["S_DetectWhereAmI"],
+    "next": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 出阵",
@@ -304,7 +333,9 @@
       "time": 100,
       "target": [1028, 38, 25, 26]
     },
-    "next": ["S_CompleteCurrentTaskAfterIsekaiNoTicket"]
+    "next": [
+      "S_CompleteCurrentTaskAfterIsekaiNoTicket"
+    ]
   },
   "S_IsIsekaiConfirmPurchase": {
     "recognition": {
@@ -320,7 +351,9 @@
         "target": [729, 581, 101, 43]
       }
     },
-    "next": ["S_DetectWhereAmI"],
+    "next": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 补充门票",
@@ -337,6 +370,7 @@
       }
     },
     "next": [
+      "[JumpBack]BackFromSwordSelect",
       "E_CheckTimerExpired",
       "SP_InitialFormation",
       "[JumpBack]SP_SelectTeam",
@@ -347,7 +381,9 @@
       "SP_FatigueCheck",
       "S_IsPreSortieConfirm"
     ],
-    "on_error": ["S_DetectWhereAmI"]
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsPastEraSelect": {
     "recognition": {
@@ -359,7 +395,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["S_ClickEra"]
+    "next": [
+      "S_ClickEra"
+    ]
   },
   "S_IsIsekaiEraSelect": {
     "recognition": {
@@ -371,7 +409,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["S_ClickPastTab"]
+    "next": [
+      "S_ClickPastTab"
+    ]
   },
   "S_ClickPastTab": {
     "action": {
@@ -380,7 +420,9 @@
         "target": [846, 78, 58, 29]
       }
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ClickIsekaiTab": {
     "action": {
@@ -389,7 +431,9 @@
         "target": [945, 77, 61, 30]
       }
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ClickEra": {
     "action": {
@@ -399,7 +443,9 @@
       }
     },
     "post_delay": 200,
-    "next": ["S_ConfirmEra"]
+    "next": [
+      "S_ConfirmEra"
+    ]
   },
   "S_ConfirmEra": {
     "action": {
@@ -409,7 +455,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsPastRegionSelect": {
     "recognition": {
@@ -421,7 +469,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["S_VerifyEra", "S_ClickBackToEra"]
+    "next": [
+      "S_VerifyEra",
+      "S_ClickBackToEra"
+    ]
   },
   "S_IsIsekaiRegionSelect": {
     "recognition": {
@@ -433,7 +484,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["S_ClickBackToEra"]
+    "next": [
+      "S_ClickBackToEra"
+    ]
   },
   "S_IsIsekaiBattleEnd": {
     "recognition": {
@@ -445,8 +498,12 @@
         "threshold": [0.8]
       }
     },
-    "next": ["S_IsIsekaiRegionEnd"],
-    "on_error": ["S_DetectWhereAmI"],
+    "next": [
+      "S_IsIsekaiRegionEnd"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 完成一圈",
@@ -482,7 +539,10 @@
         "expected": ["一"]
       }
     },
-    "next": ["S_ClickRegion", "S_DetectWhereAmI"]
+    "next": [
+      "S_ClickRegion",
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ClickBackToEra": {
     "action": {
@@ -491,7 +551,9 @@
         "target": [127, 77, 26, 28]
       }
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ClickRegion": {
     "action": {
@@ -501,7 +563,10 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["S_IsTeamSelect", "S_DetectWhereAmI"]
+    "next": [
+      "S_IsTeamSelect",
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsInActivity": {
     "recognition": {
@@ -520,7 +585,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsHome": {
     "recognition": {
@@ -532,11 +599,18 @@
         "threshold": [0.97]
       }
     },
-    "next": ["E_CheckTimerExpired", "S_NavigateToSortie"]
+    "next": [
+      "E_CheckTimerExpired",
+      "S_NavigateToSortie"
+    ]
   },
   "S_NavigateToSortie": {
-    "next": ["S_ClickMenu"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_ClickMenu"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ClickMenu": {
     "recognition": {
@@ -548,7 +622,9 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_CheckBoss": {
     "pre_delay": 0,
@@ -599,7 +675,9 @@
       "S_Boss_E8_R4",
       "S_PostClickMarching"
     ],
-    "on_error": ["S_DetectWhereAmI"]
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_PostClickMarching": {
     "pre_delay": 0,
@@ -609,8 +687,13 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["S_IsMarching", "S_IsMarchingGone"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_IsMarching",
+      "S_IsMarchingGone"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_IsMarchingGone": {
     "recognition": {
@@ -624,8 +707,16 @@
     },
     "inverse": true,
     "rate_limit": 100,
-    "next": ["S_IsResourcePoint", "[JumpBack]S_IsKebiishi", "S_IsBattleStarted", "S_CheckHomeBrightness", "S_IsMarching"],
-    "on_error": ["S_DetectWhereAmI"],
+    "next": [
+      "S_IsResourcePoint",
+      "[JumpBack]S_IsKebiishi",
+      "S_IsBattleStarted",
+      "S_CheckHomeBrightness",
+      "S_IsMarching"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 点击行军",
@@ -642,7 +733,9 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_Boss_E4_R1": {
     "enabled": false,
@@ -656,7 +749,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -676,7 +772,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -696,7 +795,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -716,7 +818,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -736,7 +841,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -756,7 +864,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -776,7 +887,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -796,7 +910,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -816,7 +933,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -836,7 +956,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -856,7 +979,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -876,7 +1002,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -896,7 +1025,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -916,7 +1048,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -936,7 +1071,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -956,7 +1094,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -976,7 +1117,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -997,7 +1141,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1018,7 +1165,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1039,7 +1189,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1060,7 +1213,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1081,7 +1237,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1102,7 +1261,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1123,7 +1285,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1144,7 +1309,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1165,7 +1333,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1186,7 +1357,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1210,7 +1384,11 @@
       }
     },
     "post_delay": 200,
-    "next": ["S_ConfirmRetreat", "S_ClickRetreat", "S_DetectWhereAmI"]
+    "next": [
+      "S_ConfirmRetreat",
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ]
   },
   "S_ConfirmRetreat": {
     "enabled": true,
@@ -1231,8 +1409,13 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["S_CheckHomeBrightness", "S_ConfirmRetreat"],
-    "on_error": ["S_DetectWhereAmI"],
+    "next": [
+      "S_CheckHomeBrightness",
+      "S_ConfirmRetreat"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 返回本丸",
@@ -1258,8 +1441,12 @@
       }
     },
     "post_delay": 0,
-    "next": ["S_LogMarchingDamageWord"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_LogMarchingDamageWord"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_FatigueDetect": {
     "enabled": false,
@@ -1280,7 +1467,9 @@
       }
     },
     "post_delay": 0,
-    "next": ["S_GuiFatigueLog"],
+    "next": [
+      "S_GuiFatigueLog"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[常驻作战] 疲劳撤退",
@@ -1290,8 +1479,15 @@
   },
   "S_EqCheck": {
     "enabled": false,
-    "next": ["S_EqCheckTemplate", "S_EqCheckNearDamage", "S_CheckBoss", "S_PostClickMarching"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_EqCheckTemplate",
+      "S_EqCheckNearDamage",
+      "S_CheckBoss",
+      "S_PostClickMarching"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_EqCheckTemplate": {
     "recognition": {
@@ -1309,8 +1505,12 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["S_GuiEqDamageLog"],
-    "on_error": ["S_DetectWhereAmI"],
+    "next": [
+      "S_GuiEqDamageLog"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[常驻作战] 刀装破坏撤退",
@@ -1530,8 +1730,12 @@
         "target": [763, 446, 48, 44]
       }
     },
-    "next": ["S_GuiEqNearDamageLog"],
-    "on_error": ["S_DetectWhereAmI"],
+    "next": [
+      "S_GuiEqNearDamageLog"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[常驻作战] 刀装近破坏撤退",
@@ -1541,7 +1745,11 @@
   },
   "S_GuiFatigueLog": {
     "post_delay": 500,
-    "next": ["TF_FatigueBrushClickRetreat", "S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "TF_FatigueBrushClickRetreat",
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[疲劳检测] 检测到刀剑疲劳，撤退",
@@ -1551,7 +1759,10 @@
   },
   "S_GuiEqDamageLog": {
     "post_delay": 500,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刀装检测] 检测到刀装破坏，撤退",
@@ -1561,7 +1772,10 @@
   },
   "S_GuiEqNearDamageLog": {
     "post_delay": 500,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[刀装检测] 检测到刀装近破坏，撤退",
@@ -1580,8 +1794,12 @@
       }
     },
     "post_delay": 1000,
-    "next": ["E_CheckTeamStatus"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "E_CheckTeamStatus"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_Boss_E5_R3_2": {
     "enabled": false,
@@ -1595,7 +1813,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1615,7 +1836,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1635,7 +1859,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1655,7 +1882,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1675,7 +1905,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1695,7 +1928,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1715,7 +1951,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1735,7 +1974,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1755,7 +1997,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1775,7 +2020,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1795,7 +2043,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1815,7 +2066,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 命中王点",
@@ -1838,8 +2092,12 @@
       "time": 200,
       "target": [240, 104, 803, 561]
     },
-    "next": ["S_LoginRewardClick2"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_LoginRewardClick2"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_LoginRewardClick2": {
     "action": {
@@ -1852,8 +2110,12 @@
       "time": 200,
       "target": [240, 104, 803, 561]
     },
-    "next": ["S_LoginRewardClick3"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_LoginRewardClick3"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_LoginRewardClick3": {
     "action": {
@@ -1863,8 +2125,12 @@
       }
     },
     "timeout": 3000,
-    "next": ["S_IsLoginReward"],
-    "on_error": ["S_DetectWhereAmI"]
+    "next": [
+      "S_IsLoginReward"
+    ],
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_MidRetreat_E8_R1": {
     "enabled": false,
@@ -1879,7 +2145,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -1900,7 +2169,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -1921,7 +2193,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -1942,7 +2217,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[常驻作战] 道中撤退",
@@ -1960,7 +2238,10 @@
         "count": 143
       }
     },
-    "next": ["S_IsHome", "S_DetectWhereAmI"]
+    "next": [
+      "S_IsHome",
+      "S_DetectWhereAmI"
+    ]
   },
   "S_StopOnEquipmentPopup": {
     "recognition": {
@@ -1982,7 +2263,9 @@
       "time": 200,
       "target": [427, 269, 426, 130]
     },
-    "next": ["S_CompleteCurrentTaskAfterEquipmentDamage"]
+    "next": [
+      "S_CompleteCurrentTaskAfterEquipmentDamage"
+    ]
   },
   "S_StopOnDamagePopup": {
     "enabled": false,
@@ -2005,7 +2288,9 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["S_CompleteCurrentTaskAfterDamage"]
+    "next": [
+      "S_CompleteCurrentTaskAfterDamage"
+    ]
   },
   "S_CompleteCurrentTaskAfterDamageRepair": {
     "action": {
@@ -2020,7 +2305,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "刀装破坏停止"}
     },
-    "on_error": ["S_DetectWhereAmI"]
+    "on_error": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_CompleteCurrentTaskAfterDamage": {
     "action": {
@@ -2042,7 +2329,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_AvoidKebiRestart": {
     "action": {
@@ -2050,10 +2339,15 @@
       "custom_action": "RestartGameAction",
       "custom_action_param": {"log_auto_recovery": false}
     },
-    "next": ["S_DetectWhereAmI"]
+    "next": [
+      "S_DetectWhereAmI"
+    ]
   },
   "S_LogMarchingDamageWord": {
-    "next": ["S_ClickRetreat", "S_DetectWhereAmI"],
+    "next": [
+      "S_ClickRetreat",
+      "S_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[常驻作战] 重伤撤退",

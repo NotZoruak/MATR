@@ -1,12 +1,16 @@
-# MaaFW CPU OCR 补丁
+# MaaFramework 运行库与 OCR 补丁
 
-## 从固定发布包恢复
+桌面版使用 Maa.Framework.Runtimes 6.1.0-rc.1 和 Maa.Framework 5.10.0。Windows x64 的 CPU OCR 检测与识别均保留四个推理线程，关闭 ONNX Runtime 的线程内和线程间空闲自旋。GPU 会话和 macOS ARM64 继续使用官方配置。
 
-在仓库根目录执行 `pwsh tools/restore_patch_runtime.ps1`。脚本优先校验 `runtimes/patches/win-x64/native`，缓存不完整时从 `NotZoruak/MATR` 的固定版本下载 Windows ZIP，校验整包 SHA-256 后只提取四个 DLL，全部通过校验后才写入缓存。需要代理时可传入 `-Proxy`。
+## 恢复当前 Windows 补丁
 
-[win-x64.json](win-x64.json) 是恢复、打包和成品校验共用的清单。升级时先准备含新补丁的可信来源包，再同步更新来源版本、整包摘要和四个 DLL 摘要。保留被清单引用的 Release 附件，避免干净环境无法恢复。
+在 Windows 上安装 Git、Python 3.12、CMake 3.28 或更高版本和含 C++ 桌面开发组件的 Visual Studio 2022 或更高版本。在仓库根目录执行 `pwsh tools/restore_patch_runtime.ps1`。可以通过 `-Proxy` 指定代理。打包脚本也会调用该命令。
 
-## 当前使用：MaaFramework 5.16.0
+缓存位于 `runtimes/patches/win-x64/native`。恢复时校验源码提交、补丁摘要和本次构建的 DLL 摘要。缺失或不匹配时，根据 [固定版本](win-x64.json) 拉取官方源码和对应子模块，应用 [四线程补丁](MaaFramework-6.1.0-rc.1-cpu-ocr-no-spin.patch)，使用上游脚本下载 MaaDeps v3.0.2，构建 x64 RelWithDebInfo。编译目录保留在 `temp/maafw-build-*` 供排查。构建版本应为 `v6.1.0-rc.1+cpu-nospin`。
+
+仅替换 MaaFramework.dll。其他原生库的 SHA-256 来自对应版本的 Maa.Framework.Runtime 包，记录在 [运行库清单](../maafw-runtime.json)。Windows 调试构建在存在有效缓存时使用补丁。发布包由 pack_win.ps1 注入补丁，verify_release.py 核对本次构建的摘要、版本、自旋配置及配套库。独立校验 Windows ZIP 时需要同一份构建缓存或环境变量 `MATR_PATCH_SHA256`。不同编译环境下的 DLL 摘要可能不同。
+
+## 历史方案：MaaFramework 5.16.0
 
 运行库依赖升级为 `Maa.Framework.Runtimes 5.16.0`，托管封装保留稳定版 `Maa.Framework 5.10.0`。Windows 使用 `MaaFramework-5.16.0-cpu-ocr-no-spin.patch`，源码提交为 `11ea6b57fdd50322a462a3d39d77f110a8326335`。保留新版 `InferenceContext` 同步机制，仅在 CPU OCR 会话保留四个推理线程并关闭空闲自旋；macOS 使用官方 5.16.0 dylib。
 

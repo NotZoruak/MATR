@@ -36,8 +36,14 @@
       "time": 100,
       "target": [423, 484, 145, 56]
     },
-    "next": ["EnterTroopRecord", "IsEquipmentShortagePopup"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "EnterTroopRecord",
+      "EnterDirectAutoEquip",
+      "IsEquipmentShortagePopup"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "EnterTroopRecord": {
     "recognition": {
@@ -51,8 +57,13 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["SelectRecordSlot", "EnterTroopRecord"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "SelectRecordSlot",
+      "EnterTroopRecord"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "SelectRecordSlot": {
     "recognition": {
@@ -76,8 +87,12 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["UseTroopRecord"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "UseTroopRecord"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "UseTroopRecord": {
     "recognition": {
@@ -94,8 +109,13 @@
       "time": 200,
       "target": [442, 253, 395, 125]
     },
-    "next": ["ConfirmEquipmentSupply", "UseTroopRecord"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "ConfirmEquipmentSupply",
+      "UseTroopRecord"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "ConfirmEquipmentSupply": {
     "recognition": {
@@ -112,10 +132,18 @@
       }
     },
     "post_delay": 500,
-    "next": ["ConfirmRecordEquipmentShortage", "ConfirmRecordShortageWithoutFallback", "VerifyEquipmentShortageTeamSelect", "ConfirmEquipmentSupply"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "ConfirmRecordEquipmentShortage",
+      "ConfirmRecordShortageWithoutFallback",
+      "VerifyEquipmentShortageTeamSelect",
+      "ConfirmEquipmentSupply"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "ConfirmRecordEquipmentShortage": {
+    "desc": "记录确认只点击一次，避开弹窗下方五号位的替换按钮",
     "enabled": false,
     "recognition": {
       "type": "OCR",
@@ -127,15 +155,35 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [1045, 524, 64, 43]
+        "target": [1106, 542, 38, 19]
       }
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [1045, 524, 64, 43]
+      "target": [1106, 542, 38, 19]
     },
-    "next": ["VerifyEquipmentShortageTeamSelect", "ConfirmRecordEquipmentShortage"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "VerifyEquipmentShortageTeamSelect",
+      "[JumpBack]BackFromSwordSelect"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[刀装补充] 已点击记录确认，等待部队选择",
+        "display": "file"
+      }
+    }
+  },
+  "EnterDirectAutoEquip": {
+    "desc": "跳过部队记录，复用部队选择页确认和缺装检查",
+    "enabled": false,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "VerifyEquipmentShortageTeamSelect"
+    ]
   },
   "VerifyEquipmentShortageTeamSelect": {
     "recognition": {
@@ -145,8 +193,13 @@
         "expected": "部队选择"
       }
     },
-    "next": ["IsEquipmentPanelVisible", "ClickEquipmentPanel"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "IsEquipmentPanelVisible",
+      "ClickEquipmentPanel"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "IsEquipmentPanelVisible": {
     "recognition": {
@@ -157,8 +210,14 @@
         "only_rec": true
       }
     },
-    "next": ["StopOnRemainingShortage", "FindEquipmentShortageSword", "LogSupplyDone"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "StopOnRemainingShortage",
+      "FindEquipmentShortageSword",
+      "LogSupplyDone"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "FindEquipmentShortageSword": {
     "recognition": {
@@ -175,8 +234,15 @@
       "time": 200,
       "target": [941, 132, 117, 542]
     },
-    "next": ["EnsureRangedEquipmentEnabled", "EnsureRangedEquipmentDisabled", "ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "EnsureRangedEquipmentEnabled",
+      "EnsureRangedEquipmentDisabled",
+      "ConfirmAutoEquip",
+      "VerifyEquipmentShortageTeamSelect"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "EnsureRangedEquipmentEnabled": {
     "enabled": false,
@@ -201,7 +267,9 @@
       "time": 200,
       "target": [476, 93, 27, 9]
     },
-    "next": ["ConfirmAutoEquip"]
+    "next": [
+      "ConfirmAutoEquip"
+    ]
   },
   "EnsureRangedEquipmentDisabled": {
     "enabled": false,
@@ -225,7 +293,9 @@
       "time": 200,
       "target": [476, 93, 27, 9]
     },
-    "next": ["ConfirmAutoEquip"]
+    "next": [
+      "ConfirmAutoEquip"
+    ]
   },
   "ConfirmAutoEquip": {
     "recognition": {
@@ -237,20 +307,75 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {
-      "time": 200,
-      "target": [556, 81, 126, 28]
+      "time": 500,
+      "target": [550, 77, 137, 35]
     },
-    "next": ["LeaveAutoEquip"]
+    "next": [
+      "CheckAutoEquipShortage",
+      "LeaveAutoEquip"
+    ]
+  },
+  "CheckAutoEquipShortage": {
+    "desc": "按钮变灰且左侧刀装栏仍有空位时按开关分流",
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [550, 77, 137, 35],
+                "method": 4,
+                "lower": [180, 180, 180],
+                "upper": [200, 200, 200],
+                "count": 1500
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [322, 136, 57, 256],
+                "template": "Common/装备为空.png",
+                "green_mask": true,
+                "threshold": [0.9]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "next": [
+      "EquipCraft",
+      "StopOnAutoEquipShortage"
+    ]
+  },
+  "StopOnAutoEquipShortage": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装不足"}
+    }
   },
   "LeaveAutoEquip": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [578, 9, 127, 35],
+        "expected": "更换装备"
+      }
+    },
     "action": {
       "type": "Click",
       "param": {
         "target": [136, 7, 31, 34]
       }
     },
-    "next": ["VerifyEquipmentShortageTeamSelect", "ConfirmAutoEquip"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "VerifyEquipmentShortageTeamSelect"
+    ]
   },
   "ClickEquipmentPanel": {
     "action": {
@@ -263,8 +388,13 @@
       "time": 200,
       "target": [1053, 80, 21, 26]
     },
-    "next": ["VerifyEquipmentShortageTeamSelect", "IsEquipmentPanelVisible"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "VerifyEquipmentShortageTeamSelect",
+      "IsEquipmentPanelVisible"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "StopOnRemainingShortage": {
     "desc": "使用部队记录后仍有刀剑刀装不足，且未开启自动装备刀装时停止任务，避免反复使用记录",
@@ -277,21 +407,18 @@
         "threshold": [0.9]
       }
     },
-    "next": ["LogStopOnRemainingShortage"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "LogStopOnRemainingShortage"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "LogStopOnRemainingShortage": {
     "action": {
       "type": "Custom",
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "刀装不足"}
-    },
-    "on_error": ["[Anchor]Hub"],
-    "focus": {
-      "Node.Action.Succeeded": {
-        "content": "special:[刀装补充] 使用部队记录后仍刀装不足，停止任务",
-        "display": ["log", "notification"]
-      }
     }
   },
   "ConfirmRecordShortageWithoutFallback": {
@@ -308,8 +435,13 @@
         "target": [776, 526, 56, 41]
       }
     },
-    "next": ["LeaveTroopRecordSupply", "ConfirmRecordShortageWithoutFallback"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "LeaveTroopRecordSupply",
+      "ConfirmRecordShortageWithoutFallback"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "LeaveTroopRecordSupply": {
     "recognition": {
@@ -325,8 +457,13 @@
         "target": [57, 19, 31, 30]
       }
     },
-    "next": ["LogRecordShortage", "LeaveTroopRecordSupply"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "LogRecordShortage",
+      "LeaveTroopRecordSupply"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "LogRecordShortage": {
     "recognition": {
@@ -350,7 +487,9 @@
         "expected": "部队选择"
       }
     },
-    "next": ["[Anchor]SupplyDone"],
+    "next": [
+      "[Anchor]SupplyDone"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[刀装补充] 补充刀装完成",

@@ -6,7 +6,9 @@
       "PublicFlowDone": "TT_DetectWhereAmI",
       "SupplyDone": "TT_DetectWhereAmI"
     },
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_DetectWhereAmI": {
     "pre_delay": 0,
@@ -52,7 +54,9 @@
       "[JumpBack]IsTrainingApplication",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["TT_RestartGame"]
+    "on_error": [
+      "TT_RestartGame"
+    ]
   },
   "TT_RestartGame": {
     "max_hit": 3,
@@ -60,7 +64,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CheckHomeBrightness": {
     "recognition": {
@@ -72,7 +78,10 @@
         "count": 143
       }
     },
-    "next": ["TT_IsHome", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsHome",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsHome": {
     "recognition": {
@@ -84,7 +93,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["TT_NavigateToActivity", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_NavigateToActivity",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsSwordDropColor": {
     "recognition": {
@@ -105,7 +117,10 @@
         "timeout": 120000
       }
     },
-    "next": ["TT_CheckRoundComplete", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_CheckRoundComplete",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CheckRoundComplete": {
     "recognition": {
@@ -159,7 +174,12 @@
       "time": 200,
       "target": [143, 213, 16, 2]
     },
-    "next": ["TT_ClickChocolateKunaiTraining", "TT_ClickFixedPosition", "TT_VerifyEventPage", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_ClickChocolateKunaiTraining",
+      "TT_ClickFixedPosition",
+      "TT_VerifyEventPage",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ClickFixedPosition": {
     "enabled": false,
@@ -171,7 +191,10 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["TT_EnterEvent", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_EnterEvent",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ClickChocolateKunaiTraining": {
     "recognition": {
@@ -186,7 +209,10 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["TT_EnterEvent", "TT_DetectWhereAmI"]
+    "next": [
+      "TT_EnterEvent",
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_VerifyEventPage": {
     "recognition": {
@@ -200,8 +226,15 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_CheckSilhouette", "TT_CheckNonTargetSword", "TT_CheckTargetSword", "TT_EnterEvent"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_CheckSilhouette",
+      "TT_CheckNonTargetSword",
+      "TT_CheckTargetSword",
+      "TT_EnterEvent"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CheckNonTargetSword": {
     "enabled": false,
@@ -223,8 +256,13 @@
       "time": 200,
       "target": [1098, 249, 121, 31]
     },
-    "next": ["TT_VerifyNonTargetSilhouettePopup", "TT_ClickNonTargetSilhouetteRefresh"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_VerifyNonTargetSilhouettePopup",
+      "TT_ClickNonTargetSilhouetteRefresh"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CheckTargetSword": {
     "enabled": false,
@@ -236,7 +274,9 @@
         "custom_recognition_param": {"mode": "target"}
       }
     },
-    "next": ["TT_EnterEvent"]
+    "next": [
+      "TT_EnterEvent"
+    ]
   },
   "TT_VerifyNonTargetSilhouettePopup": {
     "recognition": {
@@ -266,8 +306,13 @@
       "time": 200,
       "target": [1098, 249, 121, 31]
     },
-    "next": ["TT_VerifyNonTargetSilhouettePopup", "TT_ClickNonTargetSilhouetteRefresh"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_VerifyNonTargetSilhouettePopup",
+      "TT_ClickNonTargetSilhouetteRefresh"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CheckSilhouette": {
     "recognition": {
@@ -279,8 +324,14 @@
     },
     "action": {"type": "Click"},
     "post_delay": 500,
-    "next": ["TT_IsSilhouettePopup", "TT_IsSwordDropColor", "TT_CheckSilhouette"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsSilhouettePopup",
+      "TT_IsSwordDropColor",
+      "TT_CheckSilhouette"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_EnterEvent": {
     "action": {
@@ -293,8 +344,14 @@
       "time": 200,
       "target": [1141, 614, 120, 49]
     },
-    "next": ["TT_IsTeamSelect", "TT_SortieSuccess", "TT_EnterEvent"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsTeamSelect",
+      "TT_SortieSuccess",
+      "TT_EnterEvent"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsSilhouettePopup": {
     "recognition": {
@@ -304,8 +361,14 @@
         "expected": "更新"
       }
     },
-    "next": ["TT_ConfirmSilhouette", "TT_TicketGate", "TT_TerminateNoTicket"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmSilhouette",
+      "TT_TicketGate",
+      "TT_TerminateNoTicket"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmSilhouette": {
     "recognition": {
@@ -318,8 +381,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["TT_ConfirmSilhouetteSuccess", "TT_ConfirmSilhouette"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmSilhouetteSuccess",
+      "TT_ConfirmSilhouette"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmSilhouetteSuccess": {
     "recognition": {
@@ -332,7 +400,9 @@
       }
     },
     "inverse": true,
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_TicketGate": {
     "enabled": false,
@@ -351,8 +421,13 @@
         "target": [853, 147, 19, 14]
       }
     },
-    "next": ["TT_IsTicketReplenishPage", "TT_TicketGate"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsTicketReplenishPage",
+      "TT_TicketGate"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsTicketReplenishPage": {
     "recognition": {
@@ -368,8 +443,13 @@
         "target": [594, 605, 89, 19]
       }
     },
-    "next": ["TT_ConfirmTicketReplenish", "TT_IsTicketReplenishPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTicketReplenish",
+      "TT_IsTicketReplenishPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTicketReplenish": {
     "recognition": {
@@ -385,8 +465,13 @@
         "target": [754, 592, 66, 22]
       }
     },
-    "next": ["TT_ConfirmTicketReplenish", "TT_ConfirmTicketReplenishDone"],
-    "on_error": ["TT_DetectWhereAmI"],
+    "next": [
+      "TT_ConfirmTicketReplenish",
+      "TT_ConfirmTicketReplenishDone"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[战术强化] 补充门票",
@@ -403,8 +488,12 @@
       }
     },
     "inverse": true,
-    "next": ["TT_ConfirmTicketUpdate"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTicketUpdate"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTicketUpdate": {
     "recognition": {
@@ -415,8 +504,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["TT_ConfirmTicketUpdate", "TT_IsTicketDialogClosed"],
-    "on_error": ["TT_DetectWhereAmI"],
+    "next": [
+      "TT_ConfirmTicketUpdate",
+      "TT_IsTicketDialogClosed"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[战术强化] 更新剪影",
@@ -433,7 +527,9 @@
       }
     },
     "inverse": true,
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_NavigateToActivity": {
     "recognition": {
@@ -444,7 +540,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsTeamSelect": {
     "recognition": {
@@ -463,7 +561,9 @@
       "TT_TryTeam1",
       "TT_RecordStrategyEntry"
     ],
-    "on_error": ["TT_DetectWhereAmI"]
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_CaptainHub": {
     "recognition": {
@@ -474,8 +574,15 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["[JumpBack]SP_DragCaptain", "SP_FatigueCheck", "TT_IsPreSortieConfirm", "TT_SortieSuccess"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "[JumpBack]SP_DragCaptain",
+      "SP_FatigueCheck",
+      "TT_IsPreSortieConfirm",
+      "TT_SortieSuccess"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsPreSortieConfirm": {
     "recognition": {
@@ -492,12 +599,22 @@
         "target": [1204, 629, 1, 1]
       }
     },
-    "next": ["TT_PostSortieHub"]
+    "next": [
+      "TT_PostSortieHub"
+    ]
   },
   "TT_PostSortieHub": {
     "timeout": 30000,
-    "next": ["AC_CheckDamage", "AC_CheckEquipment", "[JumpBack]SP_ConfirmSortie", "TT_SortieSuccess", "TT_IsPreSortieConfirm"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "AC_CheckDamage",
+      "AC_CheckEquipment",
+      "[JumpBack]SP_ConfirmSortie",
+      "TT_SortieSuccess",
+      "TT_IsPreSortieConfirm"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SortieSuccess": {
     "recognition": {
@@ -508,7 +625,9 @@
         "upper": [178, 27, 27]
       }
     },
-    "next": ["TT_DetectWhereAmI"],
+    "next": [
+      "TT_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[战术强化] 出阵",
@@ -524,8 +643,14 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TT_ConfirmTryTeam1", "TT_CaptainHub", "TT_TryTeam2"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTryTeam1",
+      "TT_CaptainHub",
+      "TT_TryTeam2"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTryTeam1": {
     "recognition": {
@@ -536,7 +661,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TT_TryTeam1"]
+    "next": [
+      "TT_TryTeam1"
+    ]
   },
   "TT_TryTeam2": {
     "action": {
@@ -545,8 +672,14 @@
         "target": [282, 94, 1, 1]
       }
     },
-    "next": ["TT_ConfirmTryTeam2", "TT_CaptainHub", "TT_TryTeam3"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTryTeam2",
+      "TT_CaptainHub",
+      "TT_TryTeam3"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTryTeam2": {
     "recognition": {
@@ -557,7 +690,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TT_TryTeam2"]
+    "next": [
+      "TT_TryTeam2"
+    ]
   },
   "TT_TryTeam3": {
     "action": {
@@ -566,8 +701,14 @@
         "target": [398, 91, 1, 1]
       }
     },
-    "next": ["TT_ConfirmTryTeam3", "TT_CaptainHub", "TT_TryTeam4"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTryTeam3",
+      "TT_CaptainHub",
+      "TT_TryTeam4"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTryTeam3": {
     "recognition": {
@@ -578,7 +719,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TT_TryTeam3"]
+    "next": [
+      "TT_TryTeam3"
+    ]
   },
   "TT_TryTeam4": {
     "action": {
@@ -587,8 +730,14 @@
         "target": [519, 89, 1, 1]
       }
     },
-    "next": ["TT_ConfirmTryTeam4", "TT_CaptainHub", "TT_TryTeam5"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTryTeam4",
+      "TT_CaptainHub",
+      "TT_TryTeam5"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTryTeam4": {
     "recognition": {
@@ -599,7 +748,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TT_TryTeam4"]
+    "next": [
+      "TT_TryTeam4"
+    ]
   },
   "TT_TryTeam5": {
     "action": {
@@ -608,8 +759,14 @@
         "target": [635, 91, 1, 1]
       }
     },
-    "next": ["TT_ConfirmTryTeam5", "TT_CaptainHub", "TT_AllTeamsExhausted"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmTryTeam5",
+      "TT_CaptainHub",
+      "TT_AllTeamsExhausted"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmTryTeam5": {
     "recognition": {
@@ -620,7 +777,9 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TT_TryTeam5"]
+    "next": [
+      "TT_TryTeam5"
+    ]
   },
   "TT_AllTeamsExhausted": {
     "action": {
@@ -669,8 +828,12 @@
       "time": 200,
       "target": [574, 6, 136, 39]
     },
-    "next": ["TT_IsRecordPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsRecordPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SelectRecord1": {
     "recognition": {
@@ -692,13 +855,23 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TT_UseSelectedRecord"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_UseSelectedRecord"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordsAfter1": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_TryRecord2", "TT_TryRecord3", "TT_TryRecord4", "TT_TryRecord5", "TT_AllRecordsExhausted"]
+    "next": [
+      "TT_TryRecord2",
+      "TT_TryRecord3",
+      "TT_TryRecord4",
+      "TT_TryRecord5",
+      "TT_AllRecordsExhausted"
+    ]
   },
   "TT_TryRecord2": {
     "enabled": false,
@@ -720,8 +893,12 @@
       "time": 200,
       "target": [574, 6, 136, 39]
     },
-    "next": ["TT_IsRecordPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsRecordPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SelectRecord2": {
     "recognition": {
@@ -743,13 +920,22 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TT_UseSelectedRecord"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_UseSelectedRecord"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordsAfter2": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_TryRecord3", "TT_TryRecord4", "TT_TryRecord5", "TT_AllRecordsExhausted"]
+    "next": [
+      "TT_TryRecord3",
+      "TT_TryRecord4",
+      "TT_TryRecord5",
+      "TT_AllRecordsExhausted"
+    ]
   },
   "TT_TryRecord3": {
     "enabled": false,
@@ -771,8 +957,12 @@
       "time": 200,
       "target": [574, 6, 136, 39]
     },
-    "next": ["TT_IsRecordPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsRecordPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SelectRecord3": {
     "recognition": {
@@ -794,13 +984,21 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TT_UseSelectedRecord"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_UseSelectedRecord"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordsAfter3": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_TryRecord4", "TT_TryRecord5", "TT_AllRecordsExhausted"]
+    "next": [
+      "TT_TryRecord4",
+      "TT_TryRecord5",
+      "TT_AllRecordsExhausted"
+    ]
   },
   "TT_TryRecord4": {
     "enabled": false,
@@ -822,8 +1020,12 @@
       "time": 200,
       "target": [574, 6, 136, 39]
     },
-    "next": ["TT_IsRecordPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsRecordPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SelectRecord4": {
     "recognition": {
@@ -845,13 +1047,20 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TT_UseSelectedRecord"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_UseSelectedRecord"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordsAfter4": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_TryRecord5", "TT_AllRecordsExhausted"]
+    "next": [
+      "TT_TryRecord5",
+      "TT_AllRecordsExhausted"
+    ]
   },
   "TT_TryRecord5": {
     "enabled": false,
@@ -873,8 +1082,12 @@
       "time": 200,
       "target": [574, 6, 136, 39]
     },
-    "next": ["TT_IsRecordPage"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_IsRecordPage"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_SelectRecord5": {
     "recognition": {
@@ -896,8 +1109,12 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TT_UseSelectedRecord"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_UseSelectedRecord"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_IsRecordPage": {
     "recognition": {
@@ -907,8 +1124,12 @@
         "expected": "部队记录"
       }
     },
-    "next": ["[Anchor]TT_RecordSlot"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "[Anchor]TT_RecordSlot"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_UseSelectedRecord": {
     "recognition": {
@@ -925,8 +1146,14 @@
       "time": 200,
       "target": [442, 253, 395, 125]
     },
-    "next": ["TT_ConfirmRecordUse", "TT_RecordUnavailable", "TT_RecordReturned"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_ConfirmRecordUse",
+      "TT_RecordUnavailable",
+      "TT_RecordReturned"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_ConfirmRecordUse": {
     "recognition": {
@@ -946,8 +1173,13 @@
       "time": 200,
       "target": [576, 151, 126, 34]
     },
-    "next": ["TT_RecordUnavailable", "TT_RecordReturned"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_RecordUnavailable",
+      "TT_RecordReturned"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordUnavailable": {
     "recognition": {
@@ -967,8 +1199,13 @@
       "time": 200,
       "target": [568, 34, 142, 35]
     },
-    "next": ["TT_LeaveRecordPage", "TT_RecordReturned"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_LeaveRecordPage",
+      "TT_RecordReturned"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_LeaveRecordPage": {
     "recognition": {
@@ -988,8 +1225,12 @@
       "time": 200,
       "target": [571, 4, 146, 40]
     },
-    "next": ["TT_RecordReturned"],
-    "on_error": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_RecordReturned"
+    ],
+    "on_error": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_RecordReturned": {
     "recognition": {
@@ -1005,7 +1246,10 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["TT_CaptainHub", "[Anchor]TT_NextRecord"]
+    "next": [
+      "TT_CaptainHub",
+      "[Anchor]TT_NextRecord"
+    ]
   },
   "TT_NoRecordsSelected": {
     "action": {
@@ -1034,7 +1278,9 @@
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["TT_DetectWhereAmI"]
+    "next": [
+      "TT_DetectWhereAmI"
+    ]
   },
   "TT_TerminateNoTicket": {
     "enabled": true,

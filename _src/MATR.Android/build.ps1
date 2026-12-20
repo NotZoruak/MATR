@@ -69,7 +69,9 @@ foreach ($fragmentPath in $interface.import) {
 }
 $sharedResourcePath = Join-Path $piRoot 'resource/base'
 New-Item -ItemType Directory -Force -Path $sharedResourcePath | Out-Null
-Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Destination $sharedResourcePath -Recurse -Force
+Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Exclude pipeline -Destination $sharedResourcePath -Recurse -Force
+$pipelineDirectory = New-Item -ItemType Directory -Force -Path (Join-Path $sharedResourcePath 'pipeline')
+Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/pipeline/*.json') -Destination $pipelineDirectory.FullName
 
 Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Join-Path $sharedResourcePath 'pipeline')
 
@@ -77,6 +79,9 @@ Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Jo
 $timeoutRestarts = [Collections.Generic.List[string]]::new()
 foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourcePath 'pipeline') -Filter '*.json') {
     $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
+    if ($pipelinePath.Name -eq 'EquipSupply.json') {
+        $pipeline.CheckAutoEquipShortage.next = @('StopOnAutoEquipShortage')
+    }
     if ($pipelinePath.Name -eq 'Interruption.json') {
         # 安卓由控制器按包名启动游戏，保留共享引用但跳过全屏图标匹配。
         $pipeline.IsGameIcon.enabled = $false

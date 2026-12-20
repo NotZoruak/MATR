@@ -9,7 +9,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["E_AllTeamsBusy"]
+    "next": [
+      "E_AllTeamsBusy"
+    ]
   },
   "IsAnnouncementPopup": {
     "recognition": {
@@ -66,7 +68,9 @@
       "time": 200,
       "target": [240, 104, 803, 561]
     },
-    "next": ["LoginRewardClick"]
+    "next": [
+      "LoginRewardClick"
+    ]
   },
   "LoginRewardClick": {
     "action": {
@@ -423,6 +427,41 @@
       }
     }
   },
+  "BackFromSwordSelect": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [530, 6, 224, 45],
+        "expected": "刀剑男士选择"
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [137, 11, 31, 30]
+      }
+    },
+    "next": [
+      "VerifyTeamSelectAfterSwordBack"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "检测到刀剑男士选择，已点击返回",
+        "display": "file"
+      }
+    }
+  },
+  "VerifyTeamSelectAfterSwordBack": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [561, 1, 160, 49],
+        "expected": "部队选择"
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0
+  },
   "IsTrainingApplication": {
     "recognition": {
       "type": "TemplateMatch",
@@ -433,7 +472,10 @@
         "threshold": [0.9]
       }
     },
-    "next": ["CheckTrainingApplicationWithoutReward", "TrainingApplicationDone"]
+    "next": [
+      "CheckTrainingApplicationWithoutReward",
+      "TrainingApplicationDone"
+    ]
   },
   "CheckTrainingApplicationWithoutReward": {
     "recognition": {
@@ -453,8 +495,13 @@
     },
     "repeat": 10,
     "repeat_delay": 500,
-    "next": ["ClickTrainingApplication", "CancelTrainingApplication"],
-    "on_error": ["TrainingApplicationDone"]
+    "next": [
+      "ClickTrainingApplication",
+      "CancelTrainingApplication"
+    ],
+    "on_error": [
+      "TrainingApplicationDone"
+    ]
   },
   "TrainingApplicationDone": {},
   "ClickTrainingApplication": {
@@ -473,8 +520,13 @@
         "target": [96, 558, 54, 38]
       }
     },
-    "next": ["CancelTrainingApplication", "ClickTrainingApplication"],
-    "on_error": ["TrainingApplicationDone"]
+    "next": [
+      "CancelTrainingApplication",
+      "ClickTrainingApplication"
+    ],
+    "on_error": [
+      "TrainingApplicationDone"
+    ]
   },
   "CancelTrainingApplication": {
     "recognition": {
@@ -567,8 +619,13 @@
         "target": [606, 448, 67, 38]
       }
     },
-    "next": ["IsServerSelectionDone", "IsServerSelection"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "IsServerSelectionDone",
+      "IsServerSelection"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "IsServerSelectionDone": {
     "recognition": {
@@ -588,8 +645,13 @@
       }
     },
     "post_delay": 500,
-    "next": ["IsServerSelectionDone", "IsLoginButton"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "IsServerSelectionDone",
+      "IsLoginButton"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "IsSystemErrorFeedback": {
     "recognition": {

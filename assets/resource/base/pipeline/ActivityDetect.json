@@ -1,6 +1,8 @@
 {
   "ActivityDetect": {
-    "next": ["AD_DetectCurrentActivity"]
+    "next": [
+      "AD_DetectCurrentActivity"
+    ]
   },
   "AD_DetectCurrentActivity": {
     "anchor": {"Hub": "AD_DetectCurrentActivity"},
@@ -128,7 +130,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["AD_ClickMenu"]
+    "next": [
+      "AD_ClickMenu"
+    ]
   },
   "AD_ClickMenu": {
     "recognition": {
@@ -139,6 +143,8 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["AD_DetectCurrentActivity"]
+    "next": [
+      "AD_DetectCurrentActivity"
+    ]
   }
 }

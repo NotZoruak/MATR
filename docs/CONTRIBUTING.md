@@ -61,7 +61,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.8
 ```
 
-本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](../tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。本地打包以显式传入的 `-Version` 代替 tag，两个平台打包结束后都会自动校验 ZIP。可以用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 重新检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
+本地复现需要 PowerShell 7、仓库指定的 .NET SDK 和 Python 3.12。首次编译 Windows OCR 补丁还需安装含 C++ 桌面开发组件的 Visual Studio 2022 或更高版本和 CMake 3.28 或更高版本。首次打包先执行 `pwsh tools/restore_patch_runtime.ps1` 恢复[固定版本的补丁](../tools/patches/README.md)，再执行 `pwsh tools/pack_all.ps1 -Version vX.Y.Z`。本地打包以显式传入的 `-Version` 代替 tag，两个平台打包结束后都会自动校验 ZIP。可以用 `python tools/verify_release.py vX.Y.Z --platform win-x64` 重新检查成品，macOS 包使用 `macos-arm64`。在对应系统上追加 `--smoke` 可验证启动。
 
 ## 分支与 Pull Request
 

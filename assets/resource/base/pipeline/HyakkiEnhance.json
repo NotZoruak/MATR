@@ -7,7 +7,9 @@
       "SupplyDone": "HE_DetectWhereAmI",
       "GrindDone": "HE_DetectWhereAmI"
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_DetectWhereAmI": {
     "pre_delay": 0,
@@ -54,7 +56,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HE_RestartGame"]
+    "on_error": [
+      "HE_RestartGame"
+    ]
   },
   "HE_CheckHomeBrightness": {
     "recognition": {
@@ -66,7 +70,10 @@
         "count": 143
       }
     },
-    "next": ["HE_IsHome", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_IsHome",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsHome": {
     "recognition": {
@@ -78,7 +85,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HE_NavigateToActivity", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_NavigateToActivity",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsMarching": {
     "recognition": {
@@ -96,7 +106,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HE_DetectWhereAmI"],
+    "next": [
+      "HE_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼强化] 点击行军",
@@ -124,7 +136,9 @@
         "timeout": 120000
       }
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsTeamSelect": {
     "recognition": {
@@ -145,7 +159,9 @@
       "SP_FatigueCheck",
       "HE_IsPreSortieConfirm"
     ],
-    "on_error": ["HE_DetectWhereAmI"]
+    "on_error": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsEventPage": {
     "recognition": {
@@ -157,7 +173,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["[Anchor]HE_RoundDone", "AC_CheckGoalPt", "HE_SelectDifficulty", "HE_DetectWhereAmI"]
+    "next": [
+      "[Anchor]HE_RoundDone",
+      "AC_CheckGoalPt",
+      "HE_SelectDifficulty",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_SelectDifficulty": {
     "recognition": {
@@ -177,7 +198,10 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["HE_IsTeamSelect", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_IsTeamSelect",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsPreSortieConfirm": {
     "recognition": {
@@ -198,7 +222,9 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HE_PostSortieHub"]
+    "next": [
+      "HE_PostSortieHub"
+    ]
   },
   "HE_TerminateRound": {
     "recognition": {
@@ -228,7 +254,9 @@
       "HE_SortieSuccess",
       "HE_IsPreSortieConfirm"
     ],
-    "on_error": ["HE_DetectWhereAmI"]
+    "on_error": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsSortiePopup": {
     "recognition": {
@@ -238,7 +266,9 @@
         "expected": "出阵"
       }
     },
-    "next": ["HE_PostSortieHub"]
+    "next": [
+      "HE_PostSortieHub"
+    ]
   },
   "HE_SortieSuccess": {
     "recognition": {
@@ -250,7 +280,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HE_SortieSuccessDone"]
+    "next": [
+      "HE_SortieSuccessDone"
+    ]
   },
   "HE_SortieSuccessDone": {
     "recognition": {
@@ -264,7 +296,9 @@
     },
     "inverse": true,
     "anchor": {"HE_RoundDone": "HE_TerminateRound"},
-    "next": ["HE_DetectWhereAmI"],
+    "next": [
+      "HE_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼强化] 出阵",
@@ -278,7 +312,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_WaitRefresh": {
     "enabled": false,
@@ -293,9 +329,14 @@
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HE_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HE_DetectWhereAmI"
+    ]
   }
 }

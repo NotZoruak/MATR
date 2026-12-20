@@ -44,7 +44,9 @@
       "[JumpBack]IsTrainingApplication",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["TF_RestartGame"]
+    "on_error": [
+      "TF_RestartGame"
+    ]
   },
   "TF_ClickMenu": {
     "recognition": {
@@ -56,8 +58,12 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_Hub"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_EnterFromTeamSelect": {
     "recognition": {
@@ -69,8 +75,13 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_VerifyMenuOpenedForEntry", "TF_EnterFromTeamSelect"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_VerifyMenuOpenedForEntry",
+      "TF_EnterFromTeamSelect"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_VerifyMenuOpenedForEntry": {
     "recognition": {
@@ -80,7 +91,9 @@
         "expected": "目录"
       }
     },
-    "next": ["TF_StartFlowerBrushLog"]
+    "next": [
+      "TF_StartFlowerBrushLog"
+    ]
   },
   "TF_FatigueBrushClickRetreat": {
     "enabled": false,
@@ -98,8 +111,13 @@
       }
     },
     "post_delay": 200,
-    "next": ["TF_FatigueBrushConfirmRetreat", "TF_FatigueBrushClickRetreat"],
-    "on_error": ["[Anchor]Hub"]
+    "next": [
+      "TF_FatigueBrushConfirmRetreat",
+      "TF_FatigueBrushClickRetreat"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ]
   },
   "TF_FatigueBrushConfirmRetreat": {
     "recognition": {
@@ -119,7 +137,10 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["TF_FatigueBrushConfirmRetreat", "TF_StartFlowerBrushLog"],
+    "next": [
+      "TF_FatigueBrushConfirmRetreat",
+      "TF_StartFlowerBrushLog"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[疲劳刷花] 返回本丸",
@@ -128,7 +149,9 @@
     }
   },
   "TF_StartFlowerBrushLog": {
-    "next": ["TF_Hub"],
+    "next": [
+      "TF_Hub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[出阵疲劳检测] 有刀剑疲劳低于阈值，开始刷花",
@@ -153,7 +176,9 @@
       }
     },
     "post_delay": 200,
-    "next": ["TF_ConfirmEra"]
+    "next": [
+      "TF_ConfirmEra"
+    ]
   },
   "TF_ConfirmEra": {
     "action": {
@@ -163,7 +188,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_IsRegionSelect": {
     "recognition": {
@@ -175,7 +202,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["TF_VerifyEra", "TF_ClickBackToEra"]
+    "next": [
+      "TF_VerifyEra",
+      "TF_ClickBackToEra"
+    ]
   },
   "TF_VerifyEra": {
     "recognition": {
@@ -185,7 +215,10 @@
         "expected": ["一", "l", "1"]
       }
     },
-    "next": ["TF_ClickRegion1_1", "TF_Hub"]
+    "next": [
+      "TF_ClickRegion1_1",
+      "TF_Hub"
+    ]
   },
   "TF_ClickBackToEra": {
     "action": {
@@ -194,7 +227,9 @@
         "target": [127, 77, 26, 28]
       }
     },
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_ClickRegion1_1": {
     "action": {
@@ -204,7 +239,9 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_IsTeamSelect": {
     "recognition": {
@@ -220,7 +257,11 @@
         "target": [154, 93, 1, 1]
       }
     },
-    "next": ["TF_ConfirmTeam", "TF_EnableAutoMarch", "TF_DissolveHub"]
+    "next": [
+      "TF_ConfirmTeam",
+      "TF_EnableAutoMarch",
+      "TF_DissolveHub"
+    ]
   },
   "TF_ConfirmTeam": {
     "recognition": {
@@ -231,8 +272,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["TF_IsTeamSelect"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_IsTeamSelect"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_EnableAutoMarch": {
     "enabled": true,
@@ -254,8 +299,12 @@
       "time": 100,
       "target": [1176, 390, 1, 2]
     },
-    "next": ["TF_ClickAutoMarchDelegate"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_ClickAutoMarchDelegate"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_ClickAutoMarchDelegate": {
     "recognition": {
@@ -270,8 +319,12 @@
       "time": 100,
       "target": [713, 580, 150, 50]
     },
-    "next": ["TF_ReturnFromAutoMarch"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_ReturnFromAutoMarch"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_ReturnFromAutoMarch": {
     "action": {
@@ -284,12 +337,23 @@
       "time": 100,
       "target": [1024, 30, 35, 36]
     },
-    "next": ["TF_DissolveHub"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_DissolveHub"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_DissolveHub": {
-    "next": ["[JumpBack]SP_DragCaptain", "TF_DissolveCheck", "TF_CheckFatigue", "TF_ClickSortieNow"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "[JumpBack]SP_DragCaptain",
+      "TF_DissolveCheck",
+      "TF_CheckFatigue",
+      "TF_ClickSortieNow"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_DissolveCheck": {
     "recognition": {
@@ -301,8 +365,12 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["TF_DissolveHub"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_DissolveHub"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_CheckFatigue": {
     "recognition": {
@@ -312,8 +380,12 @@
         "expected": "100"
       }
     },
-    "next": ["TF_UseRecord_Step1"],
-    "on_error": ["TF_Hub"],
+    "next": [
+      "TF_UseRecord_Step1"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ],
     "focus": {
       "Node.Recognition.Succeeded": {
         "content": "special:[出阵疲劳检测] 刀剑疲劳值恢复完毕，结束刷花",
@@ -334,7 +406,13 @@
       "time": 200,
       "target": [1156, 584, 96, 47]
     },
-    "next": ["IsPreDamage", "TF_StopOnDamagePopup", "IsEquipmentShortagePopup", "TF_StopOnEquipmentPopup", "TF_Hub"]
+    "next": [
+      "IsPreDamage",
+      "TF_StopOnDamagePopup",
+      "IsEquipmentShortagePopup",
+      "TF_StopOnEquipmentPopup",
+      "TF_Hub"
+    ]
   },
   "TF_StopOnDamagePopup": {
     "recognition": {
@@ -356,7 +434,9 @@
       "time": 100,
       "target": [368, 464, 539, 90]
     },
-    "next": ["TF_CompleteCurrentTaskAfterDamage"]
+    "next": [
+      "TF_CompleteCurrentTaskAfterDamage"
+    ]
   },
   "TF_StopOnEquipmentPopup": {
     "recognition": {
@@ -373,7 +453,9 @@
       "time": 200,
       "target": [427, 269, 426, 130]
     },
-    "next": ["TF_CompleteCurrentTaskAfterEquipmentShortage"]
+    "next": [
+      "TF_CompleteCurrentTaskAfterEquipmentShortage"
+    ]
   },
   "TF_CompleteCurrentTaskAfterDamage": {
     "action": {
@@ -381,7 +463,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "刷花时重伤停止"}
     },
-    "on_error": ["TF_Hub"]
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_CompleteCurrentTaskAfterEquipmentShortage": {
     "action": {
@@ -389,7 +473,9 @@
       "custom_action": "CompleteCurrentTaskAction",
       "custom_action_param": {"reason": "刷花时刀装不足停止"}
     },
-    "on_error": ["TF_Hub"]
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_IsMarching": {
     "recognition": {
@@ -402,7 +488,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_IsFormationSelect": {
     "recognition": {
@@ -420,7 +508,9 @@
         "target": [1017, 421, 1, 1]
       }
     },
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_IsSwordDrop": {
     "recognition": {
@@ -437,7 +527,9 @@
         "target": [1067, 558, 120, 79]
       }
     },
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_NavigateBack": {
     "recognition": {
@@ -449,8 +541,13 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_VerifyMenuOpened", "TF_NavigateBack"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_VerifyMenuOpened",
+      "TF_NavigateBack"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_VerifyMenuOpened": {
     "recognition": {
@@ -460,7 +557,9 @@
         "expected": "目录"
       }
     },
-    "next": ["[Anchor]GrindDone"]
+    "next": [
+      "[Anchor]GrindDone"
+    ]
   },
   "TF_RestartGame": {
     "max_hit": 3,
@@ -468,7 +567,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   },
   "TF_UseRecord_Step1": {
     "enabled": true,
@@ -483,8 +584,13 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_UseRecord_Step2", "TF_UseRecord_Step1"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_UseRecord_Step2",
+      "TF_UseRecord_Step1"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_UseRecord_Step2": {
     "recognition": {
@@ -506,7 +612,9 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["TF_UseRecord_Step3"]
+    "next": [
+      "TF_UseRecord_Step3"
+    ]
   },
   "TF_UseRecord_Step3": {
     "recognition": {
@@ -523,8 +631,13 @@
       "time": 200,
       "target": [442, 253, 395, 125]
     },
-    "next": ["TF_UseRecord_Step4", "TF_UseRecord_Step3"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_UseRecord_Step4",
+      "TF_UseRecord_Step3"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_UseRecord_Step4": {
     "recognition": {
@@ -541,8 +654,14 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_UseRecord_Step5", "TF_NavigateBack", "TF_UseRecord_Step4"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_UseRecord_Step5",
+      "TF_NavigateBack",
+      "TF_UseRecord_Step4"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_UseRecord_Step5": {
     "recognition": {
@@ -558,8 +677,13 @@
         "target": [1049, 524, 52, 42]
       }
     },
-    "next": ["TF_UseRecord_Step5", "TF_NavigateBack"],
-    "on_error": ["TF_Hub"]
+    "next": [
+      "TF_UseRecord_Step5",
+      "TF_NavigateBack"
+    ],
+    "on_error": [
+      "TF_Hub"
+    ]
   },
   "TF_IsHome": {
     "recognition": {
@@ -571,7 +695,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["TF_ClickMenu", "TF_Hub"]
+    "next": [
+      "TF_ClickMenu",
+      "TF_Hub"
+    ]
   },
   "TF_CheckHomeBrightness": {
     "recognition": {
@@ -583,7 +710,10 @@
         "count": 143
       }
     },
-    "next": ["TF_IsHome", "TF_Hub"]
+    "next": [
+      "TF_IsHome",
+      "TF_Hub"
+    ]
   },
   "TF_IsSortieActivity": {
     "recognition": {
@@ -602,6 +732,8 @@
       }
     },
     "post_wait_freezes": {"time": 100},
-    "next": ["TF_Hub"]
+    "next": [
+      "TF_Hub"
+    ]
   }
 }

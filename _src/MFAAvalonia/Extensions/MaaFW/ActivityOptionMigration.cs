@@ -40,7 +40,8 @@ public static class ActivityOptionMigration
             {
                 foreach (var child in option.SubOptions ?? [])
                 {
-                    if (child.Name?.StartsWith("A_", StringComparison.Ordinal) == true) child.Name = prefix + child.Name[2..];
+                    if (child.Name?.StartsWith("A_", StringComparison.Ordinal) == true)
+                        RenameOption(child, prefix + child.Name[2..], definition);
                     RestoreNames(child);
                 }
             }
@@ -95,7 +96,7 @@ public static class ActivityOptionMigration
                 option.Index = selected switch { "刷花" => 1, "停止" => 2, "无" => 0, _ => throw new InvalidOperationException("无法识别旧疲劳策略") };
             }
             option.Name = mapped;
-            RenameChildren(option, prefix);
+            RenameChildren(option, prefix, definition);
             if (mapped is "A_换队长" or "A_补充刀装" or "A_自动行军" or "A_同步后勤")
                 SetCheckbox(definition, option, IsChecked(definition, oldName, option));
             common.Add(option);
@@ -157,13 +158,29 @@ public static class ActivityOptionMigration
         option.Index = null;
     }
 
-    private static void RenameChildren(MaaInterface.MaaInterfaceSelectOption option, string prefix)
+    private static void RenameChildren(MaaInterface.MaaInterfaceSelectOption option, string prefix, MaaInterface definition)
     {
         foreach (var child in option.SubOptions ?? [])
         {
-            if (child.Name == prefix + "跳过位置") child.Name = "A_跳过位置";
-            if (child.Name == prefix + "记录不足时自动装备刀装") child.Name = "A_记录不足时自动装备刀装";
-            RenameChildren(child, prefix);
+            if (child.Name?.StartsWith(prefix, StringComparison.Ordinal) == true
+                && child.Name[prefix.Length..] is "跳过位置" or "刀装补充方式" or "记录不足时自动装备刀装" or "使用远程刀装")
+                RenameOption(child, "A_" + child.Name[prefix.Length..], definition);
+            RenameChildren(child, prefix, definition);
         }
+    }
+
+    private static void RenameOption(MaaInterface.MaaInterfaceSelectOption option, string newName, MaaInterface definition)
+    {
+        // 地下城与活动综合的开关顺序相反，跨任务转换时按选项名匹配。
+        if (newName.EndsWith("_记录不足时自动装备刀装", StringComparison.Ordinal)
+            && option.SelectedCases == null && option.Index is int index
+            && definition.Option?.GetValueOrDefault(option.Name!)?.Cases is { } source
+            && index >= 0 && index < source.Count
+            && definition.Option.GetValueOrDefault(newName)?.Cases is { } target)
+        {
+            var mapped = target.FindIndex(item => item.Name == source[index].Name);
+            if (mapped >= 0) option.Index = mapped;
+        }
+        option.Name = newName;
     }
 }

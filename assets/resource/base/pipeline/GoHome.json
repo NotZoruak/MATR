@@ -1,6 +1,8 @@
 {
   "GoHome": {
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_DetectWhereAmI": {
     "pre_delay": 0,
@@ -39,7 +41,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["G_RestartGame"]
+    "on_error": [
+      "G_RestartGame"
+    ]
   },
   "G_IsSwordDropColor": {
     "recognition": {
@@ -56,7 +60,9 @@
         "target": [947, 533, 67, 75]
       }
     },
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_ClickMenu": {
     "recognition": {
@@ -67,7 +73,10 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["G_IsInMenu", "G_DetectWhereAmI"]
+    "next": [
+      "G_IsInMenu",
+      "G_DetectWhereAmI"
+    ]
   },
   "G_IsCloseablePage": {
     "recognition": {
@@ -78,7 +87,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_IsInMenu": {
     "recognition": {
@@ -94,7 +105,9 @@
         "target": [1037, 169, 110, 44]
       }
     },
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_GoHomeAfterBattle": {
     "recognition": {
@@ -114,7 +127,10 @@
       "time": 200,
       "target": [369, 287, 546, 238]
     },
-    "next": ["G_ConfirmReturnHome", "G_DetectWhereAmI"]
+    "next": [
+      "G_ConfirmReturnHome",
+      "G_DetectWhereAmI"
+    ]
   },
   "G_LeaveTeamSwitch": {
     "recognition": {
@@ -127,7 +143,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_ConfirmReturnHome": {
     "recognition": {
@@ -147,7 +165,10 @@
       "time": 200,
       "target": [490, 469, 10, 10]
     },
-    "next": ["G_ConfirmReturnHome", "G_DetectWhereAmI"]
+    "next": [
+      "G_ConfirmReturnHome",
+      "G_DetectWhereAmI"
+    ]
   },
   "G_IsHome": {
     "recognition": {
@@ -176,7 +197,9 @@
         "target": [63, 28, 17, 17]
       }
     },
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_RBExitTeamSwitch": {
     "recognition": {
@@ -189,7 +212,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_RBRoundDone": {
     "recognition": {
@@ -205,7 +230,9 @@
         "target": [1117, 671, 2, 2]
       }
     },
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_ECRoundDone": {
     "recognition": {
@@ -218,7 +245,9 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   },
   "G_RestartGame": {
     "max_hit": 3,
@@ -226,6 +255,8 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["G_DetectWhereAmI"]
+    "next": [
+      "G_DetectWhereAmI"
+    ]
   }
 }

@@ -6,7 +6,9 @@
       "SupplyDone": "HP_DetectWhereAmI",
       "GrindDone": "HP_DetectWhereAmI"
     },
-    "next": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_DetectWhereAmI": {
     "pre_delay": 0,
@@ -53,7 +55,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HP_RestartGame"]
+    "on_error": [
+      "HP_RestartGame"
+    ]
   },
   "HP_CheckHomeBrightness": {
     "recognition": {
@@ -65,7 +69,10 @@
         "count": 143
       }
     },
-    "next": ["HP_IsHome", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsHome",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsHome": {
     "recognition": {
@@ -77,7 +84,10 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HP_NavigateToActivity", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_NavigateToActivity",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsMarching": {
     "recognition": {
@@ -95,7 +105,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HP_DetectWhereAmI"],
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 点击行军",
@@ -123,8 +135,12 @@
         "timeout": 120000
       }
     },
-    "next": ["HP_DetectWhereAmI"],
-    "on_error": ["HP_RestartGame"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HP_RestartGame"
+    ]
   },
   "HP_IsTeamSelect": {
     "recognition": {
@@ -145,7 +161,9 @@
       "SP_FatigueCheck",
       "HP_IsPreSortieConfirm"
     ],
-    "on_error": ["HP_DetectWhereAmI"]
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsEventPage": {
     "recognition": {
@@ -157,7 +175,11 @@
         "threshold": [0.97]
       }
     },
-    "next": ["AC_CheckGoalPt", "HP_SelectDifficulty", "HP_DetectWhereAmI"]
+    "next": [
+      "AC_CheckGoalPt",
+      "HP_SelectDifficulty",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SelectDifficulty": {
     "recognition": {
@@ -177,7 +199,10 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["HP_IsTeamSelect", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsTeamSelect",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsSpecialDrop1": {
     "recognition": {
@@ -189,8 +214,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HP_IsSpecialDrop2"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsSpecialDrop2"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsSpecialDrop2": {
     "recognition": {
@@ -202,7 +231,9 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HP_TerminateRound"]
+    "next": [
+      "HP_TerminateRound"
+    ]
   },
   "HP_IsPreSortieConfirm": {
     "recognition": {
@@ -223,7 +254,9 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HP_PostSortieHub"]
+    "next": [
+      "HP_PostSortieHub"
+    ]
   },
   "HP_TerminateRound": {
     "focus": {
@@ -243,7 +276,9 @@
       "HP_SortieSuccess",
       "HP_IsPreSortieConfirm"
     ],
-    "on_error": ["HP_DetectWhereAmI"]
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SortieSuccess": {
     "recognition": {
@@ -255,8 +290,12 @@
         "threshold": [0.97]
       }
     },
-    "next": ["HP_SortieSuccessDone"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_SortieSuccessDone"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SortieSuccessDone": {
     "recognition": {
@@ -269,7 +308,9 @@
       }
     },
     "inverse": true,
-    "next": ["HP_DetectWhereAmI"],
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 出阵",
@@ -283,7 +324,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_WaitRefresh": {
     "enabled": false,
@@ -298,10 +341,17 @@
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HP_DetectWhereAmI"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HP_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HP_DetectWhereAmI"
+    ]
   }
 }

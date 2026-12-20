@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using MFAAvalonia.Helper;
 using Xunit;
@@ -45,6 +46,63 @@ public class TaskOptionLayoutTests
                 else cache.TryRemove(rootType, out _);
             }
         }, CancellationToken.None);
+    }
+
+    [Fact]
+    public Task 刀装补充方式切换时内联显示对应开关()
+    {
+        return WithOptions(setOptions =>
+        {
+            var definition = CurrentActivityTests.LoadDefinition();
+            setOptions(definition);
+            var method = new MaaInterface.MaaInterfaceSelectOption { Name = "S_刀装补充方式" };
+            TaskLoader.SetDefaultOptionValue(definition, method);
+            var source = (DragItemViewModel)RuntimeHelpers.GetUninitializedObject(typeof(DragItemViewModel));
+            var generator = new TaskOptionGenerator(null!, () => { });
+            var panel = new StackPanel();
+            typeof(TaskOptionGenerator).GetMethod("AddSubOption", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(generator, [panel, method, source, false]);
+            var selector = Assert.Single(panel.GetLogicalDescendants().OfType<ComboBox>());
+            ToggleSwitch[] Switches() => panel.GetLogicalDescendants().OfType<ToggleSwitch>().ToArray();
+            var fallback = Assert.Single(Switches());
+            Assert.Equal("S_记录不足时自动装备刀装", fallback.Tag);
+            Assert.False(fallback.IsChecked);
+            fallback.IsChecked = true;
+            var ranged = Assert.Single(Switches(), item => item.Tag as string == "S_使用远程刀装");
+            ranged.IsChecked = true;
+            selector.SelectedIndex = 1;
+            var direct = Assert.Single(Switches());
+            Assert.Equal("S_使用远程刀装", direct.Tag);
+            Assert.False(direct.IsChecked);
+            selector.SelectedIndex = 0;
+            Assert.Equal(2, Switches().Length);
+            Assert.All(Switches(), item => Assert.True(item.IsChecked));
+        });
+    }
+
+    [Fact]
+    public Task 内嵌单输入项应与标签保持同一行()
+    {
+        return WithOptions(setOptions =>
+        {
+            var definition = CurrentActivityTests.LoadDefinition();
+            setOptions(definition);
+            var source = (DragItemViewModel)RuntimeHelpers.GetUninitializedObject(typeof(DragItemViewModel));
+            var generator = new TaskOptionGenerator(null!, () => { });
+
+            foreach (var name in new[] { "S_资源下限", "S_最多制作次数" })
+            {
+                var option = new MaaInterface.MaaInterfaceSelectOption { Name = name };
+                TaskLoader.SetDefaultOptionValue(definition, option);
+                var panel = new StackPanel();
+                typeof(TaskOptionGenerator).GetMethod("AddSubOption", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(generator, [panel, option, source, true]);
+
+                var container = Assert.IsType<StackPanel>(Assert.Single(panel.Children));
+                Assert.Single(container.Children.OfType<Grid>());
+                Assert.Single(panel.GetLogicalDescendants().OfType<TextBox>());
+            }
+        });
     }
 
     [Fact]

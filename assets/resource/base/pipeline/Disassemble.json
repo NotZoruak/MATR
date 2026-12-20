@@ -1,6 +1,8 @@
 {
   "Disassemble": {
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectWhereAmI": {
     "pre_delay": 0,
@@ -36,7 +38,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["D_RestartGame"]
+    "on_error": [
+      "D_RestartGame"
+    ]
   },
   "D_DetectEmptyMailbox": {
     "recognition": {
@@ -47,11 +51,20 @@
         "upper": [154, 154, 154]
       }
     },
-    "next": ["D_EmptyMailboxHub"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_EmptyMailboxHub"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_EmptyMailboxHub": {
-    "next": ["D_IsHomeAfterEmptyMailbox", "D_ClickHomeAfterEmptyMailbox", "D_OpenMenuAfterEmptyMailbox", "D_CloseEmptyMailbox"]
+    "next": [
+      "D_IsHomeAfterEmptyMailbox",
+      "D_ClickHomeAfterEmptyMailbox",
+      "D_OpenMenuAfterEmptyMailbox",
+      "D_CloseEmptyMailbox"
+    ]
   },
   "D_IsHomeAfterEmptyMailbox": {
     "recognition": {
@@ -77,7 +90,9 @@
       "time": 100,
       "target": [1040, 165, 94, 48]
     },
-    "next": ["D_EmptyMailboxHub"]
+    "next": [
+      "D_EmptyMailboxHub"
+    ]
   },
   "D_OpenMenuAfterEmptyMailbox": {
     "recognition": {
@@ -92,7 +107,9 @@
       "time": 100,
       "target": [1179, 8, 95, 56]
     },
-    "next": ["D_EmptyMailboxHub"]
+    "next": [
+      "D_EmptyMailboxHub"
+    ]
   },
   "D_CloseEmptyMailbox": {
     "recognition": {
@@ -108,7 +125,9 @@
       "time": 100,
       "target": [1248, 11, 5, 6]
     },
-    "next": ["D_EmptyMailboxHub"]
+    "next": [
+      "D_EmptyMailboxHub"
+    ]
   },
   "D_DetectHome": {
     "recognition": {
@@ -130,7 +149,9 @@
       "time": 200,
       "target": [1179, 8, 95, 56]
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectMenu": {
     "recognition": {
@@ -150,7 +171,9 @@
       "time": 200,
       "target": [748, 275, 76, 34]
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectForge": {
     "recognition": {
@@ -170,7 +193,9 @@
       "time": 200,
       "target": [8, 303, 30, 74]
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectDisassemble": {
     "recognition": {
@@ -190,8 +215,13 @@
       "time": 200,
       "target": [812, 115, 46, 25]
     },
-    "next": ["D_IsFilterForDissassemble", "D_DetectDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_IsFilterForDissassemble",
+      "D_DetectDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_IsFilterForDissassemble": {
     "recognition": {
@@ -207,7 +237,9 @@
         "target": [754, 137, 94, 27]
       }
     },
-    "next": ["D_FilterSwordHub"]
+    "next": [
+      "D_FilterSwordHub"
+    ]
   },
   "D_FilterSwordHub": {
     "next": [
@@ -220,7 +252,9 @@
       "D_FilterSword7",
       "D_FilterConfirmForDisassemble"
     ],
-    "on_error": ["D_DetectWhereAmI"]
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword1": {
     "enabled": false,
@@ -239,7 +273,9 @@
       "D_FilterSword7",
       "D_FilterConfirmForDisassemble"
     ],
-    "on_error": ["D_DetectWhereAmI"]
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword2": {
     "enabled": false,
@@ -257,7 +293,9 @@
       "D_FilterSword7",
       "D_FilterConfirmForDisassemble"
     ],
-    "on_error": ["D_DetectWhereAmI"]
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword3": {
     "enabled": false,
@@ -267,8 +305,16 @@
         "target": [596, 218, 56, 27]
       }
     },
-    "next": ["D_FilterSword4", "D_FilterSword5", "D_FilterSword6", "D_FilterSword7", "D_FilterConfirmForDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_FilterSword4",
+      "D_FilterSword5",
+      "D_FilterSword6",
+      "D_FilterSword7",
+      "D_FilterConfirmForDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword4": {
     "enabled": false,
@@ -278,8 +324,15 @@
         "target": [772, 215, 63, 32]
       }
     },
-    "next": ["D_FilterSword5", "D_FilterSword6", "D_FilterSword7", "D_FilterConfirmForDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_FilterSword5",
+      "D_FilterSword6",
+      "D_FilterSword7",
+      "D_FilterConfirmForDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword5": {
     "enabled": false,
@@ -289,8 +342,14 @@
         "target": [241, 289, 74, 33]
       }
     },
-    "next": ["D_FilterSword6", "D_FilterSword7", "D_FilterConfirmForDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_FilterSword6",
+      "D_FilterSword7",
+      "D_FilterConfirmForDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword6": {
     "enabled": false,
@@ -300,8 +359,13 @@
         "target": [423, 290, 52, 31]
       }
     },
-    "next": ["D_FilterSword7", "D_FilterConfirmForDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_FilterSword7",
+      "D_FilterConfirmForDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterSword7": {
     "enabled": false,
@@ -311,8 +375,12 @@
         "target": [588, 287, 68, 34]
       }
     },
-    "next": ["D_FilterConfirmForDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_FilterConfirmForDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_FilterConfirmForDisassemble": {
     "recognition": {
@@ -327,8 +395,13 @@
       "time": 200,
       "target": [603, 603, 75, 43]
     },
-    "next": ["D_SelectSwordsHub", "D_IsFilterForDissassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_SelectSwordsHub",
+      "D_IsFilterForDissassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_SelectSwordsHub": {
     "recognition": {
@@ -338,7 +411,10 @@
         "expected": "刀解选择"
       }
     },
-    "next": ["D_SelectAllowedSwords", "D_ClickDisassembleSelectAll"]
+    "next": [
+      "D_SelectAllowedSwords",
+      "D_ClickDisassembleSelectAll"
+    ]
   },
   "D_SelectAllowedSwords": {
     "enabled": false,
@@ -354,7 +430,9 @@
       "custom_action": "ForgeDisassembleSelectAction",
       "custom_action_param": {"mode": "clearance"}
     },
-    "next": ["D_CompleteClearance"]
+    "next": [
+      "D_CompleteClearance"
+    ]
   },
   "D_CompleteClearance": {
     "action": {
@@ -383,8 +461,13 @@
       "time": 200,
       "target": [1149, 463, 107, 35]
     },
-    "next": ["D_ClickDisassembleButton", "D_OpenMenuForMailbox"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_ClickDisassembleButton",
+      "D_OpenMenuForMailbox"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_ClickDisassembleButton": {
     "recognition": {
@@ -396,8 +479,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["D_ConfirmDisassemble", "D_ClickDisassembleButton"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_ConfirmDisassemble",
+      "D_ClickDisassembleButton"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_ConfirmDisassemble": {
     "recognition": {
@@ -413,8 +501,13 @@
         "target": [783, 644, 3, 1]
       }
     },
-    "next": ["D_WaitDisassembleFinish", "D_ConfirmDisassemble"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_WaitDisassembleFinish",
+      "D_ConfirmDisassemble"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_WaitDisassembleFinish": {
     "recognition": {
@@ -425,8 +518,12 @@
         "upper": [200, 200, 200]
       }
     },
-    "next": ["D_SelectSwordsHub"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_SelectSwordsHub"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_OpenMenuForMailbox": {
     "recognition": {
@@ -442,8 +539,13 @@
         "target": [1179, 8, 95, 56]
       }
     },
-    "next": ["D_OpenMailbox", "D_OpenMenuForMailbox"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_OpenMailbox",
+      "D_OpenMenuForMailbox"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_OpenMailbox": {
     "recognition": {
@@ -459,8 +561,13 @@
         "target": [1060, 403, 1, 1]
       }
     },
-    "next": ["D_IsInMailbox", "D_OpenMailbox"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_IsInMailbox",
+      "D_OpenMailbox"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_ClickClaimMailboxItems": {
     "recognition": {
@@ -474,8 +581,12 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["D_CloseClaimMailboxPopup"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_CloseClaimMailboxPopup"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_CloseClaimMailboxPopup": {
     "recognition": {
@@ -490,8 +601,13 @@
       "time": 100,
       "target": [1234, 11, 34, 36]
     },
-    "next": ["D_CloseClaimMailboxPopup", "D_SelectSwordsHub"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_CloseClaimMailboxPopup",
+      "D_SelectSwordsHub"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_IsInMailbox": {
     "recognition": {
@@ -507,8 +623,13 @@
         "target": [967, 113, 48, 22]
       }
     },
-    "next": ["D_IsFilterForMailbox", "D_IsInMailbox"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_IsFilterForMailbox",
+      "D_IsInMailbox"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_IsFilterForMailbox": {
     "recognition": {
@@ -524,7 +645,9 @@
         "target": [753, 145, 101, 26]
       }
     },
-    "next": ["D_ClickItemTypeForMailbox"]
+    "next": [
+      "D_ClickItemTypeForMailbox"
+    ]
   },
   "D_ClickItemTypeForMailbox": {
     "action": {
@@ -533,7 +656,9 @@
         "target": [956, 285, 112, 36]
       }
     },
-    "next": ["D_FilterSwordHubForMailbox"]
+    "next": [
+      "D_FilterSwordHubForMailbox"
+    ]
   },
   "D_FilterSwordHubForMailbox": {
     "next": [
@@ -590,7 +715,13 @@
         "target": [596, 218, 56, 27]
       }
     },
-    "next": ["D_FilterSword4ForMailbox", "D_FilterSword5ForMailbox", "D_FilterSword6ForMailbox", "D_FilterSword7ForMailbox", "D_FilterConfirmForMailbox"]
+    "next": [
+      "D_FilterSword4ForMailbox",
+      "D_FilterSword5ForMailbox",
+      "D_FilterSword6ForMailbox",
+      "D_FilterSword7ForMailbox",
+      "D_FilterConfirmForMailbox"
+    ]
   },
   "D_FilterSword4ForMailbox": {
     "enabled": false,
@@ -600,7 +731,12 @@
         "target": [772, 215, 63, 32]
       }
     },
-    "next": ["D_FilterSword5ForMailbox", "D_FilterSword6ForMailbox", "D_FilterSword7ForMailbox", "D_FilterConfirmForMailbox"]
+    "next": [
+      "D_FilterSword5ForMailbox",
+      "D_FilterSword6ForMailbox",
+      "D_FilterSword7ForMailbox",
+      "D_FilterConfirmForMailbox"
+    ]
   },
   "D_FilterSword5ForMailbox": {
     "enabled": false,
@@ -610,7 +746,11 @@
         "target": [241, 289, 74, 33]
       }
     },
-    "next": ["D_FilterSword6ForMailbox", "D_FilterSword7ForMailbox", "D_FilterConfirmForMailbox"]
+    "next": [
+      "D_FilterSword6ForMailbox",
+      "D_FilterSword7ForMailbox",
+      "D_FilterConfirmForMailbox"
+    ]
   },
   "D_FilterSword6ForMailbox": {
     "enabled": false,
@@ -620,7 +760,10 @@
         "target": [423, 290, 52, 31]
       }
     },
-    "next": ["D_FilterSword7ForMailbox", "D_FilterConfirmForMailbox"]
+    "next": [
+      "D_FilterSword7ForMailbox",
+      "D_FilterConfirmForMailbox"
+    ]
   },
   "D_FilterSword7ForMailbox": {
     "enabled": false,
@@ -630,7 +773,9 @@
         "target": [588, 287, 68, 34]
       }
     },
-    "next": ["D_FilterConfirmForMailbox"]
+    "next": [
+      "D_FilterConfirmForMailbox"
+    ]
   },
   "D_FilterConfirmForMailbox": {
     "recognition": {
@@ -645,8 +790,15 @@
       "time": 200,
       "target": [603, 603, 75, 43]
     },
-    "next": ["D_DetectEmptyMailbox", "D_ClickClaimMailboxItems", "D_CloseRewardPump", "D_IsFilterForMailbox"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectEmptyMailbox",
+      "D_ClickClaimMailboxItems",
+      "D_CloseRewardPump",
+      "D_IsFilterForMailbox"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_CloseRewardPump": {
     "recognition": {
@@ -663,7 +815,9 @@
         "target": [1128, 28, 35, 35]
       }
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectPurchase": {
     "recognition": {
@@ -680,8 +834,12 @@
         "target": [1231, 8, 38, 39]
       }
     },
-    "next": ["D_MailboxCloseFinal"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_MailboxCloseFinal"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_CloseFilterPopup": {
     "recognition": {
@@ -697,7 +855,9 @@
         "target": [1158, 50, 12, 12]
       }
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_DetectPurchasePopup": {
     "recognition": {
@@ -714,8 +874,12 @@
         "target": [1231, 8, 38, 39]
       }
     },
-    "next": ["D_MailboxCloseFinal"],
-    "on_error": ["D_DetectWhereAmI"]
+    "next": [
+      "D_MailboxCloseFinal"
+    ],
+    "on_error": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_MailboxCloseFinal": {
     "pre_delay": 300,
@@ -725,7 +889,10 @@
         "target": [1231, 8, 38, 39]
       }
     },
-    "next": ["D_MailboxCloseVerify", "D_DetectWhereAmI"]
+    "next": [
+      "D_MailboxCloseVerify",
+      "D_DetectWhereAmI"
+    ]
   },
   "D_MailboxCloseVerify": {
     "recognition": {
@@ -742,7 +909,9 @@
         "target": [1231, 8, 38, 39]
       }
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   },
   "D_CheckHomeBrightness": {
     "recognition": {
@@ -754,7 +923,10 @@
         "count": 143
       }
     },
-    "next": ["D_DetectHome", "D_DetectWhereAmI"]
+    "next": [
+      "D_DetectHome",
+      "D_DetectWhereAmI"
+    ]
   },
   "D_RestartGame": {
     "max_hit": 3,
@@ -762,6 +934,8 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["D_DetectWhereAmI"]
+    "next": [
+      "D_DetectWhereAmI"
+    ]
   }
 }

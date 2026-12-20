@@ -175,6 +175,66 @@ class ActivityResourcesTests(unittest.TestCase):
         self.assertIn('[JumpBack]IsInMenu', candidates)
         self.assertIn('[JumpBack]IsInSortie', candidates)
 
+    def test_equipment_supply_modes(self):
+        """仅选中的补充方式可以影响公共刀装流程。"""
+        route = ['EnterTroopRecord', 'EnterDirectAutoEquip', 'IsEquipmentShortagePopup']
+        self.assertEqual(route, self.nodes['IsEquipmentShortagePopup']['next'])
+        self.assertEqual(['VerifyEquipmentShortageTeamSelect'], self.nodes['EnterDirectAutoEquip']['next'])
+
+        def check_route(nodes, direct):
+            self.assertEqual(route, nodes['IsEquipmentShortagePopup']['next'])
+            self.assertEqual(not direct, nodes['EnterTroopRecord'].get('enabled', True))
+            self.assertEqual(direct, nodes['EnterDirectAutoEquip'].get('enabled', True))
+            self.assertTrue(nodes['VerifyEquipmentShortageTeamSelect'].get('enabled', True))
+
+        for entry, prefix in [('Sortie', 'S_'), ('Harvest', 'HV_'), ('Underground', 'U_'), ('Activity', 'A_')]:
+            selections = {prefix + '补充刀装': True, prefix + '使用远程刀装': 'Yes'}
+            if entry == 'Activity':
+                selections['选择活动'] = 'Hanapai'
+            with self.subTest(entry=entry):
+                record = self.effective(entry, selections)
+                check_route(record, False)
+                self.assertTrue(record['StopOnRemainingShortage'].get('enabled', True))
+                self.assertFalse(record['ConfirmRecordEquipmentShortage']['enabled'])
+                self.assertFalse(record['EnsureRangedEquipmentEnabled']['enabled'])
+                self.assertFalse(record['EnsureRangedEquipmentDisabled']['enabled'])
+
+                selections[prefix + '记录不足时自动装备刀装'] = 'Yes'
+                fallback = self.effective(entry, selections)
+                check_route(fallback, False)
+                self.assertTrue(fallback['ConfirmRecordEquipmentShortage']['enabled'])
+                self.assertFalse(fallback['StopOnRemainingShortage']['enabled'])
+                self.assertTrue(fallback['EnsureRangedEquipmentEnabled']['enabled'])
+
+                selections[prefix + '刀装补充方式'] = '使用一键装备'
+                for ranged in ['Yes', 'No']:
+                    selections[prefix + '使用远程刀装'] = ranged
+                    direct = self.effective(entry, selections)
+                    self.assertTrue(direct['IsEquipmentShortagePopup'].get('enabled', True))
+                    check_route(direct, True)
+                    self.assertFalse(direct['ConfirmRecordEquipmentShortage']['enabled'])
+                    self.assertFalse(direct['StopOnRemainingShortage']['enabled'])
+                    self.assertEqual(ranged == 'Yes', direct['EnsureRangedEquipmentEnabled']['enabled'])
+                    self.assertEqual(ranged == 'No', direct['EnsureRangedEquipmentDisabled']['enabled'])
+
+                selections[prefix + '补充刀装'] = False
+                disabled = self.effective(entry, selections)
+                check_route(disabled, False)
+                self.assertFalse(disabled['EnsureRangedEquipmentDisabled']['enabled'])
+
+    def test_harvest_equipment_switch_preserves_other_branches(self):
+        route = self.nodes['HV_PostSortieHub']['next']
+        self.assertIn('THR_IsPreDamage', route)
+        self.assertIn('HV_IsPostSwordDrop', route)
+        self.assertLess(route.index('HV_StopOnEquipmentPopup'), route.index('IsEquipmentShortagePopup'))
+        self.assertEqual(self.nodes['HV_StopOnEquipmentPopup']['recognition'],
+                         self.nodes['IsEquipmentShortagePopup']['recognition'])
+        for enabled in [False, True]:
+            nodes = self.effective('Harvest', {'HV_补充刀装': enabled})
+            self.assertEqual(route, nodes['HV_PostSortieHub']['next'])
+            self.assertEqual(not enabled, nodes['HV_StopOnEquipmentPopup'].get('enabled', True))
+            self.assertTrue(nodes['IsEquipmentShortagePopup'].get('enabled', True))
+
     def test_common_equipment_switch_does_not_disable_internal_supply(self):
         option = self.interface['option']['A_补充刀装']
         self.assertNotIn('IsEquipmentShortagePopup', option.get('pipeline_override', {}))

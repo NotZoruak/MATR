@@ -85,13 +85,29 @@ def verify_windows(archive):
             "MATR.exe 必须是 Windows x64 图形界面程序")
     native = "runtimes/win-x64/native/"
     archive.getinfo(native + "libSkiaSharp.dll")
-    manifest = json.loads((ROOT / "tools/patches/win-x64.json").read_bytes())
-    for name, expected in manifest["files"].items():
-        digest = hashlib.sha256(archive.read(native + name)).hexdigest()
-        require(digest == expected.lower(), f"补丁摘要不一致 {name}")
+    verify_maafw(archive, "win-x64", native)
+
+
+def verify_maafw(archive, rid, native):
+    """Windows 核对本次生成的补丁，其余原生库按 NuGet 官方文件逐项校验。"""
+    manifest = json.loads((ROOT / "tools/maafw-runtime.json").read_bytes())
+    for name, expected in manifest[rid].items():
+        content = archive.read(native + name)
+        if rid == "win-x64" and name == "MaaFramework.dll":
+            expected = os.environ.get("MATR_PATCH_SHA256")
+            if not expected:
+                receipt = ROOT / "runtimes/patches/win-x64/native/cpu-nospin.json"
+                expected = json.loads(receipt.read_bytes())["sha256"]
+            expected = expected.lower()
+            for marker in (f"v{manifest['version']}+cpu-nospin", "session.intra_op.allow_spinning",
+                           "session.inter_op.allow_spinning"):
+                require(marker.encode() in content, f"缺少 CPU OCR 补丁标记 {marker}")
+        digest = hashlib.sha256(content).hexdigest()
+        require(digest == expected, f"MaaFramework {manifest['version']} 运行库摘要不一致 {name}")
 
 
 def verify_macos(archive, tag):
+    verify_maafw(archive, "osx-arm64", MAC_ROOT + "runtimes/osx-arm64/native/")
     info = plistlib.loads(archive.read("MATR.app/Contents/Info.plist"))
     require(info["CFBundleExecutable"] == "MATR", "应用入口错误")
     for key in ("CFBundleVersion", "CFBundleShortVersionString"):
