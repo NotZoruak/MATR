@@ -3941,7 +3941,6 @@ public class MaaProcessor
     private DateTime? _startTime;
     private List<DragItemViewModel> _tempTasks = [];
     private MFATask? _activeQueueTask;
-    internal EquipCraftRun? ActiveEquipCraft => Volatile.Read(ref _activeQueueTask)?.EquipCraft;
     private long _taskRunGeneration;
     private int _stopQueueAfterActiveTaskRequested;
     private Action? _stopQueueAfterActiveTaskAction;
@@ -6519,7 +6518,6 @@ public class MaaProcessor
             RegisterAction(new Custom.DragCaptainAction());
             RegisterAction(new Custom.ExpeditionTimerAction());
             RegisterRecognition(new Custom.GoalPtCheckRecognition());
-            RegisterAction(new Custom.EquipCraftAction());
             RegisterRecognition(new Custom.TacticalTargetSwordRecognition());
             RegisterRecognition(new Custom.ExpeditionTimerRecognition());
             RegisterAction(new Custom.ExpeditionTimeTracker());

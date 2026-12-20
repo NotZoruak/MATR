@@ -163,8 +163,7 @@ public static class ActivityOptionMigration
         foreach (var child in option.SubOptions ?? [])
         {
             if (child.Name?.StartsWith(prefix, StringComparison.Ordinal) == true
-                && child.Name[prefix.Length..] is "跳过位置" or "刀装补充方式" or "记录不足时自动装备刀装" or "使用远程刀装"
-                    or "刀装不足时自动制作" or "十连制作刀装" or "刀装位不足时改单次" or "刀装配方" or "资源下限" or "最多制作次数")
+                && child.Name[prefix.Length..] is "跳过位置" or "刀装补充方式" or "记录不足时自动装备刀装" or "使用远程刀装")
                 RenameOption(child, "A_" + child.Name[prefix.Length..], definition);
             RenameChildren(child, prefix, definition);
         }

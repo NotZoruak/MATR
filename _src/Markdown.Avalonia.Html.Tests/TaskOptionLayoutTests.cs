@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using MFAAvalonia.Helper;
 using Xunit;
@@ -76,6 +77,31 @@ public class TaskOptionLayoutTests
             selector.SelectedIndex = 0;
             Assert.Equal(2, Switches().Length);
             Assert.All(Switches(), item => Assert.True(item.IsChecked));
+        });
+    }
+
+    [Fact]
+    public Task 内嵌单输入项应与标签保持同一行()
+    {
+        return WithOptions(setOptions =>
+        {
+            var definition = CurrentActivityTests.LoadDefinition();
+            setOptions(definition);
+            var source = (DragItemViewModel)RuntimeHelpers.GetUninitializedObject(typeof(DragItemViewModel));
+            var generator = new TaskOptionGenerator(null!, () => { });
+
+            foreach (var name in new[] { "S_资源下限", "S_最多制作次数" })
+            {
+                var option = new MaaInterface.MaaInterfaceSelectOption { Name = name };
+                TaskLoader.SetDefaultOptionValue(definition, option);
+                var panel = new StackPanel();
+                typeof(TaskOptionGenerator).GetMethod("AddSubOption", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(generator, [panel, option, source, true]);
+
+                var container = Assert.IsType<StackPanel>(Assert.Single(panel.Children));
+                Assert.Single(container.Children.OfType<Grid>());
+                Assert.Single(panel.GetLogicalDescendants().OfType<TextBox>());
+            }
         });
     }
 

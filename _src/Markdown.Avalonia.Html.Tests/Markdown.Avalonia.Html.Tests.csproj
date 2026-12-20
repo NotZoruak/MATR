@@ -36,5 +36,7 @@
              Link="CustomActions\DispatchLogAction.cs" />
     <Compile Include="..\..\assets\resource\base\custom\NaibanReportLogAction.cs"
              Link="CustomActions\NaibanReportLogAction.cs" />
+    <Compile Include="..\..\assets\resource\base\custom\EquipCraftRecognition.cs"
+             Link="CustomActions\EquipCraftRecognition.cs" />
   </ItemGroup>
 </Project>
