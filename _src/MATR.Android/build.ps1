@@ -9,10 +9,105 @@
     [switch]$ResourcesOnly,
     [string]$OutputPath,
     [long]$VersionCode,
+    [string]$VersionCodeStatePath,
     [switch]$AllowMaaFwAppSourceChanges
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Get-AndroidApkVersionCodes {
+    param(
+        [Parameter(Mandatory)][string]$AaptPath,
+        [Parameter(Mandatory)][string]$DistPath
+    )
+
+    if (!(Test-Path -LiteralPath $DistPath -PathType Container)) {
+        return
+    }
+
+    foreach ($apkPath in Get-ChildItem -LiteralPath $DistPath -Filter 'MATR-Android-*.apk' -File) {
+        $packageLine = (& $AaptPath dump badging $apkPath.FullName 2>$null |
+            Select-String '^package:' | Select-Object -First 1)
+        $match = [regex]::Match([string]$packageLine, "versionCode='([0-9]+)'")
+        if (!$match.Success) {
+            Write-Warning "无法读取 APK 的 versionCode，已跳过：$($apkPath.FullName)"
+            continue
+        }
+
+        $versionCode = 0L
+        if ([long]::TryParse($match.Groups[1].Value, [ref]$versionCode) -and $versionCode -gt 0) {
+            $versionCode
+        }
+    }
+}
+
+function Read-AndroidVersionCodeState {
+    param([Parameter(Mandatory)][string]$StatePath)
+
+    if (!(Test-Path -LiteralPath $StatePath -PathType Leaf)) {
+        return 0L
+    }
+
+    $stateText = (Get-Content -Raw -LiteralPath $StatePath).Trim()
+    $versionCode = 0L
+    if ([string]::IsNullOrWhiteSpace($stateText) -or
+        ![long]::TryParse($stateText, [ref]$versionCode) -or
+        $versionCode -le 0 -or
+        $versionCode -gt [int32]::MaxValue) {
+        throw "安卓版本号记录文件格式错误：$StatePath"
+    }
+    return $versionCode
+}
+
+function Resolve-AndroidBuildVersionCode {
+    param(
+        [Parameter(Mandatory)][long]$RequestedVersionCode,
+        [Parameter(Mandatory)][string]$AaptPath,
+        [Parameter(Mandatory)][string]$DistPath,
+        [Parameter(Mandatory)][string]$StatePath
+    )
+
+    $highestVersionCode = Read-AndroidVersionCodeState $StatePath
+    foreach ($versionCode in Get-AndroidApkVersionCodes $AaptPath $DistPath) {
+        if ($versionCode -gt $highestVersionCode) { $highestVersionCode = $versionCode }
+    }
+
+    if ($RequestedVersionCode -gt 0) {
+        if ($RequestedVersionCode -gt [int32]::MaxValue) {
+            throw "Android versionCode 超出上限：$RequestedVersionCode"
+        }
+        if ($RequestedVersionCode -le $highestVersionCode) {
+            throw "指定的 Android versionCode $RequestedVersionCode 不高于已有最高值 $highestVersionCode。"
+        }
+        return $RequestedVersionCode
+    }
+
+    if ($highestVersionCode -ge [int32]::MaxValue) {
+        throw 'Android versionCode 已达到上限，无法自动生成下一个版本号。'
+    }
+
+    $timestampVersionCode = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    if ($timestampVersionCode -gt [int32]::MaxValue) {
+        throw "当前时间戳超出 Android versionCode 上限：$timestampVersionCode"
+    }
+    return [Math]::Max($timestampVersionCode, $highestVersionCode + 1)
+}
+
+function Save-AndroidVersionCodeState {
+    param(
+        [Parameter(Mandatory)][string]$StatePath,
+        [Parameter(Mandatory)][long]$VersionCode
+    )
+
+    $stateDirectory = Split-Path -Parent $StatePath
+    New-Item -ItemType Directory -Force -Path $stateDirectory | Out-Null
+    [IO.File]::WriteAllText(
+        $StatePath,
+        "$VersionCode`n",
+        [Text.UTF8Encoding]::new($false)
+    )
+}
+
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $pinned = Get-Content -Raw (Join-Path $PSScriptRoot 'upstream.json') | ConvertFrom-Json
 $upstreamPath = (Resolve-Path -LiteralPath $MaaFwAppPath).Path
@@ -102,8 +197,6 @@ if (Test-Path -LiteralPath $gitDirectory) {
     }
 }
 
-# 每次测试包使用独立版本，确保覆盖安装时重新解包资源，也便于从日志核对安装结果。
-$androidBuildVersionCode = if ($VersionCode -gt 0) { $VersionCode } else { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 $buildRoot = Join-Path $repoRoot (Join-Path 'temp/android-build' ([guid]::NewGuid().ToString('N')))
 $piRoot = Join-Path $buildRoot 'pi'
 $agentOutput = Join-Path $buildRoot 'agent/arm64-v8a/jniLibs'
@@ -649,6 +742,38 @@ if (Test-Path -LiteralPath $localPropertiesPath) {
 if ([string]::IsNullOrWhiteSpace($ndkPath) -or !(Test-Path -LiteralPath $ndkPath)) {
     throw '请在 MaaFwApp local.properties 中配置 build.ndkVersion，或设置 ANDROID_NDK_HOME。'
 }
+$sdkPath = if ([string]::IsNullOrWhiteSpace($sdkPath)) { $null } else { (Resolve-Path -LiteralPath $sdkPath).Path }
+if ([string]::IsNullOrWhiteSpace($sdkPath)) {
+    throw '请设置 ANDROID_SDK_ROOT，或在 MaaFwApp local.properties 中配置 sdk.dir。'
+}
+$aaptPath = $null
+$buildToolsRoot = Join-Path $sdkPath 'build-tools'
+if (Test-Path -LiteralPath $buildToolsRoot -PathType Container) {
+    foreach ($buildToolsPath in Get-ChildItem -LiteralPath $buildToolsRoot -Directory | Sort-Object Name -Descending) {
+        $candidateAaptPath = Join-Path $buildToolsPath.FullName 'aapt.exe'
+        if (Test-Path -LiteralPath $candidateAaptPath -PathType Leaf) {
+            $aaptPath = $candidateAaptPath
+            break
+        }
+    }
+}
+if ($null -eq $aaptPath) {
+    throw "Android SDK 缺少 aapt.exe：$buildToolsRoot"
+}
+$resolvedVersionCodeStatePath = if ([string]::IsNullOrWhiteSpace($VersionCodeStatePath)) {
+    Join-Path $repoRoot 'config/android/matr-android-version-code.txt'
+} elseif ([IO.Path]::IsPathRooted($VersionCodeStatePath)) {
+    $VersionCodeStatePath
+} else {
+    Join-Path $repoRoot $VersionCodeStatePath
+}
+$resolvedVersionCodeStatePath = [IO.Path]::GetFullPath($resolvedVersionCodeStatePath)
+$androidBuildVersionCode = Resolve-AndroidBuildVersionCode `
+    -RequestedVersionCode $VersionCode `
+    -AaptPath $aaptPath `
+    -DistPath (Join-Path $repoRoot 'dist') `
+    -StatePath $resolvedVersionCodeStatePath
+Write-Output "Android versionCode：$androidBuildVersionCode"
 $ndkBin = Join-Path $ndkPath 'toolchains/llvm/prebuilt/windows-x86_64/bin'
 if (!(Test-Path -LiteralPath (Join-Path $ndkBin 'clang.exe'))) {
     throw "NDK 缺少 clang.exe：$ndkBin"
@@ -806,6 +931,7 @@ if ([string]::IsNullOrWhiteSpace($OutputPath)) {
 $resolvedOutput = [IO.Path]::GetFullPath($OutputPath)
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $resolvedOutput) | Out-Null
 Copy-Item -LiteralPath $builtApk -Destination $resolvedOutput -Force
+Save-AndroidVersionCodeState -StatePath $resolvedVersionCodeStatePath -VersionCode $androidBuildVersionCode
 
 "APK：$resolvedOutput"
 Get-FileHash -LiteralPath $resolvedOutput -Algorithm SHA256

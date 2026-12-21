@@ -6,8 +6,8 @@
 
 - MATR 资源版本取自 `assets/interface.json` 的 `version`。打包时写入安卓资源入口和「关于」的 MATR 版本，安卓模板无需单独维护版本号。
 - 「关于」中的 MaaFwApp 版本使用 `upstream.json` 中的 `maafwapp_version`。升级固定提交时，在带完整标签历史的上游仓库运行 `git describe --tags --always <提交号>`，按上游 `GitVersion.kt` 计算并同步该字段。当前提交对应 `v0.3.0`。
-- Android 包的 `versionName` 和更新判断使用 `upstream.json` 中的 `android_package_version`。该字段是临时独立版本，稳定后再改为与资源版本对齐；当前先保持 `0.3.0`，避免已有测试包出现版本回退。
-- MaaFramework 版本由上游读取实际运行库版本。测试包的 `versionCode` 仍按构建时间递增，用于覆盖安装和资源重新解包。
+- Android 包的 `versionName` 和更新判断使用 `upstream.json` 中的 `android_package_version`。该字段是临时独立版本，稳定后再改为与资源版本对齐；当前先保持 `0.3.0`。
+- MaaFramework 版本由上游读取实际运行库版本。测试包的 `versionCode` 以构建时间为基准并严格递增，用于覆盖安装和资源重新解包。
 
 ## 任务与设置
 
@@ -39,7 +39,7 @@
 pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome <JDK目录>
 ```
 
-默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
+默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。未传入 `-VersionCode` 时，构建脚本会综合本地版本记录、`dist/` 中已有 APK 和当前 UTC 时间戳，自动生成严格递增的版本号，并在构建成功后写入 `config/android/matr-android-version-code.txt`。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 
