@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 from zipfile import ZipFile
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -12,15 +14,35 @@ def verify(apk):
     with ZipFile(apk) as package:
         assert "lib/arm64-v8a/libmatr-android.so" in package.namelist()
         files = package.namelist()
-        launcher = next(name for name in files if name.endswith("/ic_profile_launcher.png"))
-        assert package.read(launcher) == package.read("res/drawable/ic_progress_tracker.png")
-        assert "res/drawable/ic_notification.xml" in files
-        assert "res/mipmap-anydpi-v26/ic_launcher.xml" not in files
-        notification = package.read("res/drawable/ic_notification.xml")
-        for attr in ("vector", "viewportWidth", "viewportHeight", "pathData"):
-            assert any(attr.encode(codec) in notification for codec in ("utf-8", "utf-16le"))
-        assert "res/drawable/ic_profile_splash.xml" in files
-        assert not any("/ic_launcher" in name and name.endswith(".webp") for name in files)
+        branding = ROOT / "assets/resource/android/branding"
+        assert not any("/ic_profile_launcher." in name or "/ic_profile_splash." in name for name in files)
+        for name in ("ic_launcher", "ic_launcher_round"):
+            adaptive, = [path for path in files if path.startswith("res/mipmap-anydpi")
+                         and path.endswith(f"/{name}.xml")]
+            xml = package.read(adaptive)
+            for tag in ("adaptive-icon", "background", "foreground"):
+                assert any(tag.encode(codec) in xml for codec in ("utf-8", "utf-16le"))
+        for density, size in zip(("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"), (48, 72, 96, 144, 192)):
+            folder = f"mipmap-{density}"
+            for suffix in ("", "_round", "_foreground"):
+                filename = f"ic_launcher{suffix}.webp"
+                path, = [item for item in files if item.startswith(f"res/{folder}")
+                         and item.endswith("/" + filename)]
+                data = package.read(path)
+                assert data == (branding / folder / filename).read_bytes(), path
+                with Image.open(io.BytesIO(data)) as image:
+                    side = size * 108 // 48 if suffix == "_foreground" else size
+                    assert image.size == (side, side)
+                    if suffix == "_foreground":
+                        left, top, right, bottom = image.getchannel("A").getbbox()
+                        assert abs((bottom - top) / side - 229 / 432) < 0.02
+                        assert abs((right - left) / (bottom - top) - 365 / 430) < 0.03
+                    else:
+                        assert image.convert("RGB").getpixel((side // 2, side // 5)) == (255, 255, 255)
+        for resource in ("ic_notification", "ic_progress_tracker"):
+            vector = package.read(f"res/drawable/{resource}.xml")
+            for attr in ("vector", "viewportWidth", "viewportHeight", "pathData"):
+                assert any(attr.encode(codec) in vector for codec in ("utf-8", "utf-16le"))
         with ZipFile(io.BytesIO(package.read("assets/pi.zip"))) as bundle:
             interface = json.loads(bundle.read("interface.json"))
             fragments = [json.loads(bundle.read(path)) for path in interface["import"]]
@@ -132,7 +154,14 @@ def verify(apk):
         assert next(c for c in definition["cases"] if c["name"] == "休息")["label"] == "休息"
     for index, entry in [(3, "Disassemble"), (4, "NewMix"), (5, "FlowerBrush")]:
         original = next(task for task in desktop["task"] if task["entry"] == entry)
-        assert tasks[index]["option"][int(index == 5):] == original["option"]
+        expected_options = original["option"].copy()
+        if entry == "NewMix":
+            # 安卓习合只提供刀种筛选，不使用桌面端的许可名单开关。
+            expected_options.remove("NM_OnlyAllowedSwords")
+        elif entry == "FlowerBrush":
+            expected_options.remove("FB_选择阵形")
+            expected_options.insert(0, "安卓刷花次数")
+        assert tasks[index]["option"] == expected_options
     names = {s["name"] for s in catalog if not s.get("typeOnly")}
     for keys, prefix, selected in [
         (sections[1]["option"], "allow_sword", set(defaults)),

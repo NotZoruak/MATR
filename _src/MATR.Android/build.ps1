@@ -2,11 +2,14 @@
     [Parameter(Mandatory)][string]$MaaFwAppPath,
     [string]$NuGetPackagesPath,
     [string]$JavaHome,
+    [string]$SigningKeyStorePath,
     [string]$GradleUserHome,
     [string]$GradleExecutable,
     [switch]$GradleOffline,
     [switch]$ResourcesOnly,
-    [string]$OutputPath
+    [string]$OutputPath,
+    [long]$VersionCode,
+    [switch]$AllowMaaFwAppSourceChanges
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,31 +41,85 @@ if (Test-Path -LiteralPath $gitDirectory) {
     }
 }
 
-# 外壳保持固定上游源码，构建配方不得向其注入源码补丁。
+# 构建前确保 MaaFramework 原生库已铺设，避免生成可以安装但无法运行任务的空壳 APK。
+$requiredMaaLibraries = @(
+    'libMaaFramework.so',
+    'libMaaUtils.so',
+    'libMaaControlUnit.so',
+    'libncnn.so',
+    'libMaaAndroidNativeControlUnit.so'
+)
+$maaLibraryRoot = Join-Path $upstreamPath 'app/src/main/jniLibs'
+$missingMaaLibraries = @(
+    foreach ($abi in 'arm64-v8a', 'x86_64') {
+        $abiPath = Join-Path $maaLibraryRoot $abi
+        foreach ($library in $requiredMaaLibraries) {
+            if (!(Test-Path -LiteralPath (Join-Path $abiPath $library))) {
+                "$abi/$library"
+            }
+        }
+    }
+)
+if ($missingMaaLibraries.Count -gt 0) {
+    $maaSetupScript = Join-Path $upstreamPath 'scripts/setup_maa_framework.py'
+    if (!(Test-Path -LiteralPath $maaSetupScript)) {
+        throw "MaaFwApp 缺少 MaaFramework 部署脚本：$maaSetupScript"
+    }
+    if ([string]::IsNullOrWhiteSpace($pinned.maafw_version)) {
+        throw 'upstream.json 缺少 MaaFramework 版本。'
+    }
+    Write-Output "MaaFramework 原生库不完整，开始铺设 $($pinned.maafw_version)。"
+    & python $maaSetupScript --tag $pinned.maafw_version
+    if ($LASTEXITCODE -ne 0) {
+        throw "MaaFramework $($pinned.maafw_version) 原生库铺设失败。"
+    }
+    $missingMaaLibraries = @(
+        foreach ($abi in 'arm64-v8a', 'x86_64') {
+            $abiPath = Join-Path $maaLibraryRoot $abi
+            foreach ($library in $requiredMaaLibraries) {
+                if (!(Test-Path -LiteralPath (Join-Path $abiPath $library))) {
+                    "$abi/$library"
+                }
+            }
+        }
+    )
+    if ($missingMaaLibraries.Count -gt 0) {
+        throw "MaaFramework 原生库铺设后仍缺少：$($missingMaaLibraries -join ', ')"
+    }
+}
+
+# 外壳默认保持固定上游源码；本地验证宿主修复时必须显式允许源码补丁。
 if (Test-Path -LiteralPath $gitDirectory) {
     $sourceChanges = @(git -C $upstreamPath diff --name-only HEAD -- app/src build-logic)
     if ($LASTEXITCODE -ne 0) { throw '无法检查 MaaFwApp 上游源码。' }
     $sourceAdditions = @(git -C $upstreamPath ls-files --others --exclude-standard -- app/src build-logic)
     if ($LASTEXITCODE -ne 0) { throw '无法检查 MaaFwApp 新增源码。' }
-    if ($sourceChanges.Count -gt 0 -or $sourceAdditions.Count -gt 0) {
+    if (!$AllowMaaFwAppSourceChanges -and ($sourceChanges.Count -gt 0 -or $sourceAdditions.Count -gt 0)) {
         throw 'MaaFwApp 外壳源码必须保持上游原样；请先处理 app/src 或 build-logic 下的改动。'
+    }
+    if ($AllowMaaFwAppSourceChanges -and ($sourceChanges.Count -gt 0 -or $sourceAdditions.Count -gt 0)) {
+        Write-Warning "已显式允许 MaaFwApp 本地源码补丁：$($sourceChanges + $sourceAdditions -join ', ')"
     }
 }
 
 # 每次测试包使用独立版本，确保覆盖安装时重新解包资源，也便于从日志核对安装结果。
-$androidBuildVersionCode = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+$androidBuildVersionCode = if ($VersionCode -gt 0) { $VersionCode } else { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 $buildRoot = Join-Path $repoRoot (Join-Path 'temp/android-build' ([guid]::NewGuid().ToString('N')))
 $piRoot = Join-Path $buildRoot 'pi'
 $agentOutput = Join-Path $buildRoot 'agent/arm64-v8a/jniLibs'
-New-Item -ItemType Directory -Force -Path $piRoot, $agentOutput | Out-Null
+$agentIntermediate = Join-Path $buildRoot 'agent-obj'
+$agentBuildOutput = Join-Path $buildRoot 'agent-bin'
+New-Item -ItemType Directory -Force -Path $piRoot, $agentOutput, $agentIntermediate, $agentBuildOutput | Out-Null
 
 $androidResources = Join-Path $repoRoot 'assets/resource/android'
 $desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/interface.json') | ConvertFrom-Json -AsHashtable
 $tasksPath = New-Item -ItemType Directory -Path (Join-Path $piRoot 'tasks')
 $interface = Get-Content -Raw (Join-Path $androidResources 'interface.json') | ConvertFrom-Json -AsHashtable
-# 安卓与桌面共用资源版本，应用版本按固定的上游提交单独维护。
+# 安卓与桌面共用资源版本，外壳版本和安卓包版本分别维护。
 $interface.version = $desktopInterface.version
-if (!$interface.version -or !$pinned.maafwapp_version) { throw '缺少 MATR 资源版本或 MaaFwApp 应用版本。' }
+if (!$interface.version -or !$pinned.maafwapp_version -or !$pinned.android_package_version) {
+    throw '缺少 MATR 资源版本、MaaFwApp 外壳版本或安卓包版本。'
+}
 $interface | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath (Join-Path $piRoot 'interface.json') -Encoding utf8NoBOM
 foreach ($fragmentPath in $interface.import) {
     Copy-Item -LiteralPath (Join-Path $androidResources $fragmentPath) -Destination $tasksPath.FullName
@@ -558,6 +615,20 @@ if ([string]::IsNullOrWhiteSpace($javaHomePath) -or !(Test-Path -LiteralPath (Jo
 }
 $javaHomePath = (Resolve-Path -LiteralPath $javaHomePath).Path
 
+# 测试包固定使用本机密钥，密钥位于被忽略的配置目录，不进入仓库版本控制。
+$signingPasswordPath = Join-Path $repoRoot 'config/android/matr-debug.password'
+if (!(Test-Path -LiteralPath $signingPasswordPath -PathType Leaf)) {
+    throw '缺少 config/android/matr-debug.password，请恢复固定测试签名对应的密码文件。'
+}
+$androidSigningKeyAlias = 'matr-debug'
+if ([string]::IsNullOrWhiteSpace($SigningKeyStorePath)) {
+    $SigningKeyStorePath = Join-Path $repoRoot 'config/android/matr-debug.keystore'
+}
+$SigningKeyStorePath = [IO.Path]::GetFullPath($SigningKeyStorePath)
+if (!(Test-Path -LiteralPath $SigningKeyStorePath)) {
+    throw "固定 Android 测试签名密钥不存在：$SigningKeyStorePath。为避免更新时签名改变，请先恢复原固定密钥。"
+}
+
 $localPropertiesPath = Join-Path $upstreamPath 'local.properties'
 $sdkPath = $env:ANDROID_SDK_ROOT
 $ndkPath = $env:ANDROID_NDK_HOME
@@ -596,12 +667,16 @@ if (![string]::IsNullOrWhiteSpace($NuGetPackagesPath)) {
 $env:PATH = $ndkBin + ';' + $env:PATH
 
 try {
+    # .NET 10 需要在还原阶段进入发布上下文，才能解析 NativeAOT 运行时包。
     dotnet restore (Join-Path $PSScriptRoot 'Agent/Agent.csproj') `
         --runtime linux-bionic-arm64 `
         --configfile (Join-Path $PSScriptRoot 'NuGet.Config') `
         -p:NuGetAudit=false `
         -p:PublishAot=true `
-        -p:PublishAotUsingRuntimePack=true
+        -p:PublishAotUsingRuntimePack=true `
+        -p:_IsPublishing=true `
+        "-p:BaseIntermediateOutputPath=$agentIntermediate/" `
+        "-p:BaseOutputPath=$agentBuildOutput/"
     if ($LASTEXITCODE -ne 0) { throw 'C# Android NativeAOT 依赖还原失败。' }
 
     dotnet publish (Join-Path $PSScriptRoot 'Agent/Agent.csproj') `
@@ -611,6 +686,8 @@ try {
         --output (Join-Path $buildRoot 'agent-publish') `
         -p:PublishAot=true `
         -p:PublishAotUsingRuntimePack=true `
+        "-p:BaseIntermediateOutputPath=$agentIntermediate/" `
+        "-p:BaseOutputPath=$agentBuildOutput/" `
         --no-restore
     if ($LASTEXITCODE -ne 0) { throw 'C# Android NativeAOT Agent 构建失败。' }
     Copy-Item -LiteralPath (Join-Path $buildRoot 'agent-publish/libmatr-android.so') -Destination $agentDll
@@ -622,36 +699,12 @@ try {
 
 $assetsPath = $piRoot.Replace('\', '/')
 $agentPath = (Join-Path $buildRoot 'agent').Replace('\', '/')
-$iconPath = (Resolve-Path (Join-Path $repoRoot 'assets/resource/logo/MATR.png')).Path.Replace('\', '/')
-$brandingResPath = Join-Path $buildRoot 'branding-res'
-# 通知使用独立资源编号；同时覆盖旧启动图标的全部限定版本，避免品牌包仍携带上游角色图。
-$launcherXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@mipmap/ic_profile_launcher"
-    android:gravity="fill"
-    android:filter="true" />
-'@
-foreach ($density in @('anydpi', 'mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi')) {
-    $directory = Join-Path $brandingResPath "mipmap-$density"
-    New-Item -ItemType Directory -Force -Path $directory | Out-Null
-    foreach ($name in @('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground')) {
-        [IO.File]::WriteAllText((Join-Path $directory "$name.xml"), $launcherXml, [Text.UTF8Encoding]::new($false))
-    }
-}
-$notificationDirectory = Join-Path $brandingResPath 'drawable'
-New-Item -ItemType Directory -Force -Path $notificationDirectory | Out-Null
-# 普通通知独立使用透明矢量轮廓，避免系统缩放启动器位图。
-Copy-Item -LiteralPath (Join-Path $androidResources 'branding/ic_notification.xml') -Destination $notificationDirectory
-# 实时通知默认游标和设置预览共用此资源。预览使用 Compose，直接提供 PNG。
-Copy-Item -LiteralPath $iconPath -Destination (Join-Path $notificationDirectory 'ic_progress_tracker.png')
 $profilePath = Join-Path $buildRoot 'profile.yaml'
 $profile = @"
 assets: "$assetsPath"
 app:
   id: matrandroid
   label: MATR 安卓测试
-  icon: "$iconPath"
 display:
   foreground: true
   presets:
@@ -695,7 +748,20 @@ if (Test-Path -LiteralPath $localPropertiesPath) {
 }
 Push-Location $upstreamPath
 try {
-    $gradleArguments = @('--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'), '-Pkotlin.compiler.execution.strategy=in-process', "-Pmatr.appVersion=$($pinned.maafwapp_version)", "-Pmatr.resourceVersion=$($interface.version)", "-Pmatr.versionCode=$androidBuildVersionCode", "-Pmatr.brandingRes=$brandingResPath", "-Ppi.profile=$profilePath", ':app:assembleDebug')
+    $gradleArguments = @(
+        '--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'),
+        '-Pkotlin.compiler.execution.strategy=in-process',
+        "-Pmatr.appVersion=$($pinned.maafwapp_version)",
+        "-Pmatr.packageVersion=$($pinned.android_package_version)",
+        "-Pmatr.resourceVersion=$($interface.version)",
+        "-Pmatr.iconRes=$(Join-Path $androidResources 'branding')",
+        "-Pmatr.versionCode=$androidBuildVersionCode",
+        "-Pmatr.signingStoreFile=$($SigningKeyStorePath.Replace('\', '/'))",
+        "-Pmatr.signingPasswordFile=$signingPasswordPath",
+        "-Pmatr.signingKeyAlias=$androidSigningKeyAlias",
+        "-Ppi.profile=$profilePath",
+        ':app:assembleDebug'
+    )
     if ($GradleOffline) { $gradleArguments += '--offline' }
     & $gradleCommand @gradleArguments
     if ($LASTEXITCODE -ne 0) { throw 'MaaFwApp ARM64 APK 构建失败。' }
@@ -711,6 +777,29 @@ try {
 
 $builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/debug/app-debug.apk'
 if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK。' }
+
+# 构建后再次检查 Agent 描述文件，防止旧版 YAML 解析把 {nativeLibs} 变成空字符串。
+Add-Type -AssemblyName System.IO.Compression
+$apkArchive = [IO.Compression.ZipFile]::OpenRead($builtApk)
+try {
+    $descriptorEntry = $apkArchive.GetEntry('assets/agent/agent-runtime.json')
+    if ($null -eq $descriptorEntry) {
+        throw 'APK 缺少 Agent 运行时描述文件。'
+    }
+    $descriptorReader = [IO.StreamReader]::new($descriptorEntry.Open())
+    try {
+        $descriptor = $descriptorReader.ReadToEnd() | ConvertFrom-Json
+    } finally {
+        $descriptorReader.Dispose()
+    }
+    $runtime = @($descriptor.runtimes) | Where-Object { $_.name -eq 'MATR C#' } | Select-Object -First 1
+    if ($null -eq $runtime -or $runtime.env.LD_LIBRARY_PATH -ne '{nativeLibs}') {
+        throw 'APK 的 Agent LD_LIBRARY_PATH 配置错误，必须为 {nativeLibs}。'
+    }
+} finally {
+    $apkArchive.Dispose()
+}
+
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-debug.apk"
 }

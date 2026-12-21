@@ -1,11 +1,12 @@
 # MATR 安卓端
 
-安卓端沿用 MaaFwApp 上游界面和运行器，安卓业务资源在 `assets/resource/android/`，本目录维护 C# NativeAOT Agent 和构建配方。MaaFwApp 源码保持独立，打包时使用固定上游提交。
+安卓端沿用 MaaFwApp 上游界面和运行器，安卓业务资源在 `assets/resource/android/`，本目录维护 C# NativeAOT Agent 和构建配方。默认使用固定上游提交；宿主侧有已确认的安卓修复时，通过构建脚本的显式开关使用固定提交上的本地补丁。
 
 ## 版本来源
 
 - MATR 资源版本取自 `assets/interface.json` 的 `version`。打包时写入安卓资源入口和「关于」的 MATR 版本，安卓模板无需单独维护版本号。
-- 应用版本和「关于」的 MaaFwApp 版本使用 `upstream.json` 中的 `maafwapp_version`。升级固定提交时，在带完整标签历史的上游仓库运行 `git describe --tags --always <提交号>`，按上游 `GitVersion.kt` 计算并同步该字段。当前提交对应 `v0.2.2-113-g1736e50`，换算为 `0.2.3-alpha.113`。
+- 「关于」中的 MaaFwApp 版本使用 `upstream.json` 中的 `maafwapp_version`。升级固定提交时，在带完整标签历史的上游仓库运行 `git describe --tags --always <提交号>`，按上游 `GitVersion.kt` 计算并同步该字段。当前提交对应 `v0.3.0`。
+- Android 包的 `versionName` 和更新判断使用 `upstream.json` 中的 `android_package_version`。该字段是临时独立版本，稳定后再改为与资源版本对齐；当前先保持 `0.3.0`，避免已有测试包出现版本回退。
 - MaaFramework 版本由上游读取实际运行库版本。测试包的 `versionCode` 仍按构建时间递增，用于覆盖安装和资源重新解包。
 
 ## 任务与设置
@@ -26,19 +27,19 @@
 
 ## 品牌图标
 
-图标源为 `assets/resource/logo/MATR.png`。按 [MaaFwApp 接入说明](https://github.com/Aliothmoon/MaaFwApp/blob/1736e50deef562dc7bc0addf7c232a64897b55ac/INTEGRATION.md) 在构建配方设置 `app.icon`。上游生成 `ic_profile_launcher` 和启动画面资源，普通与圆形图标保留原图透明背景。白色通知小图标单独使用 `assets/resource/android/branding/ic_notification.xml` 中的 24dp 透明矢量图。
-
-`build-profile.init.gradle` 将构建目录中的品牌资源叠加到原生资源。覆盖各密度的启动器回退图标、`ic_notification` 和 `ic_progress_tracker`。普通通知小图标按系统规则使用单色轮廓。实时通知和设置预览默认使用项目 PNG，用户选择自定义图标时仍尊重该选择。无需修改 MaaFwApp 仓库。
+配方省略 `app.icon`，沿用 MaaFwApp 默认清单、普通和圆形自适应图标 XML 及启动画面。Gradle 从 `assets/resource/android/branding` 叠加纯白背景色和五档 WebP。各档保留上游普通和圆形图标的透明轮廓，独立前景按狐狸原比例居中，最高密度使用 432×432 画布，主体高度约 229 像素。通知小图标和进度游标沿用上游资源。APK 图标测试需要 Pillow。
 
 ## 构建 ARM64 测试包
 
-需要 .NET 10 NativeAOT Android 工具链，以及已配置 MaaFramework 原生库的 MaaFwApp 上游源码目录。上游版本固定在 `upstream.json` 中。
+固定测试签名默认使用 `config/android/matr-debug.keystore`。将密钥库和密钥共用的密码以单行 UTF-8 无 BOM 文本保存在 `config/android/matr-debug.password`。两个文件均由本机保管，禁止提交。即使通过 `-SigningKeyStorePath` 指定其他密钥库，密码文件位置仍保持不变。
+
+需要 .NET 10 NativeAOT Android 工具链和 MaaFwApp 上游源码目录。构建脚本会按 `upstream.json` 中的 MaaFramework 版本自动铺设缺失的原生库，并在打包前校验 ARM64 与 x86_64 的必需库。只有宿主源码包含已确认的本地修复时，才传入 `-AllowMaaFwAppSourceChanges`。
 
 ```powershell
 pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome <JDK目录>
 ```
 
-默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。中间资源、Agent 发布文件和品牌资源留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
+默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 

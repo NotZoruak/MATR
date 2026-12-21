@@ -4,16 +4,30 @@ gradle.beforeProject { project ->
     project.pluginManager.withPlugin('com.android.application') {
         project.extensions.getByName('androidComponents').finalizeDsl { androidDsl ->
             androidDsl.defaultConfig.versionCode = project.providers.gradleProperty('matr.versionCode').get().toInteger()
-            // 浅克隆和源码归档都使用固定提交对应的上游版本，项目版本独立展示。
+            // 外壳版本用于「关于」页面，安卓包版本仅用于包元数据和更新判断。
             def appVersion = project.providers.gradleProperty('matr.appVersion').get()
+            def packageVersion = project.providers.gradleProperty('matr.packageVersion').get()
             def resourceVersion = project.providers.gradleProperty('matr.resourceVersion').get()
-            androidDsl.defaultConfig.versionName = appVersion
+            androidDsl.defaultConfig.versionName = packageVersion
             androidDsl.defaultConfig.buildConfigField('String', 'MAFW_APP_VERSION', '"' + appVersion + '"')
             androidDsl.defaultConfig.buildConfigField('String', 'MAFW_PROJECT_VERSION', '"' + resourceVersion + '"')
-            // 品牌资源从 MATR 构建目录叠加，保持外壳源码和资源文件原样。
-            def brandingRes = project.providers.gradleProperty('matr.brandingRes').get()
-            androidDsl.sourceSets.getByName('debug').res.srcDir(brandingRes)
-            androidDsl.sourceSets.getByName('release').res.srcDir(brandingRes)
+            // 保留上游清单和自适应图标 XML，仅叠加同名的密度资源和背景色。
+            def iconRes = project.providers.gradleProperty("matr.iconRes").get()
+            androidDsl.sourceSets.getByName("debug").res.srcDir(iconRes)
+            androidDsl.sourceSets.getByName("release").res.srcDir(iconRes)
+            // 测试包使用仓库外的固定密钥，避免每次构建使用不同的临时 debug 密钥。
+            def signingStoreFile = project.providers.gradleProperty('matr.signingStoreFile')
+            if (signingStoreFile.present) {
+                def signingConfig = androidDsl.signingConfigs.maybeCreate('matrFixedDebug')
+                signingConfig.storeFile = project.file(signingStoreFile.get())
+                def passwordFile = project.file(project.providers.gradleProperty('matr.signingPasswordFile').get())
+                def password = passwordFile.getText('UTF-8').replaceFirst(/[\r\n]+$/, '')
+                if (password.isEmpty()) throw new GradleException('固定测试签名密码文件为空')
+                signingConfig.storePassword = password
+                signingConfig.keyAlias = project.providers.gradleProperty('matr.signingKeyAlias').get()
+                signingConfig.keyPassword = password
+                androidDsl.buildTypes.getByName('debug').signingConfig = signingConfig
+            }
         }
     }
 }
