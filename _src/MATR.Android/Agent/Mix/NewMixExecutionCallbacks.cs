@@ -149,10 +149,10 @@ internal static unsafe partial class Program
             if (node.Expected.Count > 0)
             {
                 var expected = new JsonArray();
-                foreach (var text in node.Expected) ((ICollection<JsonNode?>)expected).Add(JsonValue.Create(text));
+                foreach (var text in node.Expected) ((ICollection<JsonNode?>)expected).Add(MatrCreateJsonStringNode(text));
                 parameters["expected"] = expected;
             }
-            var id = MaaContextRunRecognitionDirect(context, node.Recognition, parameters.ToJsonString(), image.NativeHandle);
+            var id = MaaContextRunRecognitionDirect(context, node.Recognition, MatrSerializeJsonNode(parameters), image.NativeHandle);
             var detail = MaaStringBufferCreate();
             try
             {
