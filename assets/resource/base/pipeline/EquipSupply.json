@@ -22,6 +22,7 @@
     }
   },
   "IsEquipmentShortagePopup": {
+    "enabled": false,
     "recognition": {
       "type": "TemplateMatch",
       "param": {
@@ -238,7 +239,7 @@
       "EnsureRangedEquipmentEnabled",
       "EnsureRangedEquipmentDisabled",
       "ConfirmAutoEquip",
-      "VerifyEquipmentShortageTeamSelect"
+      "FindEquipmentShortageSword"
     ],
     "on_error": [
       "[Anchor]Hub"
@@ -302,7 +303,8 @@
       "type": "OCR",
       "param": {
         "roi": [556, 81, 126, 28],
-        "expected": "自动装备刀装"
+        "expected": "自动装备刀装",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},

@@ -7,7 +7,10 @@ $ErrorActionPreference = 'Stop'
 $manifest = Get-Content (Join-Path $PSScriptRoot 'patches/win-x64.json') -Raw | ConvertFrom-Json
 $version = $manifest.version
 $patch = Join-Path $PSScriptRoot "patches/MaaFramework-$version-cpu-ocr-no-spin.patch"
-$patchHash = (Get-FileHash $patch -Algorithm SHA256).Hash
+$patchText = (Get-Content -LiteralPath $patch -Raw).Replace("`r`n", "`n")
+$patchHash = [Convert]::ToHexString(
+    [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($patchText))
+).ToLowerInvariant()
 $library = Join-Path $Destination 'MaaFramework.dll'
 $receipt = Join-Path $Destination 'cpu-nospin.json'
 

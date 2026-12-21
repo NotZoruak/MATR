@@ -311,12 +311,19 @@ public class SortiePipelineTests
         var sortieTask = interfaceConfig["task"]!.AsArray()
             .Select(item => item!.AsObject())
             .Single(item => item["name"]!.GetValue<string>() == "合战场");
-        Assert.False(sortieTask["pipeline_override"]!["IsEquipmentShortagePopup"]!["enabled"]!.GetValue<bool>());
+        Assert.False(sortieTask.ContainsKey("pipeline_override"));
+
+        var supplyPipeline = JsonNode.Parse(File.ReadAllText(Path.Combine(
+            Path.GetDirectoryName(pipelinePath)!, "EquipSupply.json")))!.AsObject();
+        Assert.False(supplyPipeline["IsEquipmentShortagePopup"]!["enabled"]!.GetValue<bool>());
 
         var supplyOption = interfaceConfig["option"]!["S_补充刀装"]!.AsObject();
         var enabledOverride = supplyOption["cases"]![0]!["pipeline_override"]!["IsEquipmentShortagePopup"]!["enabled"]!;
         Assert.True(enabledOverride.GetValue<bool>());
-        Assert.Null(supplyOption["cases"]![0]!["pipeline_override"]!["S_PostSortieHub"]);
+
+        var supplyMethod = interfaceConfig["option"]!["S_刀装补充方式"]!.AsObject();
+        foreach (var supplyCase in supplyMethod["cases"]!.AsArray())
+            Assert.False(supplyCase!.AsObject().ContainsKey("IsEquipmentShortagePopup"));
     }
 
     [Fact]

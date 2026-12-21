@@ -11,6 +11,32 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public class EquipSupplyPipelineTests
 {
+    [Theory]
+    [InlineData("S")]
+    [InlineData("U")]
+    [InlineData("HV")]
+    [InlineData("A")]
+    [InlineData("RB")]
+    [InlineData("HP")]
+    [InlineData("HE")]
+    [InlineData("HK")]
+    [InlineData("EC")]
+    [InlineData("TT")]
+    public void 使用远程刀装选项切换对应操作(string prefix)
+    {
+        var root = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+        var option = root["option"]![$"{prefix}_使用远程刀装"]!.AsObject();
+        var noCase = option["cases"]!.AsArray()
+            .Single(item => item!["name"]!.GetValue<string>() == "No")!;
+        var yesCase = option["cases"]!.AsArray()
+            .Single(item => item!["name"]!.GetValue<string>() == "Yes")!;
+
+        Assert.False(noCase["pipeline_override"]!["EnsureRangedEquipmentEnabled"]!["enabled"]!.GetValue<bool>());
+        Assert.True(noCase["pipeline_override"]!["EnsureRangedEquipmentDisabled"]!["enabled"]!.GetValue<bool>());
+        Assert.True(yesCase["pipeline_override"]!["EnsureRangedEquipmentEnabled"]!["enabled"]!.GetValue<bool>());
+        Assert.False(yesCase["pipeline_override"]!["EnsureRangedEquipmentDisabled"]!["enabled"]!.GetValue<bool>());
+    }
+
     [Fact]
     public void 合并远程修复后保留停止分支和本地自动装备入口()
     {
@@ -632,7 +658,7 @@ public class EquipSupplyPipelineTests
         Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
         Assert.Null(shortage["action"]!["param"]);
         Assert.Equal(
-            new[] { "EnsureRangedEquipmentEnabled", "EnsureRangedEquipmentDisabled", "ConfirmAutoEquip", "VerifyEquipmentShortageTeamSelect" },
+            new[] { "EnsureRangedEquipmentEnabled", "EnsureRangedEquipmentDisabled", "ConfirmAutoEquip", "FindEquipmentShortageSword" },
             shortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
         Assert.Equal(
             new[] { "[Anchor]Hub" },
@@ -656,6 +682,16 @@ public class EquipSupplyPipelineTests
             if (prefix is "S" or "A")
                 Assert.Equal($"{prefix}_刀装不足时自动制作", supplementOptions[1]);
 
+            var supplementOverride = supplement["cases"]![0]!["pipeline_override"]!.AsObject();
+            Assert.True(supplementOverride["IsEquipmentShortagePopup"]!["enabled"]!.GetValue<bool>());
+            if (prefix is "U" or "A")
+            {
+                Assert.True(supplementOverride["AC_SupplyEquipment"]!["enabled"]!.GetValue<bool>());
+                Assert.False(supplementOverride["AC_StopOnEquipmentPopup"]!["enabled"]!.GetValue<bool>());
+            }
+            if (prefix is "HV")
+                Assert.False(supplementOverride["HV_StopOnEquipmentPopup"]!["enabled"]!.GetValue<bool>());
+
             var method = options[methodName]!;
             Assert.True(method["inline_sub_options"]!.GetValue<bool>());
             Assert.Equal("使用部队记录", method["default_case"]!.GetValue<string>());
@@ -671,13 +707,32 @@ public class EquipSupplyPipelineTests
                 .Single(item => item!["name"]!.GetValue<string>() == "No");
             var yesCase = rangedOption["cases"]!.AsArray()
                 .Single(item => item!["name"]!.GetValue<string>() == "Yes");
-            Assert.Null(noCase!["pipeline_override"]);
-            Assert.Null(yesCase!["pipeline_override"]);
+            Assert.False(noCase!["pipeline_override"]!["EnsureRangedEquipmentEnabled"]!["enabled"]!.GetValue<bool>());
+            Assert.True(noCase["pipeline_override"]!["EnsureRangedEquipmentDisabled"]!["enabled"]!.GetValue<bool>());
+            Assert.True(yesCase!["pipeline_override"]!["EnsureRangedEquipmentEnabled"]!["enabled"]!.GetValue<bool>());
+            Assert.False(yesCase["pipeline_override"]!["EnsureRangedEquipmentDisabled"]!["enabled"]!.GetValue<bool>());
 
             var cases = recordOption["cases"]!.AsArray();
             Assert.Null(cases.Single(c => c!["name"]!.GetValue<string>() == "No")!["option"]);
             var enabled = cases.Single(c => c!["name"]!.GetValue<string>() == "Yes");
             Assert.Equal($"{prefix}_使用远程刀装", Assert.Single(enabled!["option"]!.AsArray())!.GetValue<string>());
+        }
+    }
+
+    [Fact]
+    public void 所有记录缺装开关都启用记录确认回退()
+    {
+        var root = JsonNode.Parse(File.ReadAllText(FindInterfacePath()))!.AsObject();
+        var options = root["option"]!.AsObject();
+
+        foreach (var prefix in new[] { "S", "U", "HV", "A", "RB", "HP", "HE", "HK", "EC", "TT" })
+        {
+            var recordOption = options[$"{prefix}_记录不足时自动装备刀装"]!.AsObject();
+            var enabled = recordOption["cases"]!.AsArray()
+                .Single(item => item!["name"]!.GetValue<string>() == "Yes");
+            var pipelineOverride = enabled!["pipeline_override"]!.AsObject();
+            Assert.True(pipelineOverride["ConfirmRecordEquipmentShortage"]!["enabled"]!.GetValue<bool>(), prefix);
+            Assert.False(pipelineOverride["StopOnRemainingShortage"]!["enabled"]!.GetValue<bool>(), prefix);
         }
     }
 
