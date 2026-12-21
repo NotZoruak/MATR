@@ -26,14 +26,17 @@ internal static unsafe partial class Program
             var armTimer = options.RootElement.ValueKind == JsonValueKind.Object &&
                 options.RootElement.TryGetProperty("arm_timer", out var timer) &&
                 timer.ValueKind == JsonValueKind.True;
+            var standalone = options.RootElement.ValueKind == JsonValueKind.Object &&
+                options.RootElement.TryGetProperty("standalone", out var standaloneValue) &&
+                standaloneValue.ValueKind == JsonValueKind.True;
             // 兼容旧版未保存远征计划时返回的空数据。
             var attach = definition.RootElement.ValueKind == JsonValueKind.Object &&
                 definition.RootElement.TryGetProperty("attach", out var attachElement) &&
                 attachElement.ValueKind == JsonValueKind.Object
                 ? attachElement
                 : default;
-            var patch = CreateExpeditionPlanPatch(attach, armTimer);
-            return MaaContextOverridePipeline(context, patch.ToJsonString());
+            var patch = CreateExpeditionPlanPatch(attach, armTimer, standalone);
+            return MaaContextOverridePipeline(context, MatrSerializeJsonNode(patch));
         }
         catch (Exception error)
         {
@@ -46,7 +49,7 @@ internal static unsafe partial class Program
         }
     }
 
-    private static JsonObject CreateExpeditionPlanPatch(JsonElement plan, bool armTimer)
+    private static JsonObject CreateExpeditionPlanPatch(JsonElement plan, bool armTimer, bool standalone = false)
     {
         var patch = new JsonObject();
         var hasPlan = plan.ValueKind == JsonValueKind.Object;
@@ -62,8 +65,8 @@ internal static unsafe partial class Program
             {
                 ["action"] = new JsonObject
                 {
-                    ["type"] = "Custom",
-                    ["custom_action"] = "ExpeditionTimeTracker",
+                    ["type"] = MatrCreateJsonStringNode("Custom"),
+                    ["custom_action"] = MatrCreateJsonStringNode("ExpeditionTimeTracker"),
                     ["custom_action_param"] = new JsonObject
                     {
                         ["expedition_enabled"] = expedition,
@@ -77,17 +80,24 @@ internal static unsafe partial class Program
         {
             ["action"] = new JsonObject
             {
-                ["type"] = "Custom",
-                ["custom_action"] = armTimer ? "ExpeditionTimerAction" : "SmartWaitAction",
+                    ["type"] = MatrCreateJsonStringNode("Custom"),
+                    ["custom_action"] = MatrCreateJsonStringNode(armTimer ? "ExpeditionTimerAction" : "SmartWaitAction"),
                 ["custom_action_param"] = new JsonObject
                 {
                     ["interval"] = hasPlan ? LogisticsReadInterval(plan) : 600,
                     ["expedition_enabled"] = expedition,
                     ["naiban_enabled"] = naiban,
-                    ["wait"] = !armTimer
+                    ["wait"] = !armTimer,
+                    ["low_power"] = standalone,
                 }
             }
         };
+        if (standalone)
+        {
+            var resumeNext = new JsonArray();
+            resumeNext.Add(MatrCreateJsonStringNode("Expedition"));
+            patch["WH_CheckIsHome"] = new JsonObject { ["next"] = resumeNext };
+        }
         return patch;
     }
 }

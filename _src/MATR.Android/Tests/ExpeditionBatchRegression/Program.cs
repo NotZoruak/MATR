@@ -25,6 +25,8 @@ internal static unsafe partial class Program
         var standalonePlan = CreateExpeditionPlanPatch(default, false);
         Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
             "独立后勤保留等待行为");
+        Check(MatrSerializeJsonNode(standalonePlan).Contains("low_power", StringComparison.Ordinal),
+            "独立后勤覆盖配置必须支持 NativeAOT 序列化");
         Check(RunRecognitionCallback("scan") == 0, "没有配置远征地图时应跳过派遣");
         // 重现日志中的配置：只派部队二去二之一。
         ExpeditionBatchCandidates = [2];

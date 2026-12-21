@@ -42,6 +42,12 @@
         "IsServerMaintenance": {
           "action": {"type": "StopTask"},
           "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        },
+        "WH_RestartGame": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "MatrRestartGame"
+          }
         }
       }
     }

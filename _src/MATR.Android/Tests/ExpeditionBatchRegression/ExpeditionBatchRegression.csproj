@@ -4,5 +4,5 @@
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <ImplicitUsings>enable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../../Agent/CallbackParameters.cs" Link="CallbackParameters.cs" /><Compile Include="../../Agent/ExpeditionBatchCallbacks.cs" Link="ExpeditionBatchCallbacks.cs" /><Compile Include="../../Agent/LogisticsExpeditionPlan.cs" Link="LogisticsExpeditionPlan.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../Agent/AgentJsonSerialization.cs" Link="AgentJsonSerialization.cs" /><Compile Include="../../Agent/CallbackParameters.cs" Link="CallbackParameters.cs" /><Compile Include="../../Agent/ExpeditionBatchCallbacks.cs" Link="ExpeditionBatchCallbacks.cs" /><Compile Include="../../Agent/LogisticsExpeditionPlan.cs" Link="LogisticsExpeditionPlan.cs" /></ItemGroup>
 </Project>
