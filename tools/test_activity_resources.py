@@ -233,14 +233,15 @@ class ActivityResourcesTests(unittest.TestCase):
             nodes = self.effective('Harvest', {'HV_补充刀装': enabled})
             self.assertEqual(route, nodes['HV_PostSortieHub']['next'])
             self.assertEqual(not enabled, nodes['HV_StopOnEquipmentPopup'].get('enabled', True))
-            self.assertTrue(nodes['IsEquipmentShortagePopup'].get('enabled', True))
+            self.assertEqual(enabled, nodes['IsEquipmentShortagePopup'].get('enabled', False))
 
-    def test_common_equipment_switch_does_not_disable_internal_supply(self):
+    def test_activity_equipment_switch_enables_internal_supply(self):
         option = self.interface['option']['A_补充刀装']
-        self.assertNotIn('IsEquipmentShortagePopup', option.get('pipeline_override', {}))
-        for case in option['cases']:
-            self.assertNotIn('IsEquipmentShortagePopup', case.get('pipeline_override', {}))
-        self.assertTrue(self.nodes['IsEquipmentShortagePopup'].get('enabled', True))
+        override = option['cases'][0]['pipeline_override']
+        self.assertTrue(override['IsEquipmentShortagePopup']['enabled'])
+        self.assertTrue(override['AC_SupplyEquipment']['enabled'])
+        self.assertFalse(override['AC_StopOnEquipmentPopup']['enabled'])
+        self.assertFalse(self.nodes['IsEquipmentShortagePopup'].get('enabled', False))
 
     def test_task_anchors_and_goal_regions_are_not_shared(self):
         regions = set()
