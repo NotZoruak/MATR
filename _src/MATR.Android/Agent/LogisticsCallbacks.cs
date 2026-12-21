@@ -50,10 +50,6 @@ internal static unsafe partial class Program
                 if (controller == 0)
                     return 0;
 
-                // 到点启动前再主动停止一次，清掉可能残留在虚拟屏上的旧任务，确保这是冷启动。
-                if (!LogisticsStopClient(context))
-                    Console.Error.WriteLine("[安卓后勤] 启动前停止旧游戏失败，继续尝试冷启动。");
-
                 return StartClient(controller, packageName, tasker) ? (byte)1 : (byte)0;
             }
             finally
