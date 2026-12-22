@@ -100,7 +100,7 @@ def verify_maafw(archive, rid, native):
                 expected = json.loads(receipt.read_bytes())["sha256"]
             expected = expected.lower()
             for marker in (f"v{manifest['version']}+cpu-nospin", "session.intra_op.allow_spinning",
-                           "session.inter_op.allow_spinning"):
+                           "session.inter_op.allow_spinning", "MATR_OCR_THREADS"):
                 require(marker.encode() in content, f"缺少 CPU OCR 补丁标记 {marker}")
         digest = hashlib.sha256(content).hexdigest()
         require(digest == expected, f"MaaFramework {manifest['version']} 运行库摘要不一致 {name}")

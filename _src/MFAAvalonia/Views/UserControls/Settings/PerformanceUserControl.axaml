@@ -41,6 +41,15 @@
             <CheckBox Margin="0 0 0 8" IsChecked="{Binding UseDirectML}" IsVisible="{Binding  IsDirectMLSupported}" HorizontalAlignment="Center"
                       Content="{markup:I18n {x:Static helper:LangKeys.UseDirectMLSupportedDevice}}" VerticalAlignment="Center"> 
             </CheckBox>
+            <Grid ColumnDefinitions="*,180" ColumnSpacing="16" IsVisible="{Binding SupportsCpuOcrThreads}">
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Text="CPU OCR 推理线程数" FontSize="16" FontWeight="DemiBold" />
+                    <TextBlock Text="默认 4 线程，所有实例共用。重启软件后生效，仅影响 CPU 推理。"
+                               TextWrapping="Wrap" Opacity="0.75" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          ItemsSource="{Binding CpuOcrThreadOptions}" SelectedItem="{Binding CpuOcrThreads, Mode=TwoWay}" />
+            </Grid>
             <DockPanel IsVisible="{Binding IsWindows}">
                 <ToggleSwitch
                     Classes="Switch"
@@ -54,6 +63,28 @@
                         Text="{markup:I18n {x:Static helper:LangKeys.PreventSleep}}" />
                 </StackPanel>
             </DockPanel>
+            <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="恢复默认" Command="{Binding ResetTimingCommand}" />
+                <TextBlock Text="默认识别与操作时间" FontSize="16" FontWeight="DemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="所有实例共用，下次启动任务时生效。任务单独指定的时间优先。" TextWrapping="Wrap" Opacity="0.75" />
+            <DockPanel>
+                <NumericUpDown DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="60000"
+                               Increment="50" FormatString="0" Value="{Binding PreDelay, Mode=TwoWay}" />
+                <TextBlock Text="动作前等待（毫秒）" ToolTip.Tip="pre_delay" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel>
+                <NumericUpDown DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="60000"
+                               Increment="50" FormatString="0" Value="{Binding PostDelay, Mode=TwoWay}" />
+                <TextBlock Text="动作后等待（毫秒）" ToolTip.Tip="post_delay" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel>
+                <NumericUpDown DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="60000"
+                               Increment="50" FormatString="0" Value="{Binding RateLimit, Mode=TwoWay}" />
+                <TextBlock Text="未命中时最短识别周期（毫秒）" ToolTip.Tip="rate_limit" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="增大数值可能降低 CPU 占用，也会延迟操作和异常响应。识别耗时已计入识别周期。"
+                       TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
         </StackPanel>
     </suki:GlassCard>
 </UserControl>

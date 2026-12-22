@@ -1191,6 +1191,8 @@ public class MaaProcessor
         return task.Result;
     }
 
+    private PipelineTiming? _loadedTiming;
+
     private bool HasReusableMainTasker()
     {
         var tasker = MaaTasker;
@@ -1206,7 +1208,7 @@ public class MaaProcessor
             if (tasker.IsRunning || tasker.IsStopping)
                 return true;
 
-            return controller.IsConnected;
+            return controller.IsConnected && _loadedTiming == PipelineTiming.Current;
         }
         catch (ObjectDisposedException)
         {
@@ -2001,6 +2003,11 @@ public class MaaProcessor
                     }
                 }
 
+                var timing = PipelineTiming.Current;
+                var timingOverride = timing.BuildOverride(resources);
+                if (timingOverride != null && !resource.OverridePipeline(timingOverride))
+                    throw new InvalidOperationException("应用全局识别与操作时间失败。");
+                _loadedTiming = timing;
                 return resource;
             }, token: token, name: "资源检测", catchException: true, shouldLog: false, handleError: exception =>
             {

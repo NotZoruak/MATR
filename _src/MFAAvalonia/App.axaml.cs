@@ -141,6 +141,7 @@ public partial class App : Application
             TelemetryService.InitializeBootstrapFromInterface(AppContext.BaseDirectory);
             base.Initialize();
             AppPaths.Initialize();
+            CpuOcrSettings.ApplyAtStartup();
             LoggerHelper.InitializeLogger();
             AppPaths.CleanupObsoleteExecutableBackups(
                 message => LoggerHelper.Info(message),

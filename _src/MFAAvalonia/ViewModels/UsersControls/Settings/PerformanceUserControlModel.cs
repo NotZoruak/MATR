@@ -22,6 +22,49 @@ public partial class PerformanceUserControlModel : ViewModelBase
 {
     private bool _gpuInitCompleted;
 
+    public bool SupportsCpuOcrThreads => CpuOcrSettings.IsSupported;
+    public int[] CpuOcrThreadOptions { get; } = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    [ObservableProperty] private int _cpuOcrThreads = CpuOcrSettings.Read();
+
+    partial void OnCpuOcrThreadsChanged(int value)
+    {
+        if (SupportsCpuOcrThreads && value is >= 1 and <= 8)
+            GlobalConfiguration.SetValue(ConfigurationKeys.CpuOcrThreads, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private readonly PipelineTiming _defaults = PipelineTiming.ReadDefaults();
+
+    public int? PreDelay
+    {
+        get => PipelineTiming.Current.PreDelay ?? _defaults.PreDelay;
+        set => UpdateTiming(PipelineTiming.Current with { PreDelay = value == _defaults.PreDelay ? null : value });
+    }
+
+    public int? PostDelay
+    {
+        get => PipelineTiming.Current.PostDelay ?? _defaults.PostDelay;
+        set => UpdateTiming(PipelineTiming.Current with { PostDelay = value == _defaults.PostDelay ? null : value });
+    }
+
+    public int? RateLimit
+    {
+        get => PipelineTiming.Current.RateLimit ?? _defaults.RateLimit;
+        set => UpdateTiming(PipelineTiming.Current with { RateLimit = value == _defaults.RateLimit ? null : value });
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ResetTiming() => UpdateTiming(PipelineTiming.Empty);
+
+    private void UpdateTiming(PipelineTiming timing)
+    {
+        if (timing == PipelineTiming.Current) return;
+        timing.Save();
+        OnPropertyChanged(nameof(PreDelay));
+        OnPropertyChanged(nameof(PostDelay));
+        OnPropertyChanged(nameof(RateLimit));
+    }
+
     protected override void Initialize()
     {
         _gpuInitCompleted = false;
