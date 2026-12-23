@@ -1,3 +1,6 @@
+#if MATR_ANDROID_AGENT
+using MaaFramework.Binding.Buffers;
+#endif
 using MaaFramework.Binding;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Helper;
@@ -52,8 +55,12 @@ public class FormationFindSwordAction : IMaaCustomAction
                             return false;
                         }
 
+#if MATR_ANDROID_AGENT
+                        var outcome = FormationContext.For(context).IsInitial ? "停止当前作战" : "跳过当前预设";
+#else
                         var outcome = MaaProcessor.ResolveByTasker(context.Tasker)?.ActiveFormation != null
                             ? "停止当前作战" : "跳过当前预设";
+#endif
                         _addLog($"[自定编队] 「{target}」右侧按钮为灰色，刀剑无法选中，{outcome}");
                         return true;
                     }

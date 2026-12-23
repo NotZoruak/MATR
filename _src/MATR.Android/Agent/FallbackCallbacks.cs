@@ -5,14 +5,7 @@ internal static unsafe partial class Program
     private static readonly string[] AndroidFallbackActions =
     [
         "CompleteCurrentTaskAction",
-        "DrillDangerCheckAction",
         "ExpeditionConfiguredMembersAction",
-        "ForgeCapacityCheckAction",
-        "FormationConfigAction",
-        "FormationEquipStateMachine",
-        "FormationFilterClickAction",
-        "FormationFindSwordAction",
-        "MixFindAllowedMaterialAction",
         "NaibanFilterClickAction",
         "NaibanFindSwordAction",
         "NaibanOutfitLogAction",

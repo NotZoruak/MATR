@@ -4,8 +4,13 @@
   "app/src/main/java/com/aliothmoon/maafw/di/RunnerModule.kt": "708dabe8fc5dbf75b3485098994fd08f74ef40039d519dd5448d703cb644fcc5",
   "app/src/main/java/com/aliothmoon/maafw/di/ScheduleModule.kt": "3811b8dcaef901107876410f04437193933809662e8803861c75b54afa6c4827",
   "app/src/main/java/com/aliothmoon/maafw/remote/internal/AppWatchdog.kt": "952c65c899c9129bea292d5411837d51df09a29002eadd7e4ff2c2885b642ae5",
-  "app/src/main/java/com/aliothmoon/maafw/runner/MaaFrameworkRunnerPort.kt": "6261951357353493bde84192f8d00643dc649ae4ab3109ddb13d1bfa927df9b1",
+  "app/src/main/java/com/aliothmoon/maafw/runner/MaaFrameworkRunnerPort.kt": "75677f75821858e46548376cf1af5417af3362a3f97c48f55127269fcb3564ad",
   "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockEngine.kt": "255de27d82d118eee9db13683b4012a4504163ebec16139f67c75e6280ab23ec",
   "app/src/main/java/com/aliothmoon/maafw/service/RunForegroundService.kt": "86e12758391cf0218f932076cc75ac4d660ee79098261c1d2520d98da665b4bc",
-  "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockAgentBridge.kt": "7770b86296d7199e1bc87d928e1265cd9d5f9ef2e406243b3631f4d878e75e60"
+  "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockAgentBridge.kt": "7770b86296d7199e1bc87d928e1265cd9d5f9ef2e406243b3631f4d878e75e60",
+  "app/src/main/java/com/aliothmoon/maafw/runner/RunPlanBuilder.kt": "790a55bf796cfef15b27d0eee603d6864218ac6c1b73c1828747500d18978305",
+  "app/src/main/java/com/aliothmoon/maafw/runner/FormationPreset.kt": "455772c48bdcb8851c00afeca771e349c910815e088909dc2443f280fc64db59",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/FormationEditor.kt": "76084753d99ddc57ac3dfb56d059db83bc7ff59a74fe5a16a4296679a7f9f796",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/OptionEditor.kt": "561cbf3383e9dccf48d5b5027e7eceb29f22fcf42b70241d2a73752212e3c9d1",
+  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayOptionEditor.kt": "eeb770b1520c6bf1c7b2b4e8e36f3b3b0619d1b05ad0aad8cf567b91af828424"
 }

@@ -84,6 +84,13 @@ internal static unsafe partial class Program
     private sealed class AndroidMixContext(nint context, nint recognitionImage = 0) : IMaaContext, MFAAvalonia.Extensions.MaaFW.IPortableActivityContext
     {
         public MFAAvalonia.Extensions.MaaFW.PortableActivityTask ActivityTask => ReadAndroidActivityTask(context);
+        public nint TaskerId => _tasker;
+        public bool OverridePipeline(string patch) => LogisticsOverridePipeline(context, patch) != 0;
+        public IReadOnlyCollection<string> AllowedSwords()
+        {
+            using var runtime = new DisassembleRuntime(context);
+            return runtime.ReadAllowedNames();
+        }
         public void AddLog(string message) => LogisticsGuiLog(context, message);
         private readonly nint _tasker = MaaContextGetTasker(context);
         private readonly nint _controller = MaaTaskerGetController(MaaContextGetTasker(context));
@@ -137,7 +144,7 @@ internal static unsafe partial class Program
             {
                 parameters["template"] = node.Template;
                 parameters["threshold"] = node.Threshold;
-                parameters["green_mask"] = false;
+                parameters["green_mask"] = node.GreenMask;
             }
             else if (node.Upper != null && node.Lower != null)
             {

@@ -120,12 +120,23 @@ def verify(apk):
                                 if isinstance(message, dict):
                                     channels = message.get("display", [])
                                     assert "file" not in channels, (path, name)
-            assert "tasks/daily-task.json" not in bundle.namelist()
+            assert {"tasks/daily-task.json", "tasks/formation.json"} <= set(bundle.namelist())
 
     tasks = [task for part in fragments for task in part.get("task", [])]
     assert [task["name"] for task in tasks] == [
-        "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "本丸后勤"
+        "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "一键日课", "自定编队", "本丸后勤"
     ]
+    daily, formation = tasks[6:8]
+    assert daily["entry"] == "DailyTask" and formation["entry"] == "FormationConfig"
+    assert "DT_ProjectRouter" not in daily["pipeline_override"]
+    assert formation["option"] == ["FC_选择预设"]
+    for callback in ("FormationConfigAction", "FormationFilterClickAction", "FormationFindSwordAction",
+                     "FormationEquipStateMachine", "ForgeCapacityCheckAction", "DrillDangerCheckAction",
+                     "MixFindAllowedMaterialAction"):
+        assert callback not in fallback_source
+        assert f'MaaAgentServerRegisterCustomAction("{callback}"' in (ROOT / "_src/MATR.Android/Agent/TaskActions.cs").read_text(encoding="utf8")
+    daily_base = json.loads((ROOT / "assets/resource/base/pipeline/DailyTask.json").read_bytes())
+    assert daily_base["DailyTask"]["anchor"].items() <= daily["pipeline_override"]["DailyTask"]["anchor"].items()
     assert not tasks[0].get("option")
     assert tasks[-1]["option"] == ["进入后勤倒计时等待后熄屏"]
     options = {}
@@ -133,6 +144,13 @@ def verify(apk):
         current = part.get("option", {})
         assert not options.keys() & current.keys()
         options.update(current)
+    catalog_field = next(item for item in options["FC_选择预设"]["inputs"] if item["name"] == "catalog")
+    choices = json.loads(catalog_field["default"])
+    assert set(choices["sword"]) == {s["name"] for s in catalog if s.get("name")}
+    assert choices["equip"]["轻步兵"] == "轻步" and choices["treasure"]["锷・月下梅树透图"] == "月下"
+    assert options["DT_领取日常奖励"]["default_case"] == ["Yes"]
+    assert options["DT_锻刀"]["default_case"] == options["DT_刀解"]["default_case"] == "No"
+    assert options["安卓日课同步远征"]["cases"][0]["pipeline_override"]["E_ClickBackToHome"]["next"] == ["Expedition"]
     settings = fragments[0]
     sections = settings["setting"]
     assert [section["label"] for section in sections] == [
@@ -178,6 +196,7 @@ def verify(apk):
         "安卓活动次数",
         "自动选择活动",
         "安卓选择活动",
+        "A_首次出阵前执行自定编队",
         "A_选择部队",
         "A_部队记录",
         "A_疲劳处理",
@@ -188,7 +207,12 @@ def verify(apk):
         "A_同步后勤",
     ]
     assert activity_task["option"] == expected_activity_options
-    assert "A_首次出阵前执行自定编队" not in activity_task["option"]
+    for task, prefix in [(tasks[1], "S"), (activity_task, "A")]:
+        switch = prefix + "_首次出阵前执行自定编队"
+        assert task["option"].index(switch) + 1 == task["option"].index(prefix + "_选择部队")
+        assert options[switch]["default_case"] == "No"
+        assert yes(switch)["option"] == ["FC_选择预设"]
+        assert "SP_InitialFormation" not in task["pipeline_override"]
     assert all(name in options for name in expected_activity_options[1:])
     assert activity_task["entry"] == "MatrAndroidActivityEntry"
     times = options["安卓活动次数"]

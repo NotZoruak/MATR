@@ -36,14 +36,12 @@
     },
     {
       "name": "matr_expedition_settings",
-      "label": "后勤配置",
-      "option": ["远征", "修刀", "内番"]
+      "label": "后勤配置"
     }
   ],
   "option": {
     "客户端类型": {
       "type": "select",
-      "default_case": "官方服",
       "cases": [
         {
           "name": "官方服",
@@ -66,7 +64,6 @@
         {
           "name": "package_name",
           "label": "包名",
-          "default": "",
           "verify": "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+",
           "pattern_msg": "请输入完整的安卓应用包名。",
           "pipeline_type": "string"
@@ -104,7 +101,6 @@
     },
     "检测到顶号后结束任务": {
       "type": "switch",
-      "default_case": "No",
       "cases": [
         {
           "name": "Yes",

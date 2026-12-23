@@ -28,6 +28,7 @@ internal static unsafe partial class Program
                 !RegisterExpeditionBatchCallbacks() ||
                 !RegisterFallbackCallbacks() ||
                 !RegisterFatigueCallbacks() ||
+                !RegisterTaskActions() ||
                 !RegisterDailyCallbacks() ||
                 !RegisterDragCaptainCallbacks() ||
                 !RegisterDungeonActions() ||

@@ -15,7 +15,7 @@ import com.aliothmoon.maafw.domain.RunConfigurationId
 import com.aliothmoon.maafw.domain.UserConfiguration
 import com.aliothmoon.maafw.domain.validateInputCandidate
 import com.aliothmoon.maafw.telemetry.TelemetrySummary
-import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.*
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -148,6 +148,46 @@ object RunPlanBuilder {
                 patches = patches,
                 diagnostics = diagnostics,
             )
+            if (task.entry == "DailyTask") {
+                patches += buildJsonObject {
+                    putJsonObject("DailyTask") {
+                        putJsonObject("attach") { put("configuration", runConfiguration.id.value) }
+                    }
+                }
+            }
+            val formationSwitch = when (task.entry) {
+                "MatrAndroidSortieEntry" -> "S_首次出阵前执行自定编队"
+                "MatrAndroidActivityEntry" -> "A_首次出阵前执行自定编队"
+                else -> null
+            }
+            val initial = formationSwitch != null &&
+                (definition.options[formationSwitch] as? OptionDefinition.Choice)
+                    ?.selectedCase(configured.optionValues[formationSwitch])?.name == "Yes"
+            if (task.entry == "FormationConfig" || initial) {
+                try {
+                    val field = definition.options["FC_选择预设"] as OptionDefinition.Input
+                    val catalog = Json.decodeFromString<FormationCatalog>(field.fields.first { it.name == "catalog" }.default)
+                    val values = configured.optionValues["FC_选择预设"] as? OptionValue.Inputs
+                    val selected = Json.decodeFromString<List<FormationPreset>>(values?.values?.get("presets") ?: "[]")
+                        .filter { it.selected }
+                    require(selected.isNotEmpty()) { "请先添加并勾选编队预设" }
+                    if (initial) {
+                        patches += initialFormationPatch(selected, catalog)
+                    } else selected.forEachIndexed { i, preset ->
+                        val title = preset.name.ifBlank { "预设${i + 1}" }
+                        runtimeTasks += RuntimeTask(
+                            taskName = task.name,
+                            entry = task.entry,
+                            pipelineOverrides = patches + listOf(preset.patch(catalog)),
+                            label = "自定编队「$title」",
+                            telemetryOptions = TelemetrySummary.summarize(definition, emptyList(), emptyMap()),
+                        )
+                    }
+                } catch (error: Exception) {
+                    diagnostics += Diagnostic.error(task.name, UiText.Verbatim("自定编队：${error.message}"))
+                }
+                if (!initial) continue
+            }
             runtimeTasks += RuntimeTask(
                 taskName = task.name,
                 entry = task.entry,

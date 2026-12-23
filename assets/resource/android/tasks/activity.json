@@ -6,19 +6,6 @@
       "controller": ["Android"],
       "description": "自动识别或手动选择活动，各活动分别保存出阵和后勤设置。",
       "default_check": false,
-      "option": [
-        "安卓活动次数",
-        "自动选择活动",
-        "安卓选择活动",
-        "A_选择部队",
-        "A_部队记录",
-        "A_疲劳处理",
-        "A_重伤处理",
-        "A_换队长",
-        "A_补充刀装",
-        "A_自动行军",
-        "A_同步后勤"
-      ],
       "pipeline_override": {
         "MatrAndroidActivityEntry": {
           "next": ["MatrAndroidActivityRound", "MatrAndroidActivityFinish"]

@@ -78,7 +78,9 @@ private fun OverlayOptionItem(
             OptionKind.Select -> OverlaySelectEditor(option, locked, onSetOption)
             OptionKind.Switch -> OverlaySwitchEditor(option, locked, onSetOption)
             OptionKind.Checkbox -> OverlayCheckboxCasesEditor(option, locked, onSetOption)
-            OptionKind.Input -> OverlayInputEditor(option, locked, onSetOption)
+            OptionKind.Input -> if (option.name == "FC_选择预设") {
+                Text("请在主界面的自定编队任务中编辑预设")
+            } else OverlayInputEditor(option, locked, onSetOption)
         }
         option.description?.let { OverlayDescription(it) }
         val children = option.activeCases.flatMap { it.children }

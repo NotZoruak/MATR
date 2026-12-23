@@ -1,1 +1,2 @@
 _src/MaaFwApp/** -text
+_src/MaaFwApp/**/*.kt whitespace=cr-at-eol

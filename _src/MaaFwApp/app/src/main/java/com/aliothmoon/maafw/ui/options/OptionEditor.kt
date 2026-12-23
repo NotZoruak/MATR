@@ -327,6 +327,10 @@ private fun InputFields(
     onSetOption: (String, OptionValue) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm)) {
+        if (option.name == "FC_选择预设") {
+            FormationEditor(option, locked, onSetOption)
+            return@Column
+        }
         option.inputs.forEach { field ->
             // 仅合法候选立即提交；UI 先拒，Builder 再验
             var text by remember(option.name, field.name, field.value) { mutableStateOf(field.value) }

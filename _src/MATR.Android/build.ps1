@@ -248,9 +248,8 @@ if (!$interface.version -or !$pinned.maafwapp_version -or !$pinned.android_packa
     throw '缺少 MATR 资源版本、MaaFwApp 外壳版本或安卓包版本。'
 }
 $interface | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath (Join-Path $piRoot 'interface.json') -Encoding utf8NoBOM
-foreach ($fragmentPath in $interface.import) {
-    Copy-Item -LiteralPath (Join-Path $androidResources $fragmentPath) -Destination $tasksPath.FullName
-}
+& python -X utf8 (Join-Path $PSScriptRoot 'generate_tasks.py') (Join-Path $repoRoot 'assets') $tasksPath.FullName
+if ($LASTEXITCODE -ne 0) { throw '安卓任务生成失败。' }
 $sharedResourcePath = Join-Path $piRoot 'resource/base'
 New-Item -ItemType Directory -Force -Path $sharedResourcePath | Out-Null
 Copy-Item -Path (Join-Path $repoRoot 'assets/resource/base/*') -Exclude pipeline -Destination $sharedResourcePath -Recurse -Force
@@ -599,6 +598,8 @@ $globalSettings | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $globalSet
 foreach ($battle in @(
     @{ file = 'sortie'; prefix = 'S'; route = 'S_NavigateToSortie'; sync = '安卓作战同步远征' },
     @{ file = 'activity'; prefix = 'U'; route = 'U_NavigateToActivity'; sync = $null },
+    @{ file = 'daily-task'; prefix = 'DT' },
+    @{ file = 'formation'; prefix = 'FC' },
     @{ file = 'new-mix'; prefix = 'NM' },
     @{ file = 'flower-brush'; prefix = 'FB' }
     @{ file = 'disassemble'; prefix = 'D' }
@@ -714,10 +715,14 @@ foreach ($battle in @(
             continue
         }
         if ($battle.file -eq 'activity' -and $sortieOptionNames.Contains($optionName)) { continue }
+        # 编队编辑器统一由独立编队片段提供，作战只引用它。
+        if ($optionName -eq 'FC_选择预设' -and $battle.file -in 'sortie', 'activity') { continue }
         if ($globalSettings.option.Contains($optionName)) { continue }
         $definition = $desktopInterface.option[$optionName]
         if (!$definition) { throw "桌面任务缺少作战选项：$optionName" }
-        $definition = Convert-AndroidOptionDefinition $definition
+        if ($battle.file -ne 'daily-task') {
+            $definition = Convert-AndroidOptionDefinition $definition
+        }
         $fragment.option[$optionName] = $definition
         foreach ($case in @($definition.cases)) {
             if ($case.option) {
@@ -728,6 +733,16 @@ foreach ($battle in @(
 
     $task.pipeline_override.IsInternalReport = $syncLogisticsOverrides.IsInternalReport
     $task.pipeline_override.IsServerMaintenance = $syncLogisticsOverrides.IsServerMaintenance
+    if ($battle.file -eq 'daily-task') {
+        # 同步后勤沿用日课的单次返回路径，避免派遣后进入独立后勤的长等待。
+        $sync = $fragment.option['安卓日课同步远征'].cases | Where-Object name -eq 'Yes'
+        foreach ($name in $syncLogisticsOverrides.Keys) { $sync.pipeline_override[$name] = $syncLogisticsOverrides[$name] }
+        $sync.pipeline_override.E_ClickBackToHome = @{ next = @('Expedition') }
+        $dailyBase = Get-Content -Raw (Join-Path $sharedResourcePath 'pipeline/DailyTask.json') | ConvertFrom-Json -AsHashtable
+        foreach ($anchor in $dailyBase.DailyTask.anchor.Keys) {
+            $task.pipeline_override.DailyTask.anchor[$anchor] = $dailyBase.DailyTask.anchor[$anchor]
+        }
+    }
     if (!$battle.sync) {
         if ($battle.file -eq 'activity') { Connect-AndroidActivityOptions $fragment }
         $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
@@ -755,6 +770,8 @@ foreach ($battle in @(
     $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
 }
 
+& python -X utf8 (Join-Path $PSScriptRoot 'generate_tasks.py') --validate $tasksPath.FullName
+if ($LASTEXITCODE -ne 0) { throw '安卓任务选项引用检查失败。' }
 if ($ResourcesOnly) {
     Write-Output $piRoot
     return

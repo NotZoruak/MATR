@@ -14,6 +14,19 @@
     <LinkerArg Include="--target=aarch64-linux-android28" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ListOcrScan.cs" Link="Shared/ListOcrScan.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationContext.cs" Link="Shared/FormationContext.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationFindSwordAction.cs" Link="Shared/FormationFindSwordAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationFilterClickAction.cs" Link="Shared/FormationFilterClickAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipSelectAction.cs" Link="Shared/FormationEquipSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationHorseSelectAction.cs" Link="Shared/FormationHorseSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipStateMachine.cs" Link="Shared/FormationEquipStateMachine.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/DrillDangerCheckAction.cs" Link="Shared/DrillDangerCheckAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ForgeCapacityCheckAction.cs" Link="Shared/ForgeCapacityCheckAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs" Link="Shared/ForgeDisassembleSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/MixFindAllowedMaterialAction.cs" Link="Shared/MixFindAllowedMaterialAction.cs" />
+    <Compile Include="../../MFAAvalonia/Services/DailyTaskCompletionService.cs" Link="Shared/DailyTaskCompletionService.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/DrillDangerDecision.cs" Link="Shared/DrillDangerDecision.cs" />
     <InternalsVisibleTo Include="ActivityRegression" />
     <Compile Include="../../MFAAvalonia/Helper/ActivityGoalPtPlanner.cs" Link="Shared/ActivityGoalPtPlanner.cs" />
     <Compile Include="../../MFAAvalonia/Helper/ActivityGoalPtSettings.cs" Link="Shared/ActivityGoalPtSettings.cs" />

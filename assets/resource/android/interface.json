@@ -30,6 +30,8 @@
     "tasks/disassemble.json",
     "tasks/new-mix.json",
     "tasks/flower-brush.json",
+    "tasks/daily-task.json",
+    "tasks/formation.json",
     "tasks/logistics.json"
   ],
   "agent": [

@@ -2,9 +2,13 @@ using Avalonia;
 using MaaFramework.Binding;
 using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
+#if !MATR_ANDROID_AGENT
 using MFAAvalonia.Configuration;
+#endif
 using MFAAvalonia.Helper;
+#if !MATR_ANDROID_AGENT
 using MFAAvalonia.Services;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,9 +35,13 @@ public class MixFindAllowedMaterialAction : IMaaCustomAction
     {
         try
         {
+#if MATR_ANDROID_AGENT
+            var allowList = context.AllowedSwords();
+#else
             var configuration = ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceConfiguration
                 ?? ConfigurationManager.CurrentInstance;
             var allowList = SwordAllowListService.GetOrInitialize(configuration);
+#endif
 
             for (var swipeCount = 0; swipeCount <= MaxSwipes; swipeCount++)
             {

@@ -13,8 +13,10 @@
 
 常驻作战、活动综合和刷花回气在完成一圈时由 MATR Agent 通过 Focus 日志显示当前轮次，例如「[百鬼迎击] 完成一圈（1/99）」。轮次取当前任务的命中次数，总数取对应的 max_hit。无法读取时保留原提示。其他仅写文件的提示不在界面显示。
 
-维护入口为 `assets/resource/android/interface.json`，任务片段放在同目录的 `tasks/`，安卓专属流程放在 `pipeline/`。构建时仅复制入口导入的任务片段，再与共享资源、桌面任务选项组装。日课片段保留在源码目录，不进入安装包。
+维护入口为 `assets/resource/android/interface.json`，任务片段放在同目录的 `tasks/`，安卓专属流程放在 `pipeline/`。构建时仅复制入口导入的任务片段，再与共享资源、桌面任务选项组装。日课和自定编队均作为独立任务进入安卓包。
 
+- 一键日课按运行配置保存进度，北京时间 05:00 重置。启用合成、刀解或锻刀前请核对许可名单和公式。
+- 自定编队在任务内添加、编辑、勾选和排序预设。每个预设可选目标部队、游戏记录位、召回和卸装，可搜索配置六个位置的刀剑、刀装、马匹和宝物。按勾选顺序从上到下执行，预设随任务项保存。常驻作战与活动综合也可在「选择部队」上方开启「首次出阵前执行自定编队」，默认关闭。开启后在该作战任务内编辑并勾选预设，首次到达选队页且处理完后勤后按顺序执行。确认最后一份完成后返回原任务选队，后续周回跳过。中断时重新执行未完成的整组。
 - 唤醒本丸读取任务设置中的客户端类型，默认官服。
 - 常驻作战默认重复 3 次，可开启同步后勤。出阵部队应设为休息。
 - 活动综合先设置「重复次数」（默认 1），再手动选择七种活动之一。正常完成一轮后继续，触发提前停止条件时直接结束。
@@ -45,10 +47,20 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 
 仅检查资源组装时可传入 `-ResourcesOnly`，返回临时 PI 目录。完整打包后执行 `python _src/MATR.Android/Tests/test_android_bundle.py <APK路径>` 检查包内任务、配置和名单。运行 `python _src/MATR.Android/Tests/test_sortie_repeat.py` 可在 Windows 使用调试控制器验证常驻作战和刷花计数，不需要连接游戏。
 
+## 公共任务与安卓差异
+
+以 assets/interface.json 的任务选项顺序和定义为准。generate_tasks.py 按安卓入口的 import 生成构建目录内的任务片段，build.ps1 再补齐嵌套选项和运行参数，最后检查重复定义和缺失引用。只组装资源时使用 -ResourcesOnly。不要直接打包源片段。
+
+刀解、习合、刷花、常驻作战和活动综合的顶层选项由公共入口生成。安卓片段保留显示名称、入口、运行覆盖和专用控件。次数、同步远征、活动选择的替换及暂不支持的选项见 RULES。后勤设置顺序来自 Expedition，刷新间隔放在远征开关下。客户端类型、包名和顶号结束开关继承公共默认值。日课使用共享选项和进度服务，编队从桌面编辑器提取候选项、识别词和目标参数。
+
+运行 python -B _src/MATR.Android/Tests/test_generate_tasks.py 检查改序、默认值和引用错误。新增平台能力时还需核对实际回调和打包结果。
+
 ## 宿主定制清单
 
 上游版本和提交见 upstream.json，保留仓内宿主的 LICENSE 和声明。升级时从新固定提交重新导出原始文件，单独更新 host-baseline.json，再逐项复核以下定制。发布时一并核对对应源码及构建说明。
 
+- OverlayOptionEditor.kt 引导用户在主界面编辑预设，避免悬浮窗直接显示内部数据。
+- OptionEditor.kt、FormationEditor.kt、FormationPreset.kt 和 RunPlanBuilder.kt 负责独立编队的预设编辑、校验和顺序展开。首次编队由 FormationPreset.kt 生成作战快照，TaskActions.cs 根据选队页确认推进。RunPlanBuilder.kt 同时注入日课运行配置标识，MaaFrameworkRunnerPort.kt 提供持久化目录。核对重启、切换配置和多预设排序。
 - RunForegroundService.kt 使用高重要性通知频道。覆盖安装后确认项目消息能弹出。
 - DriverClass.java、AppWatchdog.kt 在等待期间允许手动游玩，自动化重启游戏后恢复虚拟屏监控。检查等待期间不抢回主屏。
 - MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。

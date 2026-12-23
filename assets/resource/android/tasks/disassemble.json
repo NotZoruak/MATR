@@ -6,16 +6,6 @@
       "controller": ["Android"],
       "default_check": false,
       "description": "按所选刀种刀解未上锁刀剑并循环领取邮件。开启许可名单限制后仅刀解名单内刀剑。",
-      "option": [
-        "D_OnlyAllowedSwords",
-        "短",
-        "胁",
-        "打",
-        "太",
-        "大太",
-        "枪",
-        "薙"
-      ],
       "pipeline_override": {
         "D_CompleteClearance": {
           "action": {"type": "DoNothing"},

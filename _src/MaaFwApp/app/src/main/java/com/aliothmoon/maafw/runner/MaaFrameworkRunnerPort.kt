@@ -472,6 +472,7 @@ class MaaFrameworkRunnerPort(
                 buildMap {
                     putAll(plan.piEnv)
                     put(PiAgentEnv.USER_DATA_DIR_KEY, piRoot.absolutePath)
+                    put("PI_MATR_PROGRESS_DIR", File(piRoot.parentFile, "matr-progress").absolutePath)
                     putAll(wakeUnlockBridge.agentEnvironment())
                 }
             },
