@@ -1,6 +1,6 @@
 # MATR 安卓端
 
-安卓端沿用 MaaFwApp 上游界面和运行器，安卓业务资源在 `assets/resource/android/`，本目录维护 C# NativeAOT Agent 和构建配方。默认使用固定上游提交；宿主侧有已确认的安卓修复时，通过构建脚本的显式开关使用固定提交上的本地补丁。
+安卓宿主在 [MaaFwApp](../MaaFwApp/) 中维护。安卓业务资源位于 assets/resource/android/，本目录维护 C# NativeAOT Agent、宿主基线及构建配方。
 
 ## 版本来源
 
@@ -33,10 +33,10 @@
 
 固定测试签名默认使用 `config/android/matr-debug.keystore`。将密钥库和密钥共用的密码以单行 UTF-8 无 BOM 文本保存在 `config/android/matr-debug.password`。两个文件均由本机保管，禁止提交。即使通过 `-SigningKeyStorePath` 指定其他密钥库，密码文件位置仍保持不变。
 
-需要 .NET 10 NativeAOT Android 工具链和 MaaFwApp 上游源码目录。构建脚本会按 `upstream.json` 中的 MaaFramework 版本自动铺设缺失的原生库，并在打包前校验 ARM64 与 x86_64 的必需库。构建脚本会在传入 `-AllowMaaFwAppSourceChanges` 时为 MaaFwApp 应用项目消息弹窗补丁，将 `run_focus` 替换为新的高重要性 `run_focus_popup` 频道。这样已有安装不会继续使用曾经创建的普通频道。宿主源码包含已确认的本地修复时，才传入该开关。
+需要 .NET 10 NativeAOT Android 工具链、JDK 17、SDK、NDK 和固定签名。默认使用仓内宿主，构建前验证已登记定制。通知频道 run_focus_popup 已固化，只有外部对照源码仍使用旧的补丁流程。构建时按 upstream.json 部署并检查双架构原生库。
 
 ```powershell
-pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome <JDK目录>
+pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePath config/android/matr-debug.keystore -JavaHome <JDK目录>
 ```
 
 默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。未传入 `-VersionCode` 时，构建脚本会综合本地版本记录、`dist/` 中已有 APK 和当前 UTC 时间戳，自动生成严格递增的版本号，并在构建成功后写入 `config/android/matr-android-version-code.txt`。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
@@ -44,3 +44,13 @@ pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 
 仅检查资源组装时可传入 `-ResourcesOnly`，返回临时 PI 目录。完整打包后执行 `python _src/MATR.Android/Tests/test_android_bundle.py <APK路径>` 检查包内任务、配置和名单。运行 `python _src/MATR.Android/Tests/test_sortie_repeat.py` 可在 Windows 使用调试控制器验证常驻作战和刷花计数，不需要连接游戏。
+
+## 宿主定制清单
+
+上游版本和提交见 upstream.json，保留仓内宿主的 LICENSE 和声明。升级时从新固定提交重新导出原始文件，单独更新 host-baseline.json，再逐项复核以下定制。发布时一并核对对应源码及构建说明。
+
+- RunForegroundService.kt 使用高重要性通知频道。覆盖安装后确认项目消息能弹出。
+- DriverClass.java、AppWatchdog.kt 在等待期间允许手动游玩，自动化重启游戏后恢复虚拟屏监控。检查等待期间不抢回主屏。
+- MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。
+
+从仓库根目录运行 python _src/MATR.Android/verify_host.py _src/MaaFwApp。host-baseline.json 只记录固定提交原始文件的 SHA256。日常修改先核对差异，将确认过的相对路径与小写 SHA256 写入 host-changes.json，新增同理，删除用 null，恢复上游时移除对应条目。摘要按原始字节计算，仓内宿主关闭 Git 换行转换。不要把密钥、本机配置或缓存登记为定制。使用外部 Git 对照源码时显式指定 -MaaFwAppPath，仍需固定提交。

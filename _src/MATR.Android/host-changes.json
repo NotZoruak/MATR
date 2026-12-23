@@ -1,0 +1,11 @@
+{
+  "app/src/main/java/com/aliothmoon/maafw/MaaFwApp.kt": "c5463289d82b6d40b3f5a1c7c5b50ad4c93e66e2225ddd26cca8d68cd4c1b523",
+  "app/src/main/java/com/aliothmoon/maafw/bridge/DriverClass.java": "ac5b38c6eb516f160602a0d4dd0ffabde0f2f0261a86246cb93a0fd02b90bc39",
+  "app/src/main/java/com/aliothmoon/maafw/di/RunnerModule.kt": "708dabe8fc5dbf75b3485098994fd08f74ef40039d519dd5448d703cb644fcc5",
+  "app/src/main/java/com/aliothmoon/maafw/di/ScheduleModule.kt": "3811b8dcaef901107876410f04437193933809662e8803861c75b54afa6c4827",
+  "app/src/main/java/com/aliothmoon/maafw/remote/internal/AppWatchdog.kt": "952c65c899c9129bea292d5411837d51df09a29002eadd7e4ff2c2885b642ae5",
+  "app/src/main/java/com/aliothmoon/maafw/runner/MaaFrameworkRunnerPort.kt": "6261951357353493bde84192f8d00643dc649ae4ab3109ddb13d1bfa927df9b1",
+  "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockEngine.kt": "255de27d82d118eee9db13683b4012a4504163ebec16139f67c75e6280ab23ec",
+  "app/src/main/java/com/aliothmoon/maafw/service/RunForegroundService.kt": "86e12758391cf0218f932076cc75ac4d660ee79098261c1d2520d98da665b4bc",
+  "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockAgentBridge.kt": "7770b86296d7199e1bc87d928e1265cd9d5f9ef2e406243b3631f4d878e75e60"
+}

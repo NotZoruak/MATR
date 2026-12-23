@@ -1,5 +1,5 @@
 ﻿param(
-    [Parameter(Mandatory)][string]$MaaFwAppPath,
+    [string]$MaaFwAppPath = (Join-Path $PSScriptRoot '../MaaFwApp'),
     [string]$NuGetPackagesPath,
     [string]$JavaHome,
     [string]$SigningKeyStorePath,
@@ -111,6 +111,12 @@ function Save-AndroidVersionCodeState {
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $pinned = Get-Content -Raw (Join-Path $PSScriptRoot 'upstream.json') | ConvertFrom-Json
 $upstreamPath = (Resolve-Path -LiteralPath $MaaFwAppPath).Path
+$isBundledHost = [IO.Path]::TrimEndingDirectorySeparator($upstreamPath) -eq [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../MaaFwApp'))
+if ($isBundledHost) {
+    if (!$AllowMaaFwAppSourceChanges) { throw '仓内宿主包含已登记定制，请传入 -AllowMaaFwAppSourceChanges。' }
+    & python -X utf8 (Join-Path $PSScriptRoot 'verify_host.py') $upstreamPath
+    if ($LASTEXITCODE -ne 0) { throw '仓内 MaaFwApp 源码校验失败。' }
+}
 $gradleWrapper = Join-Path $upstreamPath 'gradlew.bat'
 $gradleCommand = if ($GradleExecutable) {
     (Resolve-Path -LiteralPath $GradleExecutable).Path
@@ -143,6 +149,7 @@ if (!(Test-Path -LiteralPath $runForegroundServicePath -PathType Leaf)) {
 }
 $runForegroundServiceSource = [IO.File]::ReadAllText($runForegroundServicePath)
 $focusChannelNeedsPatch = $runForegroundServiceSource.Contains('private const val FOCUS_CHANNEL_ID = "run_focus"')
+if ($isBundledHost -and $focusChannelNeedsPatch) { throw '仓内宿主缺少通知频道定制。' }
 if ($focusChannelNeedsPatch -and !$AllowMaaFwAppSourceChanges) {
     throw 'MaaFwApp 需要应用 MATR 的项目消息弹窗补丁，请传入 -AllowMaaFwAppSourceChanges。'
 }
@@ -987,6 +994,10 @@ try {
 
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-debug.apk"
+}
+if ($isBundledHost) {
+    & python -X utf8 (Join-Path $PSScriptRoot 'verify_host.py') $upstreamPath
+    if ($LASTEXITCODE -ne 0) { throw '构建后仓内 MaaFwApp 源码校验失败。' }
 }
 $resolvedOutput = [IO.Path]::GetFullPath($OutputPath)
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $resolvedOutput) | Out-Null
