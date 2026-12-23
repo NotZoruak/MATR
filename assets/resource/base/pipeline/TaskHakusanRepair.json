@@ -891,7 +891,8 @@
       "type": "OCR",
       "param": {
         "roi": [822, 83, 74, 26],
-        "expected": "筛选中"
+        "expected": "筛选中",
+        "only_rec": true
       }
     },
     "next": [
