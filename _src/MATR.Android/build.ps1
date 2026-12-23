@@ -136,6 +136,33 @@ if (Test-Path -LiteralPath $gitDirectory) {
     }
 }
 
+# Android 项目消息必须使用新的高重要性频道，否则已有的普通频道无法被系统提升为弹窗频道。
+$runForegroundServicePath = Join-Path $upstreamPath 'app/src/main/java/com/aliothmoon/maafw/service/RunForegroundService.kt'
+if (!(Test-Path -LiteralPath $runForegroundServicePath -PathType Leaf)) {
+    throw "MaaFwApp 缺少运行通知服务源码：$runForegroundServicePath"
+}
+$runForegroundServiceSource = [IO.File]::ReadAllText($runForegroundServicePath)
+$focusChannelNeedsPatch = $runForegroundServiceSource.Contains('private const val FOCUS_CHANNEL_ID = "run_focus"')
+if ($focusChannelNeedsPatch -and !$AllowMaaFwAppSourceChanges) {
+    throw 'MaaFwApp 需要应用 MATR 的项目消息弹窗补丁，请传入 -AllowMaaFwAppSourceChanges。'
+}
+if ($AllowMaaFwAppSourceChanges -and $focusChannelNeedsPatch) {
+    $patchedSource = $runForegroundServiceSource.Replace(
+        'NotificationManager.IMPORTANCE_DEFAULT,',
+        'NotificationManager.IMPORTANCE_HIGH,'
+    ).Replace(
+        'private const val FOCUS_CHANNEL_ID = "run_focus"',
+        'private const val FOCUS_CHANNEL_ID = "run_focus_popup"'
+    )
+    if ($patchedSource -eq $runForegroundServiceSource -or
+        !$patchedSource.Contains('NotificationManager.IMPORTANCE_HIGH,') -or
+        !$patchedSource.Contains('private const val FOCUS_CHANNEL_ID = "run_focus_popup"')) {
+        throw 'MaaFwApp 项目消息弹窗补丁应用失败。'
+    }
+    [IO.File]::WriteAllText($runForegroundServicePath, $patchedSource, [Text.UTF8Encoding]::new($false))
+    Write-Output '已应用 MaaFwApp 项目消息弹窗补丁。'
+}
+
 # 构建前确保 MaaFramework 原生库已铺设，避免生成可以安装但无法运行任务的空壳 APK。
 $requiredMaaLibraries = @(
     'libMaaFramework.so',
@@ -229,9 +256,6 @@ Copy-Item -Path (Join-Path $androidResources 'pipeline/*.json') -Destination (Jo
 $timeoutRestarts = [Collections.Generic.List[string]]::new()
 foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourcePath 'pipeline') -Filter '*.json') {
     $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
-    if ($pipelinePath.Name -eq 'EquipSupply.json') {
-        $pipeline.CheckAutoEquipShortage.next = @('StopOnAutoEquipShortage')
-    }
     if ($pipelinePath.Name -eq 'Interruption.json') {
         # 安卓由控制器按包名启动游戏，保留共享引用但跳过全屏图标匹配。
         $pipeline.IsGameIcon.enabled = $false
@@ -385,7 +409,18 @@ function Connect-AndroidActivityOptions([System.Collections.IDictionary]$fragmen
     foreach ($name in @($fragment.option.Keys)) {
         $definition = $fragment.option[$name]
         $suffix = $name -replace '^[^_]+_', ''
-        if ($suffix -in '同步后勤', '同步远征') {
+        if ($name -eq 'A_同步后勤') {
+            $enabled = $definition.cases | Where-Object name -eq 'Yes'
+            if (!$enabled) { throw '活动综合缺少开启状态：A_同步后勤' }
+            if (!$enabled.pipeline_override) { $enabled.pipeline_override = @{} }
+            $patch = $enabled.pipeline_override
+            $patch.AC_SyncLogistics = @{
+                enabled = $true
+                next = @('MatrAndroidBattleExpeditionStart')
+            }
+            $patch.E_TimerStart = @{ next = @('MatrAndroidBattleCloseExpedition') }
+        }
+        if ($name -notlike 'A_*' -and $suffix -in '同步后勤', '同步远征') {
             $prefix = $name.Split('_')[0]
             $enabled = $definition.cases | Where-Object name -eq 'Yes'
             $patch = $enabled.pipeline_override
@@ -441,7 +476,6 @@ foreach ($nodeName in $logisticsTask.pipeline_override.Keys) {
 foreach ($nodeName in $desktopLogistics.pipeline_override.Keys) {
     $logisticsTask.pipeline_override[$nodeName] = $desktopLogistics.pipeline_override[$nodeName]
 }
-$logistics.option = [ordered]@{}
 $globalExpeditionOptionNames = @('部队一', '部队二', '部队三', '部队四', '部队五', 'RefreshInterval', '长期远征计划')
 $logistics | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $logisticsPath -Encoding utf8NoBOM
 $expeditionOptions = $globalExpeditionOptionNames
@@ -591,24 +625,49 @@ foreach ($battle in @(
             '江户潜入' = '江户潜入'
             '战术强化' = '战术强化'
         }
+        $activityCaseNames = [ordered]@{
+            '沉眠于地下的千两箱' = '沉眠于地下的千两箱'
+            '海陆联队' = '联队战'
+            '秘宝之里' = '秘宝之里'
+            '百鬼强化' = '对大规模作战强化计划'
+            '百鬼迎击' = '对百鬼夜行迎击作战'
+            '江户潜入' = '江户城潜入调查'
+            '战术强化' = '战术强化训练'
+        }
         $activityCases = $fragment.option['安卓选择活动'].cases
         foreach ($activityCase in $activityCases) {
             $desktopTaskName = $activityTaskNames[$activityCase.name]
             $desktopTask = $desktopInterface.task | Where-Object name -eq $desktopTaskName | Select-Object -First 1
             if (!$desktopTask) { throw "桌面端缺少活动任务：$($activityCase.name)" }
+            $desktopCaseName = $activityCaseNames[$activityCase.name]
+            $desktopActivityCase = $desktopInterface.option['选择活动'].cases |
+                Where-Object name -eq $desktopCaseName | Select-Object -First 1
+            if (!$desktopActivityCase) { throw "桌面端缺少活动综合配置：$($activityCase.name)" }
 
-            $activityCase.option = @($desktopTask.option)
+            # 活动综合已经在上级任务提供通用选项；这里只保留桌面端选择活动中的专属选项，避免重复显示。
+            $activityCase.option = @($desktopActivityCase.option)
             $activityCase.pipeline_override = [ordered]@{
                 Activity = @{ next = @($desktopTask.entry) }
             }
-            $goalOptionName = @($desktopTask.option | Where-Object { $_ -match '_目标PT$' }) | Select-Object -First 1
-            if ($goalOptionName) {
-                $activityCase.pipeline_override.MatrAndroidActivitySettings = @{
-                    attach = @{ prefix = $goalOptionName -replace '目标PT$', '' }
-                }
+            $activityPrefix = switch ($desktopTask.entry) {
+                'Underground' { 'U_' }
+                'RegimentBattle' { 'RB_' }
+                'Hanapai' { 'HP_' }
+                'HyakkiEnhance' { 'HE_' }
+                'Hyakki' { 'HK_' }
+                'EdoCastle' { 'EC_' }
+                'TacticalTraining' { 'TT_' }
+                default { throw "无法确定安卓活动前缀：$($activityCase.name)" }
+            }
+            $activityCase.pipeline_override.MatrAndroidActivitySettings = @{
+                attach = @{ prefix = $activityPrefix }
             }
             foreach ($name in $desktopTask.pipeline_override.Keys) {
                 $activityCase.pipeline_override[$name] = $desktopTask.pipeline_override[$name]
+            }
+            # 桌面端选择活动案例还包含返回活动页、倒计时刷新和活动专属流程覆盖，安卓端必须完整保留。
+            foreach ($name in $desktopActivityCase.pipeline_override.Keys) {
+                $activityCase.pipeline_override[$name] = $desktopActivityCase.pipeline_override[$name]
             }
 
             $pendingOptions = [Collections.Generic.Queue[string]]::new()
@@ -647,6 +706,7 @@ foreach ($battle in @(
             }
             continue
         }
+        if ($battle.file -eq 'activity' -and $sortieOptionNames.Contains($optionName)) { continue }
         if ($globalSettings.option.Contains($optionName)) { continue }
         $definition = $desktopInterface.option[$optionName]
         if (!$definition) { throw "桌面任务缺少作战选项：$optionName" }

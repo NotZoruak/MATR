@@ -16,6 +16,11 @@ def verify(apk):
         files = package.namelist()
         branding = ROOT / "assets/resource/android/branding"
         assert not any("/ic_profile_launcher." in name or "/ic_profile_splash." in name for name in files)
+        assert any(
+            b"run_focus_popup" in package.read(name)
+            for name in files
+            if name.endswith(".dex")
+        )
         for name in ("ic_launcher", "ic_launcher_round"):
             adaptive, = [path for path in files if path.startswith("res/mipmap-anydpi")
                          and path.endswith(f"/{name}.xml")]
@@ -57,11 +62,39 @@ def verify(apk):
             interruption = json.loads(bundle.read("resource/base/pipeline/Interruption.json"))
             assert interruption["IsGameIcon"]["enabled"] is False
             assert interruption["IsGameIcon"]["recognition"]["type"] == "TemplateMatch"
+            equip_supply = json.loads(bundle.read("resource/base/pipeline/EquipSupply.json"))
+            assert equip_supply["CheckAutoEquipShortage"]["next"] == [
+                "EquipCraft", "StopOnAutoEquipShortage"
+            ]
+            equip_craft = json.loads(bundle.read("resource/base/pipeline/EquipCraft.json"))
+            for node_name, mode in (
+                ("EQC_CheckCraftLimit", "count"),
+                ("EQC_CheckCraftResources", "resource"),
+                ("EQC_CheckCraftInventoryLimit", "inventory"),
+                ("EQC_CheckCraftSuccess", "success"),
+            ):
+                recognition = equip_craft[node_name]["recognition"]
+                assert recognition["param"]["custom_recognition"] == "EquipCraftRecognition"
+                assert recognition["param"]["custom_recognition_param"]["mode"] == mode
+            hakusan = json.loads(bundle.read("resource/base/pipeline/TaskHakusanRepair.json"))
+            original_hakusan = json.loads(
+                (ROOT / "assets/resource/base/pipeline/TaskHakusanRepair.json").read_bytes()
+            )
+            assert hakusan["THR_IsSwordFiltered"] == original_hakusan["THR_IsSwordFiltered"]
             expedition = json.loads(bundle.read("resource/base/pipeline/Expedition.json"))
             complete = expedition["E_LogDispatch"]
             assert complete["action"]["custom_action"] == "ExpeditionBatchAction"
             assert complete["action"]["custom_action_param"]["stage"] == "complete"
             assert complete.get("post_delay", 100) < 2000
+            assert expedition["E_ConfirmRepair"]["action"]["custom_action"] == "RepairStartLogAction"
+            fallback_source = (ROOT / "_src/MATR.Android/Agent/FallbackCallbacks.cs").read_text(encoding="utf8")
+            assert '"RepairStartLogAction"' not in fallback_source
+            repair_source_path = ROOT / "_src/MATR.Android/Agent/RepairStartLogCallbacks.cs"
+            assert repair_source_path.exists(), "安卓端必须提供真实的修刀动作回调"
+            repair_source = repair_source_path.read_text(encoding="utf8")
+            assert 'MaaAgentServerRegisterCustomAction("RepairStartLogAction"' in repair_source
+            assert "ReadRepairDetail" in repair_source
+            assert "repairContext.ClickWithProgress" in repair_source
             assert expedition["E_BatchConfirmDispatch"]["next"] == ["E_BatchSelectTeam"]
             round_logs = set()
             for source in (ROOT / "assets/resource/base/pipeline").glob("*.json"):
@@ -93,7 +126,8 @@ def verify(apk):
     assert [task["name"] for task in tasks] == [
         "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "本丸后勤"
     ]
-    assert not tasks[0].get("option") and not tasks[-1].get("option")
+    assert not tasks[0].get("option")
+    assert tasks[-1]["option"] == ["进入后勤倒计时等待后熄屏"]
     options = {}
     for part in fragments:
         current = part.get("option", {})
@@ -116,12 +150,46 @@ def verify(apk):
     assert yes("内番")["option"] == ["自动使用堆肥", "耕作加成满值时跳过内番"]
     assert yes("修刀")["option"] == ["选择工坊", "筛选条件"]
     assert options["疲劳阈值"]["inputs"][0]["default"] == "91"
+    screen_option = options["进入后勤倒计时等待后熄屏"]
+    assert screen_option["default_case"] == "Yes"
+    assert screen_option["cases"][0]["pipeline_override"]["MatrAndroidExpeditionPlan"]["attach"] == {
+        "screen_off_after_wait": True
+    }
+    assert screen_option["cases"][1]["pipeline_override"]["MatrAndroidExpeditionPlan"]["attach"] == {
+        "screen_off_after_wait": False
+    }
     assert options["RefreshInterval"]["inputs"][0]["default"] == "600"
     assert options["安卓作战同步远征"]["label"] == "同步后勤"
+    drag_captain_source = (ROOT / "_src/MATR.Android/Agent/DragCaptainCallbacks.cs").read_text(encoding="utf8")
+    assert "value.Split('/', 2)[0].Trim()" in drag_captain_source
+    for prefix in ("S", "A"):
+        minimum = options[f"{prefix}_资源下限"]["pipeline_override"]
+        limit = options[f"{prefix}_最多制作次数"]["pipeline_override"]
+        assert minimum["EQC_CheckCraftResources"]["recognition"]["param"][
+            "custom_recognition_param"
+        ] == {"mode": "resource", "minimum": "{minimum}"}
+        assert limit["EQC_CheckCraftLimit"]["recognition"]["param"][
+            "custom_recognition_param"
+        ] == {"mode": "count", "limit": "{limit}"}
     assert options["D_OnlyAllowedSwords"]["default_case"] == "No"
     assert yes("D_OnlyAllowedSwords")["pipeline_override"]["D_ClickDisassembleSelectAll"]["enabled"] is False
     activity_task = tasks[2]
-    assert activity_task["option"] == ["安卓活动次数", "安卓选择活动"]
+    expected_activity_options = [
+        "安卓活动次数",
+        "自动选择活动",
+        "安卓选择活动",
+        "A_选择部队",
+        "A_部队记录",
+        "A_疲劳处理",
+        "A_重伤处理",
+        "A_换队长",
+        "A_补充刀装",
+        "A_自动行军",
+        "A_同步后勤",
+    ]
+    assert activity_task["option"] == expected_activity_options
+    assert "A_首次出阵前执行自定编队" not in activity_task["option"]
+    assert all(name in options for name in expected_activity_options[1:])
     assert activity_task["entry"] == "MatrAndroidActivityEntry"
     times = options["安卓活动次数"]
     assert times["label"] == "重复次数"
@@ -133,6 +201,30 @@ def verify(apk):
     assert "RB_HalfRoundDone" not in routes
     assert len([n for n in routes.values() if n.get("next") == [activity_task["entry"]]]) == 10
     assert len(options["安卓选择活动"]["cases"]) == 7
+    activity_sync = yes("A_同步后勤")["pipeline_override"]
+    assert activity_sync["AC_SyncLogistics"]["next"] == ["MatrAndroidBattleExpeditionStart"]
+    assert activity_sync["E_AllTeamsBusy"] == {
+        "action": "DoNothing",
+        "next": ["E_TimerStart"],
+    }
+    assert activity_sync["E_TimerStart"]["next"] == ["MatrAndroidBattleCloseExpedition"]
+    assert activity_sync["E_CheckTimerExpired"]["enabled"] is True
+    activity_prefixes = {
+        "沉眠于地下的千两箱": "U_",
+        "海陆联队": "RB_",
+        "秘宝之里": "HP_",
+        "百鬼强化": "HE_",
+        "百鬼迎击": "HK_",
+        "江户潜入": "EC_",
+        "战术强化": "TT_",
+    }
+    for activity in options["安卓选择活动"]["cases"]:
+        settings = activity["pipeline_override"]["MatrAndroidActivitySettings"]
+        assert settings["attach"]["prefix"] == activity_prefixes[activity["name"]]
+    supply_case = next(case for case in options["A_补充刀装"]["cases"] if case["name"] == "Yes")
+    craft_case = next(case for case in options["A_刀装不足时自动制作"]["cases"] if case["name"] == "Yes")
+    assert supply_case["pipeline_override"]["AC_SupplyEquipment"]["enabled"] is True
+    assert craft_case["pipeline_override"]["EquipCraft"]["enabled"] is True
     assert flower["FB_IsSwordSelect"]["action"]["custom_action"] == "FlowerBrushSwordSelectionAction"
     assert options["安卓刷花次数"]["inputs"][0]["default"] == "1"
     desktop = json.loads((ROOT / "assets/interface.json").read_bytes())
@@ -142,12 +234,23 @@ def verify(apk):
     expected = [case.get("label", case["name"]) for case in desktop["option"]["选择活动"]["cases"]
                 if case["name"] != "当前活动"]
     assert [case["label"] for case in selection["cases"]] == expected
+    desktop_activity_case_names = {
+        "沉眠于地下的千两箱": "沉眠于地下的千两箱",
+        "海陆联队": "联队战",
+        "秘宝之里": "秘宝之里",
+        "百鬼强化": "对大规模作战强化计划",
+        "百鬼迎击": "对百鬼夜行迎击作战",
+        "江户潜入": "江户城潜入调查",
+        "战术强化": "战术强化训练",
+    }
     for activity in selection["cases"]:
-        sync, = [key for key in activity["option"] if options[key].get("label") == "同步后勤"]
-        patch = yes(sync)["pipeline_override"]
-        assert any(v.get("next") == ["MatrAndroidBattleExpeditionStart"] for v in patch.values())
-        assert patch["E_TimerStart"]["next"] == ["MatrAndroidBattleCloseExpedition"]
-        assert patch["MatrAndroidBattleCloseExpedition"]["next"][0].endswith("_NavigateToActivity")
+        desktop_case = next(case for case in desktop["option"]["选择活动"]["cases"]
+                            if case["name"] == desktop_activity_case_names[activity["name"]])
+        assert activity["option"] == desktop_case["option"], activity["name"]
+        for node_name, expected_override in desktop_case.get("pipeline_override", {}).items():
+            assert activity.get("pipeline_override", {}).get(node_name) == expected_override, (
+                activity["name"], node_name
+            )
     for team in "一二三四五":
         definition = options["部队" + team]
         assert definition["default_case"] == "休息"

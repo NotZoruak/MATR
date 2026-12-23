@@ -21,7 +21,7 @@
 - 刀解清仓与桌面端一致，默认关闭「仅刀解许可名单内刀剑」。关闭时会按刀种全选，运行前请锁定要保留的刀剑。
 - 习合搓糖沿用桌面规则，不使用刀解/合成许可名单。
 - 刷花回气复用桌面筛选、排序与选刀动作。重复次数按恢复至 100 并卸装的刃数计算，默认 1 次。
-- 本丸后勤读取「任务设置 → 后勤配置」下的远征、修刀、内番，无独立选项。长期远征需提前将临时记录槽更名为「远征」。内番不联动本丸刀帐。
+- 本丸后勤读取「任务设置 → 后勤配置」下的远征、修刀、内番，并在任务自身提供“进入后勤倒计时等待后熄屏”开关。长期远征需提前将临时记录槽更名为「远征」。内番不联动本丸刀帐。
 
 各运行配置共用任务设置。许可名单与掉落播报按刀种独立多选，名单从共享名册生成。掉落播报默认不勾选任何刀剑，选中后通过 MaaFramework 的界面日志显示。
 
@@ -33,7 +33,7 @@
 
 固定测试签名默认使用 `config/android/matr-debug.keystore`。将密钥库和密钥共用的密码以单行 UTF-8 无 BOM 文本保存在 `config/android/matr-debug.password`。两个文件均由本机保管，禁止提交。即使通过 `-SigningKeyStorePath` 指定其他密钥库，密码文件位置仍保持不变。
 
-需要 .NET 10 NativeAOT Android 工具链和 MaaFwApp 上游源码目录。构建脚本会按 `upstream.json` 中的 MaaFramework 版本自动铺设缺失的原生库，并在打包前校验 ARM64 与 x86_64 的必需库。只有宿主源码包含已确认的本地修复时，才传入 `-AllowMaaFwAppSourceChanges`。
+需要 .NET 10 NativeAOT Android 工具链和 MaaFwApp 上游源码目录。构建脚本会按 `upstream.json` 中的 MaaFramework 版本自动铺设缺失的原生库，并在打包前校验 ARM64 与 x86_64 的必需库。构建脚本会在传入 `-AllowMaaFwAppSourceChanges` 时为 MaaFwApp 应用项目消息弹窗补丁，将 `run_focus` 替换为新的高重要性 `run_focus_popup` 频道。这样已有安装不会继续使用曾经创建的普通频道。宿主源码包含已确认的本地修复时，才传入该开关。
 
 ```powershell
 pwsh _src/MATR.Android/build.ps1 -MaaFwAppPath <MaaFwApp源码目录> -JavaHome <JDK目录>

@@ -4,9 +4,21 @@
       "name": "活动综合",
       "entry": "MatrAndroidActivityEntry",
       "controller": ["Android"],
-      "description": "统一选择并运行已接入的活动任务。重伤时停止，行军中检测到重伤、疲劳或刀装异常时撤退。",
+      "description": "自动识别或手动选择活动，各活动分别保存出阵和后勤设置。",
       "default_check": false,
-      "option": ["安卓活动次数", "安卓选择活动"],
+      "option": [
+        "安卓活动次数",
+        "自动选择活动",
+        "安卓选择活动",
+        "A_选择部队",
+        "A_部队记录",
+        "A_疲劳处理",
+        "A_重伤处理",
+        "A_换队长",
+        "A_补充刀装",
+        "A_自动行军",
+        "A_同步后勤"
+      ],
       "pipeline_override": {
         "MatrAndroidActivityEntry": {
           "next": ["MatrAndroidActivityRound", "MatrAndroidActivityFinish"]
@@ -87,43 +99,74 @@
         {
           "name": "沉眠于地下的千两箱",
           "label": "沉眠于地下的千两箱",
-          "option": ["U_层数选择", "U_选择部队", "U_选择阵形"]
+          "option": [
+            "U_层数选择",
+            "U_选择阵形",
+            "U_刀装保护",
+            "U_疲劳撤退",
+            "U_更多点击",
+            "U_每轮回本丸"
+          ]
         },
         {
           "name": "海陆联队",
           "label": "联队战 / 联队战 海边之阵",
-          "option": ["RB_目标PT", "RB_选择部队", "RB_选择难度"]
+          "option": [
+            "RB_选择难度",
+            "RB_目标PT",
+            "RB_部队交替",
+            "RB_购买门票",
+            "RB_攒彩虹贝"
+          ]
         },
         {
           "name": "秘宝之里",
           "label": "秘宝之里",
-          "option": ["HP_目标PT", "HP_选择部队", "HP_选择难度"]
+          "option": [
+            "HP_选择难度",
+            "HP_目标PT",
+            "HP_购买门票"
+          ]
         },
         {
           "name": "百鬼强化",
           "label": "对大规模作战强化计划",
-          "option": ["HE_目标PT", "HE_选择部队", "HE_选择难度"]
+          "option": [
+            "HE_选择难度",
+            "HE_目标PT",
+            "HE_速刷",
+            "HE_购买门票"
+          ]
         },
         {
           "name": "百鬼迎击",
           "label": "对百鬼夜行迎击作战",
-          "option": ["HK_目标PT", "HK_选择部队", "HK_防卫线难度", "HK_敌人部队难度"]
+          "option": [
+            "HK_防卫线难度",
+            "HK_敌人部队难度",
+            "HK_目标PT",
+            "HK_速刷",
+            "HK_购买门票"
+          ]
         },
         {
           "name": "江户潜入",
           "label": "江户城潜入调查",
-          "option": ["EC_行动策略", "EC_选择部队"]
+          "option": [
+            "EC_手动行动策略",
+            "EC_购买门票"
+          ]
         },
         {
           "name": "战术强化",
           "label": "战术强化训练",
           "option": [
-            "TT_目标PT",
-            "TT_筛选目标刀剑",
-            "TT_选择部队",
             "TT_出阵条件不满足时",
             "TT_选择难度",
-            "TT_固定位置"
+            "TT_固定位置",
+            "TT_目标PT",
+            "TT_筛选目标刀剑",
+            "TT_购买门票"
           ]
         }
       ]
