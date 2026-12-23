@@ -37,8 +37,6 @@
         "IgnoreEquipmentPopup": {"enabled": false},
         "IsEquipmentShortagePopup": {"enabled": false},
         "S_StopOnEquipmentPopup": {"enabled": true},
-        "S_FatigueDetect": {"enabled": true},
-        "S_EqCheck": {"enabled": true},
         "MatrAndroidSortieEntry": {
           "next": ["MatrAndroidSortieRunRound", "MatrAndroidSortieFinish"]
         },
