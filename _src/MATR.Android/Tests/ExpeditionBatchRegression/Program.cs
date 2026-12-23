@@ -22,11 +22,17 @@ internal static unsafe partial class Program
         var syncPlan = CreateExpeditionPlanPatch(default, true);
         Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["wait"].GetValue<bool>() == false,
             "同步远征只设置检查时间，不能等待倒计时后才关闭面板");
-        var standalonePlan = CreateExpeditionPlanPatch(default, false);
+        var standalonePlan = CreateExpeditionPlanPatch(default, false, true);
         Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
             "独立后勤保留等待行为");
+        Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["screen_off_after_wait"].GetValue<bool>(),
+            "独立后勤默认在进入后勤倒计时等待后熄屏");
         Check(MatrSerializeJsonNode(standalonePlan).Contains("low_power", StringComparison.Ordinal),
             "独立后勤覆盖配置必须支持 NativeAOT 序列化");
+        using var keepScreenOn = JsonDocument.Parse("""{"screen_off_after_wait":false}""");
+        var keepScreenOnPlan = CreateExpeditionPlanPatch(keepScreenOn.RootElement, false, true);
+        Check(!keepScreenOnPlan["E_SmartWait"]["action"]["custom_action_param"]["screen_off_after_wait"].GetValue<bool>(),
+            "关闭进入后勤倒计时等待后熄屏选项后应保持屏幕状态");
         Check(RunRecognitionCallback("scan") == 0, "没有配置远征地图时应跳过派遣");
         // 重现日志中的配置：只派部队二去二之一。
         ExpeditionBatchCandidates = [2];

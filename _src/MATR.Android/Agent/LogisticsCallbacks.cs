@@ -28,6 +28,8 @@ internal static unsafe partial class Program
         LogisticsRegisterAction("SmartWaitAction", &LogisticsSmartWait, 0) != 0 &&
         LogisticsRegisterRecognition("ExpeditionTimerRecognition", &LogisticsTimerExpired, 0) != 0;
 
+    internal static bool LogisticsTaskIsStopping(nint tasker) => LogisticsIsStopping(tasker);
+
     [UnmanagedCallersOnly]
     private static byte LogisticsStartClientAction(nint context, long taskId, nint node, nint name,
         nint parameters, long recognitionId, TargetBox* box, nint data)
@@ -48,6 +50,9 @@ internal static unsafe partial class Program
                     return 0;
                 var controller = LogisticsGetController(tasker);
                 if (controller == 0)
+                    return 0;
+
+                if (!WakeUnlockBridge.TryWakeUnlock(tasker))
                     return 0;
 
                 return StartClient(controller, packageName, tasker) ? (byte)1 : (byte)0;
@@ -193,6 +198,9 @@ internal static unsafe partial class Program
             var state = LogisticsReadState(context);
             var lowPower = options.RootElement.TryGetProperty("low_power", out var lowPowerValue) &&
                 lowPowerValue.ValueKind == JsonValueKind.True;
+            var screenOffAfterWait = lowPower &&
+                (!options.RootElement.TryGetProperty("screen_off_after_wait", out var screenOffValue) ||
+                 screenOffValue.ValueKind == JsonValueKind.True);
             var hasCountdown = state.HasCountdown && state.Completion > 0;
             var deadline = lowPower && hasCountdown
                 ? state.Completion
@@ -206,6 +214,11 @@ internal static unsafe partial class Program
                     LogisticsGuiLog(context, "[后勤计时] 已关闭游戏，等待归队时间");
                 else
                     Console.Error.WriteLine("[安卓后勤] 关闭游戏失败，继续等待并在归队时间重新启动。");
+
+                if (screenOffAfterWait && WakeUnlockBridge.TryLockAndSleep(tasker))
+                    LogisticsGuiLog(context, "[后勤计时] 已锁屏并熄灭屏幕，等待归队时间");
+                else if (screenOffAfterWait)
+                    Console.Error.WriteLine("[安卓后勤] 锁屏熄屏失败，保持当前屏幕状态继续等待。");
             }
 
             var result = LogisticsWaitUntil(

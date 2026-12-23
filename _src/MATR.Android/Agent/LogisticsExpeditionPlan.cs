@@ -36,6 +36,7 @@ internal static unsafe partial class Program
                 ? attachElement
                 : default;
             var patch = CreateExpeditionPlanPatch(attach, armTimer, standalone);
+            AddActivityExpeditionReturnPatch(context, patch);
             return MaaContextOverridePipeline(context, MatrSerializeJsonNode(patch));
         }
         catch (Exception error)
@@ -53,6 +54,9 @@ internal static unsafe partial class Program
     {
         var patch = new JsonObject();
         var hasPlan = plan.ValueKind == JsonValueKind.Object;
+        var screenOffAfterWait = standalone;
+        if (standalone && hasPlan && plan.TryGetProperty("screen_off_after_wait", out var screenOff))
+            screenOffAfterWait = screenOff.ValueKind == JsonValueKind.True;
         // 派遣批次从计划中直接读取地图。关闭远征时仍允许修刀和内番继续。
         var expedition = !hasPlan || !plan.TryGetProperty("expedition_enabled", out var value) ||
             value.ValueKind == JsonValueKind.True;
@@ -89,6 +93,7 @@ internal static unsafe partial class Program
                     ["naiban_enabled"] = naiban,
                     ["wait"] = !armTimer,
                     ["low_power"] = standalone,
+                    ["screen_off_after_wait"] = screenOffAfterWait,
                 }
             }
         };
@@ -99,5 +104,52 @@ internal static unsafe partial class Program
             patch["WH_CheckIsHome"] = new JsonObject { ["next"] = resumeNext };
         }
         return patch;
+    }
+
+    private static void AddActivityExpeditionReturnPatch(nint context, JsonObject patch)
+    {
+        var buffer = LogisticsCreateString();
+        if (buffer == 0)
+            return;
+
+        try
+        {
+            if (LogisticsGetNodeData(context, "MatrAndroidActivitySettings", buffer) == 0)
+                return;
+
+            using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(LogisticsGetString(buffer)) ?? "{}");
+            if (!document.RootElement.TryGetProperty("attach", out var attach) ||
+                !attach.TryGetProperty("prefix", out var prefixElement) ||
+                prefixElement.ValueKind != JsonValueKind.String)
+                return;
+
+            var prefix = prefixElement.GetString();
+            if (string.IsNullOrWhiteSpace(prefix) || !prefix.EndsWith('_'))
+                return;
+
+            patch["E_TimerStart"] = new JsonObject
+            {
+                ["next"] = new JsonArray { MatrCreateJsonStringNode("MatrAndroidBattleCloseExpedition") }
+            };
+            patch["MatrAndroidBattleCloseExpedition"] = new JsonObject
+            {
+                ["anchor"] = new JsonObject
+                {
+                    ["Hub"] = MatrCreateJsonStringNode(prefix + "DetectWhereAmI")
+                },
+                ["next"] = new JsonArray
+                {
+                    MatrCreateJsonStringNode(prefix + "NavigateToActivity")
+                }
+            };
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"[同步远征] 无法设置活动返回路径：{error.Message}");
+        }
+        finally
+        {
+            LogisticsDestroyString(buffer);
+        }
     }
 }
