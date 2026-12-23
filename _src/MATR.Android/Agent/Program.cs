@@ -34,6 +34,8 @@ internal static unsafe partial class Program
                 !RegisterFlowerBrushActions() ||
                 !RegisterNewMixPreviewActions() ||
                 !RegisterNewMixExecutionActions() ||
+                !RegisterRepairStartLogAction() ||
+                !RegisterEquipCraftRecognition() ||
                 !RegisterActivityRecognitions() ||
                 MaaAgentServerStartUp(args[^1]) == 0)
             {

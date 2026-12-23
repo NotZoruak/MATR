@@ -8,6 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <AssemblyName>libmatr-android.so</AssemblyName>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/obj/**;**/bin/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
     <LinkerArg Include="--target=aarch64-linux-android28" />
@@ -40,5 +41,6 @@
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairListOcrDecision.cs" Link="Shared/RepairListOcrDecision.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownState.cs" Link="Shared/RepairCooldownState.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownCheckAction.cs" Link="Shared/RepairCooldownCheckAction.cs" />
+    <Compile Include="../../../assets/resource/base/custom/EquipCraftRecognition.cs" Link="Shared/EquipCraftRecognition.cs" />
   </ItemGroup>
 </Project>

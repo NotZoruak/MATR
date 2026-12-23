@@ -18,7 +18,6 @@ internal static unsafe partial class Program
         "NaibanOutfitLogAction",
         "NaibanOutfitSelectionAction",
         "NaibanReportLogAction",
-        "RepairStartLogAction",
         "ResourcePointLogAction",
         "SelectFlowerTeamAction",
         "SwordBookScanAction",
