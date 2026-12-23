@@ -59,6 +59,7 @@ class FocusDispatcher(
                 val focus = event.focus
                 if (focus.displayable) {
                     val completed = complete(focus)
+                    if (!completed.displayable) return@collect
                     _resolved.emit(completed)
                     _recording.emit(envelope.copy(event = event.copy(focus = completed)))
                 }
@@ -69,7 +70,7 @@ class FocusDispatcher(
     private suspend fun complete(focus: FocusMessage): FocusMessage {
         val translated = resolveI18n(focus.content)
         val loaded = if (focusContentNeedsIo(translated)) resolver.resolve(translated) else translated
-        return focus.copy(content = substituteFocusPlaceholders(loaded, focus.placeholders))
+        return focus.withResolvedContent(substituteFocusPlaceholders(loaded, focus.placeholders))
     }
 
     /** 查无此键回落键名本身，与加载期物化 label/description 的处理一致 */

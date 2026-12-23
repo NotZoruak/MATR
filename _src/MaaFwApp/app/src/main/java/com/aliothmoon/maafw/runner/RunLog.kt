@@ -44,6 +44,8 @@ enum class RunLogKind {
 
     /** PI 声明的消息模板，正文按 Markdown 渲染（见 [FocusMessage]） */
     Focus,
+    /** 带特殊标记的消息，历史记录和导出保留类型。 */
+    SpecialFocus,
 
     /**
      * 没被合成成人话的原始回调；现在与 MXU 一样直接丢掉，不再产出
@@ -101,7 +103,7 @@ fun RunnerEvent.toLogText(taskLabel: String? = null): String = when (this) {
     is RunnerEvent.Marker -> ""
     is RunnerEvent.Log -> message
     is RunnerEvent.Progress -> "${taskLabel?.takeIf(String::isNotBlank) ?: taskName} $completed/$total"
-    is RunnerEvent.Focus -> focusPlainText(focus.content)
+    is RunnerEvent.Focus -> if (focus.fileOnly) "" else focusPlainText(focus.content)
     is RunnerEvent.AgentOutput -> line
     is RunnerEvent.AgentConnected -> label
     // 这里出的是裸 String，没有本地化入口；留空让屏保保持上一句，这句在运行日志里看

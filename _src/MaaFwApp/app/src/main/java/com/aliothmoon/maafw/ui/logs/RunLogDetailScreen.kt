@@ -259,7 +259,7 @@ private fun LineRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             // 与实时运行日志一致，focus 正文按 Markdown 与 HTML 子集渲染
-            if (line.kind == RunLogKind.Focus) {
+            if (line.kind == RunLogKind.Focus || line.kind == RunLogKind.SpecialFocus) {
                 MaaMarkdown(
                     text = line.text,
                     style = MaterialTheme.typography.labelSmall,

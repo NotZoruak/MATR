@@ -284,7 +284,7 @@ foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourceP
     }
     foreach ($entry in $pipeline.GetEnumerator()) {
         if ($entry.Value -isnot [System.Collections.IDictionary]) { continue }
-        # 上游将不支持的 file 渠道回退到界面日志。逐条移除，保留同一处的其它事件。
+        # 保留文件日志，仅将周回完成事件交给动态计数动作。
         $focus = $entry.Value.focus
         if ($focus -is [System.Collections.IDictionary]) {
             foreach ($eventName in @($focus.Keys)) {
@@ -302,11 +302,7 @@ foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourceP
                         custom_action_param = @{ counter = $counter; message = $message.content }
                     }
                     $focus.Remove($eventName)
-                    continue
                 }
-                $remaining = @($channels | Where-Object { $_ -ne 'file' })
-                if ($remaining.Count) { $message.display = $remaining }
-                else { $focus.Remove($eventName) }
             }
             if (!$focus.Count) { $entry.Value.Remove('focus') }
         }

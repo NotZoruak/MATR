@@ -111,15 +111,21 @@ def verify(apk):
                             assert event not in android[name].get("focus", {})
                             round_logs.add(name)
             assert {"S_CompleteRound", "HK_TerminateRound"} <= round_logs
-            for path in bundle.namelist():
-                if path.startswith("resource/base/pipeline/") and path.endswith(".json"):
-                    for name, node in json.loads(bundle.read(path)).items():
-                        focus = node.get("focus")
-                        if isinstance(focus, dict):
-                            for message in focus.values():
-                                if isinstance(message, dict):
-                                    channels = message.get("display", [])
-                                    assert "file" not in channels, (path, name)
+            file_events = 0
+            for source in (ROOT / "assets/resource/base/pipeline").glob("*.json"):
+                path = "resource/base/pipeline/" + source.name
+                if path not in bundle.namelist():
+                    continue
+                packaged = json.loads(bundle.read(path))
+                for name, node in json.loads(source.read_bytes()).items():
+                    for event, message in node.get("focus", {}).items():
+                        if not isinstance(message, dict) or "file" not in message.get("display", []):
+                            continue
+                        if name in round_logs and "完成一圈" in message.get("content", ""):
+                            continue
+                        assert packaged[name]["focus"][event] == message, (path, name, event)
+                        file_events += 1
+            assert file_events > 0
             assert {"tasks/daily-task.json", "tasks/formation.json"} <= set(bundle.namelist())
 
     tasks = [task for part in fragments for task in part.get("task", [])]

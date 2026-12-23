@@ -154,7 +154,7 @@ internal fun RunLogRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             // PI 模板正文按协议支持 Markdown 与 HTML 子集，等宽直出会把标签露给用户
-            if (entry.kind == RunLogKind.Focus) {
+            if (entry.kind == RunLogKind.Focus || entry.kind == RunLogKind.SpecialFocus) {
                 MaaMarkdown(
                     text = body,
                     style = MaterialTheme.typography.labelSmall,

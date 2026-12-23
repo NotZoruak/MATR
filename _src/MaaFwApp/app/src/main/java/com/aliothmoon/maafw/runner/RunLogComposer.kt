@@ -77,7 +77,13 @@ class RunLogComposer {
 
             // 正文已由调用方补完（$i18n 查表、{image}、文件路径），这里只负责装进条目：
             // 那几步有先后依赖也要 IO，塞进合成器会让它既不纯也不同步
-            is RunnerEvent.Focus -> Composed(RunLogKind.Focus, uiTextFromProject(event.focus.content))
+            is RunnerEvent.Focus -> {
+                val kind = if (event.focus.special) RunLogKind.SpecialFocus else RunLogKind.Focus
+                val text = uiTextFromProject(event.focus.content)
+                // 显式文件记录逐条保留，不参与界面去重，也不覆盖上一条界面消息。
+                if (event.focus.fileOnly) return RunLogEntry(id, atMillis, kind, text)
+                Composed(kind, text)
+            }
 
             is RunnerEvent.AgentOutput -> agentEntry(event, atMillis) ?: return null
 
@@ -106,7 +112,8 @@ class RunLogComposer {
 
         // 资源多路径逐条发同样的通知，合成后文案一模一样；连着重复只留第一条
         // （MXU 靠 res_id 的 isFirst/isLast 做同一件事）
-        if (composed.kind == lastKind && composed.text == lastText) return null
+        val explicitFile = event is RunnerEvent.Focus && FocusChannel.File in event.focus.channels
+        if (!explicitFile && composed.kind == lastKind && composed.text == lastText) return null
         lastKind = composed.kind
         lastText = composed.text
 

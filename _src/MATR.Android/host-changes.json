@@ -21,5 +21,13 @@
   "app/src/main/java/com/aliothmoon/maafw/ui/options/InputFieldKeyboard.kt": "13f8cae1b5750e7669b4fd54c19c6308bb0ce098a87bf98c88ab74dd41134540",
   "app/src/main/java/com/aliothmoon/maafw/ui/settings/TaskSettingCards.kt": "9bebc115e1f62c2fea348bced3e6538383ce0769226a55dc0e94b51e0e3dc7e7",
   "app/src/main/java/com/aliothmoon/maafw/theme/Theme.kt": "e2b9472ac56a0dab265aad068208d419e249d9422100f5208acc9646e00fd021",
-  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayController.kt": "bc299da2e85a44b55fa43a58f4f93fb993ad03d468da573cf54c748962e0f1ff"
+  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayController.kt": "bc299da2e85a44b55fa43a58f4f93fb993ad03d468da573cf54c748962e0f1ff",
+  "app/src/main/java/com/aliothmoon/maafw/runner/FocusMessage.kt": "1f4769a430f470b9cc3f9a43a572199fb886906d4c8661ff85d1a8c560beee07",
+  "app/src/main/java/com/aliothmoon/maafw/runner/FocusDispatcher.kt": "542d026fd9c2f6e824adcade7788fd6edc9c4df6b0a2608913b8b1a6143cf64a",
+  "app/src/main/java/com/aliothmoon/maafw/runner/RunLog.kt": "0c7530ad6c4b3fd609cfc39958405cb97b1e48347e3502c193581c22cc329c85",
+  "app/src/main/java/com/aliothmoon/maafw/runner/RunLogComposer.kt": "e442d700cf8a945310ab3767d03661f7f5e96db392477e9f715abfed4b6a5362",
+  "app/src/main/java/com/aliothmoon/maafw/runner/RunLogRecorder.kt": "1f53a62300f7b2fe125c1f0cee8554e34d8e4b0e3b12c869aaf42ad3dfe22bf4",
+  "app/src/main/java/com/aliothmoon/maafw/ui/components/RunLogVisuals.kt": "04da7fe639d291b6a2c2ce4e72ee36baedec73caf5ba4be9fe66e6476985ca73",
+  "app/src/main/java/com/aliothmoon/maafw/ui/tasks/RunLogRows.kt": "e65212acd37f1b429365a881054c7b749f6691c4060a7577f9e603151a7c7d59",
+  "app/src/main/java/com/aliothmoon/maafw/ui/logs/RunLogDetailScreen.kt": "231517eb3c43255843f36e0122ef8616500e9765c1014bc747349c66dd0f9724"
 }

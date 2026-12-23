@@ -103,7 +103,7 @@ class RunLogRecorder(
             focusDispatcher.recording
                 .filter {
                     val event = it.event
-                    event !is RunnerEvent.Focus || FocusChannel.Log in event.focus.channels
+                    event !is RunnerEvent.Focus || FocusChannel.Log in event.focus.channels || event.focus.fileOnly
                 }
                 .collect(::record)
         }
@@ -252,7 +252,8 @@ class RunLogRecorder(
         }
         val current = isCurrent(envelope.executionId)
         if (!current && session == null) return
-        if (current) when (event) {
+        val visible = current && !(event is RunnerEvent.Focus && event.focus.fileOnly)
+        if (visible) when (event) {
             is RunnerEvent.Progress -> {
                 // Progress 行就是 contentText 的 done/total · label，再当 status 会叠一遍
                 _lastPipelineNode.value = null
@@ -290,7 +291,7 @@ class RunLogRecorder(
         publish(
             entry,
             session,
-            current,
+            visible,
             updateLiveStatus = event !is RunnerEvent.Progress,
             writeDetail = includeDetails() || event is RunnerEvent.AgentExited,
         )
@@ -308,7 +309,7 @@ class RunLogRecorder(
             if (entry.isEssential) {
                 // 这一句进通知栏，只有 focus 的正文带记号；落盘那份留原文，历史页照样渲染
                 val rendered = renderText(entry.text)
-                (if (entry.kind == RunLogKind.Focus) focusPlainText(rendered) else rendered).lineSequence()
+                (if (entry.kind == RunLogKind.Focus || entry.kind == RunLogKind.SpecialFocus) focusPlainText(rendered) else rendered).lineSequence()
                     .firstOrNull { it.isNotBlank() }
                     ?.trim()
                     ?.let {

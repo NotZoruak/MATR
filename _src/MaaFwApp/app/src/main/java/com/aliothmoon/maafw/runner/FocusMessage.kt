@@ -29,19 +29,28 @@ data class FocusMessage(
     val trace: Boolean,
     /** 同一条回调 details 里的标量字段；非标量取不出可比的文本，不收 */
     val placeholders: Map<String, String> = emptyMap(),
+    val special: Boolean = false,
 ) {
+    val fileOnly: Boolean get() = FocusChannel.File in channels && FocusChannel.Log !in channels
+
+    // 与桌面端一致，在翻译、文件加载和占位符替换之后识别前缀。
+    fun withResolvedContent(text: String): FocusMessage = copy(
+        content = text.removePrefix("special:"),
+        special = text.startsWith("special:"),
+    )
+
     val displayable: Boolean get() = content.isNotBlank()
 }
 
 /**
- * 协议的 `display` 有五档，Android 外壳只落地三档
+ * 安卓支持日志、文件、提示和通知渠道
  *
  * `dialog` / `modal` 一并归到 [Log]：modal 的语义是「弹出后任务暂停等待用户确认」，
  * 而回调是 oneway 单向通知，没有让外壳把 pipeline 卡住再放行的通道。dialog 协议上是
  * 非阻塞的，本可以做成弹窗，只是外壳还没有这一档展示面，先跟着降级（见 pi-compatibility.md）
  * 认不出的档也落 [Log]——协议加档时少显示一处，好过整条丢掉
  */
-enum class FocusChannel { Log, Toast, Notification }
+enum class FocusChannel { Log, Toast, Notification, File }
 
 /**
  * 把 `{key}` 换成 [placeholders] 里的值
@@ -156,6 +165,7 @@ object FocusParser {
         if (names.isEmpty()) return setOf(FocusChannel.Log)
         return names.mapTo(mutableSetOf()) { name ->
             when (name.lowercase()) {
+                "file" -> FocusChannel.File
                 "toast" -> FocusChannel.Toast
                 "notification" -> FocusChannel.Notification
                 else -> FocusChannel.Log
