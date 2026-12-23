@@ -4,11 +4,18 @@ using MaaFramework.Binding.Custom;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+
+#if MATR_ANDROID_AGENT
+using EquipCraftTask = MFAAvalonia.Extensions.MaaFW.PortableActivityTask;
+#else
+using EquipCraftTask = MFAAvalonia.Extensions.MaaFW.MaaInterface.MaaInterfaceTask;
+#endif
 
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
@@ -29,7 +36,9 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
         [1035, 73, 61, 21]
     ];
 
+#if !MATR_ANDROID_AGENT
     private long _taskRunGeneration = -1;
+#endif
     private int _successfulBatches;
     private int? _inventoryBaseline;
 
@@ -40,12 +49,13 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
         try
         {
             ActionParamHelper.ThrowIfStopping(context);
-            var mode = (string?)ActionParamHelper.Parse(args.RecognitionParam)["mode"];
+            var parameters = ActionParamHelper.Parse(args.RecognitionParam);
+            var mode = (string?)parameters["mode"];
             if (string.Equals(mode, "count", StringComparison.OrdinalIgnoreCase))
-                return AnalyzeCraftCount(context);
+                return AnalyzeCraftCount(context, parameters);
 
             if (string.Equals(mode, "resource", StringComparison.OrdinalIgnoreCase))
-                return AnalyzeResourceShortage(context);
+                return AnalyzeResourceShortage(context, parameters);
 
             if (string.Equals(mode, "inventory", StringComparison.OrdinalIgnoreCase))
                 return AnalyzeInventoryLimit(context);
@@ -82,8 +92,15 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
     public static bool HasReachedInventoryLimit(int current, int capacity)
         => current >= 0 && capacity >= 0 && current == capacity;
 
-    private bool AnalyzeCraftCount<T>(T context) where T : IMaaContext
+    private bool AnalyzeCraftCount<T>(T context, JObject parameters) where T : IMaaContext
     {
+#if MATR_ANDROID_AGENT
+        if (!TryReadIntegerParameter(parameters, "limit", out var limit))
+        {
+            LoggerHelper.Warning("[刀装制作] 未读取到有效的最多制作次数，次数识别未命中");
+            return false;
+        }
+#else
         var processor = ActionParamHelper.ResolveOwnerProcessor(context);
         if (processor == null)
         {
@@ -97,6 +114,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
             LoggerHelper.Warning("[刀装制作] 未读取到有效的最多制作次数，次数识别未命中");
             return false;
         }
+#endif
 
         var reached = HasReachedLimit(_successfulBatches, limit);
         LoggerHelper.Info(
@@ -105,8 +123,15 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
         return reached;
     }
 
-    private static bool AnalyzeResourceShortage<T>(T context) where T : IMaaContext
+    private static bool AnalyzeResourceShortage<T>(T context, JObject parameters) where T : IMaaContext
     {
+#if MATR_ANDROID_AGENT
+        if (!TryReadIntegerParameter(parameters, "minimum", out var minimum))
+        {
+            LoggerHelper.Warning("[刀装制作] 未读取到有效的资源下限，资源识别未命中");
+            return false;
+        }
+#else
         var processor = ActionParamHelper.ResolveOwnerProcessor(context);
         if (processor == null)
         {
@@ -119,6 +144,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
             LoggerHelper.Warning("[刀装制作] 未读取到有效的资源下限，资源识别未命中");
             return false;
         }
+#endif
 
         using var image = context.GetImage();
         if (image == null)
@@ -148,6 +174,9 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
 
     private bool AnalyzeInventoryLimit<T>(T context) where T : IMaaContext
     {
+#if MATR_ANDROID_AGENT
+        ResetForNewTaskRun();
+#else
         var processor = ActionParamHelper.ResolveOwnerProcessor(context);
         if (processor == null)
         {
@@ -156,6 +185,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
         }
 
         ResetForNewTaskRun(processor);
+#endif
         using var image = context.GetImage();
         if (image == null)
         {
@@ -182,6 +212,9 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
 
     private bool AnalyzeCraftSuccess<T>(T context) where T : IMaaContext
     {
+#if MATR_ANDROID_AGENT
+        ResetForNewTaskRun();
+#else
         var processor = ActionParamHelper.ResolveOwnerProcessor(context);
         if (processor == null)
         {
@@ -190,6 +223,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
         }
 
         ResetForNewTaskRun(processor);
+#endif
         if (!_inventoryBaseline.HasValue)
         {
             LoggerHelper.Warning("[刀装制作] 未读取到制作前刀装数量，制作成功识别未命中");
@@ -256,7 +290,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
     }
 
     private static bool TryReadResourceMinimum(
-        MaaInterface.MaaInterfaceTask? task,
+        EquipCraftTask? task,
         out int minimum)
     {
         minimum = 0;
@@ -269,6 +303,11 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
             && minimum >= 0;
     }
 
+#if MATR_ANDROID_AGENT
+    private void ResetForNewTaskRun()
+    {
+    }
+#else
     private void ResetForNewTaskRun(MaaProcessor processor)
     {
         if (_taskRunGeneration == processor.TaskRunGeneration)
@@ -280,7 +319,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
     }
 
     private static bool TryReadCraftLimit(
-        MaaInterface.MaaInterfaceTask? task,
+        EquipCraftTask? task,
         out int limit)
     {
         limit = 0;
@@ -291,5 +330,31 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
             : null;
         return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out limit)
             && limit > 0;
+    }
+#endif
+
+    private static bool TryReadIntegerParameter(JObject parameters, string name, out int value)
+    {
+        value = 0;
+        var token = parameters[name];
+        if (token == null)
+            return false;
+
+        try
+        {
+            var number = (int?)token;
+            if (number is >= 0)
+            {
+                value = number.Value;
+                return true;
+            }
+        }
+        catch
+        {
+            // 字符串参数由后续解析处理。
+        }
+
+        var text = (string?)token;
+        return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value >= 0;
     }
 }

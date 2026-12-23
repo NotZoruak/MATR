@@ -2807,7 +2807,20 @@
           "verify": "^[0-9]+$",
           "pattern_msg": "请输入非负整数"
         }
-      ]
+      ],
+      "pipeline_override": {
+        "EQC_CheckCraftResources": {
+          "recognition": {
+            "param": {
+              "custom_recognition": "EquipCraftRecognition",
+              "custom_recognition_param": {
+                "mode": "resource",
+                "minimum": "{minimum}"
+              }
+            }
+          }
+        }
+      }
     },
     "S_最多制作次数": {
       "name": "S_最多制作次数",
@@ -2822,7 +2835,20 @@
           "verify": "^[1-9][0-9]*$",
           "pattern_msg": "请输入正整数"
         }
-      ]
+      ],
+      "pipeline_override": {
+        "EQC_CheckCraftLimit": {
+          "recognition": {
+            "param": {
+              "custom_recognition": "EquipCraftRecognition",
+              "custom_recognition_param": {
+                "mode": "count",
+                "limit": "{limit}"
+              }
+            }
+          }
+        }
+      }
     },
     "S_刀装补充方式": {
       "name": "S_刀装补充方式",
@@ -15542,7 +15568,20 @@
           "verify": "^[0-9]+$",
           "pattern_msg": "请输入非负整数"
         }
-      ]
+      ],
+      "pipeline_override": {
+        "EQC_CheckCraftResources": {
+          "recognition": {
+            "param": {
+              "custom_recognition": "EquipCraftRecognition",
+              "custom_recognition_param": {
+                "mode": "resource",
+                "minimum": "{minimum}"
+              }
+            }
+          }
+        }
+      }
     },
     "A_最多制作次数": {
       "name": "A_最多制作次数",
@@ -15557,7 +15596,20 @@
           "verify": "^[1-9][0-9]*$",
           "pattern_msg": "请输入正整数"
         }
-      ]
+      ],
+      "pipeline_override": {
+        "EQC_CheckCraftLimit": {
+          "recognition": {
+            "param": {
+              "custom_recognition": "EquipCraftRecognition",
+              "custom_recognition_param": {
+                "mode": "count",
+                "limit": "{limit}"
+              }
+            }
+          }
+        }
+      }
     },
     "A_刀装补充方式": {
       "name": "A_刀装补充方式",
