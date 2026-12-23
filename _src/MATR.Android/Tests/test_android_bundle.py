@@ -288,31 +288,17 @@ def verify(apk):
         ("post_delay", "100", "int"),
         ("rate_limit", "500", "int"),
     ]
-    runtime_overrides = runtime["pipeline_override"]
-    assert runtime_overrides["DT_ProjectRouter"] == {
-        "pre_delay": "{pre_delay}",
-        "post_delay": "{post_delay}",
-        "rate_limit": "{rate_limit}",
-    }
-    assert "post_delay" not in runtime_overrides["E_LogDispatch"], "显式零延迟不能被运行设置覆盖"
-    assert runtime_overrides["E_LogDispatch"] == {
-        "pre_delay": "{pre_delay}",
-        "rate_limit": "{rate_limit}",
-    }
-    explicit_timing = {}
+    assert runtime.get("pipeline_override", {}) == {}, "运行设置不能生成逐 node 的运行期覆盖"
     with ZipFile(apk) as packaged_apk:
         with ZipFile(io.BytesIO(packaged_apk.read("assets/pi.zip"))) as runtime_bundle:
-            for path in runtime_bundle.namelist():
-                if not path.startswith("resource/base/pipeline/") or not path.endswith(".json"):
-                    continue
-                for node_name, node in json.loads(runtime_bundle.read(path)).items():
-                    present = {field for field in ("pre_delay", "post_delay", "rate_limit") if field in node}
-                    if present:
-                        explicit_timing.setdefault(node_name, set()).update(present)
-    for node_name, fields in runtime_overrides.items():
-        assert set(fields).isdisjoint(explicit_timing.get(node_name, set())), (
-            "运行设置覆盖了 node 显式声明的延迟", node_name, fields
-        )
+            packaged_defaults = json.loads(runtime_bundle.read("resource/base/default_pipeline.json"))["Default"]
+            assert packaged_defaults["pre_delay"] == 100
+            assert packaged_defaults["post_delay"] == 100
+            assert packaged_defaults["rate_limit"] == 500
+    timing_source = (ROOT / "_src/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/project/RuntimeTimingDefaults.kt").read_text(encoding="utf8")
+    assert 'OPTION_NAME = "运行设置"' in timing_source
+    assert '"resource/base/default_pipeline.json"' in timing_source
+    assert "AtomicMoveNotSupportedException" in timing_source or "ATOMIC_MOVE" in timing_source
     screen_option = options["进入后勤倒计时等待后熄屏"]
     assert screen_option["default_case"] == "Yes"
     assert screen_option["cases"][0]["pipeline_override"]["MatrAndroidExpeditionPlan"]["attach"] == {

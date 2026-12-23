@@ -33,24 +33,22 @@ public partial class PerformanceUserControlModel : ViewModelBase
             GlobalConfiguration.SetValue(ConfigurationKeys.CpuOcrThreads, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    private readonly PipelineTiming _defaults = PipelineTiming.ReadDefaults();
-
     public int? PreDelay
     {
-        get => PipelineTiming.Current.PreDelay ?? _defaults.PreDelay;
-        set => UpdateTiming(PipelineTiming.Current with { PreDelay = value == _defaults.PreDelay ? null : value });
+        get => PipelineTiming.Current.PreDelay ?? PipelineTiming.Defaults.PreDelay;
+        set => UpdateTiming(PipelineTiming.Current with { PreDelay = value == PipelineTiming.Defaults.PreDelay ? null : value });
     }
 
     public int? PostDelay
     {
-        get => PipelineTiming.Current.PostDelay ?? _defaults.PostDelay;
-        set => UpdateTiming(PipelineTiming.Current with { PostDelay = value == _defaults.PostDelay ? null : value });
+        get => PipelineTiming.Current.PostDelay ?? PipelineTiming.Defaults.PostDelay;
+        set => UpdateTiming(PipelineTiming.Current with { PostDelay = value == PipelineTiming.Defaults.PostDelay ? null : value });
     }
 
     public int? RateLimit
     {
-        get => PipelineTiming.Current.RateLimit ?? _defaults.RateLimit;
-        set => UpdateTiming(PipelineTiming.Current with { RateLimit = value == _defaults.RateLimit ? null : value });
+        get => PipelineTiming.Current.RateLimit ?? PipelineTiming.Defaults.RateLimit;
+        set => UpdateTiming(PipelineTiming.Current with { RateLimit = value == PipelineTiming.Defaults.RateLimit ? null : value });
     }
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]

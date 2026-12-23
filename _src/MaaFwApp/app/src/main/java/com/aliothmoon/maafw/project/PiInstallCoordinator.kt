@@ -2,6 +2,7 @@ package com.aliothmoon.maafw.project
 
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.config.UserConfigurationStore
 import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.i18n.uiTextOf
 import kotlinx.coroutines.CancellationException
@@ -44,7 +45,10 @@ sealed interface PiInstallState {
  *
  * 调用方须先等到 [PiInstallState.Ready] 再去 `ProjectRepository.reload()`
  */
-class PiInstallCoordinator(private val installer: PiInstaller) {
+class PiInstallCoordinator(
+    private val installer: PiInstaller,
+    private val configurationStore: UserConfigurationStore? = null,
+) {
 
     private val _state = MutableStateFlow<PiInstallState>(PiInstallState.NotChecked)
     val state: StateFlow<PiInstallState> = _state.asStateFlow()
@@ -78,8 +82,11 @@ class PiInstallCoordinator(private val installer: PiInstaller) {
                     }
                 }
                 // 段名与 StartupBenchmark.PI_UNPACK_SECTION 是一对，改一处要改两处
-                trace(PI_UNPACK_TRACE) {
+                val installed = trace(PI_UNPACK_TRACE) {
                     if (force) installer.reinstall(onProgress) else installer.ensureInstalled(onProgress)
+                }
+                if (configurationStore != null) {
+                    RuntimeTimingDefaults.apply(installed, RuntimeTimingDefaults.read(configurationStore))
                 }
             }
             _state.value = PiInstallState.Ready

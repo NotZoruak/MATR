@@ -30,7 +30,7 @@
 
 各运行配置共用任务设置。许可名单与掉落播报按刀种独立多选，名单从共享名册生成。掉落播报默认不勾选任何刀剑，选中后通过 MaaFramework 的界面日志显示。
 
-「任务设置 → 运行设置」允许自定义 `pre_delay`、`post_delay` 与 `rate_limit`，范围均为 0 至 60000 毫秒，默认值为 100、100、500。构建时为所有未显式声明对应字段的 node 生成全局覆盖模板，因此不会改写 node 自己的零延迟等显式配置；输入值在每轮运行计划生成时转换为整数并作用于该轮全部任务。
+「任务设置 → 运行设置」允许自定义 `pre_delay`、`post_delay` 与 `rate_limit`，范围均为 0 至 60000 毫秒，默认值为 100、100、500。设置保存在应用配置中，重启 App 时会在 MaaFramework 加载资源前写入解包目录的 `resource/base/default_pipeline.json`；运行中保存不会立即生效。node 自己显式声明的字段仍保持最高优先级。
 
 ## 品牌图标
 
@@ -73,6 +73,7 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 上游版本和提交见 upstream.json，保留仓内宿主的 LICENSE 和声明。升级时从新固定提交重新导出原始文件，单独更新 host-baseline.json，再逐项复核以下定制。发布时一并核对对应源码及构建说明。
 
 - MatrOptions.kt、OptionEditor.kt、InputFieldKeyboard.kt 和 OverlayOptionEditor.kt 共用紧凑选项布局与数字输入；日课奖励在显示层合并为 `MaaChoiceChip` 多选按钮，邮件类别使用同款按钮。PiParser.kt、ProjectDefinition.kt、ConfigurationResolver.kt、Resolved.kt 传递单选搜索标识。升级时核对嵌套选项、奖励分组、名单分组、锁定态和取消操作。
+- PiInstallCoordinator.kt 与 RuntimeTimingDefaults.kt 在进程启动、PI 就绪后把“运行设置”写入私有资源副本的 `default_pipeline.json`；ProjectModule.kt 注入用户配置存储。升级时核对启动顺序、原子写入和重启生效语义。
 - OverlayOptionEditor.kt 引导用户在主界面编辑预设，避免悬浮窗直接显示内部数据。
 - OptionEditor.kt、FormationEditor.kt、FormationPreset.kt 和 RunPlanBuilder.kt 负责独立编队的预设编辑、校验和顺序展开。首次编队由 FormationPreset.kt 生成作战快照，TaskActions.cs 根据选队页确认推进。RunPlanBuilder.kt 同时注入日课运行配置标识，MaaFrameworkRunnerPort.kt 提供持久化目录。核对重启、切换配置和多预设排序。
 - RunForegroundService.kt 使用高重要性通知频道。覆盖安装后确认项目消息能弹出。

@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using MFAAvalonia.Helper;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -14,23 +14,11 @@ public sealed record PipelineTiming(
 {
     public const int Maximum = 60000;
     public static readonly PipelineTiming Empty = new();
+    // 资源包内 default_pipeline.json 的初始值；重启写入覆盖后仍以这里作为“恢复默认”的基线。
+    private static readonly PipelineTiming PackagedDefaults = new(100, 100, 500);
     private static volatile PipelineTiming _current = Load();
     public static PipelineTiming Current => _current;
-
-    public static PipelineTiming ReadDefaults()
-    {
-        try
-        {
-            AppPaths.Initialize();
-            var path = Path.Combine(AppPaths.ResourceDirectory, "base", "default_pipeline.json");
-            return JObject.Parse(File.ReadAllText(path))["Default"]?.ToObject<PipelineTiming>() ?? Empty;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            LoggerHelper.Warning($"读取资源默认识别与操作时间失败：{ex.Message}");
-            return Empty;
-        }
-    }
+    public static PipelineTiming Defaults => PackagedDefaults;
 
     private static PipelineTiming Load()
     {
@@ -59,37 +47,53 @@ public sealed record PipelineTiming(
         _current = this;
     }
 
-    // 加载后框架已填充缺省值，必须从原始定义判断哪些字段由任务显式指定。
-    public string? BuildOverride(IEnumerable<string> resources)
+    /// <summary>
+    /// 仅在应用启动、MaaFramework 加载资源前调用。把用户保存在全局配置中的覆盖值
+    /// 写入实际资源目录的 default_pipeline.json；运行中修改设置不会触发本方法。
+    /// </summary>
+    public void ApplyToDefaultPipeline()
     {
-        if (this == Empty)
-            return null;
-
-        var defaults = new JObject();
-        if (PreDelay.HasValue) defaults["pre_delay"] = PreDelay.Value;
-        if (PostDelay.HasValue) defaults["post_delay"] = PostDelay.Value;
-        if (RateLimit.HasValue) defaults["rate_limit"] = RateLimit.Value;
-
-        var result = new JObject();
-        foreach (var path in resources)
+        try
         {
-            var directory = Path.Combine(path, "pipeline");
-            if (!Directory.Exists(directory)) continue;
-            foreach (var file in Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories))
+            AppPaths.Initialize();
+            var path = Path.Combine(AppPaths.ResourceDirectory, "base", "default_pipeline.json");
+            if (!File.Exists(path))
             {
-                foreach (var entry in JObject.Parse(File.ReadAllText(file)).Properties())
-                {
-                    if (entry.Value is not JObject definition || entry.Name.StartsWith('$')) continue;
-                    // 同名定义可能来自多个资源包，任意一处显式设置都要保留，包括零延迟。
-                    var fields = (JObject)(result[entry.Name] ??= defaults.DeepClone());
-                    foreach (var field in defaults.Properties())
-                        if (definition.ContainsKey(field.Name)) fields.Remove(field.Name);
-                }
+                LoggerHelper.Warning($"未找到默认时间配置：{path}");
+                return;
             }
-        }
 
-        foreach (var entry in new List<JProperty>(result.Properties()))
-            if (!entry.Value.HasValues) entry.Remove();
-        return result.HasValues ? result.ToString(Formatting.None) : null;
+            var root = JObject.Parse(File.ReadAllText(path));
+            if (root["Default"] is not JObject defaults)
+            {
+                defaults = new JObject();
+                root["Default"] = defaults;
+            }
+
+            // 没有用户覆盖时恢复资源包的初始值，避免把上次写入的值当成默认值。
+            if ((PreDelay ?? PackagedDefaults.PreDelay) is int preDelay)
+                defaults["pre_delay"] = preDelay;
+            if ((PostDelay ?? PackagedDefaults.PostDelay) is int postDelay)
+                defaults["post_delay"] = postDelay;
+            if ((RateLimit ?? PackagedDefaults.RateLimit) is int rateLimit)
+                defaults["rate_limit"] = rateLimit;
+
+            var tempPath = path + ".tmp";
+            try
+            {
+                File.WriteAllText(tempPath, root.ToString(Formatting.Indented) + Environment.NewLine, new UTF8Encoding(false));
+                File.Move(tempPath, path, true);
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+            LoggerHelper.Info($"默认时间配置已应用：pre_delay={defaults["pre_delay"]}, post_delay={defaults["post_delay"]}, rate_limit={defaults["rate_limit"]}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            LoggerHelper.Warning($"写入默认时间配置失败，将沿用资源文件中的现值：{exception.Message}");
+        }
     }
 }

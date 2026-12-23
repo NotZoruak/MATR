@@ -67,7 +67,7 @@
                 <Button DockPanel.Dock="Right" Content="恢复默认" Command="{Binding ResetTimingCommand}" />
                 <TextBlock Text="默认识别与操作时间" FontSize="16" FontWeight="DemiBold" VerticalAlignment="Center" />
             </DockPanel>
-            <TextBlock Text="所有实例共用，下次启动任务时生效。任务单独指定的时间优先。" TextWrapping="Wrap" Opacity="0.75" />
+            <TextBlock Text="所有实例共用，保存后需重启软件生效。运行设置会写回 default_pipeline.json，任务单独指定的时间优先。" TextWrapping="Wrap" Opacity="0.75" />
             <DockPanel>
                 <NumericUpDown DockPanel.Dock="Right" Width="180" Minimum="0" Maximum="60000"
                                Increment="50" FormatString="0" Value="{Binding PreDelay, Mode=TwoWay}" />

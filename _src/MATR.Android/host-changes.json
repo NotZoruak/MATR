@@ -29,5 +29,8 @@
   "app/src/main/java/com/aliothmoon/maafw/runner/RunLogRecorder.kt": "e38c86006ecff5529148af731ea522a928d6b8123d2c7e1a400a3445ba3adc8b",
   "app/src/main/java/com/aliothmoon/maafw/ui/components/RunLogVisuals.kt": "04da7fe639d291b6a2c2ce4e72ee36baedec73caf5ba4be9fe66e6476985ca73",
   "app/src/main/java/com/aliothmoon/maafw/ui/tasks/RunLogRows.kt": "e65212acd37f1b429365a881054c7b749f6691c4060a7577f9e603151a7c7d59",
-  "app/src/main/java/com/aliothmoon/maafw/ui/logs/RunLogDetailScreen.kt": "231517eb3c43255843f36e0122ef8616500e9765c1014bc747349c66dd0f9724"
+  "app/src/main/java/com/aliothmoon/maafw/ui/logs/RunLogDetailScreen.kt": "231517eb3c43255843f36e0122ef8616500e9765c1014bc747349c66dd0f9724",
+  "app/src/main/java/com/aliothmoon/maafw/project/PiInstallCoordinator.kt": "81bad7e6ce66a5b34e7ad0c3f75d942bc9bb51c5bc286657af3715599e66cad3",
+  "app/src/main/java/com/aliothmoon/maafw/project/RuntimeTimingDefaults.kt": "1bf2005cbf1bb0fe985a1b472992fb5703d3580cada5b45cdd312a3466713b53",
+  "app/src/main/java/com/aliothmoon/maafw/di/ProjectModule.kt": "a60ea5ff7825b6d7de75b0cce0abb8090769dfc344216a009432319ae828f1c7"
 }

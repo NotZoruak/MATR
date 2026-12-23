@@ -143,6 +143,7 @@ public partial class App : Application
             AppPaths.Initialize();
             CpuOcrSettings.ApplyAtStartup();
             LoggerHelper.InitializeLogger();
+            PipelineTiming.Current.ApplyToDefaultPipeline();
             AppPaths.CleanupObsoleteExecutableBackups(
                 message => LoggerHelper.Info(message),
                 message => LoggerHelper.Warning(message));
