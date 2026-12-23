@@ -138,7 +138,12 @@ internal static unsafe partial class Program
             !best.TryGetProperty("text", out var text) || text.ValueKind != JsonValueKind.String)
             return null;
         var value = text.GetString()?.Trim().Replace('B', '8').Replace('O', '0').Replace('S', '5');
-        return int.TryParse(value, out var parsed) ? parsed : null;
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        // 游戏显示格式为“当前疲劳/上限”，只使用斜杠前的当前疲劳值。
+        var currentValue = value.Split('/', 2)[0].Trim();
+        return int.TryParse(currentValue, out var parsed) ? parsed : null;
     }
 
     [LibraryImport(AgentLibrary, EntryPoint = "MaaAgentServerRegisterCustomAction", StringMarshalling = StringMarshalling.Utf8)]
