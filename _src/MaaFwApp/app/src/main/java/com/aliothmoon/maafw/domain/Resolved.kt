@@ -148,6 +148,7 @@ data class OptionEditorState(
     /** 仅 Checkbox 有意义，见 [OptionDefinition.Checkbox.minCount] */
     val minCount: Int = 0,
     val maxCount: Int? = null,
+    val searchable: Boolean = false,
 ) {
     /** 含默认回退；Select/Switch 至多一个，Checkbox 按声明序 */
     val activeCases: List<OptionCaseState> get() = cases.filter { it.active }

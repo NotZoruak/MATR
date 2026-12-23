@@ -75,15 +75,15 @@ private fun createDarkColorScheme(
     onPrimaryContainer: Color
 ): ColorScheme = darkColorScheme(
     primary = primary,
-    onPrimary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF082753),
     primaryContainer = primaryContainer,
     onPrimaryContainer = onPrimaryContainer,
     secondary = Color(0xFF98989D),
-    onSecondary = Color(0xFFFFFFFF),
+    onSecondary = DarkBackground,
     secondaryContainer = Color(0xFF2C2C2E),
     onSecondaryContainer = Color(0xFFE5E5EA),
     tertiary = primary.copy(alpha = 0.8f),
-    onTertiary = Color(0xFFFFFFFF),
+    onTertiary = DarkBackground,
     tertiaryContainer = primaryContainer.copy(alpha = 0.5f),
     onTertiaryContainer = onPrimaryContainer,
     background = DarkBackground,
@@ -112,7 +112,7 @@ private val BlueLight = createLightColorScheme(
 )
 
 private val BlueDark = createDarkColorScheme(
-    primary = Color(0xFF3B82F6),
+    primary = Color(0xFF82B1FF),
     primaryContainer = Color(0xFF1E3A8A),
     onPrimaryContainer = Color(0xFFDBEAFE)
 )

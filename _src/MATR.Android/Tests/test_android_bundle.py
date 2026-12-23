@@ -154,7 +154,7 @@ def verify(apk):
     settings = fragments[0]
     sections = settings["setting"]
     assert [section["label"] for section in sections] == [
-        "客户端类型", "刀解/合成许可名单", "无响应时自动重启", "检测到顶号后自动结束任务", "刀剑掉落播报", "后勤配置"
+        "客户端类型", "刀解/合成/习合许可名单", "无响应时自动重启", "检测到顶号后自动结束任务", "刀剑掉落播报", "后勤配置"
     ]
     assert settings["global_option"] == [key for section in sections for key in section["option"]]
     assert sections[-1]["option"] == ["远征", "修刀", "内番"]
@@ -178,6 +178,11 @@ def verify(apk):
     }
     assert options["RefreshInterval"]["inputs"][0]["default"] == "600"
     assert options["安卓作战同步远征"]["label"] == "同步后勤"
+    sortie_sync = yes("安卓作战同步远征")["pipeline_override"]
+    assert sortie_sync["E_CheckTimerExpired"] == {
+        "enabled": True, "next": ["MatrAndroidBattleExpeditionStart"]
+    }
+    assert sortie_sync["S_IsHome"]["next"][0] == "MatrAndroidBattleExpeditionDue"
     drag_captain_source = (ROOT / "_src/MATR.Android/Agent/DragCaptainCallbacks.cs").read_text(encoding="utf8")
     assert "value.Split('/', 2)[0].Trim()" in drag_captain_source
     for prefix in ("S", "A"):
@@ -270,7 +275,8 @@ def verify(apk):
     for activity in selection["cases"]:
         desktop_case = next(case for case in desktop["option"]["选择活动"]["cases"]
                             if case["name"] == desktop_activity_case_names[activity["name"]])
-        assert activity["option"] == desktop_case["option"], activity["name"]
+        expected = ["TT_启用固定位置" if key == "TT_固定位置" else key for key in desktop_case["option"]]
+        assert activity["option"] == expected, activity["name"]
         for node_name, expected_override in desktop_case.get("pipeline_override", {}).items():
             assert activity.get("pipeline_override", {}).get(node_name) == expected_override, (
                 activity["name"], node_name
@@ -278,18 +284,35 @@ def verify(apk):
     for team in "一二三四五":
         definition = options["部队" + team]
         assert definition["default_case"] == "休息"
+        assert not definition.get("is_searchable") and len(definition["cases"]) == 21
         assert next(c for c in definition["cases"] if c["name"] == "休息")["label"] == "休息"
     for index, entry in [(3, "Disassemble"), (4, "NewMix"), (5, "FlowerBrush")]:
         original = next(task for task in desktop["task"] if task["entry"] == entry)
         expected_options = original["option"].copy()
         if entry == "NewMix":
-            # 安卓习合只提供刀种筛选，不使用桌面端的许可名单开关。
-            expected_options.remove("NM_OnlyAllowedSwords")
+            for key in ("NM_OnlyAllowedSwords", "NM_IncludeLockedSwords"):
+                assert options[key]["default_case"] == "No"
+                assert options[key]["cases"] == desktop["option"][key]["cases"]
         elif entry == "FlowerBrush":
             expected_options.remove("FB_选择阵形")
             expected_options.insert(0, "安卓刷花次数")
         assert tasks[index]["option"] == expected_options
     names = {s["name"] for s in catalog if not s.get("typeOnly")}
+    fields = {field["name"]: field for field in options["TT_目标刀剑"]["inputs"]}
+    by_type = json.loads(fields["catalog"]["default"])
+    assert len(by_type) == 8 and {name for group in by_type.values() for name in group} == names
+    assert json.loads(fields["swords"]["default"]) == json.loads(desktop["option"]["TT_目标刀剑"]["inputs"][0]["default"])
+    assert options["TT_目标刀剑"]["pipeline_override"]["MatrAndroidActivitySettings"]["attach"] == {"target_swords": "{swords}"}
+    assert [case["name"] for case in options["U_层数选择"]["cases"]] == ["不启用"] + [str(i) for i in range(1, 100)]
+    toggle = options["TT_启用固定位置"]
+    assert toggle["type"] == "switch" and toggle["default_case"] == "No"
+    assert yes("TT_启用固定位置")["option"] == ["TT_固定位置"]
+    assert not next(c for c in toggle["cases"] if c["name"] == "No").get("option")
+    positions = options["TT_固定位置"]
+    assert positions["default_case"] == "（1，1）"
+    assert len(positions["cases"]) == 9
+    assert positions["cases"] == desktop["option"]["TT_固定位置"]["cases"][1:]
+    assert len(options["RB_换队配置"]["inputs"][0]["default"]) == 9
     for keys, prefix, selected in [
         (sections[1]["option"], "allow_sword", set(defaults)),
         (yes("刀剑掉落播报")["option"], "drop_sword", set()),

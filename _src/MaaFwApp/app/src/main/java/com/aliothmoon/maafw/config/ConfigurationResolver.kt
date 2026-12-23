@@ -346,11 +346,12 @@ object ConfigurationResolver {
         val value = values[option.name]
         return when (option) {
             is OptionDefinition.Choice -> {
-                val selected = option.selectedCase(value)?.name
+                val selected = option.selectedFrom(values)?.name
                 OptionEditorState(
                     name = option.name,
                     label = option.label,
                     description = option.description,
+                    searchable = (option as? OptionDefinition.Select)?.searchable == true,
                     kind = if (option is OptionDefinition.Select) OptionKind.Select else OptionKind.Switch,
                     depth = depth,
                     value = value,

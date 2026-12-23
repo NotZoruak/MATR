@@ -265,7 +265,7 @@ object RunPlanBuilder {
             when (option) {
                 is OptionDefinition.Choice -> {
                     // 存的 case 失效与未设值同样回落，与 Resolver 同源
-                    val case = option.selectedCase(values[name])
+                    val case = option.selectedFrom(values)
                     if (case == null) {
                         diagnostics += runtimeError(
                             scopeLabel,

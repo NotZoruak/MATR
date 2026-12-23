@@ -53,7 +53,7 @@ class TaskGenerationTests(unittest.TestCase):
             output = Path(folder)
             generate(ASSETS, output)
             self.assertTrue((output / "daily-task.json").exists())
-            self.assertNotIn("NM_OnlyAllowedSwords", self.fragment("new-mix")["task"][0]["option"])
+            self.assertIn("NM_OnlyAllowedSwords", self.fragment("new-mix")["task"][0]["option"])
             self.assertNotIn("FB_选择阵形", self.fragment("flower-brush")["task"][0]["option"])
             self.assertIn("安卓选择活动", self.fragment("activity")["task"][0]["option"])
         with tempfile.TemporaryDirectory() as folder:

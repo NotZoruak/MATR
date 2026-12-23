@@ -445,6 +445,14 @@ function Connect-AndroidActivityOptions([System.Collections.IDictionary]$fragmen
         if ($inputFields.ContainsKey($suffix)) {
             $fieldInput = $definition.inputs[0]
             $fieldInput.pipeline_type = if ($suffix -in @('目标总PT', '活动持续天数')) { 'int' } else { 'string' }
+            if ($name -eq 'TT_目标刀剑') {
+                # 只为编辑器提供分组候选，运行时继续传递原有的刀名数组。
+                $definition.inputs += [ordered]@{
+                    name = 'catalog'
+                    pipeline_type = 'string'
+                    default = ($swordsByType | ConvertTo-Json -Depth 5 -Compress)
+                }
+            }
             if ($suffix -eq '目标总PT') {
                 $fieldInput.verify = '[1-9][0-9]*'
                 $fieldInput.pattern_msg = '请输入正整数目标 PT。'
@@ -558,7 +566,8 @@ $refresh.verify = '[1-9][0-9]{0,4}'
 $refresh.pattern_msg = '请输入 1 至 99999 秒。'
 $globalSettings.option['RefreshInterval'] = @{
     type = 'input'
-    label = '刷新间隔（秒）'
+    label = '同步后勤刷新间隔（秒）'
+    description = '仅同步后勤使用此间隔。本丸后勤读到有效倒计时后直接等到最早归队时间。'
     inputs = @($refresh)
     pipeline_override = @{ MatrAndroidExpeditionPlan = @{ attach = @{ interval = '{seconds}' } } }
 }
@@ -744,7 +753,31 @@ foreach ($battle in @(
         }
     }
     if (!$battle.sync) {
-        if ($battle.file -eq 'activity') { Connect-AndroidActivityOptions $fragment }
+        if ($battle.file -eq 'activity') {
+            Connect-AndroidActivityOptions $fragment
+            # 保留原坐标键，关闭时不编译坐标覆盖，再开启时仍能恢复上次选择。
+            $position = $fragment.option['TT_固定位置']
+            $coordinates = @($position.cases | Where-Object name -ne '不启用')
+            if ($coordinates.Count -ne 9) { throw '战术强化固定位置应有九个坐标。' }
+            $fragment.option['TT_启用固定位置'] = @{
+                type = 'switch'
+                label = $position.label
+                description = $position.description
+                default_case = 'No'
+                cases = @(
+                    @{ name = 'Yes'; label = '开启'; option = @('TT_固定位置') }
+                    @{ name = 'No'; label = '关闭' }
+                )
+            }
+            $position.label = '选择坐标'
+            $position.Remove('description')
+            $position.cases = $coordinates
+            $position.default_case = $coordinates[0].name
+            $training = $fragment.option['安卓选择活动'].cases | Where-Object name -eq '战术强化'
+            $training.option = @($training.option | ForEach-Object {
+                if ($_ -eq 'TT_固定位置') { 'TT_启用固定位置' } else { $_ }
+            })
+        }
         $fragment | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
         continue
     }
@@ -762,6 +795,8 @@ foreach ($battle in @(
     $patch = $enabled.pipeline_override
     $patch["$($battle.prefix)_IsHome"] = @{ next = @('MatrAndroidBattleExpeditionDue', $battle.route) }
     $patch.MatrAndroidBattleExpeditionDue = @{ enabled = $true }
+    # 选队页也可能是任务起点，先加载后勤计划，再进入远征流程。
+    $patch.E_CheckTimerExpired = @{ enabled = $true; next = @('MatrAndroidBattleExpeditionStart') }
     $patch.E_AllTeamsBusy = @{ action = @{ type = 'DoNothing' }; next = @('E_TimerStart') }
     $patch.E_TimerStart = @{ next = @('MatrAndroidBattleCloseExpedition') }
     $patch.MatrAndroidBattleCloseExpedition = @{ anchor = @{ Hub = $battleHub }; next = @($battle.route) }

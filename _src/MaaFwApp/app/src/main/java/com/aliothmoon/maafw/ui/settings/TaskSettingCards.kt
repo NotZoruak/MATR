@@ -81,6 +81,7 @@ private fun TaskSettingCards(state: SessionUiState, onIntent: (SessionIntent) ->
         // 分区会随 PI 更新增减、重排；按名字 key 住，折叠态才跟着分区走而不是跟着位置走
         key(section.name) {
             TaskSettingSubSection(
+                collapsible = section.options.size > 1 && section.name != "matr_allow",
                 title = section.label,
                 icon = section.icon,
                 revealToken = sectionRevealToken(SettingsSections.projectSection(section.name)),
@@ -92,6 +93,7 @@ private fun TaskSettingCards(state: SessionUiState, onIntent: (SessionIntent) ->
                 }
                 OptionEditorList(
                     options = section.options,
+                    carded = false,
                     locked = state.configurationLocked,
                     onSetOption = onSetOption,
                     // 同一个选项可以进好几个分区，锚点按分区分开，免得几处同时滚动、闪烁
@@ -104,11 +106,13 @@ private fun TaskSettingCards(state: SessionUiState, onIntent: (SessionIntent) ->
     val ungrouped = state.globalOptions.filterNot { it.name in grouped }
     if (ungrouped.isEmpty()) return
     TaskSettingSubSection(
+        collapsible = ungrouped.size > 1,
         title = stringResource(R.string.settings_section_global_option),
         revealToken = sectionRevealToken(SettingsSections.PI_GLOBAL),
     ) {
         OptionEditorList(
             options = ungrouped,
+            carded = false,
             locked = state.configurationLocked,
             onSetOption = onSetOption,
             searchAnchor = { SettingAnchors.projectOption(SettingsSections.PI_GLOBAL, it.name) },
@@ -168,8 +172,14 @@ private fun TaskSettingSubSection(
     title: String,
     icon: String? = null,
     revealToken: Any? = null,
+    collapsible: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!collapsible) {
+        Column(Modifier.fillMaxWidth().padding(vertical = MaaDesignTokens.Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm), content = content)
+        return
+    }
     var expanded by rememberSaveable { mutableStateOf(false) }
     if (revealToken != null) {
         LaunchedEffect(revealToken) { expanded = true }

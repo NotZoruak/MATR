@@ -25,6 +25,8 @@ import com.aliothmoon.maafw.session.SessionEffect
 import com.aliothmoon.maafw.session.SessionViewModel
 import com.aliothmoon.maafw.session.TaskSurface
 import com.aliothmoon.maafw.settings.AppSettingsGateway
+import com.aliothmoon.maafw.domain.ThemeMode
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.aliothmoon.maafw.theme.MaaFwTheme
 import com.aliothmoon.maafw.theme.ProvideUiScale
 import com.petterp.floatingx.FloatingX
@@ -47,6 +49,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -204,13 +207,27 @@ class OverlayController(
         Timber.d("Control overlay detached")
     }
 
+    // 面板和悬浮球共用主界面配置，纯黑模式也保持一致。
+    private val overlayThemeMode = sessionViewModel.uiState.map { it.themeMode }.distinctUntilChanged()
+
+    @androidx.compose.runtime.Composable
+    private fun OverlayTheme(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val style by appSettings.themeStyle.collectAsState()
+        val mode by overlayThemeMode.collectAsState(initial = sessionViewModel.uiState.value.themeMode)
+        val dark = when (mode) {
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Light -> false
+            ThemeMode.Dark, ThemeMode.PureDark -> true
+        }
+        MaaFwTheme(themeStyle = style, darkTheme = dark, pureBlack = mode == ThemeMode.PureDark, content = content)
+    }
+
     private fun createPanelView(): ComposeView = newComposeView().apply {
         panelLayout?.let { layoutParams = ViewGroup.LayoutParams(it.first, it.second) }
         setContent {
-            val themeStyle by appSettings.themeStyle.collectAsState()
             val uiScale by appSettings.uiScale.collectAsState()
             ProvideUiScale(uiScale, overlay = true) {
-                MaaFwTheme(themeStyle = themeStyle) {
+                OverlayTheme {
                     // 不用 collectAsStateWithLifecycle：悬浮窗隐藏时 owner 停在 CREATED，
                     // 那样收不到运行态变化，再显示出来就是过期数据
                     val state by sessionViewModel.uiState.collectAsState()
@@ -238,10 +255,9 @@ class OverlayController(
 
     private fun createBallView(): ComposeView = newComposeView().apply {
         setContent {
-            val themeStyle by appSettings.themeStyle.collectAsState()
             val uiScale by appSettings.uiScale.collectAsState()
             ProvideUiScale(uiScale, overlay = true) {
-                MaaFwTheme(themeStyle = themeStyle) {
+                OverlayTheme {
                     val state by runnerPort.state.collectAsState()
                     FloatBall(phase = state.phase, onClick = ::onBallClick)
                 }

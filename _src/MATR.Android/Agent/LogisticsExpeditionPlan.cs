@@ -36,7 +36,8 @@ internal static unsafe partial class Program
                 ? attachElement
                 : default;
             var patch = CreateExpeditionPlanPatch(attach, armTimer, standalone);
-            AddActivityExpeditionReturnPatch(context, patch);
+            if (armTimer)
+                AddActivityExpeditionReturnPatch(context, patch);
             return MaaContextOverridePipeline(context, MatrSerializeJsonNode(patch));
         }
         catch (Exception error)
@@ -88,7 +89,7 @@ internal static unsafe partial class Program
                     ["custom_action"] = MatrCreateJsonStringNode(armTimer ? "ExpeditionTimerAction" : "SmartWaitAction"),
                 ["custom_action_param"] = new JsonObject
                 {
-                    ["interval"] = hasPlan ? LogisticsReadInterval(plan) : 600,
+                    ["interval"] = armTimer && hasPlan ? LogisticsReadInterval(plan) : 600,
                     ["expedition_enabled"] = expedition,
                     ["naiban_enabled"] = naiban,
                     ["wait"] = !armTimer,
@@ -127,10 +128,8 @@ internal static unsafe partial class Program
             if (string.IsNullOrWhiteSpace(prefix) || !prefix.EndsWith('_'))
                 return;
 
-            patch["E_TimerStart"] = new JsonObject
-            {
-                ["next"] = new JsonArray { MatrCreateJsonStringNode("MatrAndroidBattleCloseExpedition") }
-            };
+            // 仅修改返回路径，保留同步计时动作和全局后勤参数。
+            patch["E_TimerStart"]!["next"] = new JsonArray { MatrCreateJsonStringNode("MatrAndroidBattleCloseExpedition") };
             patch["MatrAndroidBattleCloseExpedition"] = new JsonObject
             {
                 ["anchor"] = new JsonObject

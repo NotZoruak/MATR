@@ -10,7 +10,7 @@ from pathlib import Path
 RULES = {
     "daily-task": ("DailyTask", None, set(), {"DT_同步后勤": "安卓日课同步远征"}),
     "disassemble": ("Disassemble", None, set(), {}),
-    "new-mix": ("NewMix", None, {"NM_OnlyAllowedSwords"}, {}),
+    "new-mix": ("NewMix", None, set(), {}),
     "flower-brush": ("FlowerBrush", "安卓刷花次数", {"FB_选择阵形"}, {}),
     "sortie": ("Sortie", "安卓常驻作战次数", set(),
                {"S_同步远征": "安卓作战同步远征"}),

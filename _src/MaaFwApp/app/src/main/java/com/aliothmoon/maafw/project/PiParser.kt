@@ -470,7 +470,8 @@ object PiParser {
                     }
                 }?.takeIf { d -> cases.any { it.name == d } }
                 if (type == "select") {
-                    OptionDefinition.Select(name, label, description, cases, defaultCase, icon, applicability)
+                    OptionDefinition.Select(name, label, description, cases, defaultCase, icon, applicability,
+                        searchable = obj.boolean("is_searchable") == true)
                 } else {
                     OptionDefinition.Switch(name, label, description, cases, defaultCase, icon, applicability)
                 }

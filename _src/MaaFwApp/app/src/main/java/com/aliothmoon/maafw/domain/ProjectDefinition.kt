@@ -217,6 +217,17 @@ sealed interface OptionDefinition {
          * 存的 case 已不在 cases 里（PI 更新改名、select 改 switch）按未设值回落，与 MXU 加载期重置同语义
          * Resolver、RunPlanBuilder、遥测必须共用这一处：两边算法不同就会「显示的」与「跑的」分叉
          */
+        fun selectedFrom(values: Map<String, OptionValue>): OptionCaseDefinition? {
+            // 旧版只保存坐标。独立开关一旦有值，就以开关为准。
+            if (name == "TT_启用固定位置" && name !in values) {
+                val saved = (values["TT_固定位置"] as? OptionValue.SingleCase)?.case
+                if (saved != null && saved.matches(Regex("（[1-3]，[1-3]）"))) {
+                    return selectedCase(OptionValue.SingleCase("Yes"))
+                }
+            }
+            return selectedCase(values[name])
+        }
+
         fun selectedCase(value: OptionValue?): OptionCaseDefinition? {
             val saved = (value as? OptionValue.SingleCase)?.case
             return cases.firstOrNull { it.name == saved }
@@ -232,6 +243,7 @@ sealed interface OptionDefinition {
         override val defaultCase: String?,
         override val icon: String? = null,
         override val applicability: OptionApplicability = OptionApplicability.Unrestricted,
+        val searchable: Boolean = false,
     ) : Choice
 
     data class Switch(

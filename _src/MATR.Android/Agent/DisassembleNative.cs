@@ -36,7 +36,7 @@ internal static unsafe partial class Program
                     names.Add(NormalizeClearanceName(field.Name[prefix.Length..]));
             }
             if (names.Count == 0)
-                throw new InvalidOperationException("许可名单为空，禁止刀解");
+                throw new InvalidOperationException("许可名单为空，停止当前操作");
             return names;
         }
 

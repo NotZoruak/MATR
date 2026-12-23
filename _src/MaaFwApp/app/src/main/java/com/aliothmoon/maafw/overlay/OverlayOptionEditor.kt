@@ -16,6 +16,9 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.aliothmoon.maafw.ui.options.OptionTitle
+import com.aliothmoon.maafw.ui.options.OptionWithHelp
+import com.aliothmoon.maafw.ui.options.activityDisplayOrder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -37,10 +40,13 @@ import com.aliothmoon.maafw.domain.validateInputCandidate
 import com.aliothmoon.maafw.i18n.asString
 import com.aliothmoon.maafw.theme.MaaDesignTokens
 import com.aliothmoon.maafw.theme.MaaTheme
-import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.maaClickable
+import com.aliothmoon.maafw.ui.options.MatrOption
+import com.aliothmoon.maafw.ui.options.Roster
+import com.aliothmoon.maafw.ui.options.rosterSections
+import com.aliothmoon.maafw.ui.options.compactEditor
 import com.aliothmoon.maafw.ui.options.keyboardType
 import com.aliothmoon.maafw.ui.options.visualTransformation
 
@@ -58,8 +64,30 @@ internal fun OverlayOptionEditorList(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
     ) {
-        options.forEach { option ->
-            OverlayOptionItem(option, locked, onSetOption)
+        options.activityDisplayOrder().forEach { option ->
+            val sections = options.rosterSections(option)
+            if (sections.isNotEmpty() && sections.first() != option) return@forEach
+            val editor: @Composable () -> Unit = {
+                OptionWithHelp(option, overlay = true) {
+                    if (sections.isEmpty()) OverlayOptionItem(option, locked, onSetOption)
+                    else Roster(option, locked, true, onSetOption, sections)
+                }
+                val children = option.activeCases.flatMap { it.children }
+                if (children.isNotEmpty()) {
+                    OverlayOptionEditorList(
+                        options = children,
+                        locked = locked,
+                        onSetOption = onSetOption,
+                        modifier = Modifier.padding(start = MaaDesignTokens.Spacing.sm),
+                    )
+                }
+            }
+            if (option.depth == 0) {
+                Surface(shape = RoundedCornerShape(MaaTheme.style.radii.inner),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.padding(MaaDesignTokens.Spacing.sm)) { editor() }
+                }
+            } else editor()
         }
     }
 }
@@ -74,7 +102,9 @@ private fun OverlayOptionItem(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xxs),
     ) {
-        when (option.kind) {
+        if (option.compactEditor()) {
+            MatrOption(option, locked, true, onSetOption)
+        } else when (option.kind) {
             OptionKind.Select -> OverlaySelectEditor(option, locked, onSetOption)
             OptionKind.Switch -> OverlaySwitchEditor(option, locked, onSetOption)
             OptionKind.Checkbox -> OverlayCheckboxCasesEditor(option, locked, onSetOption)
@@ -82,16 +112,7 @@ private fun OverlayOptionItem(
                 Text("请在主界面的自定编队任务中编辑预设")
             } else OverlayInputEditor(option, locked, onSetOption)
         }
-        option.description?.let { OverlayDescription(it) }
-        val children = option.activeCases.flatMap { it.children }
-        if (children.isNotEmpty()) {
-            OverlayOptionEditorList(
-                options = children,
-                locked = locked,
-                onSetOption = onSetOption,
-                modifier = Modifier.padding(start = MaaDesignTokens.Spacing.sm),
-            )
-        }
+
     }
 }
 
@@ -102,7 +123,7 @@ private fun OverlayOptionLabel(option: OptionEditorState) {
         horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
     ) {
         MaaPiIcon(option.icon, MaaDesignTokens.IconSize.xs, null)
-        Text(text = option.label, style = MaterialTheme.typography.labelSmall)
+        OptionTitle { Text(option.label) }
     }
 }
 
@@ -136,11 +157,9 @@ private fun OverlaySwitchEditor(
         horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
     ) {
         MaaPiIcon(option.icon, MaaDesignTokens.IconSize.xs, null)
-        Text(
-            text = option.label,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.weight(1f),
-        )
+        OptionTitle(Modifier.weight(1f)) {
+            Text(option.label)
+        }
         OverlaySwitch(
             checked = option.activeCases.firstOrNull()?.name == onCase.name,
             onCheckedChange = { checked ->
@@ -237,7 +256,7 @@ private fun OverlayInputEditor(
                         onSetOption(option.name, OptionValue.Inputs(values))
                     }
                 },
-                hint = field.label,
+                hint = if (option.inputs.size == 1) "" else field.label,
                 enabled = !locked,
                 visualTransformation = field.visualTransformation(),
                 keyboardType = field.keyboardType(),
@@ -317,28 +336,6 @@ private fun OverlayChoiceChip(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
-            )
-        }
-    }
-}
-
-@Composable
-private fun OverlayDescription(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(MaaTheme.style.radii.inner),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Box(
-            modifier = Modifier.padding(
-                horizontal = MaaDesignTokens.Spacing.xs,
-                vertical = MaaDesignTokens.Spacing.xxs,
-            ),
-        ) {
-            MaaMarkdown(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
     }

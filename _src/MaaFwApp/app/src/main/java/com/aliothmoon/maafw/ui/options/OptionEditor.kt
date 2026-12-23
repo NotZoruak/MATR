@@ -1,12 +1,12 @@
 package com.aliothmoon.maafw.ui.options
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,11 +32,8 @@ import com.aliothmoon.maafw.theme.MaaDesignTokens
 import com.aliothmoon.maafw.ui.settings.search.SettingSearchTarget
 import com.aliothmoon.maafw.ui.components.MaaCard
 import com.aliothmoon.maafw.ui.components.MaaChoiceChip
-import com.aliothmoon.maafw.ui.components.MaaDescriptionPanel
-import com.aliothmoon.maafw.ui.components.MaaLabeledControlRow
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
-import com.aliothmoon.maafw.ui.components.MaaFieldLabel
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
 
 /**
@@ -49,22 +46,38 @@ fun OptionEditorList(
     locked: Boolean,
     onSetOption: (String, OptionValue) -> Unit,
     modifier: Modifier = Modifier,
-    carded: Boolean = false,
+    carded: Boolean = true,
     /** 设置搜索的锚点；只给顶层选项，子选项要父选项选到某支才出现，定位不到 */
     searchAnchor: ((OptionEditorState) -> String)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(
-            if (carded) MaaDesignTokens.Spacing.sm else MaaDesignTokens.Spacing.md,
+            MaaDesignTokens.Spacing.xs,
         ),
     ) {
-        options.forEach { option ->
+        options.activityDisplayOrder().forEach { option ->
+            val sections = options.rosterSections(option)
+            if (sections.isNotEmpty() && sections.first() != option) return@forEach
+            val editor: @Composable () -> Unit = {
+                OptionWithHelp(option) {
+                    when {
+                        sections.isNotEmpty() -> Roster(option, locked, false, onSetOption, sections)
+                        option.compactEditor() -> MatrOption(option, locked, false, onSetOption)
+                        else -> OptionEditorItem(option, locked, onSetOption)
+                    }
+                }
+                OptionChildren(option, locked, onSetOption)
+            }
             val item: @Composable () -> Unit = {
-                if (carded) {
-                    CardedOptionItem(option, locked, onSetOption)
+                if (carded) MaaCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                    editor()
                 } else {
-                    OptionEditorItem(option, locked, onSetOption)
+                    // 搜索定位容器使用叠放布局，主选项和下级选项必须一起纵向排列。
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+                    ) { editor() }
                 }
             }
             if (searchAnchor != null && option.depth == 0) {
@@ -76,30 +89,55 @@ fun OptionEditorList(
     }
 }
 
-@Composable
-private fun CardedOptionItem(
-    option: OptionEditorState,
-    locked: Boolean,
-    onSetOption: (String, OptionValue) -> Unit,
-) {
-    val switchCases = option.standardSwitchCases()
-    MaaCard(
-        title = option.label,
-        leading = option.icon?.let { { MaaPiIcon(it, optionIconSize(option.depth), null) } },
-        trailing = if (switchCases != null) {
-            { OptionSwitch(option, switchCases, locked, onSetOption) }
-        } else {
-            null
-        },
-    ) {
-        when (option.kind) {
-            OptionKind.Select, OptionKind.Switch ->
-                if (switchCases == null) ChoiceChipFlow(option, locked, onSetOption)
+private val LocalOptionDepth = androidx.compose.runtime.compositionLocalOf { 0 }
+private val LocalOptionHelp = androidx.compose.runtime.compositionLocalOf<(@Composable () -> Unit)?> { null }
 
-            OptionKind.Checkbox -> CheckboxCases(option, locked, onSetOption)
-            OptionKind.Input -> InputFields(option, locked, onSetOption)
+// 标题占用剩余空间，文字按实际宽度排版，让问号紧跟文字并为右侧控件留位。
+@Composable
+internal fun OptionTitle(modifier: Modifier = Modifier, label: @Composable () -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f, fill = false)) {
+            androidx.compose.material3.ProvideTextStyle(optionLabelStyle(LocalOptionDepth.current)) { label() }
         }
-        OptionDescriptionAndChildren(option, locked, onSetOption)
+        LocalOptionHelp.current?.invoke()
+    }
+}
+
+@Composable
+internal fun OptionWithHelp(option: OptionEditorState, overlay: Boolean = false, content: @Composable () -> Unit) {
+    val description = option.description?.takeIf { it.isNotBlank() }
+    var open by remember(option.name, description) { mutableStateOf(false) }
+    val help: @Composable () -> Unit = {
+        Box(Modifier.size(32.dp).semantics { contentDescription = option.label + "说明" }
+            .clickable { open = !open }, contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    Text("?", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalOptionDepth provides option.depth,
+        LocalOptionHelp provides if (description == null) null else help,
+    ) {
+        Column(Modifier.fillMaxWidth()) { content() }
+    }
+    if (open && description != null) {
+        val panel: @Composable () -> Unit = {
+            androidx.compose.material3.Surface(Modifier.fillMaxWidth().clickable { open = false },
+                shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(option.label, style = MaterialTheme.typography.titleMedium)
+                    MaaMarkdown(text = description)
+                }
+            }
+        }
+        // 悬浮窗复用当前窗口，避免在服务上下文创建应用对话框。
+        if (overlay) panel() else androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }) { panel() }
     }
 }
 
@@ -119,28 +157,20 @@ private fun OptionEditorItem(
             OptionKind.Checkbox -> CheckboxEditor(option, locked, onSetOption)
             OptionKind.Input -> InputEditor(option, locked, onSetOption)
         }
-        OptionDescriptionAndChildren(option, locked, onSetOption)
     }
 }
 
 @Composable
-private fun OptionDescriptionAndChildren(
+private fun OptionChildren(
     option: OptionEditorState,
     locked: Boolean,
     onSetOption: (String, OptionValue) -> Unit,
 ) {
-    option.description?.let {
-        MaaDescriptionPanel {
-            MaaMarkdown(
-                text = it,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
-    }
     val children = option.activeCases.flatMap { it.children }
-    if (children.isNotEmpty()) {
+    if (children.isNotEmpty() && !option.hasInlineRoster()) {
         OptionEditorList(
             options = children,
+            carded = false,
             locked = locked,
             onSetOption = onSetOption,
             modifier = Modifier.padding(start = MaaDesignTokens.Spacing.sm),
@@ -149,21 +179,12 @@ private fun OptionDescriptionAndChildren(
 }
 
 @Composable
-private fun optionLabelStyle(depth: Int) = when {
-    depth <= 1 -> MaterialTheme.typography.bodyLarge
-    depth == 2 -> MaterialTheme.typography.bodyMedium
-    else -> MaterialTheme.typography.bodySmall
-}
+private fun optionLabelStyle(depth: Int) =
+    if (depth == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium
 
 private fun optionIconSize(depth: Int): Dp =
     if (depth <= 2) MaaDesignTokens.IconSize.sm else MaaDesignTokens.IconSize.xs
 
-/**
- * 选项树靠缩进对齐，无图标就不占位——补空槽反而让同层的行左缘错开
- *
- * 这是「标签在上、选择在下」的那种：首层跟 [MaaFieldLabel] 同款（设置页「主题」那样），
- * 按 bodyLarge 排会比同页的字段标签大一号；开关行不走这里，它和设置页的开关行同款
- */
 @Composable
 private fun OptionLabelRow(option: OptionEditorState) {
     Row(
@@ -171,10 +192,8 @@ private fun OptionLabelRow(option: OptionEditorState) {
         horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
     ) {
         MaaPiIcon(option.icon, optionIconSize(option.depth), null)
-        if (option.depth <= 1) {
-            MaaFieldLabel(option.label)
-        } else {
-            Text(text = option.label, style = optionLabelStyle(option.depth))
+        OptionTitle {
+            Text(option.label)
         }
     }
 }
@@ -235,6 +254,10 @@ private fun OptionSwitch(
     )
 }
 
+// 掉落名单仍由开关控制，展开后在同一行显示选择器。
+private fun OptionEditorState.hasInlineRoster(): Boolean =
+    name == "刀剑掉落播报" && activeCases.any { it.children.isNotEmpty() }
+
 @Composable
 private fun SwitchEditor(
     option: OptionEditorState,
@@ -246,12 +269,18 @@ private fun SwitchEditor(
         SelectEditor(option, locked, onSetOption)
         return
     }
-    MaaLabeledControlRow(
-        label = option.label,
-        labelStyle = optionLabelStyle(option.depth),
-        leading = option.icon?.let { { MaaPiIcon(it, optionIconSize(option.depth), null) } },
-        trailing = { OptionSwitch(option, cases, locked, onSetOption) },
-    )
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        option.icon?.let { MaaPiIcon(it, optionIconSize(option.depth), null) }
+        if (option.hasInlineRoster()) {
+            val entries = option.activeCases.flatMap { it.children }
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Roster(entries.first(), locked, false, onSetOption, entries, option.label)
+            }
+        } else {
+            OptionTitle(Modifier.weight(1f)) { Text(option.label) }
+        }
+        OptionSwitch(option, cases, locked, onSetOption)
+    }
 }
 
 @Composable
@@ -315,7 +344,7 @@ private fun InputEditor(
     onSetOption: (String, OptionValue) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm)) {
-        OptionLabelRow(option)
+        if (option.name != "其它客户端包名") OptionLabelRow(option)
         InputFields(option, locked, onSetOption)
     }
 }
@@ -351,7 +380,11 @@ private fun InputFields(
                         onSetOption(option.name, OptionValue.Inputs(values))
                     }
                 },
-                label = { Text(field.label) },
+                label = when {
+                    option.name == "其它客户端包名" -> { { Text("客户端包名") } }
+                    option.inputs.size > 1 -> { { Text(field.label) } }
+                    else -> null
+                },
                 // 同 ScheduleEditScreen：既无错误也无描述时必须传 null，
                 // 否则空槽照样占一行高，一列输入框之间会撑出空带
                 supportingText = supporting?.let { message -> { Text(message) } },

@@ -21,7 +21,7 @@
 - 常驻作战默认重复 3 次，可开启同步后勤。出阵部队应设为休息。
 - 活动综合先设置「重复次数」（默认 1），再手动选择七种活动之一。正常完成一轮后继续，触发提前停止条件时直接结束。
 - 刀解清仓与桌面端一致，默认关闭「仅刀解许可名单内刀剑」。关闭时会按刀种全选，运行前请锁定要保留的刀剑。
-- 习合搓糖沿用桌面规则，不使用刀解/合成许可名单。
+- 习合搓糖可开启「仅习合许可名单内刀剑」，读取刀解/合成/习合许可名单。默认关闭，名单外上锁刀剑需另行开启对应选项。
 - 刷花回气复用桌面筛选、排序与选刀动作。重复次数按恢复至 100 并卸装的刃数计算，默认 1 次。
 - 本丸后勤读取「任务设置 → 后勤配置」下的远征、修刀、内番，并在任务自身提供“进入后勤倒计时等待后熄屏”开关。长期远征需提前将临时记录槽更名为「远征」。内番不联动本丸刀帐。
 
@@ -55,10 +55,17 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 
 运行 python -B _src/MATR.Android/Tests/test_generate_tasks.py 检查改序、默认值和引用错误。新增平台能力时还需核对实际回调和打包结果。
 
+## 安卓选项控件
+
+普通单选在主界面使用底部选择面板，在悬浮窗内就地展开。短选项使用分段按钮。远征目的地、马匹和刀装固定为普通列表。编队只给刀剑开启搜索，长按预设左侧手柄可拖动排序。其它单选需要搜索时在公共选项声明 is_searchable。
+
+许可名单、掉落播报和战术强化目标刀剑分开保存。名单可按刀种、名称或已选状态筛选，全选和清空只影响当前结果，确认后写回。战术强化沿用原 swords 数组字符串，catalog 仅提供候选。地下城可直接输入层数，固定位置默认关闭，开启后显示九宫格，关闭后保留坐标，换队顺序按九位编码逐位编辑。日期使用 yyyy-MM-dd。
+
 ## 宿主定制清单
 
 上游版本和提交见 upstream.json，保留仓内宿主的 LICENSE 和声明。升级时从新固定提交重新导出原始文件，单独更新 host-baseline.json，再逐项复核以下定制。发布时一并核对对应源码及构建说明。
 
+- MatrOptions.kt、OptionEditor.kt、InputFieldKeyboard.kt 和 OverlayOptionEditor.kt 共用紧凑选项布局与数字输入。PiParser.kt、ProjectDefinition.kt、ConfigurationResolver.kt、Resolved.kt 传递单选搜索标识。升级时核对嵌套选项、名单分组、锁定态和取消操作。
 - OverlayOptionEditor.kt 引导用户在主界面编辑预设，避免悬浮窗直接显示内部数据。
 - OptionEditor.kt、FormationEditor.kt、FormationPreset.kt 和 RunPlanBuilder.kt 负责独立编队的预设编辑、校验和顺序展开。首次编队由 FormationPreset.kt 生成作战快照，TaskActions.cs 根据选队页确认推进。RunPlanBuilder.kt 同时注入日课运行配置标识，MaaFrameworkRunnerPort.kt 提供持久化目录。核对重启、切换配置和多预设排序。
 - RunForegroundService.kt 使用高重要性通知频道。覆盖安装后确认项目消息能弹出。
@@ -66,3 +73,13 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 - MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。
 
 从仓库根目录运行 python _src/MATR.Android/verify_host.py _src/MaaFwApp。host-baseline.json 只记录固定提交原始文件的 SHA256。日常修改先核对差异，将确认过的相对路径与小写 SHA256 写入 host-changes.json，新增同理，删除用 null，恢复上游时移除对应条目。摘要按原始字节计算，仓内宿主关闭 Git 换行转换。不要把密钥、本机配置或缓存登记为定制。使用外部 Git 对照源码时显式指定 -MaaFwAppPath，仍需固定提交。
+
+### 安卓选项与主题
+
+主界面和悬浮窗统一使用 16 sp 顶层标签、14 sp 下级标签。说明问号紧跟标题，当前值和箭头共用圆角底框。全局设置单项直接显示，多项保留折叠。客户端选用官服或其他客户端，后者展开包名输入框。悬浮面板和悬浮球跟随应用的主题模式，默认深色主题采用浅蓝底和深色选中文字。
+
+全局设置中无独立卡片的选项使用纵向容器包裹主控件与下级选项，避免搜索定位容器将两者叠放。
+
+编队编辑器使用统一开关，六个位置分卡显示，展开位置以主题色标记。新增编队预设按钮占整行。单字段输入保留一处标题，多字段保留字段名。掉落播报开启后在同一行选择名单。
+
+编队列表只显示预设名称。需要记录位时紧跟目标部队显示。每个位置先选择刀剑，再并排选择马匹和宝物，最后一行配置三个刀装。

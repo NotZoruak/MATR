@@ -12,6 +12,7 @@ internal fun InputFieldState.visualTransformation(): VisualTransformation =
 
 /** password 字段用密码键盘，输入法不记词；int 型用数字密码键盘 */
 internal fun InputFieldState.keyboardType(): KeyboardType = when {
+    !password && pipelineType == PipelineType.IntType -> KeyboardType.Number
     !password -> KeyboardType.Unspecified
     pipelineType == PipelineType.IntType -> KeyboardType.NumberPassword
     else -> KeyboardType.Password

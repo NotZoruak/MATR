@@ -8,9 +8,18 @@
   "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockEngine.kt": "255de27d82d118eee9db13683b4012a4504163ebec16139f67c75e6280ab23ec",
   "app/src/main/java/com/aliothmoon/maafw/service/RunForegroundService.kt": "86e12758391cf0218f932076cc75ac4d660ee79098261c1d2520d98da665b4bc",
   "app/src/main/java/com/aliothmoon/maafw/schedule/WakeUnlockAgentBridge.kt": "7770b86296d7199e1bc87d928e1265cd9d5f9ef2e406243b3631f4d878e75e60",
-  "app/src/main/java/com/aliothmoon/maafw/runner/RunPlanBuilder.kt": "790a55bf796cfef15b27d0eee603d6864218ac6c1b73c1828747500d18978305",
+  "app/src/main/java/com/aliothmoon/maafw/runner/RunPlanBuilder.kt": "f4bd66255411359e2167def0fbf5c0cbc6c2edb8fdfd7b43a2d4c6ec26ed235f",
   "app/src/main/java/com/aliothmoon/maafw/runner/FormationPreset.kt": "455772c48bdcb8851c00afeca771e349c910815e088909dc2443f280fc64db59",
-  "app/src/main/java/com/aliothmoon/maafw/ui/options/FormationEditor.kt": "76084753d99ddc57ac3dfb56d059db83bc7ff59a74fe5a16a4296679a7f9f796",
-  "app/src/main/java/com/aliothmoon/maafw/ui/options/OptionEditor.kt": "561cbf3383e9dccf48d5b5027e7eceb29f22fcf42b70241d2a73752212e3c9d1",
-  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayOptionEditor.kt": "eeb770b1520c6bf1c7b2b4e8e36f3b3b0619d1b05ad0aad8cf567b91af828424"
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/FormationEditor.kt": "3bce5a4dd05250c4fd7d410c424be0f9beba0449ac44624145b9c0117da3a512",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/OptionEditor.kt": "b87160527e908406c054d9e9f9f09e7fe4621d79c9b15e76a022bc97366ac3d5",
+  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayOptionEditor.kt": "48b3931211e70194fd44fde6612fd6e5eeb07b142a46c0f2d635bcf44302b842",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/MatrOptions.kt": "a0fd2358fc2bbb58f10de022f23c9086d5e8be70d810e748cbca3cbe8c642786",
+  "app/src/main/java/com/aliothmoon/maafw/config/ConfigurationResolver.kt": "462ddb42423d79fadf237d3a9c8fba148b7f35ea754b92c41c191da885c901a1",
+  "app/src/main/java/com/aliothmoon/maafw/domain/ProjectDefinition.kt": "78a1d5de8fcd860bf30f8f20d3233daae32451b920f806ac2b6cda6b1d6a8cef",
+  "app/src/main/java/com/aliothmoon/maafw/domain/Resolved.kt": "ed6399c9147d0987f2443aca33c927e68828f9f300f0d27591310c6ecf6f5ea5",
+  "app/src/main/java/com/aliothmoon/maafw/project/PiParser.kt": "d080f8055926718293d67a93416dfa0d909dde9d98aa021ac19761102de568ec",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/InputFieldKeyboard.kt": "13f8cae1b5750e7669b4fd54c19c6308bb0ce098a87bf98c88ab74dd41134540",
+  "app/src/main/java/com/aliothmoon/maafw/ui/settings/TaskSettingCards.kt": "9bebc115e1f62c2fea348bced3e6538383ce0769226a55dc0e94b51e0e3dc7e7",
+  "app/src/main/java/com/aliothmoon/maafw/theme/Theme.kt": "e2b9472ac56a0dab265aad068208d419e249d9422100f5208acc9646e00fd021",
+  "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayController.kt": "bc299da2e85a44b55fa43a58f4f93fb993ad03d468da573cf54c748962e0f1ff"
 }

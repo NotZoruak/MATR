@@ -1,0 +1,31 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+      - internal
+      - release
+  categories:
+    - title: 新增
+      labels:
+        - enhancement
+        - feature
+        - feat
+    - title: 修复
+      labels:
+        - bug
+        - fix
+    - title: 优化
+      labels:
+        - performance
+        - perf
+        - optimization
+    - title: 依赖更新
+      labels:
+        - dependencies
+    - title: 文档
+      labels:
+        - documentation
+        - docs
+    - title: 其他变更
+      labels:
+        - '*'
