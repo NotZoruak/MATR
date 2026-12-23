@@ -2,12 +2,40 @@
 import io
 import json
 from pathlib import Path
+import re
 import sys
 from zipfile import ZipFile
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def registered_agent_callbacks():
+    names = set()
+    pattern = re.compile(
+        r'(?:MaaAgentServerRegisterCustomAction|LogisticsRegisterAction|LogisticsRegisterRecognition|'
+        r'DailyRegisterAction|DailyRegisterRecognition|DragRegisterAction|DungeonRegisterAction)\(\s*(["\w]+)\s*,'
+    )
+    for path in (ROOT / "_src/MATR.Android/Agent").rglob("*.cs"):
+        source = path.read_text(encoding="utf8")
+        constants = dict(re.findall(r'const string (\w+)\s*=\s*"([^"]+)"', source))
+        for value in pattern.findall(source):
+            if value.startswith('"'):
+                names.add(value[1:-1])
+            elif value in constants:
+                names.add(constants[value])
+    return names
+
+
+def assert_no_override(value, node_name, trail="接口"):
+    if isinstance(value, dict):
+        assert node_name not in value, f"{trail}仍覆盖 {node_name}"
+        for key, child in value.items():
+            assert_no_override(child, node_name, f"{trail}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            assert_no_override(child, node_name, f"{trail}[{index}]")
 
 
 def verify(apk):
@@ -88,7 +116,10 @@ def verify(apk):
             assert complete.get("post_delay", 100) < 2000
             assert expedition["E_ConfirmRepair"]["action"]["custom_action"] == "RepairStartLogAction"
             fallback_source = (ROOT / "_src/MATR.Android/Agent/FallbackCallbacks.cs").read_text(encoding="utf8")
-            assert '"RepairStartLogAction"' not in fallback_source
+            assert "MaaAgentServerRegisterCustomAction" not in fallback_source
+            report_source = (ROOT / "_src/MATR.Android/Agent/NaibanReportCallbacks.cs").read_text(encoding="utf8")
+            assert 'MaaAgentServerRegisterCustomAction("NaibanReportLogAction"' in report_source
+            assert "context.ClickWithProgress(x, y)" in report_source
             repair_source_path = ROOT / "_src/MATR.Android/Agent/RepairStartLogCallbacks.cs"
             assert repair_source_path.exists(), "安卓端必须提供真实的修刀动作回调"
             repair_source = repair_source_path.read_text(encoding="utf8")
@@ -128,6 +159,73 @@ def verify(apk):
             assert file_events > 0
             assert {"tasks/daily-task.json", "tasks/formation.json"} <= set(bundle.namelist())
 
+            original_interruption = json.loads(
+                (ROOT / "assets/resource/base/pipeline/Interruption.json").read_bytes()
+            )
+            report_node = interruption["IsInternalReport"]
+            assert report_node == original_interruption["IsInternalReport"]
+            assert report_node["action"]["type"] == "Custom"
+            assert report_node["action"]["custom_action"] == "NaibanReportLogAction"
+            assert report_node["action"]["custom_action_param"]["click"] == [
+                569, 322, 138, 31
+            ]
+            assert_no_override(fragments, "IsInternalReport")
+
+            expedition_packaged = expedition
+            assert expedition_packaged["E_BatchCheckConfiguredMembers"]["enabled"] is False, (
+                "未实现的远征成员配置回调必须保持不可达"
+            )
+            batch_source = (ROOT / "_src/MATR.Android/Agent/ExpeditionBatchCallbacks.cs").read_text(encoding="utf8")
+            assert '"E_FlowerTeamSelect":{"action":{"type":"Click"' in batch_source, (
+                "刷花选队必须继续由真实点击覆盖，不能退回兼容回调"
+            )
+            for callback in (
+                "NaibanOutfitSelectionAction", "NaibanFilterClickAction",
+                "NaibanFindSwordAction", "NaibanOutfitLogAction",
+            ):
+                assert callback in registered_agent_callbacks()
+
+            references = {}
+            for path in bundle.namelist():
+                if not path.startswith("resource/base/pipeline/") or not path.endswith(".json"):
+                    continue
+                pipeline_name = Path(path).stem
+                for node_name, node in json.loads(bundle.read(path)).items():
+                    recognition = node.get("recognition", {})
+                    if recognition.get("type") == "Custom":
+                        name = recognition.get("param", {}).get("custom_recognition")
+                        references.setdefault(name, []).append((pipeline_name, node_name))
+                    action = node.get("action", {})
+                    if action.get("type") == "Custom":
+                        name = action.get("custom_action")
+                        references.setdefault(name, []).append((pipeline_name, node_name))
+            unresolved = {name for name in references if name and name not in registered_agent_callbacks()}
+            assert unresolved == {
+                "ExpeditionConfiguredMembersAction",
+                "ExpeditionConfiguredMembersRecognition",
+                "SelectFlowerTeamAction",
+                "SwordBookScanAction",
+                "UpdateDataIntervalRecognition",
+                "UpdateDataMarkSuccessAction",
+                "UpdateDataPrepareAction",
+                "UpdateDataSaveAction",
+                "UpdateDataWaitAction",
+                "WarehouseReadResourceAction",
+                "WarehouseScanItemsAction",
+            }, f"出现未登记的可达自定义回调：{sorted(unresolved)}"
+            assert {name for name, uses in references.items()
+                    if name in unresolved
+                    and any(p in {"SwordBook", "UpdateData", "Warehouse"} for p, _ in uses)} == {
+                "SwordBookScanAction",
+                "UpdateDataIntervalRecognition",
+                "UpdateDataMarkSuccessAction",
+                "UpdateDataPrepareAction",
+                "UpdateDataSaveAction",
+                "UpdateDataWaitAction",
+                "WarehouseReadResourceAction",
+                "WarehouseScanItemsAction",
+            }, "数据更新、刀帐和仓库回调必须仅存在于未导入的桌面 pipeline"
+
     tasks = [task for part in fragments for task in part.get("task", [])]
     assert [task["name"] for task in tasks] == [
         "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "一键日课", "自定编队", "本丸后勤"
@@ -139,7 +237,6 @@ def verify(apk):
     for callback in ("FormationConfigAction", "FormationFilterClickAction", "FormationFindSwordAction",
                      "FormationEquipStateMachine", "ForgeCapacityCheckAction", "DrillDangerCheckAction",
                      "MixFindAllowedMaterialAction"):
-        assert callback not in fallback_source
         assert f'MaaAgentServerRegisterCustomAction("{callback}"' in (ROOT / "_src/MATR.Android/Agent/TaskActions.cs").read_text(encoding="utf8")
     daily_base = json.loads((ROOT / "assets/resource/base/pipeline/DailyTask.json").read_bytes())
     assert daily_base["DailyTask"]["anchor"].items() <= daily["pipeline_override"]["DailyTask"]["anchor"].items()
@@ -154,13 +251,21 @@ def verify(apk):
     choices = json.loads(catalog_field["default"])
     assert set(choices["sword"]) == {s["name"] for s in catalog if s.get("name")}
     assert choices["equip"]["轻步兵"] == "轻步" and choices["treasure"]["锷・月下梅树透图"] == "月下"
+    daily_switches = {
+        "安卓日课同步远征", "DT_登录奖励", "DT_暖心礼包", "DT_合成",
+        "DT_刀解锻刀", "DT_演练", "DT_收取奖励", "DT_领取邮件",
+    }
+    assert all(options[name]["type"] == "switch" for name in daily_switches)
     assert options["DT_领取日常奖励"]["default_case"] == ["Yes"]
+    assert all(options[name]["type"] == "checkbox" for name in (
+        "DT_领取日常奖励", "DT_领取月常奖励", "DT_领取主线奖励", "DT_领取活动奖励", "DT_邮件类别"
+    ))
     assert options["DT_锻刀"]["default_case"] == options["DT_刀解"]["default_case"] == "No"
     assert options["安卓日课同步远征"]["cases"][0]["pipeline_override"]["E_ClickBackToHome"]["next"] == ["Expedition"]
     settings = fragments[0]
     sections = settings["setting"]
     assert [section["label"] for section in sections] == [
-        "客户端类型", "刀解/合成/习合许可名单", "无响应时自动重启", "检测到顶号后自动结束任务", "刀剑掉落播报", "后勤配置"
+        "客户端类型", "运行设置", "刀解/合成/习合许可名单", "无响应时自动重启", "检测到顶号后自动结束任务", "刀剑掉落播报", "后勤配置"
     ]
     assert settings["global_option"] == [key for section in sections for key in section["option"]]
     assert sections[-1]["option"] == ["远征", "修刀", "内番"]
@@ -174,6 +279,40 @@ def verify(apk):
     assert yes("内番")["option"] == ["自动使用堆肥", "耕作加成满值时跳过内番"]
     assert yes("修刀")["option"] == ["选择工坊", "筛选条件"]
     assert options["疲劳阈值"]["inputs"][0]["default"] == "91"
+    runtime = options["运行设置"]
+    assert runtime["type"] == "input"
+    assert [
+        (field["name"], field["default"], field["pipeline_type"]) for field in runtime["inputs"]
+    ] == [
+        ("pre_delay", "100", "int"),
+        ("post_delay", "100", "int"),
+        ("rate_limit", "500", "int"),
+    ]
+    runtime_overrides = runtime["pipeline_override"]
+    assert runtime_overrides["DT_ProjectRouter"] == {
+        "pre_delay": "{pre_delay}",
+        "post_delay": "{post_delay}",
+        "rate_limit": "{rate_limit}",
+    }
+    assert "post_delay" not in runtime_overrides["E_LogDispatch"], "显式零延迟不能被运行设置覆盖"
+    assert runtime_overrides["E_LogDispatch"] == {
+        "pre_delay": "{pre_delay}",
+        "rate_limit": "{rate_limit}",
+    }
+    explicit_timing = {}
+    with ZipFile(apk) as packaged_apk:
+        with ZipFile(io.BytesIO(packaged_apk.read("assets/pi.zip"))) as runtime_bundle:
+            for path in runtime_bundle.namelist():
+                if not path.startswith("resource/base/pipeline/") or not path.endswith(".json"):
+                    continue
+                for node_name, node in json.loads(runtime_bundle.read(path)).items():
+                    present = {field for field in ("pre_delay", "post_delay", "rate_limit") if field in node}
+                    if present:
+                        explicit_timing.setdefault(node_name, set()).update(present)
+    for node_name, fields in runtime_overrides.items():
+        assert set(fields).isdisjoint(explicit_timing.get(node_name, set())), (
+            "运行设置覆盖了 node 显式声明的延迟", node_name, fields
+        )
     screen_option = options["进入后勤倒计时等待后熄屏"]
     assert screen_option["default_case"] == "Yes"
     assert screen_option["cases"][0]["pipeline_override"]["MatrAndroidExpeditionPlan"]["attach"] == {

@@ -31,14 +31,6 @@
         "E_MarkTeam5": {
           "action": {"type": "DoNothing"}
         },
-        "IsInternalReport": {
-          "action": {
-            "type": "Click",
-            "param": {
-              "target": [569, 322, 138, 31]
-            }
-          }
-        },
         "IsServerMaintenance": {
           "action": {"type": "StopTask"},
           "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}

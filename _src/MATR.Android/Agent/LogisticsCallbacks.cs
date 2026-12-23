@@ -13,6 +13,7 @@ internal static unsafe partial class Program
     private const int LogisticsImageHeight = 720;
     private const int LogisticsFreshFrameTimeoutMs = 15000;
     private const int LogisticsNotificationLeadSeconds = 30;
+    private const string LogisticsCountdownFinishedMessage = "[后勤计时] 倒计时结束";
     private static readonly string[] LogisticsExpeditionRois =
         ["[166,38,159,31]", "[166,152,159,31]", "[166,268,159,31]", "[166,383,159,31]", "[166,498,159,31]"];
     private const string LogisticsNaibanRoi = "[1050,310,88,24]";
@@ -112,7 +113,7 @@ internal static unsafe partial class Program
         LogisticsGuiLog(context, message);
         var result = LogisticsWaitUntil(tasker, deadline);
         if (result != 0)
-            LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+            LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
         return result;
     }
 
@@ -230,15 +231,13 @@ internal static unsafe partial class Program
             if (result == 0)
                 return 0;
 
+            // 等待结束立即输出统一结果，不受后续 next 改写或启动游戏失败影响。
+            LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
             if (lowPower && hasCountdown)
             {
                 if (!LogisticsSetSmartWaitNext(context, "MatrAndroidLogisticsStartClient"))
                     return 0;
                 LogisticsGuiLog(context, "[后勤计时] 已到归队时间，准备启动游戏");
-            }
-            else
-            {
-                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
             }
             return result;
         }
@@ -265,7 +264,7 @@ internal static unsafe partial class Program
             {
                 if (!LogisticsWriteState(context, state.Completion, 0, state.HasCountdown))
                     return 0;
-                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+                LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
             }
             *outBox = *roi;
             return LogisticsSetString(outDetail, "{}");
@@ -531,11 +530,17 @@ internal static unsafe partial class Program
             LogisticsDestroyString(buffer);
         }
     }
-    private static void LogisticsGuiLog(nint context, string message, bool notify = false)
+    private static void LogisticsGuiLog(
+        nint context,
+        string message,
+        bool notify = false,
+        string? fileContent = null)
     {
         // 使用框架日志事件送到界面，不依赖 Agent 的控制台输出。
-        var focus = notify
-            ? new System.Text.Json.Nodes.JsonObject
+        System.Text.Json.Nodes.JsonNode focus;
+        if (notify)
+        {
+            var entry = new System.Text.Json.Nodes.JsonObject
             {
                 ["content"] = MatrCreateJsonStringNode(message),
                 ["display"] = new System.Text.Json.Nodes.JsonArray
@@ -543,8 +548,16 @@ internal static unsafe partial class Program
                     MatrCreateJsonStringNode("log"),
                     MatrCreateJsonStringNode("notification"),
                 },
-            }
-            : MatrCreateJsonStringNode(message);
+            };
+            // 安卓会话记录器会保存实时日志；附带文件正文后，同一事件可用业务格式落盘而不重复记录。
+            if (!string.IsNullOrWhiteSpace(fileContent))
+                entry["file_content"] = MatrCreateJsonStringNode(fileContent);
+            focus = entry;
+        }
+        else
+        {
+            focus = MatrCreateJsonStringNode(message);
+        }
         var node = new System.Text.Json.Nodes.JsonObject
         {
             ["pre_delay"] = 0,

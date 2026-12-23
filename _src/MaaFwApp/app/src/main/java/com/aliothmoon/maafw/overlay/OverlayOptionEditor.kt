@@ -44,9 +44,12 @@ import com.aliothmoon.maafw.ui.components.MaaPiIcon
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.maaClickable
 import com.aliothmoon.maafw.ui.options.MatrOption
+import com.aliothmoon.maafw.ui.options.DailyRewardChoices
+import com.aliothmoon.maafw.ui.options.OptionDisplayEntry
 import com.aliothmoon.maafw.ui.options.Roster
 import com.aliothmoon.maafw.ui.options.rosterSections
 import com.aliothmoon.maafw.ui.options.compactEditor
+import com.aliothmoon.maafw.ui.options.optionDisplayEntries
 import com.aliothmoon.maafw.ui.options.keyboardType
 import com.aliothmoon.maafw.ui.options.visualTransformation
 
@@ -64,30 +67,51 @@ internal fun OverlayOptionEditorList(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
     ) {
-        options.activityDisplayOrder().forEach { option ->
-            val sections = options.rosterSections(option)
-            if (sections.isNotEmpty() && sections.first() != option) return@forEach
-            val editor: @Composable () -> Unit = {
-                OptionWithHelp(option, overlay = true) {
-                    if (sections.isEmpty()) OverlayOptionItem(option, locked, onSetOption)
-                    else Roster(option, locked, true, onSetOption, sections)
+        options.activityDisplayOrder().optionDisplayEntries().forEach { entry ->
+            when (entry) {
+                is OptionDisplayEntry.DailyRewards -> {
+                    val editor: @Composable () -> Unit = {
+                        DailyRewardChoices(entry.options, locked, onSetOption)
+                    }
+                    if (entry.options.first().depth == 0) {
+                        Surface(
+                            shape = RoundedCornerShape(MaaTheme.style.radii.inner),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(Modifier.padding(MaaDesignTokens.Spacing.sm)) { editor() }
+                        }
+                    } else {
+                        editor()
+                    }
                 }
-                val children = option.activeCases.flatMap { it.children }
-                if (children.isNotEmpty()) {
-                    OverlayOptionEditorList(
-                        options = children,
-                        locked = locked,
-                        onSetOption = onSetOption,
-                        modifier = Modifier.padding(start = MaaDesignTokens.Spacing.sm),
-                    )
+
+                is OptionDisplayEntry.Single -> {
+                    val option = entry.option
+                    val sections = options.rosterSections(option)
+                    if (sections.isNotEmpty() && sections.first() != option) return@forEach
+                    val editor: @Composable () -> Unit = {
+                        OptionWithHelp(option, overlay = true) {
+                            if (sections.isEmpty()) OverlayOptionItem(option, locked, onSetOption)
+                            else Roster(option, locked, true, onSetOption, sections)
+                        }
+                        val children = option.activeCases.flatMap { it.children }
+                        if (children.isNotEmpty()) {
+                            OverlayOptionEditorList(
+                                options = children,
+                                locked = locked,
+                                onSetOption = onSetOption,
+                                modifier = Modifier.padding(start = MaaDesignTokens.Spacing.sm),
+                            )
+                        }
+                    }
+                    if (option.depth == 0) {
+                        Surface(shape = RoundedCornerShape(MaaTheme.style.radii.inner),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                            Column(Modifier.padding(MaaDesignTokens.Spacing.sm)) { editor() }
+                        }
+                    } else editor()
                 }
             }
-            if (option.depth == 0) {
-                Surface(shape = RoundedCornerShape(MaaTheme.style.radii.inner),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(Modifier.padding(MaaDesignTokens.Spacing.sm)) { editor() }
-                }
-            } else editor()
         }
     }
 }

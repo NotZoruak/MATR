@@ -81,7 +81,7 @@ internal static unsafe partial class Program
         }
     }
 
-    private sealed class AndroidMixContext(nint context, nint recognitionImage = 0) : IMaaContext, MFAAvalonia.Extensions.MaaFW.IPortableActivityContext
+    internal sealed class AndroidMixContext(nint context, nint recognitionImage = 0) : IMaaContext, MFAAvalonia.Extensions.MaaFW.IPortableActivityContext
     {
         public MFAAvalonia.Extensions.MaaFW.PortableActivityTask ActivityTask => ReadAndroidActivityTask(context);
         public nint TaskerId => _tasker;
@@ -177,6 +177,45 @@ internal static unsafe partial class Program
             if (result == null) return "";
             // 与桌面 GetText 一致，只读取最佳文本，避免把多个数字拼成虚假的累计 PT。
             return ReadCallbackBestText(result.Detail);
+        }
+
+        internal NaibanReportOcrReading ReadNaibanReportText(int[] roi, MaaImageBuffer image)
+        {
+            ThrowIfStopping();
+            var id = MaaContextRunRecognitionDirect(
+                context,
+                "OCR",
+                $$"""{"roi":[{{roi[0]}},{{roi[1]}},{{roi[2]}},{{roi[3]}}],"only_rec":true}""",
+                image.NativeHandle);
+            if (id <= 0)
+                return NaibanReportOcrReading.Failed();
+
+            var detail = MaaStringBufferCreate();
+            if (detail == 0)
+                return NaibanReportOcrReading.Failed();
+            try
+            {
+                byte hit = 0;
+                var success = MaaTaskerGetRecognitionDetail(
+                    _tasker,
+                    id,
+                    0,
+                    0,
+                    &hit,
+                    null,
+                    detail,
+                    0,
+                    0);
+                if (success == 0)
+                    return NaibanReportOcrReading.Failed();
+                return ReadNaibanReportOcrDetail(
+                    Marshal.PtrToStringUTF8(MaaStringBufferGet(detail)) ?? "{}",
+                    hit != 0);
+            }
+            finally
+            {
+                MaaStringBufferDestroy(detail);
+            }
         }
 
         // 所有输入等待控制器成功事件，活动记录随 MaaFW 控制器事件送回外壳。

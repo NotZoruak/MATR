@@ -27,7 +27,7 @@ public class NaibanFindSwordAction : IMaaCustomAction
             if (slot is < 1 or > 2)
                 return false;
 
-            if (NaibanOutfitSelectionContext.TryGetTarget(slot, out var target)
+            if (NaibanOutfitSelectionContext.TryGetTarget(slot, out var target) && target != null
                 && ListOcrScan.ScanAndClick(context, target.Name, SwordListRoi, SwordScroll,
                     (image, box) => ClickSword(context, box[1]), "NaibanFindSword",
                     hitFilter: (image, box) => IsLockedAndSelectable(context, image, box[1]),

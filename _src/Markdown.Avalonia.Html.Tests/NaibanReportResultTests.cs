@@ -55,6 +55,19 @@ public sealed class NaibanReportResultTests
     }
 
     [Theory]
+    [InlineData(NaibanReportOcrState.Failed, "+1", true, NaibanReportGrowthKind.Unknown)]
+    [InlineData(NaibanReportOcrState.Empty, "", true, NaibanReportGrowthKind.None)]
+    [InlineData(NaibanReportOcrState.Succeeded, "最大", false, NaibanReportGrowthKind.Maximum)]
+    public void 应区分OCR失败空行和明确结果(
+        NaibanReportOcrState state,
+        string marker,
+        bool goldenBackground,
+        NaibanReportGrowthKind expected)
+    {
+        Assert.Equal(expected, NaibanReportResultParser.Classify(state, marker, goldenBackground));
+    }
+
+    [Theory]
     [InlineData("防御", "", false, "防御-")]
     [InlineData("防御", "+1", false, "防御+1")]
     [InlineData("防御", "+", false, "防御+1")]
@@ -70,6 +83,25 @@ public sealed class NaibanReportResultTests
         string expected)
     {
         Assert.Equal(expected, NaibanReportResultParser.FormatStat(attribute, marker, goldenBackground));
+    }
+
+    [Fact]
+    public void OCR失败必须显示未识别而不是无增长()
+    {
+        Assert.Equal(
+            "防御未识别",
+            NaibanReportResultParser.FormatStat(
+                "防御",
+                NaibanReportOcrState.Failed,
+                "+1",
+                true));
+        Assert.Equal(
+            "防御-",
+            NaibanReportResultParser.FormatStat(
+                "防御",
+                NaibanReportOcrState.Empty,
+                "",
+                false));
     }
 
     private static void FillBgra(byte[] pixels, int start, int end, byte red, byte green, byte blue)

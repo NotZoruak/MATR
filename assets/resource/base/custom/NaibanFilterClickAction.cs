@@ -30,7 +30,7 @@ public class NaibanFilterClickAction : IMaaCustomAction
         {
             var json = ActionParamHelper.Parse(args.ActionParam);
             int slot = json["slot"]?.Value<int>() ?? 0;
-            if (!NaibanOutfitSelectionContext.TryGetTarget(slot, out var target))
+            if (!NaibanOutfitSelectionContext.TryGetTarget(slot, out var target) || target == null)
             {
                 LoggerHelper.Info($"[后勤] 第{slot}位没有优先目标，不限制刀种");
                 return true;

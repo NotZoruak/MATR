@@ -30,6 +30,8 @@ data class FocusMessage(
     /** 同一条回调 details 里的标量字段；非标量取不出可比的文本，不收 */
     val placeholders: Map<String, String> = emptyMap(),
     val special: Boolean = false,
+    /** 只用于会话文件的业务正文；为空时沿用 [content]，实时界面仍显示 [content] */
+    val fileContent: String? = null,
 ) {
     val fileOnly: Boolean get() = FocusChannel.File in channels && FocusChannel.Log !in channels
 
@@ -89,6 +91,7 @@ object FocusParser {
     private const val CONTENT_KEY = "content"
     private const val DISPLAY_KEY = "display"
     private const val TRACE_KEY = "trace"
+    private const val FILE_CONTENT_KEY = "file_content"
 
     /** `trace` 缺省时唯一按 true 算的事件（协议 v2.9.1） */
     private const val TRACED_BY_DEFAULT = "Node.PipelineNode.Failed"
@@ -117,34 +120,46 @@ object FocusParser {
             else -> null
         } ?: return null
 
-        val (rawContent, channels, trace) = when (entry) {
+        val parsed = when (entry) {
             // 简写：等价于 display: "log"
-            is JsonPrimitive -> Triple(
+            is JsonPrimitive -> ParsedFocus(
                 entry.contentOrNullIfNotString(),
                 setOf(FocusChannel.Log),
                 message == TRACED_BY_DEFAULT,
+                null,
             )
 
-            is JsonObject -> Triple(
+            is JsonObject -> ParsedFocus(
                 (entry[CONTENT_KEY] as? JsonPrimitive)?.contentOrNullIfNotString(),
                 parseChannels(entry[DISPLAY_KEY]),
                 (entry[TRACE_KEY] as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
                     ?: (message == TRACED_BY_DEFAULT),
+                (entry[FILE_CONTENT_KEY] as? JsonPrimitive)?.contentOrNullIfNotString(),
             )
 
             else -> return null
         }
+        val rawContent = parsed.content
+        val trace = parsed.trace
         // content 缺省而 trace 为假的条目什么都不做，不必往下游发
         if (rawContent.isNullOrBlank() && !trace) return null
 
         return FocusMessage(
             message = message,
             content = rawContent.orEmpty(),
-            channels = channels,
+            channels = parsed.channels,
             trace = trace,
             placeholders = scalarFields(details),
+            fileContent = parsed.fileContent,
         )
     }
+
+    private data class ParsedFocus(
+        val content: String?,
+        val channels: Set<FocusChannel>,
+        val trace: Boolean,
+        val fileContent: String?,
+    )
 
     /** 非标量取不出可比的文本；整串写法的 `focus` 本身是标量，要单独排掉 */
     private fun scalarFields(details: JsonObject): Map<String, String> = buildMap {

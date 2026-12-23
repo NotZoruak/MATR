@@ -597,6 +597,41 @@ $fatigueThresholdOption.pipeline_override = @{
         }
     }
 }
+
+# 运行设置的三个值作为全局默认，只注入未显式声明对应字段的 node。
+# 先收集所有同名 node 的显式字段，避免后加载定义缺少字段时误覆盖已有零延迟。
+$runtimeFields = @('pre_delay', 'post_delay', 'rate_limit')
+$runtimeExplicitFields = @{}
+$runtimeNodeOrder = [Collections.Generic.List[string]]::new()
+$runtimeSeenNodes = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($pipelinePath in Get-ChildItem -LiteralPath $pipelineDirectory.FullName -Filter '*.json') {
+    $pipeline = Get-Content -Raw -LiteralPath $pipelinePath.FullName | ConvertFrom-Json -AsHashtable
+    foreach ($entry in $pipeline.GetEnumerator()) {
+        if ($entry.Key.StartsWith('$') -or $entry.Value -isnot [System.Collections.IDictionary]) { continue }
+        if ($runtimeSeenNodes.Add($entry.Key)) { $runtimeNodeOrder.Add($entry.Key) }
+        if (!$runtimeExplicitFields.ContainsKey($entry.Key)) {
+            $runtimeExplicitFields[$entry.Key] = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        }
+        foreach ($field in $runtimeFields) {
+            if ($entry.Value.ContainsKey($field)) {
+                [void]$runtimeExplicitFields[$entry.Key].Add($field)
+            }
+        }
+    }
+}
+$runtimeOverride = [ordered]@{}
+foreach ($nodeName in $runtimeNodeOrder) {
+    $nodeOverride = [ordered]@{}
+    foreach ($field in $runtimeFields) {
+        if (!$runtimeExplicitFields[$nodeName].Contains($field)) {
+            $nodeOverride[$field] = '{' + $field + '}'
+        }
+    }
+    if ($nodeOverride.Count -gt 0) { $runtimeOverride[$nodeName] = $nodeOverride }
+}
+if ($runtimeOverride.Count -eq 0) { throw '运行设置未生成任何 node 覆盖。' }
+$globalSettings.option['运行设置'].pipeline_override = $runtimeOverride
+
 $globalSettings | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath $globalSettingsPath -Encoding utf8NoBOM
 
 # 作战与活动保留各自的出阵参数，只在本丸或一轮战斗结束后检查远征计时。
@@ -725,8 +760,8 @@ foreach ($battle in @(
         if ($globalSettings.option.Contains($optionName)) { continue }
         $definition = $desktopInterface.option[$optionName]
         if (!$definition) { throw "桌面任务缺少作战选项：$optionName" }
-        if ($battle.file -ne 'daily-task') {
-            $definition = Convert-AndroidOptionDefinition $definition
+        if ($battle.file -ne 'daily-task' -or $task.option -contains $optionName) {
+            $definition = Convert-AndroidOptionDefinition $definition ($battle.file -eq 'daily-task')
         }
         $fragment.option[$optionName] = $definition
         foreach ($case in @($definition.cases)) {
@@ -736,7 +771,6 @@ foreach ($battle in @(
         }
     }
 
-    $task.pipeline_override.IsInternalReport = $syncLogisticsOverrides.IsInternalReport
     $task.pipeline_override.IsServerMaintenance = $syncLogisticsOverrides.IsServerMaintenance
     if ($battle.file -eq 'daily-task') {
         # 同步后勤沿用日课的单次返回路径，避免派遣后进入独立后勤的长等待。

@@ -80,9 +80,10 @@ class RunLogComposer {
             is RunnerEvent.Focus -> {
                 val kind = if (event.focus.special) RunLogKind.SpecialFocus else RunLogKind.Focus
                 val text = uiTextFromProject(event.focus.content)
+                val fileText = event.focus.fileContent?.takeIf(String::isNotBlank)?.let { uiTextFromProject(it) }
                 // 显式文件记录逐条保留，不参与界面去重，也不覆盖上一条界面消息。
-                if (event.focus.fileOnly) return RunLogEntry(id, atMillis, kind, text)
-                Composed(kind, text)
+                if (event.focus.fileOnly) return RunLogEntry(id, atMillis, kind, text, fileText = fileText)
+                Composed(kind, text, fileText = fileText)
             }
 
             is RunnerEvent.AgentOutput -> agentEntry(event, atMillis) ?: return null
@@ -117,7 +118,15 @@ class RunLogComposer {
         lastKind = composed.kind
         lastText = composed.text
 
-        return RunLogEntry(id, atMillis, composed.kind, composed.text, composed.detail, composed.task)
+        return RunLogEntry(
+            id,
+            atMillis,
+            composed.kind,
+            composed.text,
+            composed.detail,
+            composed.task,
+            composed.fileText,
+        )
     }
 
     /**
@@ -298,6 +307,7 @@ class RunLogComposer {
         val text: UiText,
         val detail: String? = null,
         val task: RunLogTaskMark? = null,
+        val fileText: UiText? = null,
     )
 
     private companion object {

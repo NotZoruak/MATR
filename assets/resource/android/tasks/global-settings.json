@@ -15,6 +15,11 @@
       "option": ["客户端类型"]
     },
     {
+      "name": "matr_runtime",
+      "label": "运行设置",
+      "option": ["运行设置"]
+    },
+    {
       "name": "matr_allow",
       "label": "刀解/合成/习合许可名单",
       "option": []
@@ -57,6 +62,38 @@
           "option": ["其它客户端包名"]
         }
       ]
+    },
+    "运行设置": {
+      "type": "input",
+      "label": "运行设置",
+      "description": "作用于所有未显式设置对应字段的 node；设为 0 可取消默认延迟。",
+      "inputs": [
+        {
+          "name": "pre_delay",
+          "label": "pre_delay（毫秒）",
+          "default": "100",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        },
+        {
+          "name": "post_delay",
+          "label": "post_delay（毫秒）",
+          "default": "100",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        },
+        {
+          "name": "rate_limit",
+          "label": "rate_limit（毫秒）",
+          "default": "500",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        }
+      ],
+      "pipeline_override": {}
     },
     "其它客户端包名": {
       "type": "input",

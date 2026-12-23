@@ -338,7 +338,7 @@ class RunLogRecorder(
             RunSessionRecord.Line(
                 atMillis = entry.atMillis,
                 kind = entry.kind,
-                text = renderText(entry.text),
+                text = entry.fileText?.let { renderText(it) } ?: renderText(entry.text),
                 detail = entry.detail?.takeIf { writeDetail },
                 task = entry.task,
             ),

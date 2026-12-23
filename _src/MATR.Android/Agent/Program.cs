@@ -26,7 +26,8 @@ internal static unsafe partial class Program
                 !RegisterDisassembleActions() ||
                 !RegisterLogisticsCallbacks() ||
                 !RegisterExpeditionBatchCallbacks() ||
-                !RegisterFallbackCallbacks() ||
+                !RegisterNaibanReportAction() ||
+                !RegisterNaibanOutfitActions() ||
                 !RegisterFatigueCallbacks() ||
                 !RegisterTaskActions() ||
                 !RegisterDailyCallbacks() ||

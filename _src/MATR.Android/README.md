@@ -24,8 +24,13 @@
 - 习合搓糖可开启「仅习合许可名单内刀剑」，读取刀解/合成/习合许可名单。默认关闭，名单外上锁刀剑需另行开启对应选项。
 - 刷花回气复用桌面筛选、排序与选刀动作。重复次数按恢复至 100 并卸装的刃数计算，默认 1 次。
 - 本丸后勤读取「任务设置 → 后勤配置」下的远征、修刀、内番，并在任务自身提供“进入后勤倒计时等待后熄屏”开关。长期远征需提前将临时记录槽更名为「远征」。内番不联动本丸刀帐。
+- 后勤倒计时开始与结束均输出到实时日志。等待成功后统一先记录 `[后勤计时] 倒计时结束`，再执行后续跳转；低耗等待随后另记 `[后勤计时] 已到归队时间，准备启动游戏`，即使后续 next 改写失败也不会丢失结束日志。
+- 内番报告沿用公共 `IsInternalReport`，安卓端在同一次回调内完成模板复核、OCR、金色背景判断、聚合记录和一次关闭点击。增长、增长后满值、已满分别显示为 `+N`、`+N（MAX）`、`MAX`；读取失败显示“未识别”，不会记成无增长。
+- 自动内番在安卓端不读取本丸刀帐，优先目标固定为空：筛选步骤保留全部刀种，选刀步骤跳过灰色不可用行并选择首位可用刀剑。内番服立绘识别日志在开始与结束动作之间按运行会话保存。
 
 各运行配置共用任务设置。许可名单与掉落播报按刀种独立多选，名单从共享名册生成。掉落播报默认不勾选任何刀剑，选中后通过 MaaFramework 的界面日志显示。
+
+「任务设置 → 运行设置」允许自定义 `pre_delay`、`post_delay` 与 `rate_limit`，范围均为 0 至 60000 毫秒，默认值为 100、100、500。构建时为所有未显式声明对应字段的 node 生成全局覆盖模板，因此不会改写 node 自己的零延迟等显式配置；输入值在每轮运行计划生成时转换为整数并作用于该轮全部任务。
 
 ## 品牌图标
 
@@ -61,16 +66,19 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 
 许可名单、掉落播报和战术强化目标刀剑分开保存。名单可按刀种、名称或已选状态筛选，全选和清空只影响当前结果，确认后写回。战术强化沿用原 swords 数组字符串，catalog 仅提供候选。地下城可直接输入层数，固定位置默认关闭，开启后显示九宫格，关闭后保留坐标，换队顺序按九位编码逐位编辑。日期使用 yyyy-MM-dd。
 
+一键日课的日常、月常、主线与活动奖励在界面层合并为一组 `MaaChoiceChip` 多选按钮，外观与首页更新源、更新渠道按钮一致：选中为浅蓝底与主色描边，未选中为透明底与灰色描边，点击即可独立切换并写回原有字段。领取邮件的六种邮件类别使用同款多选按钮，主界面与悬浮窗保持同一组件。
+
 ## 宿主定制清单
 
 上游版本和提交见 upstream.json，保留仓内宿主的 LICENSE 和声明。升级时从新固定提交重新导出原始文件，单独更新 host-baseline.json，再逐项复核以下定制。发布时一并核对对应源码及构建说明。
 
-- MatrOptions.kt、OptionEditor.kt、InputFieldKeyboard.kt 和 OverlayOptionEditor.kt 共用紧凑选项布局与数字输入。PiParser.kt、ProjectDefinition.kt、ConfigurationResolver.kt、Resolved.kt 传递单选搜索标识。升级时核对嵌套选项、名单分组、锁定态和取消操作。
+- MatrOptions.kt、OptionEditor.kt、InputFieldKeyboard.kt 和 OverlayOptionEditor.kt 共用紧凑选项布局与数字输入；日课奖励在显示层合并为 `MaaChoiceChip` 多选按钮，邮件类别使用同款按钮。PiParser.kt、ProjectDefinition.kt、ConfigurationResolver.kt、Resolved.kt 传递单选搜索标识。升级时核对嵌套选项、奖励分组、名单分组、锁定态和取消操作。
 - OverlayOptionEditor.kt 引导用户在主界面编辑预设，避免悬浮窗直接显示内部数据。
 - OptionEditor.kt、FormationEditor.kt、FormationPreset.kt 和 RunPlanBuilder.kt 负责独立编队的预设编辑、校验和顺序展开。首次编队由 FormationPreset.kt 生成作战快照，TaskActions.cs 根据选队页确认推进。RunPlanBuilder.kt 同时注入日课运行配置标识，MaaFrameworkRunnerPort.kt 提供持久化目录。核对重启、切换配置和多预设排序。
 - RunForegroundService.kt 使用高重要性通知频道。覆盖安装后确认项目消息能弹出。
 - DriverClass.java、AppWatchdog.kt 在等待期间允许手动游玩，自动化重启游戏后恢复虚拟屏监控。检查等待期间不抢回主屏。
 - MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。
+- FocusMessage.kt、RunLog.kt、RunLogComposer.kt 和 RunLogRecorder.kt 支持回调焦点条目的可选 `file_content`：实时日志、提示和通知显示 `content`，会话文件只在同一条记录中写入 `file_content`。内番结果因此实时显示 `[内番结果]`，落盘保留 `[后勤] 内番结果`，不会重复生成业务记录。
 
 从仓库根目录运行 python _src/MATR.Android/verify_host.py _src/MaaFwApp。host-baseline.json 只记录固定提交原始文件的 SHA256。日常修改先核对差异，将确认过的相对路径与小写 SHA256 写入 host-changes.json，新增同理，删除用 null，恢复上游时移除对应条目。摘要按原始字节计算，仓内宿主关闭 Git 换行转换。不要把密钥、本机配置或缓存登记为定制。使用外部 Git 对照源码时显式指定 -MaaFwAppPath，仍需固定提交。
 
@@ -87,3 +95,5 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 ### 运行日志
 
 安卓在消息替换完成后去掉开头的 `special:`，将特殊消息以 `SpecialFocus` 类型写入会话记录，在实时和历史日志中使用主题色。显式 `file` 渠道写入会话文件，未同时指定 `log` 时不进入实时日志、屏保和进度状态。混合渠道共用一条会话记录，独立的提示和通知仍按配置投递。周回完成消息继续由 Agent 汇报实际轮次。
+
+`file_content` 只替换该条会话记录的正文，不改变界面文本、屏保状态或通知内容。未提供该字段时仍按原行为把界面正文写入会话文件。

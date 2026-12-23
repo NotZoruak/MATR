@@ -22,6 +22,8 @@ data class RunLogEntry(
     val detail: String? = null,
     /** 只有任务开始 / 完成 / 失败那三句带，屏上按它分组，见 [groupRunLog] */
     override val task: RunLogTaskMark? = null,
+    /** 会话文件中的业务正文；为空时写 [text]，只改变落盘内容，不改变界面显示 */
+    val fileText: UiText? = null,
 ) : RunLogLine
 
 /**

@@ -35,19 +35,6 @@
             "[Anchor]MatrAndroidDailyAfterTeamPanel"
           ]
         },
-        "IsInternalReport": {
-          "action": {
-            "type": "Click",
-            "param": {
-              "target": [
-                569,
-                322,
-                138,
-                31
-              ]
-            }
-          }
-        },
         "IsServerMaintenance": {
           "action": {
             "type": "StopTask"

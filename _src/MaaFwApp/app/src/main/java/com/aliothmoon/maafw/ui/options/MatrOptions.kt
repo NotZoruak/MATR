@@ -20,7 +20,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import com.aliothmoon.maafw.theme.MaaDesignTokens
 import com.aliothmoon.maafw.theme.MaaIcons
+import com.aliothmoon.maafw.ui.components.MaaChoiceChip
 import androidx.compose.ui.unit.dp
 import com.aliothmoon.maafw.domain.*
 import kotlinx.serialization.encodeToString
@@ -84,6 +86,8 @@ internal fun List<OptionEditorState>.rosterSections(option: OptionEditorState): 
 
 private fun OptionEditorState.isRoster() =
     name.startsWith("许可名单：") || name.startsWith("掉落播报：") || name == "TT_目标刀剑"
+
+private const val DAILY_MAIL_CATEGORIES_OPTION = "DT_邮件类别"
 
 @Composable
 internal fun MatrOption(o: OptionEditorState, locked: Boolean, overlay: Boolean, update: Update) {
@@ -259,17 +263,34 @@ private fun Checks(o: OptionEditorState, locked: Boolean, overlay: Boolean, upda
         else -> listOf("" to o.cases)
     }
     val selected = o.activeCases.map { it.name }
-    OptionTitle { Text(o.label) }
+    val useChoiceChip = o.name == DAILY_MAIL_CATEGORIES_OPTION
+    if (!useChoiceChip) OptionTitle { Text(o.label) }
     groups.forEach { (title, entries) ->
         if (title.isNotBlank()) Text(title, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+        ) {
             entries.forEach { item ->
                 val short = item.label.removePrefix("位置").removePrefix("修复工坊").removePrefix("部队记录")
-                FilterChip(item.active, {
+                val enabled = !locked && o.canToggle(item) && (!item.active || selected.size > o.minCount)
+                val onToggle = {
                     val next = if (item.active) selected - item.name else selected + item.name
                     update(o.name, OptionValue.MultipleCases(next))
-                }, { Text(short, style = if (overlay) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge) },
-                    colors = selectedChipColors(), enabled = !locked && o.canToggle(item) && (!item.active || selected.size > o.minCount))
+                }
+                if (useChoiceChip) {
+                    MaaChoiceChip(
+                        label = short,
+                        selected = item.active,
+                        enabled = enabled,
+                        role = Role.Checkbox,
+                        onClick = onToggle,
+                    )
+                } else {
+                    FilterChip(item.active, onToggle,
+                        { Text(short, style = if (overlay) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge) },
+                        colors = selectedChipColors(), enabled = enabled)
+                }
             }
         }
     }

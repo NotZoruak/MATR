@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.domain.OptionCaseState
@@ -35,6 +36,38 @@ import com.aliothmoon.maafw.ui.components.MaaChoiceChip
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
+
+private val DAILY_REWARD_OPTIONS = setOf(
+    "DT_领取日常奖励",
+    "DT_领取月常奖励",
+    "DT_领取主线奖励",
+    "DT_领取活动奖励",
+)
+
+internal sealed interface OptionDisplayEntry {
+    data class Single(val option: OptionEditorState) : OptionDisplayEntry
+    data class DailyRewards(val options: List<OptionEditorState>) : OptionDisplayEntry
+}
+
+/**
+ * 四个奖励类型在协议里分别是单 case 多选，界面层合并为一组直接可点的多选块，
+ * 不再逐项显示「奖励类型 + 开启」。
+ */
+internal fun List<OptionEditorState>.optionDisplayEntries(): List<OptionDisplayEntry> {
+    val rewards = filter {
+        it.kind == OptionKind.Checkbox && it.cases.size == 1 && it.name in DAILY_REWARD_OPTIONS
+    }
+    if (rewards.isEmpty()) return map { OptionDisplayEntry.Single(it) }
+
+    val rewardNames = rewards.mapTo(mutableSetOf()) { it.name }
+    val firstReward = indexOfFirst { it.name in rewardNames }
+    return buildList<OptionDisplayEntry> {
+        for ((index, option) in this@optionDisplayEntries.withIndex()) {
+            if (index == firstReward) add(OptionDisplayEntry.DailyRewards(rewards))
+            if (option.name !in rewardNames) add(OptionDisplayEntry.Single(option))
+        }
+    }
+}
 
 /**
  * 按 OptionEditorState 树渲染；子 option 与父共用 task 级 value map
@@ -56,34 +89,52 @@ fun OptionEditorList(
             MaaDesignTokens.Spacing.xs,
         ),
     ) {
-        options.activityDisplayOrder().forEach { option ->
-            val sections = options.rosterSections(option)
-            if (sections.isNotEmpty() && sections.first() != option) return@forEach
-            val editor: @Composable () -> Unit = {
-                OptionWithHelp(option) {
-                    when {
-                        sections.isNotEmpty() -> Roster(option, locked, false, onSetOption, sections)
-                        option.compactEditor() -> MatrOption(option, locked, false, onSetOption)
-                        else -> OptionEditorItem(option, locked, onSetOption)
+        options.activityDisplayOrder().optionDisplayEntries().forEach { entry ->
+            when (entry) {
+                is OptionDisplayEntry.DailyRewards -> {
+                    val content: @Composable () -> Unit = {
+                        DailyRewardChoices(entry.options, locked, onSetOption)
+                    }
+                    if (carded) {
+                        MaaCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                            content()
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth()) { content() }
                     }
                 }
-                OptionChildren(option, locked, onSetOption)
-            }
-            val item: @Composable () -> Unit = {
-                if (carded) MaaCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-                    editor()
-                } else {
-                    // 搜索定位容器使用叠放布局，主选项和下级选项必须一起纵向排列。
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
-                    ) { editor() }
+
+                is OptionDisplayEntry.Single -> {
+                    val option = entry.option
+                    val sections = options.rosterSections(option)
+                    if (sections.isNotEmpty() && sections.first() != option) return@forEach
+                    val editor: @Composable () -> Unit = {
+                        OptionWithHelp(option) {
+                            when {
+                                sections.isNotEmpty() -> Roster(option, locked, false, onSetOption, sections)
+                                option.compactEditor() -> MatrOption(option, locked, false, onSetOption)
+                                else -> OptionEditorItem(option, locked, onSetOption)
+                            }
+                        }
+                        OptionChildren(option, locked, onSetOption)
+                    }
+                    val item: @Composable () -> Unit = {
+                        if (carded) MaaCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                            editor()
+                        } else {
+                            // 搜索定位容器使用叠放布局，主选项和下级选项必须一起纵向排列。
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+                            ) { editor() }
+                        }
+                    }
+                    if (searchAnchor != null && option.depth == 0) {
+                        SettingSearchTarget(searchAnchor(option)) { item() }
+                    } else {
+                        item()
+                    }
                 }
-            }
-            if (searchAnchor != null && option.depth == 0) {
-                SettingSearchTarget(searchAnchor(option)) { item() }
-            } else {
-                item()
             }
         }
     }
@@ -292,6 +343,40 @@ private fun CheckboxEditor(
     Column(verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs)) {
         OptionLabelRow(option)
         CheckboxCases(option, locked, onSetOption)
+    }
+}
+
+/**
+ * 四个奖励类型各自仍写入原来的独立选项，界面合并为同一组 MaaChoiceChip 多选按钮。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DailyRewardChoices(
+    options: List<OptionEditorState>,
+    locked: Boolean,
+    onSetOption: (String, OptionValue) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+    ) {
+        options.forEach { option ->
+            val case = option.cases.single()
+            val activeNames = option.activeCases.map { it.name }
+            val enabled = !locked && option.canToggle(case) &&
+                (!case.active || activeNames.size > option.minCount)
+            MaaChoiceChip(
+                label = option.label,
+                selected = case.active,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onClick = {
+                    val updated = if (case.active) activeNames - case.name else activeNames + case.name
+                    onSetOption(option.name, OptionValue.MultipleCases(updated))
+                },
+            )
+        }
     }
 }
 
