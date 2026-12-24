@@ -4,8 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>14</LangVersion>
-    <DebugSymbols>False</DebugSymbols>
-    <DebugType>None</DebugType>
   </PropertyGroup>
 
   <ItemGroup>

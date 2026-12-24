@@ -2207,40 +2207,15 @@ public static class VersionChecker
         {
             try
             {
-                var result = await DownloadFileAsync(url, savePath, progress, downloadSizeTextBlock, downloadSpeedTextBlock);
-                if (result.Item1)
-                    return result;
-
-                TryDeleteIncompleteDownload(result.Item2);
-                if (i < retries - 1)
-                {
-                    LoggerHelper.Warning($"下载失败，准备重试：第 {i + 1}/{retries} 次");
-                    await Task.Delay(2000 * (i + 1));
-                }
+                return await DownloadFileAsync(url, savePath, progress, downloadSizeTextBlock, downloadSpeedTextBlock);
             }
-            catch (Exception ex) when (i < retries - 1)
+            catch (WebException ex) when (i < retries - 1)
             {
-                TryDeleteIncompleteDownload(savePath);
-                LoggerHelper.Warning($"下载失败，准备重试：第 {i + 1}/{retries} 次，原因={ex.Message}");
+                LoggerHelper.Warning($"下载失败，准备重试：第 {i + 1}/{retries} 次，状态={ex.Status}");
                 await Task.Delay(2000 * (i + 1));
             }
         }
         return (false, savePath);
-    }
-
-    private static void TryDeleteIncompleteDownload(string? filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
-            return;
-
-        try
-        {
-            File.Delete(filePath);
-        }
-        catch (Exception ex)
-        {
-            LoggerHelper.Warning($"清理未完成的下载文件失败：文件={filePath}，原因={ex.Message}");
-        }
     }
 
     private static string BuildArguments(string source, string target, string oldName, string newName)
@@ -2689,7 +2664,7 @@ public static class VersionChecker
             return ("android", "android");
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            return ("win", "win");
+            return ("win", "windows");
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
             // macOS/OS X 既属于"osx"具体系统，也属于"unix"家族
@@ -2731,6 +2706,133 @@ public static class VersionChecker
         };
     }
 
+    private static readonly Dictionary<string, List<string>> ArchitectureAliases = new()
+    {
+        {
+            "x64", new List<string>
+            {
+                "x64",
+                "x86_64"
+            }
+        }, // x64支持x86_64别名
+        {
+            "arm64", new List<string>
+            {
+                "arm64",
+                "aarch64"
+            }
+        }, // arm64支持aarch64别名
+        {
+            "x86", new List<string>
+            {
+                "x86"
+            }
+        }, // x86保持默认
+        {
+            "arm", new List<string>
+            {
+                "arm"
+            }
+        } // arm保持默认
+    };
+
+    private static int GetAssetPriority(string fileName, string targetOS, string targetFamily, string targetArch)
+    {
+        if (string.IsNullOrEmpty(fileName)) return 0;
+        fileName = fileName.ToLower();
+
+        // 系统别名映射（保留原有定义）
+        var osAliases = new Dictionary<string, List<string>>
+        {
+            {
+                "osx", new List<string>
+                {
+                    "osx",
+                    "macos",
+                    "mac"
+                }
+            },
+            {
+                "linux", new List<string>
+                {
+                    "linux",
+                    "debian",
+                    "ubuntu"
+                }
+            },
+            {
+                "unix", new List<string>
+                {
+                    "unix",
+                    "bsd",
+                    "freebsd"
+                }
+            },
+            {
+                "win", new List<string>
+                {
+                    "win",
+                    "windows"
+                } // 补充Windows别名，避免遗漏
+            }
+        };
+
+        // 处理架构别名：将目标架构转为包含所有别名的正则模式（如x64→x64|x86_64）
+        string archWithAliases = ArchitectureAliases.TryGetValue(targetArch, out var archAliases)
+            ? string.Join("|", archAliases)
+            : targetArch;
+
+        // 优先级规则：全部通过GetPattern生成，确保复用逻辑
+        var patterns = new List<(string pattern, int priority)>
+        {
+            // 1. 具体系统+架构（含别名）完全匹配（如win-x64、win-x86_64）
+            (GetPattern(targetOS, archWithAliases, osAliases), 100),
+            // 2. 具体系统匹配（任意架构，用.*表示通配符）
+            (GetPattern(targetOS, ".*", osAliases), 80),
+            // 3. 家族+架构（含别名）匹配（如unix-arm64、unix-aarch64）
+            (GetPattern(targetFamily, archWithAliases, osAliases), 60),
+            // 4. 家族匹配（任意架构，用.*表示通配符）
+            (GetPattern(targetFamily, ".*", osAliases), 40),
+            // 5. 仅架构（含别名）匹配（如-x64、-x86_64）
+            ($"-(?:{archWithAliases})", 20)
+        };
+
+        // 遍历规则计算优先级
+        int basePriority = 0;
+        foreach (var (pattern, priority) in patterns)
+        {
+            if (pattern != null && Regex.IsMatch(fileName, pattern, RegexOptions.IgnoreCase))
+            {
+                basePriority = priority;
+                break;
+            }
+        }
+
+        // 文件名包含 "MFA" 时，额外加最高档分数（100）
+        if (fileName.Contains("MFA"))
+        {
+            basePriority += 100;
+        }
+
+        return basePriority;
+    }
+
+    // 辅助方法：生成匹配模式（支持别名）
+    private static string GetPattern(string osOrFamily, string arch, Dictionary<string, List<string>> aliases)
+    {
+        if (aliases.TryGetValue(osOrFamily, out var aliasList))
+        {
+            var allIdentifiers = new HashSet<string>(aliasList)
+            {
+                osOrFamily
+            };
+            var identifiersPattern = string.Join("|", allIdentifiers);
+            // 关键：用 \b 或 ^ 限定系统标识在开头或 - 之后，避免跨系统匹配
+            return $@"\b(?:{identifiersPattern})-(?:{arch})\b";
+        }
+        return $@"\b{osOrFamily}-{arch}\b";
+    }
+
     private static async Task<(string downloadUrl, string sha256)> GetDownloadUrlFromGitHubReleaseAsync(string version, string owner, string repo)
     {
         string downloadUrl = string.Empty;
@@ -2765,27 +2867,29 @@ public static class VersionChecker
                     var orderedAssets = assets
                         .Select(asset => new
                         {
-                            // API 地址支持私有仓库鉴权下载；旧版或非标准响应继续使用浏览器下载地址。
+                            // The API asset URL supports authenticated downloads for private repositories.
+                            // Keep browser_download_url as a fallback for older/non-standard API responses.
                             Url = asset["url"]?.ToString() ?? asset["browser_download_url"]?.ToString(),
-                            Name = asset["name"]?.ToString(),
-                            Sha256 = ExtractSha256FromDigest(asset["digest"]?.ToString()),
-                            Priority = GitHubAssetPriority.Rank(
-                                asset["name"]?.ToString(),
-                                osPlatform,
-                                osFamily,
-                                cpuArch)
+                            Name = asset["name"]?.ToString().ToLower(),
+                            Sha256 = ExtractSha256FromDigest(asset["digest"]?.ToString())
                         })
-                        .Where(a => !string.IsNullOrWhiteSpace(a.Url) && a.Priority >= 0)
-                        .OrderByDescending(a => a.Priority)
+                        // 使用新的优先级计算方法（传入系统家族）
+                        .OrderByDescending(a => GetAssetPriority(a.Name, osPlatform, osFamily, cpuArch))
                         .ToList();
 
+                    // 输出调试日志（查看每个资产的优先级）
                     foreach (var asset in orderedAssets)
-                        LoggerHelper.Info($"候选资产优先级：名称={asset.Name}，优先级={asset.Priority}");
+                    {
+                        int priority = GetAssetPriority(asset.Name, osPlatform, osFamily, cpuArch);
+                        LoggerHelper.Info($"候选资产优先级：名称={asset.Name}，优先级={priority}");
+                    }
 
-                    if (orderedAssets.Count == 0)
-                        LoggerHelper.Warning($"没有与当前平台兼容的发布资产：系统={osPlatform}，架构={cpuArch}");
-
-                    var bestAsset = orderedAssets.FirstOrDefault();
+                    var bestAsset = OperatingSystem.IsAndroid()
+                        ? orderedAssets.FirstOrDefault(a =>
+                            a.Url != null
+                            && a.Name?.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) == true
+                            && GetAssetPriority(a.Name, osPlatform, osFamily, cpuArch) > 0)
+                        : orderedAssets.FirstOrDefault(a => a.Url != null);
                     downloadUrl = bestAsset?.Url ?? string.Empty;
                     sha256 = bestAsset?.Sha256 ?? string.Empty;
                 }
@@ -3068,7 +3172,7 @@ public static class VersionChecker
         var targetFilePath = filePath;
         try
         {
-            using var httpClient = CreateHttpClientWithProxy(TimeSpan.FromMinutes(20));
+            using var httpClient = CreateHttpClientWithProxy();
             httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("request");
             httpClient.DefaultRequestHeaders.Accept.Clear();
             httpClient.DefaultRequestHeaders.Accept.ParseAdd("*/*");
@@ -3110,13 +3214,19 @@ public static class VersionChecker
             await using var contentStream = await response.Content.ReadAsStreamAsync();
             await using var fileStream = new FileStream(targetFilePath, FileMode.Create, FileAccess.Write);
 
+            var buffer = new byte[8192];
             var stopwatch = Stopwatch.StartNew();
             var lastSpeedUpdateTime = startTime;
             long lastTotalBytesRead = 0;
 
-            await DownloadStreamCopier.CopyAsync(contentStream, fileStream, totalBytes, TimeSpan.FromMinutes(2), downloaded =>
+            while (true)
             {
-                totalBytesRead = downloaded;
+                var bytesRead = await contentStream.ReadAsync(buffer);
+                if (bytesRead == 0) break;
+
+                await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead));
+
+                totalBytesRead += bytesRead;
                 var currentTime = DateTime.Now;
 
 
@@ -3132,7 +3242,7 @@ public static class VersionChecker
                 double progressPercentage;
                 if (totalBytes.HasValue && totalBytes.Value > 0)
                 {
-                    progressPercentage = Math.Min((double)totalBytesRead / totalBytes.Value * 100, 99);
+                    progressPercentage = Math.Min((double)totalBytesRead / totalBytes.Value * 100, 100);
                 }
                 else
                 {
@@ -3153,7 +3263,7 @@ public static class VersionChecker
                     SetDownloadInfo(downloadSizeTextBlock, downloadSpeedTextBlock, totalBytesRead, totalBytes ?? totalBytesRead, bytesPerSecond);
                     stopwatch.Restart();
                 }
-            });
+            }
 
             SetProgress(progressBar, 100);
             SetDownloadInfo(downloadSizeTextBlock, downloadSpeedTextBlock, totalBytesRead, totalBytes ?? totalBytesRead, bytesPerSecond);
@@ -3166,11 +3276,6 @@ public static class VersionChecker
                 ));
 
             return (true, targetFilePath);
-        }
-        catch (TimeoutException timeoutEx)
-        {
-            LoggerHelper.Error($"下载超时：原因={timeoutEx.Message}", timeoutEx);
-            return (false, targetFilePath);
         }
         catch (HttpRequestException httpEx)
         {
@@ -3955,7 +4060,7 @@ public static class VersionChecker
     }
 
 
-    public static HttpClient CreateHttpClientWithProxy(TimeSpan? timeout = null)
+    public static HttpClient CreateHttpClientWithProxy()
     {
         bool disableSSL = File.Exists(Path.Combine(AppContext.BaseDirectory, "NO_SSL"));
 
@@ -4011,7 +4116,7 @@ public static class VersionChecker
         {
             return new HttpClient(handler)
             {
-                Timeout = timeout ?? TimeSpan.FromSeconds(60),
+                Timeout = TimeSpan.FromSeconds(60),
                 DefaultRequestVersion = HttpVersion.Version11
             };
         }
@@ -4048,7 +4153,7 @@ public static class VersionChecker
                     handler.UseProxy = true;
                     return new HttpClient(handler)
                     {
-                        Timeout = timeout ?? TimeSpan.FromSeconds(60),
+                        Timeout = TimeSpan.FromSeconds(60),
                         DefaultRequestVersion = HttpVersion.Version11
                     };
                 default:
@@ -4056,7 +4161,7 @@ public static class VersionChecker
                     handler.UseProxy = true;
                     return new HttpClient(handler)
                     {
-                        Timeout = timeout ?? TimeSpan.FromSeconds(60),
+                        Timeout = TimeSpan.FromSeconds(60),
                         DefaultRequestVersion = HttpVersion.Version11
                     };
             }
@@ -4066,7 +4171,7 @@ public static class VersionChecker
             LoggerHelper.Error($"初始化网络代理失败：原因={ex.Message}", ex);
             return new HttpClient(handler)
             {
-                Timeout = timeout ?? TimeSpan.FromSeconds(60),
+                Timeout = TimeSpan.FromSeconds(60),
                 DefaultRequestVersion = HttpVersion.Version11
             };
         }
