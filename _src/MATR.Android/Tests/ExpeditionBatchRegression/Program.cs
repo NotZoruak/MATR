@@ -9,6 +9,7 @@ internal static unsafe partial class Program
     private struct TargetBox { }
     private static bool RecognitionHit;
     private static string LastPipelinePatch = "";
+    private static string LogisticsSettingsJson = """{"attach":{"prefix":"EC_"}}""";
     private static readonly List<(int, int)> Clicks = [];
     private static readonly List<string> Requests = [];
 
@@ -29,6 +30,14 @@ internal static unsafe partial class Program
             "设置活动返回路径后应保留内番计时配置");
         Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["wait"].GetValue<bool>() == false,
             "同步远征只设置检查时间，不能等待倒计时后才关闭面板");
+        using var activitySettings = JsonDocument.Parse(File.ReadAllText(
+            Path.Combine(AppContext.BaseDirectory, "MatrAndroidActivitySettings.json")));
+        LogisticsSettingsJson = activitySettings.RootElement
+            .GetProperty("MatrAndroidActivitySettings").GetRawText();
+        var sortieSyncPlan = CreateExpeditionPlanPatch(default, true);
+        AddActivityExpeditionReturnPatch(1, sortieSyncPlan);
+        Check(!sortieSyncPlan.ContainsKey("MatrAndroidBattleCloseExpedition"),
+            "常驻作战开启同步后勤后不能套用活动返回路径");
         var standalonePlan = CreateExpeditionPlanPatch(default, false, true);
         Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
             "独立后勤保留等待行为");
@@ -128,7 +137,7 @@ internal static unsafe partial class Program
     private static int LogisticsImageGetWidth(nint image) => 1280;
     private static int LogisticsImageGetHeight(nint image) => 720;
     private static nint LogisticsCreateString() =>
-        Marshal.StringToCoTaskMemUTF8("""{"attach":{"prefix":"EC_"}}""");
+        Marshal.StringToCoTaskMemUTF8(LogisticsSettingsJson);
     private static void LogisticsDestroyImage(nint image) => throw new Exception("不能释放框架传入的截图");
     private static void LogisticsDestroyString(nint text) => Marshal.FreeCoTaskMem(text);
     private static bool LogisticsCapture(nint tasker, nint controller, nint image) => throw new Exception("识别回调必须使用框架传入的画面，不能再次截图");
