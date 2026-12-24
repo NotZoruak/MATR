@@ -38,7 +38,7 @@ def assert_no_override(value, node_name, trail="接口"):
             assert_no_override(child, node_name, f"{trail}[{index}]")
 
 
-def verify(apk):
+def verify(apk, expected_version=None):
     with ZipFile(apk) as package:
         assert "lib/arm64-v8a/libmatr-android.so" in package.namelist()
         files = package.namelist()
@@ -388,7 +388,9 @@ def verify(apk):
     assert flower["FB_IsSwordSelect"]["action"]["custom_action"] == "FlowerBrushSwordSelectionAction"
     assert options["安卓刷花次数"]["inputs"][0]["default"] == "1"
     desktop = json.loads((ROOT / "assets/interface.json").read_bytes())
-    assert interface["version"] == desktop["version"]
+    assert interface["version"] == (expected_version or desktop["version"])
+    assert interface["mirrorchyan_rid"] == "MATR"
+    assert interface["github"] == "https://github.com/NotZoruak/MATR"
     selection = options["安卓选择活动"]
     assert selection["label"] == "选择活动"
     expected = [case.get("label", case["name"]) for case in desktop["option"]["选择活动"]["cases"]
@@ -444,8 +446,11 @@ def verify(apk):
     assert len(positions["cases"]) == 9
     assert positions["cases"] == desktop["option"]["TT_固定位置"]["cases"][1:]
     assert len(options["RB_换队配置"]["inputs"][0]["default"]) == 9
+    allow_section = next(
+        section for section in sections if section["label"] == "刀解/合成/习合许可名单"
+    )
     for keys, prefix, selected in [
-        (sections[1]["option"], "allow_sword", set(defaults)),
+        (allow_section["option"], "allow_sword", set(defaults)),
         (yes("刀剑掉落播报")["option"], "drop_sword", set()),
     ]:
         assert len(keys) == 8
@@ -459,4 +464,6 @@ def verify(apk):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("用法：python test_android_bundle.py <APK 路径> [预期版本]")
+    verify(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) == 3 else None)

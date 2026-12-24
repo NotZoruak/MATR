@@ -102,6 +102,104 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  android:
+    if: github.repository == 'NotZoruak/MATR'
+    needs: meta
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      ANDROID_PACKAGE_VERSION: ${{ needs.meta.outputs.version }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.meta.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          architecture: x64
+      - name: 安装 Android SDK 37、Build Tools 与 NDK
+        shell: pwsh
+        run: |
+          $sdkRoot = $env:ANDROID_SDK_ROOT
+          if ([string]::IsNullOrWhiteSpace($sdkRoot)) { $sdkRoot = $env:ANDROID_HOME }
+          if ([string]::IsNullOrWhiteSpace($sdkRoot)) { throw 'GitHub 运行器未提供 Android SDK。' }
+          $sdkManager = Get-ChildItem -LiteralPath (Join-Path $sdkRoot 'cmdline-tools') -Filter sdkmanager.bat -Recurse -File |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if ($null -eq $sdkManager) { throw "Android SDK 缺少 sdkmanager：$sdkRoot" }
+          ("y`n" * 50) | & $sdkManager.FullName "--sdk_root=$sdkRoot" --licenses | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Android SDK 许可确认失败。' }
+          & $sdkManager.FullName "--sdk_root=$sdkRoot" `
+            'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          if ($LASTEXITCODE -ne 0) { throw 'Android SDK 组件安装失败。' }
+          "ANDROID_SDK_ROOT=$sdkRoot" >> $env:GITHUB_ENV
+          "ANDROID_NDK_HOME=$(Join-Path $sdkRoot 'ndk/29.0.14206865')" >> $env:GITHUB_ENV
+      - name: 恢复安卓固定签名材料
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:ANDROID_SIGNING_KEYSTORE_BASE64) -or
+              [string]::IsNullOrWhiteSpace($env:ANDROID_SIGNING_PASSWORD)) {
+            throw '缺少 ANDROID_SIGNING_KEYSTORE_BASE64 或 ANDROID_SIGNING_PASSWORD。请配置现有固定签名，禁止自动生成新密钥。'
+          }
+          $signingDirectory = Join-Path $PWD 'config/android'
+          New-Item -ItemType Directory -Force -Path $signingDirectory | Out-Null
+          $keyStoreBytes = [Convert]::FromBase64String($env:ANDROID_SIGNING_KEYSTORE_BASE64)
+          [IO.File]::WriteAllBytes((Join-Path $signingDirectory 'matr-debug.keystore'), $keyStoreBytes)
+          [IO.File]::WriteAllText(
+            (Join-Path $signingDirectory 'matr-debug.password'),
+            $env:ANDROID_SIGNING_PASSWORD,
+            [Text.UTF8Encoding]::new($false)
+          )
+      - name: 按发布 tag 构建 Android ARM64 APK
+        shell: pwsh
+        run: |
+          $apk = "dist/MATR-$env:ANDROID_PACKAGE_VERSION-android-arm64.apk"
+          ./_src/MATR.Android/build.ps1 `
+            -AllowMaaFwAppSourceChanges `
+            -SigningKeyStorePath config/android/matr-debug.keystore `
+            -JavaHome $env:JAVA_HOME `
+            -GradleUserHome "$env:RUNNER_TEMP/gradle-home" `
+            -Version $env:ANDROID_PACKAGE_VERSION `
+            -OutputPath $apk
+          if ($LASTEXITCODE -ne 0) { throw 'Android APK 构建失败。' }
+      - name: 独立核对 APK 版本、签名、资源与任务
+        shell: pwsh
+        run: |
+          $apk = "dist/MATR-$env:ANDROID_PACKAGE_VERSION-android-arm64.apk"
+          if (!(Test-Path -LiteralPath $apk -PathType Leaf)) { throw "未生成 APK：$apk" }
+          $buildTools = Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_SDK_ROOT 'build-tools') -Directory |
+            Sort-Object Name -Descending | Select-Object -First 1
+          $aapt = Join-Path $buildTools.FullName 'aapt.exe'
+          $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
+          $badging = & $aapt dump badging $apk
+          if ($LASTEXITCODE -ne 0) { throw 'aapt 无法读取 APK 信息。' }
+          $expectedVersion = [regex]::Escape($env:ANDROID_PACKAGE_VERSION)
+          if (($badging -join "`n") -notmatch "package: name='[^']+' versionCode='[0-9]+' versionName='$expectedVersion'") {
+            throw "APK 的 versionName 与发布 tag 不一致：$($env:ANDROID_PACKAGE_VERSION)"
+          }
+          & $apksigner verify --print-certs $apk
+          if ($LASTEXITCODE -ne 0) { throw 'apksigner 签名校验失败。' }
+          python -X utf8 _src/MATR.Android/Tests/test_android_bundle.py $apk $env:ANDROID_PACKAGE_VERSION
+          if ($LASTEXITCODE -ne 0) { throw 'Android 包内容校验失败。' }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android-arm64
+          path: dist/MATR-${{ needs.meta.outputs.version }}-android-arm64.apk
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
   verify:
     needs: [meta, package]
     strategy:
@@ -140,7 +238,7 @@ jobs:
 
   release:
     if: github.repository == 'NotZoruak/MATR'
-    needs: [meta, verify]
+    needs: [meta, verify, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -150,6 +248,10 @@ jobs:
         with:
           pattern: desktop-*
           merge-multiple: true
+          path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          name: android-arm64
           path: dist
       - name: 创建带公告的普通 Release 草稿，等待维护者审核并发布
         env:
@@ -161,7 +263,8 @@ jobs:
           set -euo pipefail
           win="dist/MATR-$GITHUB_REF_NAME-win-x64.zip"
           mac="dist/MATR-$GITHUB_REF_NAME-macos-arm64.zip"
-          test -s "$win" && test -s "$mac" || exit 1
+          apk="dist/MATR-$GITHUB_REF_NAME-android-arm64.apk"
+          test -s "$win" && test -s "$mac" && test -s "$apk" || exit 1
           actual=$(gh api "repos/NotZoruak/MATR/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)
           if [[ "$actual" != "$EXPECTED_COMMIT" ]]; then
             echo "::error::构建期间 tag 指向已改变，停止发布"
@@ -183,7 +286,7 @@ jobs:
           [已有 Mirror酱 CDK？前往 Mirror酱 高速下载](https://mirrorchyan.com/zh/projects?rid=MATR&source=matr-announcement)
           EOF
           prefix=$(<notes/release-prefix.md)
-          gh release create "$GITHUB_REF_NAME" "$win" "$mac" --repo NotZoruak/MATR \
+          gh release create "$GITHUB_REF_NAME" "$win" "$mac" "$apk" --repo NotZoruak/MATR \
             --verify-tag --draft --title "$GITHUB_REF_NAME" \
             --notes "$prefix" --generate-notes --notes-start-tag "$PREVIOUS_TAG"
-          echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。公告按合并 PR 生成，每个 PR 对应一条变更。请核对公告和附件后手动发布；安卓 APK 与桌面 ZIP 使用同一 Release。" >> "$GITHUB_STEP_SUMMARY"
+          echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。公告按合并 PR 生成，每个 PR 对应一条变更。请核对公告、桌面 ZIP 和 Android APK 后手动发布；发布后由 Mirror酱工作流上传三个平台的包。" >> "$GITHUB_STEP_SUMMARY"

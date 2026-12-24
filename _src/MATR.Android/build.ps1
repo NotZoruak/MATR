@@ -10,10 +10,19 @@
     [string]$OutputPath,
     [long]$VersionCode,
     [string]$VersionCodeStatePath,
+    [string]$Version,
     [switch]$AllowMaaFwAppSourceChanges
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Assert-MatrVersion {
+    param([Parameter(Mandatory)][string]$Value)
+
+    if ($Value -cnotmatch '^v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-beta\.(?:0|[1-9][0-9]*))?$') {
+        throw "MATR 版本格式错误：$Value"
+    }
+}
 
 function Get-AndroidApkVersionCodes {
     param(
@@ -242,10 +251,25 @@ $androidResources = Join-Path $repoRoot 'assets/resource/android'
 $desktopInterface = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'assets/interface.json') | ConvertFrom-Json -AsHashtable
 $tasksPath = New-Item -ItemType Directory -Path (Join-Path $piRoot 'tasks')
 $interface = Get-Content -Raw (Join-Path $androidResources 'interface.json') | ConvertFrom-Json -AsHashtable
-# 安卓与桌面共用资源版本，外壳版本和安卓包版本分别维护。
-$interface.version = $desktopInterface.version
-if (!$interface.version -or !$pinned.maafwapp_version -or !$pinned.android_package_version) {
-    throw '缺少 MATR 资源版本、MaaFwApp 外壳版本或安卓包版本。'
+# 正式构建显式传入发布 tag；日常构建沿用源码资源版本。
+# 安卓包版本与资源版本保持一致，外壳版本仍由 maafwapp_version 单独记录。
+$targetVersion = if ([string]::IsNullOrWhiteSpace($Version)) { $desktopInterface.version } else { $Version }
+if ([string]::IsNullOrWhiteSpace($targetVersion)) { throw '缺少 MATR 资源版本。' }
+Assert-MatrVersion $targetVersion
+$interface.version = $targetVersion
+$packageVersion = $targetVersion
+if (!$pinned.maafwapp_version) {
+    throw '缺少 MaaFwApp 外壳版本。'
+}
+$mirrorChyanRid = [string]$interface.mirrorchyan_rid
+if ([string]::IsNullOrWhiteSpace($mirrorChyanRid) -or $mirrorChyanRid -ne $mirrorChyanRid.Trim()) {
+    throw '安卓资源接口缺少有效的 mirrorchyan_rid。'
+}
+if ($mirrorChyanRid.Contains('"') -or $mirrorChyanRid.Contains('\') -or $mirrorChyanRid -match '[\x00-\x1f]') {
+    throw "mirrorchyan_rid 含有不可写入 profile 的字符：$mirrorChyanRid"
+}
+if ([string]::IsNullOrWhiteSpace([string]$interface.github)) {
+    throw '安卓资源接口缺少 GitHub 仓库地址。'
 }
 $interface | ConvertTo-Json -Depth 80 | Set-Content -LiteralPath (Join-Path $piRoot 'interface.json') -Encoding utf8NoBOM
 & python -X utf8 (Join-Path $PSScriptRoot 'generate_tasks.py') (Join-Path $repoRoot 'assets') $tasksPath.FullName
@@ -945,6 +969,8 @@ assets: "$assetsPath"
 app:
   id: matrandroid
   label: MATR 安卓测试
+update:
+  mirrorchyanRid: "$mirrorChyanRid"
 display:
   foreground: true
   presets:
@@ -966,6 +992,9 @@ agent:
 
 $env:PI_PROFILE = $profilePath
 $originalJavaHome = $env:JAVA_HOME
+$originalAndroidUserHome = $env:ANDROID_USER_HOME
+$env:ANDROID_USER_HOME = Join-Path $buildRoot 'android-user-home'
+New-Item -ItemType Directory -Force -Path $env:ANDROID_USER_HOME | Out-Null
 $gradleUserHomePath = $GradleUserHome
 if ([string]::IsNullOrWhiteSpace($gradleUserHomePath)) {
     $bundledGradleHome = Join-Path $repoRoot 'temp/android-csharp-probe/toolchain/gradle-home'
@@ -992,7 +1021,7 @@ try {
         '--no-daemon', '--init-script', (Join-Path $PSScriptRoot 'build-profile.init.gradle'),
         '-Pkotlin.compiler.execution.strategy=in-process',
         "-Pmatr.appVersion=$($pinned.maafwapp_version)",
-        "-Pmatr.packageVersion=$($pinned.android_package_version)",
+        "-Pmatr.packageVersion=$packageVersion",
         "-Pmatr.resourceVersion=$($interface.version)",
         "-Pmatr.iconRes=$(Join-Path $androidResources 'branding')",
         "-Pmatr.versionCode=$androidBuildVersionCode",
@@ -1009,6 +1038,7 @@ try {
     Pop-Location
     Remove-Item Env:PI_PROFILE -ErrorAction SilentlyContinue
     $env:JAVA_HOME = $originalJavaHome
+    $env:ANDROID_USER_HOME = $originalAndroidUserHome
     $env:GRADLE_USER_HOME = $originalGradleUserHome
     if ($null -ne $localPropertiesOriginal) {
         [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesOriginal, [Text.UTF8Encoding]::new($false))
