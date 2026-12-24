@@ -1,0 +1,87 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "缺陷、回归或错误行为，进入修复公告"
+  },
+  {
+    "name": "enhancement",
+    "color": "a2eeef",
+    "description": "新功能或体验改进，进入新增公告"
+  },
+  {
+    "name": "performance",
+    "color": "fbca04",
+    "description": "性能或资源占用优化，进入优化公告"
+  },
+  {
+    "name": "dependencies",
+    "color": "0366d6",
+    "description": "依赖或运行库更新，进入依赖更新公告"
+  },
+  {
+    "name": "documentation",
+    "color": "0075ca",
+    "description": "用户文档改进，进入文档公告"
+  },
+  {
+    "name": "internal",
+    "color": "6e7781",
+    "description": "内部实现、测试或维护改动，不进入版本公告"
+  },
+  {
+    "name": "release",
+    "color": "5319e7",
+    "description": "发布分支集成，不进入版本公告"
+  },
+  {
+    "name": "skip-changelog",
+    "color": "d4c5f9",
+    "description": "不进入自动生成的版本公告"
+  },
+  {
+    "name": "question",
+    "color": "d876e3",
+    "description": "需要进一步补充信息或解答的议题"
+  },
+  {
+    "name": "needs-info",
+    "color": "f9d0c4",
+    "description": "等待提交者补充版本、环境、日志或操作信息"
+  },
+  {
+    "name": "needs-repro",
+    "color": "e4e669",
+    "description": "等待提供可重复的复现步骤或最小复现样例"
+  },
+  {
+    "name": "confirmed",
+    "color": "0e8a16",
+    "description": "维护者已复现并确认的问题或需求"
+  },
+  {
+    "name": "duplicate",
+    "color": "cfd3d7",
+    "description": "与已有 Issue 或 PR 重复"
+  },
+  {
+    "name": "invalid",
+    "color": "e4e669",
+    "description": "不符合项目范围或无法按当前描述处理"
+  },
+  {
+    "name": "wontfix",
+    "color": "ffffff",
+    "description": "已确认不会在当前项目中处理"
+  },
+  {
+    "name": "help wanted",
+    "color": "008672",
+    "description": "欢迎社区成员协助处理"
+  },
+  {
+    "name": "good first issue",
+    "color": "7057ff",
+    "description": "适合首次参与项目的贡献者"
+  }
+]

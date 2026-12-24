@@ -8,6 +8,8 @@
 - 报 Bug 请给出复现步骤、预期结果和实际结果，并附上导出的日志压缩包；任务页面的「日志」卡片右上角可以一键导出。
 - 提功能建议请说明使用场景和期望行为，不要只写一句想要什么。
 
+Issue 表单会自动添加 `bug`、`enhancement` 或 `question`。维护者可使用 `needs-info`（等待补充日志或环境信息）、`needs-repro`（等待可重复的复现步骤）、`confirmed`（已复现确认）以及 GitHub 自带的重复、无效、暂不处理和适合新手等标签跟进。Issue 标签不参与版本公告分类。
+
 ## 开发环境
 
 MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两套分支。
@@ -105,8 +107,9 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 [自动公告配置](../.github/release.yml) 按合并 PR 生成条目，PR 标题会直接显示在 Release 正文中。请用用户能理解的中文描述结果，避免把文件名或调试细节写入标题。
 
-- PR 标签用于公告分类：`enhancement` / `feature` 进入「新增」，`bug` / `fix` 进入「修复」，`performance` / `perf` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` / `docs` 进入「文档」。没有匹配标签的 PR 进入「其他变更」。
-- 不应出现在公告中的 PR 添加 `skip-changelog` 标签；内部改动可添加 `internal` 或 `release` 标签。将 `develop` 合入 `main` 的发布 PR 必须添加 `skip-changelog`，因为它只负责分支集成，不是用户可见变更。公告排除以 PR 标签为准，不再依赖提交 scope 或提交次数。
+- 每个用户可见 PR 只添加一个主类型标签：`enhancement` 进入「新增」，`bug` 进入「修复」，`performance` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` 进入「文档」。没有主类型标签的 PR 进入「其他变更」。
+- 不应出现在公告中的 PR 使用 `internal`、`release` 或 `skip-changelog`。将 `develop` 合入 `main` 的发布 PR 必须添加 `skip-changelog`，因为它只负责分支集成，不是用户可见变更。公告排除以 PR 标签为准，不再依赖提交 scope 或提交次数。
+- 标签名称、颜色和描述统一维护在 [.github/labels.json](../.github/labels.json)，合并到 `develop` 后由标签工作流同步。PR 作者直接选择现有标签，不要使用 `feat`、`fix`、`perf`、`docs` 等别名。
 - 提交仍须遵守 Conventional Commits，但提交标题不再决定最终公告条目。示例 PR 标题为「修复后台截图时偶发卡死的问题」，而不是内部类名或调试步骤。
 
 ## 代码风格
