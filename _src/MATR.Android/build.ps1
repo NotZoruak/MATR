@@ -972,7 +972,7 @@ $profile = @"
 assets: "$assetsPath"
 app:
   id: matrandroid
-  label: MATR 安卓测试
+  label: MATR
 update:
   mirrorchyanRid: "$mirrorChyanRid"
 display:
@@ -1016,9 +1016,21 @@ $localPropertiesPath = Join-Path $upstreamPath 'local.properties'
 $localPropertiesOriginal = $null
 if (Test-Path -LiteralPath $localPropertiesPath) {
     $localPropertiesOriginal = Get-Content -Raw -LiteralPath $localPropertiesPath
-    $localPropertiesForBuild = [regex]::Replace($localPropertiesOriginal, '(?m)^pi\.profile=.*(?:\r?\n|$)', '')
-    [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesForBuild, [Text.UTF8Encoding]::new($false))
 }
+$localPropertiesForBuild = if ($null -eq $localPropertiesOriginal) { '' } else { $localPropertiesOriginal }
+$localPropertiesForBuild = [regex]::Replace($localPropertiesForBuild, '(?m)^pi\.profile=.*(?:\r?\n|$)', '')
+$localPropertiesForBuild = [regex]::Replace(
+    $localPropertiesForBuild,
+    '(?m)^build\.(?:debugAbi|releaseAbi)=.*(?:\r?\n|$)',
+    ''
+)
+# MATR 只提供 ARM64 Agent 与原生库，发布包必须是单 ABI，
+# 否则客户端会把自己识别为 universal，更新时无法匹配 android/arm64 渠道。
+if ($localPropertiesForBuild.Length -gt 0 -and !$localPropertiesForBuild.EndsWith("`n")) {
+    $localPropertiesForBuild += "`n"
+}
+$localPropertiesForBuild += "build.debugAbi=arm64-v8a`n"
+[IO.File]::WriteAllText($localPropertiesPath, $localPropertiesForBuild, [Text.UTF8Encoding]::new($false))
 Push-Location $upstreamPath
 try {
     $gradleArguments = @(
@@ -1046,6 +1058,8 @@ try {
     $env:GRADLE_USER_HOME = $originalGradleUserHome
     if ($null -ne $localPropertiesOriginal) {
         [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesOriginal, [Text.UTF8Encoding]::new($false))
+    } else {
+        Remove-Item -LiteralPath $localPropertiesPath -ErrorAction SilentlyContinue
     }
 }
 
@@ -1056,6 +1070,15 @@ if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK�
 Add-Type -AssemblyName System.IO.Compression
 $apkArchive = [IO.Compression.ZipFile]::OpenRead($builtApk)
 try {
+    $nativeAbis = @(
+        $apkArchive.Entries |
+            Where-Object FullName -Match '^lib/[^/]+/' |
+            ForEach-Object { ($_.FullName -split '/')[1] } |
+            Sort-Object -Unique
+    )
+    if ($nativeAbis.Count -ne 1 -or $nativeAbis[0] -ne 'arm64-v8a') {
+        throw "MATR APK 必须只包含 arm64-v8a 原生库，实际为：$($nativeAbis -join ', ')"
+    }
     $descriptorEntry = $apkArchive.GetEntry('assets/agent/agent-runtime.json')
     if ($null -eq $descriptorEntry) {
         throw 'APK 缺少 Agent 运行时描述文件。'

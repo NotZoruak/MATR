@@ -51,6 +51,8 @@ pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePat
 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 
+构建脚本会在临时 `local.properties` 中固定 `build.debugAbi=arm64-v8a`，构建后恢复原文件。APK 因此只包含 ARM64 原生库，包内 `MAFW_PACKAGE_ABI` 为 `arm64-v8a`；Mirror酱检查更新时携带 `arch=arm64`，GitHub 更新源按 `arm64` 资产标记选择 APK。应用启动器名称固定为 `MATR`。
+
 仅检查资源组装时可传入 `-ResourcesOnly`，返回临时 PI 目录。完整打包后执行 `python _src/MATR.Android/Tests/test_android_bundle.py <APK路径> [预期版本]` 检查包内任务、更新元数据、配置和名单。正式发布工作流以固定签名构建 APK，并独立执行 `aapt dump badging`、`apksigner verify --print-certs` 和上述包内容检查；输出附件名为 `MATR-vX.Y.Z-android-arm64.apk`。运行 `python _src/MATR.Android/Tests/test_sortie_repeat.py` 可在 Windows 使用调试控制器验证常驻作战和刷花计数，不需要连接游戏。
 
 GitHub 自动构建需要仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64` 和 `ANDROID_SIGNING_PASSWORD`，分别保存现有固定密钥库的 Base64 内容和密码。工作流会还原为 `config/android/matr-debug.keystore` 与密码文件，缺失时直接失败，不生成新密钥。

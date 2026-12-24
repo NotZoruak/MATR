@@ -42,6 +42,9 @@ def verify(apk, expected_version=None):
     with ZipFile(apk) as package:
         assert "lib/arm64-v8a/libmatr-android.so" in package.namelist()
         files = package.namelist()
+        assert {
+            name.split("/")[1] for name in files if name.startswith("lib/")
+        } == {"arm64-v8a"}, "MATR APK 必须只包含 arm64-v8a 原生库"
         branding = ROOT / "assets/resource/android/branding"
         assert not any("/ic_profile_launcher." in name or "/ic_profile_splash." in name for name in files)
         assert any(
