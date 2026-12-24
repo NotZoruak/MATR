@@ -71,7 +71,7 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 完整的分支模型、命令和常见误区见 [分支流程.md](分支流程.md)。贡献者需要知道的是：
 
-- 仓库默认分支是 `develop`，所有 PR 都提交到 `develop`。
+- GitHub 默认分支是 `main`，它是稳定发布线；所有日常开发 PR 都必须手动选择 `develop` 作为目标。
 - 从 `develop` 切出自己的分支：新功能用 `feat/<feature-name>`，修复用 `fix/<scope>`。
 - `main` 是稳定发布线，不接受直接提交，也不要向它提交 PR。
 - PR 描述要写清楚关联的 Issue、改了哪些内容、实际执行过什么验证。不要只写"已测试"。
