@@ -10,17 +10,18 @@
 
 <!-- 用 2～5 条 bullet 说明改了什么。PR 标题会直接作为版本公告中的一条变更，必须使用面向用户的中文摘要。 -->
 
-## 公告处理
+## 标签与公告
 
 <!--
-默认情况下，一个合并 PR 在下次 Release 公告中生成一条变更。
-如果改动不应出现在公告中，请添加 skip-changelog 标签；没有该标签时不要在标题中写内部实现细节。
-发布 PR（将 `develop` 合入 `main`）属于集成动作，必须添加 `skip-changelog` 标签。
+请且只添加一个主类型标签；标签定义见 `.github/labels.json`，公告分类见 `.github/release.yml`。
+公告颜色和描述由维护者统一维护，不要在 GitHub 上单独创建别名标签。
 若同一个功能需要拆分为多个 PR，请让每个 PR 都能独立描述一个用户可感知的结果。
 -->
 
+- [ ] 主类型标签：`enhancement`（新增）、`bug`（修复）、`performance`（优化）、`dependencies`（依赖更新）或 `documentation`（文档）
+- [ ] 不进入公告的改动使用 `internal`、`release` 或 `skip-changelog`；发布 PR 必须添加 `skip-changelog`
 - [ ] PR 标题可以直接作为面向用户的公告条目
-- [ ] 已选择正确的公告标签；不需要公告时已添加 `skip-changelog`
+- [ ] 没有使用 `feat`、`fix`、`perf`、`docs` 等非标准公告别名
 
 ## 验证
 
