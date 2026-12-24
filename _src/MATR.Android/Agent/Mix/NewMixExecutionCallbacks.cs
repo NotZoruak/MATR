@@ -93,7 +93,18 @@ internal static unsafe partial class Program
         }
         public void AddLog(string message) => LogisticsGuiLog(context, message);
         private readonly nint _tasker = MaaContextGetTasker(context);
-        private readonly nint _controller = MaaTaskerGetController(MaaContextGetTasker(context));
+
+        // MaaFW 的远程任务器每次获取控制器都会替换并释放旧对象，原生调用前必须重新获取。
+        private nint AcquireController()
+            => _tasker == 0 ? 0 : MaaTaskerGetController(_tasker);
+
+        private nint RequireController()
+        {
+            var controller = AcquireController();
+            if (controller == 0)
+                throw new InvalidOperationException("MaaFW 控制器不可用。");
+            return controller;
+        }
 
         public void ThrowIfStopping()
         {
@@ -112,13 +123,14 @@ internal static unsafe partial class Program
                 return new MaaImageBuffer(recognitionImage,
                     new(MaaImageBufferWidth(recognitionImage), MaaImageBufferHeight(recognitionImage), channels, pixels), () => { });
             }
-            if (_controller == 0) return null;
+            var controller = AcquireController();
+            if (controller == 0) return null;
             var image = MaaImageBufferCreate();
             if (image == 0) return null;
             try
             {
-                WaitInput(MaaControllerPostScreencap(_controller));
-                if (MaaControllerCachedImage(_controller, image) == 0 ||
+                WaitInput(controller, MaaControllerPostScreencap(controller));
+                if (MaaControllerCachedImage(controller, image) == 0 ||
                     MaaImageBufferWidth(image) != 1280 || MaaImageBufferHeight(image) != 720)
                     throw new InvalidOperationException("习合需要 1280×720 的游戏截图。");
                 var channels = MaaImageBufferType(image) switch { 16 => 3, 24 => 4, _ => 0 };
@@ -222,30 +234,34 @@ internal static unsafe partial class Program
         public void ClickWithProgress(int x, int y)
         {
             ThrowIfStopping();
-            WaitInput(LogisticsPostClick(_controller, x, y));
+            var controller = RequireController();
+            WaitInput(controller, LogisticsPostClick(controller, x, y));
         }
         public void TouchDownWithProgress(int contact, int x, int y, int pressure)
         {
             ThrowIfStopping();
-            WaitInput(MaaControllerPostTouchDown(_controller, contact, x, y, pressure));
+            var controller = RequireController();
+            WaitInput(controller, MaaControllerPostTouchDown(controller, contact, x, y, pressure));
         }
         public void TouchMoveWithProgress(int contact, int x, int y, int pressure)
         {
             ThrowIfStopping();
-            WaitInput(MaaControllerPostTouchMove(_controller, contact, x, y, pressure));
+            var controller = RequireController();
+            WaitInput(controller, MaaControllerPostTouchMove(controller, contact, x, y, pressure));
         }
         public void TouchUpWithProgress(int contact)
         {
             // 停止时仍尝试抬手，避免遗留按下状态。
-            var id = MaaControllerPostTouchUp(_controller, contact);
-            var status = id > 0 ? MaaControllerWait(_controller, id) : 0;
+            var controller = RequireController();
+            var id = MaaControllerPostTouchUp(controller, contact);
+            var status = id > 0 ? MaaControllerWait(controller, id) : 0;
             ThrowIfStopping();
             if (status != MaaStatusSucceeded)
                 throw new InvalidOperationException("习合抬手未成功。");
         }
-        private void WaitInput(long id)
+        private void WaitInput(nint controller, long id)
         {
-            if (id <= 0 || MaaControllerWait(_controller, id) != MaaStatusSucceeded)
+            if (id <= 0 || MaaControllerWait(controller, id) != MaaStatusSucceeded)
                 throw new InvalidOperationException("习合截图或输入未成功。");
             ThrowIfStopping();
         }
