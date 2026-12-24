@@ -1,8 +1,11 @@
 using MFAAvalonia.ViewModels.UsersControls;
 using MFAAvalonia.Extensions.MaaFW;
+using MFAAvalonia.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 using Xunit;
 
 namespace Markdown.Avalonia.Html.Tests;
@@ -10,12 +13,64 @@ namespace Markdown.Avalonia.Html.Tests;
 public class FormationOptionsTests
 {
     [Fact]
-    public void 编队槽位内外行间距应保持一致()
+    public void 编队编辑器应使用紧凑下拉布局并保留记录槽()
     {
         var view = File.ReadAllText(FindFormationEditorViewPath());
 
-        Assert.Contains("Margin=\"0,4,0,0\"", view, StringComparison.Ordinal);
-        Assert.Contains("RowSpacing=\"4\"", view, StringComparison.Ordinal);
+        Assert.Contains("ItemsSource=\"{Binding ModeOptions}\"", view, StringComparison.Ordinal);
+        Assert.Contains("SelectedIndex=\"{Binding ModeIndex, Mode=TwoWay}\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("GroupName=\"FormationEditorMode\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowRecordSlot", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Classes=\"fe-section\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"执行选项\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"成员编成\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Classes=\"fe-input\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Classes=\"fe-field\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Classes=\"fe-field wide\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Classes=\"fe-field-label\"", view, StringComparison.Ordinal);
+        Assert.Contains("Classes=\"LimitWidth fe-choice\"", view, StringComparison.Ordinal);
+        Assert.Contains("extensions:ComboBoxExtensions.DisableNavigationOnLostFocus=\"True\"", view, StringComparison.Ordinal);
+        Assert.Contains("<Setter Property=\"FontSize\" Value=\"14\" />", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("<Setter Property=\"FontWeight\" Value=\"Bold\" />", view, StringComparison.Ordinal);
+        Assert.Contains("ColumnDefinitions=\"5*,6*\"", view, StringComparison.Ordinal);
+        Assert.Contains("IsVisible=\"{Binding AreSlotsVisible}\"", view, StringComparison.Ordinal);
+        Assert.Contains("IsVisible=\"{Binding ShowPreparationOptions}\"", view, StringComparison.Ordinal);
+        Assert.Contains("IsVisible=\"{Binding ShowSaveAfterFormation}\"", view, StringComparison.Ordinal);
+        Assert.Contains("Classes=\"fe-slot-header\"", view, StringComparison.Ordinal);
+        Assert.Contains("IsVisible=\"{Binding IsSwordSelected}\"", view, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void 自定成员详情应按两列三行排列且不显示字段标签()
+    {
+        var view = File.ReadAllText(FindFormationEditorViewPath());
+        var document = XDocument.Parse(view);
+        var comboBoxes = document.Descendants()
+            .Where(element => element.Name.LocalName == "ComboBox")
+            .ToList();
+
+        string Cell(string propertyName)
+        {
+            var comboBox = comboBoxes.Single(element =>
+                element.Attribute("SelectedItem")?.Value.Contains(propertyName, StringComparison.Ordinal) == true);
+            return $"{comboBox.Attribute("Grid.Row")?.Value},{comboBox.Attribute("Grid.Column")?.Value}";
+        }
+
+        Assert.Contains("ColumnDefinitions=\"*,*\"", view, StringComparison.Ordinal);
+        Assert.Contains("RowDefinitions=\"Auto,Auto,Auto\"", view, StringComparison.Ordinal);
+        Assert.Contains("Text=\"刀剑\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"刀装 1\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"刀装 2\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"刀装 3\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"马匹\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"宝物\"", view, StringComparison.Ordinal);
+        Assert.Equal("0,0", Cell("Equip1"));
+        Assert.Equal("1,0", Cell("Equip2"));
+        Assert.Equal("2,0", Cell("Equip3"));
+        Assert.Equal("0,1", Cell("Horse"));
+        Assert.Equal("2,1", Cell("Treasure"));
+        Assert.DoesNotContain(comboBoxes, element =>
+            element.Attribute("Grid.Row")?.Value == "1" && element.Attribute("Grid.Column")?.Value == "1");
     }
 
     [Fact]
@@ -26,6 +81,130 @@ public class FormationOptionsTests
         Assert.Contains("extensions:ComboBoxExtensions.CanSearch=\"True\"", view, StringComparison.Ordinal);
         Assert.Contains("extensions:ComboBoxExtensions.SearchWatermark=\"搜索刀剑名\"", view, StringComparison.Ordinal);
         Assert.DoesNotContain("AutoCompleteBox", view, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void 三种编队方式应显示对应的有效设置()
+    {
+        var viewModel = new FormationEditorViewModel(new FormationPreset(), null);
+
+        Assert.Equal(0, viewModel.ModeIndex);
+        Assert.Equal(FormationEditorMode.CustomMembers, viewModel.Mode);
+        Assert.True(viewModel.AreSlotsVisible);
+        Assert.True(viewModel.ShowPreparationOptions);
+        Assert.True(viewModel.ShowSaveAfterFormation);
+
+        viewModel.ModeIndex = 1;
+
+        Assert.Equal(1, viewModel.ModeIndex);
+        Assert.Equal(FormationEditorMode.UseRecord, viewModel.Mode);
+        Assert.False(viewModel.AreSlotsVisible);
+        Assert.True(viewModel.ShowPreparationOptions);
+        Assert.False(viewModel.ShowSaveAfterFormation);
+
+        viewModel.ModeIndex = 2;
+
+        Assert.Equal(2, viewModel.ModeIndex);
+        Assert.Equal(FormationEditorMode.SaveRecord, viewModel.Mode);
+        Assert.False(viewModel.AreSlotsVisible);
+        Assert.False(viewModel.ShowPreparationOptions);
+        Assert.False(viewModel.ShowSaveAfterFormation);
+
+        viewModel.ModeIndex = 0;
+        viewModel.SaveGameFormationRecordAfterFormation = true;
+
+        Assert.Equal(0, viewModel.ModeIndex);
+        Assert.True(viewModel.ShowSaveAfterFormation);
+    }
+
+    [Fact]
+    public void 保存预设应把编队方式写回原有记录字段()
+    {
+        var usePreset = new FormationPreset();
+        var useViewModel = new FormationEditorViewModel(usePreset, null)
+        {
+            ModeIndex = 1,
+            SaveGameFormationRecordAfterFormation = true,
+        };
+
+        useViewModel.SaveCommand.Execute(null);
+
+        Assert.True(usePreset.UseGameFormationRecordOnly);
+        Assert.False(usePreset.SaveGameFormationRecordOnly);
+        Assert.False(usePreset.SaveGameFormationRecordAfterFormation);
+
+        var savePreset = new FormationPreset();
+        var saveViewModel = new FormationEditorViewModel(savePreset, null)
+        {
+            ModeIndex = 2,
+            SaveGameFormationRecordAfterFormation = true,
+        };
+
+        saveViewModel.SaveCommand.Execute(null);
+
+        Assert.False(savePreset.UseGameFormationRecordOnly);
+        Assert.True(savePreset.SaveGameFormationRecordOnly);
+        Assert.False(savePreset.SaveGameFormationRecordAfterFormation);
+
+        var customPreset = new FormationPreset();
+        var customViewModel = new FormationEditorViewModel(customPreset, null)
+        {
+            SaveGameFormationRecordAfterFormation = true,
+        };
+
+        customViewModel.SaveCommand.Execute(null);
+
+        Assert.False(customPreset.UseGameFormationRecordOnly);
+        Assert.False(customPreset.SaveGameFormationRecordOnly);
+        Assert.True(customPreset.SaveGameFormationRecordAfterFormation);
+    }
+
+    [Fact]
+    public void 同一时刻只应展开一个号位并定位首个未配置位置()
+    {
+        var preset = new FormationPreset();
+        preset.EnsureSlots();
+        preset.Slots[0].Sword = "三日月宗近";
+        var viewModel = new FormationEditorViewModel(preset, null);
+
+        Assert.False(viewModel.Slots[0].IsExpanded);
+        Assert.True(viewModel.Slots[1].IsExpanded);
+        Assert.Equal(1, viewModel.Slots.Count(slot => slot.IsExpanded));
+
+        viewModel.Slots[3].IsExpanded = true;
+
+        Assert.False(viewModel.Slots[1].IsExpanded);
+        Assert.True(viewModel.Slots[3].IsExpanded);
+        Assert.Equal(1, viewModel.Slots.Count(slot => slot.IsExpanded));
+    }
+
+    [Fact]
+    public void 选定刀剑后才显示后续装备字段()
+    {
+        var viewModel = new FormationEditorViewModel(new FormationPreset(), null);
+        var slot = viewModel.Slots[0];
+
+        Assert.False(slot.IsSwordSelected);
+        Assert.Equal("未选择刀剑", slot.SwordDisplay);
+        Assert.Equal("选择刀剑后配置装备", slot.DetailText);
+        Assert.DoesNotContain("马匹", slot.DetailText, StringComparison.Ordinal);
+        Assert.DoesNotContain("宝物", slot.DetailText, StringComparison.Ordinal);
+        Assert.DoesNotContain("刀装", slot.DetailText, StringComparison.Ordinal);
+
+        slot.Sword = "鬼丸国广";
+        slot.Horse = "王庭";
+        slot.Treasure = "曜变天目";
+        slot.Equip1 = "精锐兵";
+
+        Assert.True(slot.IsSwordSelected);
+        Assert.Contains("鬼丸国广", slot.SwordDisplay, StringComparison.Ordinal);
+        Assert.Contains("王庭", slot.DetailText, StringComparison.Ordinal);
+        Assert.Contains("曜变天目", slot.DetailText, StringComparison.Ordinal);
+        Assert.Contains("精锐兵", slot.DetailText, StringComparison.Ordinal);
+        Assert.Equal("王庭 · 曜变天目 · 精锐兵", slot.DetailText);
+        Assert.DoesNotContain("马匹", slot.DetailText, StringComparison.Ordinal);
+        Assert.DoesNotContain("宝物", slot.DetailText, StringComparison.Ordinal);
+        Assert.DoesNotContain("刀装", slot.DetailText, StringComparison.Ordinal);
     }
 
     [Fact]

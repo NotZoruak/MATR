@@ -12,82 +12,165 @@
     xmlns:usersControls="clr-namespace:MFAAvalonia.ViewModels.UsersControls"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
-        <!-- 高度与字号保持主题默认，仅自定义标签视觉与输入框圆角 -->
+        <!-- 标签字体与任务设置中的普通选项标签保持一致。 -->
         <Style Selector="TextBlock.fe-label">
-            <Setter Property="FontWeight" Value="DemiBold" />
+            <Setter Property="FontSize" Value="14" />
             <Setter Property="Foreground" Value="{DynamicResource SukiLowText}" />
         </Style>
 
-        <Style Selector="Border.fe-field">
+        <Style Selector="ComboBox.fe-choice">
+            <Setter Property="Margin" Value="0,2,0,2" />
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="ComboBox.fe-slot-choice">
+            <Setter Property="Margin" Value="0,2,0,2" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Border.fe-slot">
             <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SukiControlBorderBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SukiBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="12" />
         </Style>
 
-        <Style Selector="TextBox.fe-input, ComboBox.fe-input">
+        <Style Selector="Border.fe-slot.expanded">
+            <Setter Property="BorderBrush" Value="{DynamicResource SukiPrimaryColor}" />
+        </Style>
+
+        <Style Selector="ToggleButton.fe-slot-header">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="MaxHeight" Value="40" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="12,10" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="*,24"
+                              ColumnSpacing="8"
+                              HorizontalAlignment="Stretch">
+                            <ContentPresenter Grid.Column="0"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <PathIcon Grid.Column="1"
+                                      Name="PART_ExpandChevron"
+                                      Data="F1 M 301.14,-189.041L 311.57,-189.041L 306.355,-182.942L 301.14,-189.041 Z"
+                                      Width="10"
+                                      Height="6"
+                                      Foreground="{DynamicResource SukiLowText}"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
         </Style>
 
+        <Style Selector="ToggleButton.fe-slot-header:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor5}" />
+        </Style>
+
+        <Style Selector="ToggleButton.fe-slot-header:checked">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
+        </Style>
+
+        <Style Selector="ToggleButton.fe-slot-header /template/ PathIcon#PART_ExpandChevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform"
+                                                   Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="ToggleButton.fe-slot-header:checked /template/ PathIcon#PART_ExpandChevron">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
     </UserControl.Styles>
 
     <StackPanel Margin="4,2,4,2" Spacing="10">
-        <!-- 目标部队（标签与下拉同一行） -->
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-            <TextBlock
-                Classes="fe-label"
-                Text="目标部队"
-                VerticalAlignment="Center" />
-            <ComboBox
-                Grid.Column="1"
-                Classes="fe-input"
-                HorizontalAlignment="Stretch"
-                ItemsSource="{Binding TeamOptions}"
-                SelectedIndex="{Binding TeamIndex, Mode=TwoWay}" />
-        </Grid>
+        <StackPanel Spacing="0">
+            <Grid
+                ColumnDefinitions="5*,6*"
+                Margin="10,3,10,3">
+                <TextBlock
+                    Classes="fe-label"
+                    Text="编队方式"
+                    VerticalAlignment="Center" />
+                <ComboBox
+                    Grid.Column="1"
+                    Classes="LimitWidth fe-choice"
+                    extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                    ItemsSource="{Binding ModeOptions}"
+                    SelectedIndex="{Binding ModeIndex, Mode=TwoWay}" />
+            </Grid>
 
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-            <TextBlock
-                Classes="fe-label"
-                Text="部队记录槽"
-                VerticalAlignment="Center" />
-            <ComboBox
-                Grid.Column="1"
-                Classes="fe-input"
-                HorizontalAlignment="Stretch"
-                ItemsSource="{Binding RecordSlotOptions}"
-                SelectedIndex="{Binding RecordSlotIndex, Mode=TwoWay}" />
-        </Grid>
+            <Grid
+                ColumnDefinitions="5*,6*"
+                Margin="10,3,10,3">
+                <TextBlock
+                    Classes="fe-label"
+                    Text="目标部队"
+                    VerticalAlignment="Center" />
+                <ComboBox
+                    Grid.Column="1"
+                    Classes="LimitWidth fe-choice"
+                    extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                    ItemsSource="{Binding TeamOptions}"
+                    SelectedIndex="{Binding TeamIndex, Mode=TwoWay}" />
+            </Grid>
 
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBlock
-                Text="编成前强制召回远征队伍"
-                VerticalAlignment="Center" />
-            <ToggleSwitch
-                Grid.Column="1"
-                Classes="Switch"
-                IsChecked="{Binding ForceRecallExpeditionBeforeUsingRecord, Mode=TwoWay}"
-                MaxHeight="60"
-                MaxWidth="100"
-                VerticalAlignment="Center" />
-        </Grid>
+            <Grid
+                ColumnDefinitions="5*,6*"
+                Margin="10,3,10,3">
+                <TextBlock
+                    Classes="fe-label"
+                    Text="部队记录槽"
+                    VerticalAlignment="Center" />
+                <ComboBox
+                    Grid.Column="1"
+                    Classes="LimitWidth fe-choice"
+                    extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                    ItemsSource="{Binding RecordSlotOptions}"
+                    SelectedIndex="{Binding RecordSlotIndex, Mode=TwoWay}" />
+            </Grid>
+        </StackPanel>
 
-        <StackPanel Spacing="6">
+        <StackPanel
+            Spacing="6"
+            IsVisible="{Binding ShowPreparationOptions}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock
+                    Text="编成前强制召回远征队伍"
+                    TextWrapping="Wrap"
+                    VerticalAlignment="Center" />
+                <ToggleSwitch
+                    Grid.Column="1"
+                    Classes="Switch"
+                    IsChecked="{Binding ForceRecallExpeditionBeforeUsingRecord, Mode=TwoWay}"
+                    MaxHeight="60"
+                    MaxWidth="100"
+                    VerticalAlignment="Center" />
+            </Grid>
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock
                     Text="编成前卸下现有装备"
+                    TextWrapping="Wrap"
                     VerticalAlignment="Center" />
                 <ToggleSwitch
                     Grid.Column="1"
@@ -97,9 +180,12 @@
                     MaxWidth="100"
                     VerticalAlignment="Center" />
             </Grid>
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid
+                ColumnDefinitions="*,Auto"
+                IsVisible="{Binding ShowSaveAfterFormation}">
                 <TextBlock
                     Text="编成后保存部队记录"
+                    TextWrapping="Wrap"
                     VerticalAlignment="Center" />
                 <ToggleSwitch
                     Grid.Column="1"
@@ -109,112 +195,139 @@
                     MaxWidth="100"
                     VerticalAlignment="Center" />
             </Grid>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <CheckBox
-                        Content="仅使用部队记录"
-                        IsChecked="{Binding UseGameFormationRecordOnly, Mode=TwoWay}" />
-                    <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource SukiLowText}"
-                        Text="?"
-                        ToolTip.Tip="忽略预设中的刀剑与装备配置，改用目标部队在所选部队记录槽中保存的编队。若开启强制召回且目标部队正在远征，会先召回再使用记录。若同时开启编成前卸下现有装备，会先卸装备再使用记录。"
-                        VerticalAlignment="Center" />
-                </StackPanel>
-                <StackPanel
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    Spacing="4">
-                    <CheckBox
-                        Content="仅保存当前编队"
-                        IsChecked="{Binding SaveGameFormationRecordOnly, Mode=TwoWay}" />
-                    <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource SukiLowText}"
-                        Text="?"
-                        ToolTip.Tip="不按预设调整部队，只将目标部队当前编队保存到所选部队记录槽；此模式不会触发编成前卸下现有装备。"
-                        VerticalAlignment="Center" />
-                </StackPanel>
-            </Grid>
         </StackPanel>
 
-        <!-- 1-6 号位：第一行配置刀剑、宝物与马匹，第二行配置三个刀装槽 -->
-        <ItemsControl ItemsSource="{Binding Slots}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Grid
-                        Margin="0,4,0,0"
-                        ColumnDefinitions="22,*,*,*"
-                        RowDefinitions="40,40"
-                        ColumnSpacing="8"
-                        RowSpacing="4">
-                        <TextBlock
-                            Grid.Row="0"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource SukiLowText}"
-                            Text="{Binding Position}"
-                            VerticalAlignment="Center" />
+        <StackPanel
+            Spacing="6"
+            IsVisible="{Binding AreSlotsVisible}">
+            <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="usersControls:FormationSlotEdit">
                         <Border
-                            Grid.Column="1"
-                            Classes="fe-field">
-                            <ComboBox
-                                Classes="fe-input"
-                                extensions:ComboBoxExtensions.CanSearch="True"
-                                extensions:ComboBoxExtensions.SearchWatermark="搜索刀剑名"
-                                ItemsSource="{Binding $parent[UserControl].((usersControls:FormationEditorViewModel)DataContext).SwordOptions}"
-                                SelectedItem="{Binding Sword, Mode=TwoWay}" />
-                        </Border>
-                        <Border
-                            Grid.Column="2"
-                            Classes="fe-field">
-                            <ComboBox
-                                Classes="fe-input"
-                                ItemsSource="{Binding HorseOptions}"
-                                SelectedItem="{Binding Horse, Mode=TwoWay}" />
-                        </Border>
-                        <Border
-                            Grid.Column="3"
-                            Classes="fe-field">
-                            <ComboBox
-                                Classes="fe-input"
-                                ItemsSource="{Binding TreasureOptions}"
-                                SelectedItem="{Binding Treasure, Mode=TwoWay}" />
-                        </Border>
-                        <Grid
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            Grid.ColumnSpan="3"
-                            ColumnDefinitions="*,*,*"
-                            ColumnSpacing="8">
-                            <Border Classes="fe-field">
-                                <ComboBox
-                                    Classes="fe-input"
-                                    ItemsSource="{Binding EquipOptions}"
-                                    SelectedItem="{Binding Equip1, Mode=TwoWay}" />
-                            </Border>
-                            <Border
-                                Grid.Column="1"
-                                Classes="fe-field">
-                                <ComboBox
-                                    Classes="fe-input"
-                                    ItemsSource="{Binding EquipOptions}"
-                                    SelectedItem="{Binding Equip2, Mode=TwoWay}" />
-                            </Border>
-                            <Border
-                                Grid.Column="2"
-                                Classes="fe-field">
-                                <ComboBox
-                                    Classes="fe-input"
-                                    ItemsSource="{Binding EquipOptions}"
-                                    SelectedItem="{Binding Equip3, Mode=TwoWay}" />
-                            </Border>
-                        </Grid>
-                    </Grid>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                            Classes="fe-slot"
+                            Classes.expanded="{Binding IsExpanded}"
+                            Margin="0"
+                            Padding="0">
+                            <StackPanel>
+                                <ToggleButton
+                                    Classes="fe-slot-header"
+                                    IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Border
+                                            Grid.Column="0"
+                                            Width="28"
+                                            Height="28"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource SukiPrimaryColor5}"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource SukiPrimaryColor}"
+                                                HorizontalAlignment="Center"
+                                                Text="{Binding Position}"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            Spacing="1"
+                                            VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock
+                                                    Foreground="{DynamicResource SukiText}"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding PositionTitle}" />
+                                                <TextBlock
+                                                    Foreground="{DynamicResource SukiText}"
+                                                    Text="{Binding SwordDisplay}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="{DynamicResource SukiLowText}"
+                                                Text="{Binding DetailText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding DetailText}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ToggleButton>
 
-        <!-- 操作按钮 -->
+                                <Border
+                                    Height="1"
+                                    Margin="12,0,12,10"
+                                    Background="{DynamicResource SukiBorderBrush}"
+                                    IsVisible="{Binding IsExpanded}"
+                                    Opacity="0.7" />
+
+                                <Border
+                                    Padding="12,0,12,12"
+                                    IsVisible="{Binding IsExpanded}">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="5*,6*">
+                                            <TextBlock
+                                                Classes="fe-label"
+                                                Text="刀剑"
+                                                VerticalAlignment="Center" />
+                                            <ComboBox
+                                                Grid.Column="1"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.CanSearch="True"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                extensions:ComboBoxExtensions.SearchWatermark="搜索刀剑名"
+                                                ItemsSource="{Binding $parent[UserControl].((usersControls:FormationEditorViewModel)DataContext).SwordOptions}"
+                                                SelectedItem="{Binding Sword, Mode=TwoWay}" />
+                                        </Grid>
+
+                                        <Grid
+                                            ColumnDefinitions="*,*"
+                                            RowDefinitions="Auto,Auto,Auto"
+                                            ColumnSpacing="8"
+                                            RowSpacing="8"
+                                            IsVisible="{Binding IsSwordSelected}">
+                                            <ComboBox
+                                                Grid.Row="0"
+                                                Grid.Column="0"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                ItemsSource="{Binding EquipOptions}"
+                                                SelectedItem="{Binding Equip1, Mode=TwoWay}" />
+                                            <ComboBox
+                                                Grid.Row="1"
+                                                Grid.Column="0"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                ItemsSource="{Binding EquipOptions}"
+                                                SelectedItem="{Binding Equip2, Mode=TwoWay}" />
+                                            <ComboBox
+                                                Grid.Row="0"
+                                                Grid.Column="1"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                ItemsSource="{Binding HorseOptions}"
+                                                SelectedItem="{Binding Horse, Mode=TwoWay}" />
+                                            <ComboBox
+                                                Grid.Row="2"
+                                                Grid.Column="0"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                ItemsSource="{Binding EquipOptions}"
+                                                SelectedItem="{Binding Equip3, Mode=TwoWay}" />
+                                            <ComboBox
+                                                Grid.Row="2"
+                                                Grid.Column="1"
+                                                Classes="LimitWidth fe-slot-choice"
+                                                extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
+                                                ItemsSource="{Binding TreasureOptions}"
+                                                SelectedItem="{Binding Treasure, Mode=TwoWay}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
         <StackPanel
             HorizontalAlignment="Right"
             Margin="0,10,0,0"
@@ -229,7 +342,7 @@
                 Classes="Flat fe-action"
                 BorderThickness="0"
                 Command="{Binding SaveCommand}"
-                Content="保存"
+                Content="保存预设"
                 IsDefault="True" />
         </StackPanel>
     </StackPanel>
