@@ -14,6 +14,8 @@ internal static unsafe partial class Program
     {
         try
         {
+            if (Marshal.PtrToStringUTF8(nodeName) == "DT_ForgeSelectAllowedSwords")
+                return ExecuteDesktopAction(new MFAAvalonia.Extensions.MaaFW.Custom.ForgeDisassembleSelectAction(), context, parameters);
             if (Marshal.PtrToStringUTF8(nodeName) != ClearanceSelectNode)
                 return 0;
 

@@ -1,4 +1,4 @@
-"""按发布频道选择提交范围，使用 git-cliff 生成 Release 草稿正文。"""
+"""按发布频道选择提交范围，生成本地公告预览或查询起始版本。"""
 
 import argparse
 import os
@@ -32,6 +32,13 @@ def previous_tag(tag, tags):
     return max(candidates, key=version_key, default=None)
 
 
+def previous_tag_for(tag):
+    """从本地 tag 历史中找到当前版本应使用的公告起点。"""
+    target = run("git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
+    tags = run("git", "tag", "--merged", target).splitlines()
+    return previous_tag(tag, tags)
+
+
 def generate(tag, preview_from=None):
     if preview_from:
         base, target = preview_from, "HEAD"
@@ -39,8 +46,7 @@ def generate(tag, preview_from=None):
             raise ValueError("预览起点必须是符合当前频道规则的更早版本")
     else:
         target = run("git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
-        tags = run("git", "tag", "--merged", target).splitlines()
-        base = previous_tag(tag, tags)
+        base = previous_tag_for(tag)
         if not base:
             raise ValueError("找不到上一版本，请检查是否已获取完整历史和 tag")
 
@@ -67,10 +73,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag", help="目标版本 tag")
     parser.add_argument("--preview-from", help="从指定版本到本地 HEAD 离线预览，无需创建新 tag")
+    parser.add_argument(
+        "--previous-tag",
+        action="store_true",
+        help="只输出 GitHub 自动公告应使用的起始 tag",
+    )
     parser.add_argument("--output", type=Path, help="公告 Markdown 输出路径")
     args = parser.parse_args()
     if not TAG.fullmatch(args.tag):
         parser.error("版本格式应为 vX.Y.Z 或 vX.Y.Z-beta.N")
+    if args.previous_tag:
+        base = previous_tag_for(args.tag)
+        if not base:
+            parser.error("找不到上一版本，请检查是否已获取完整历史和 tag")
+        print(base)
+        sys.exit(0)
     notes = generate(args.tag, args.preview_from)
     if args.output:
         args.output.write_text(notes, encoding="utf-8", newline="\n")

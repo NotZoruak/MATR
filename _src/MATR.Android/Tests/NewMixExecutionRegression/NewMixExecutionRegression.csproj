@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Agent/Activity/PortableActivityBindings.cs" Link="PortableActivityBindings.cs" />
+    <Compile Include="../../Agent/Activity/PortableEdoBindings.cs" Link="PortableEdoBindings.cs" />
+    <Compile Include="../../../MFAAvalonia/Extensions/MaaFW/Custom/ListOcrScan.cs" Link="ListOcrScan.cs" />
     <Compile Include="../../Agent/Mix/PortableMixBindings.cs" Link="PortableMixBindings.cs" />
     <Compile Include="../../../../assets/resource/base/custom/NewMixTargetSelectionAction.cs" Link="NewMixTargetSelectionAction.cs" />
     <Compile Include="../../../../assets/resource/base/custom/MixGreedySelectionAction.cs" Link="MixGreedySelectionAction.cs" />

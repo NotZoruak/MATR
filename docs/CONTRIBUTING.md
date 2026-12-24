@@ -49,11 +49,13 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 ## 桌面发布（维护者）
 
 1. 将待发布改动通过发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
-2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [桌面打包工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
-3. 工作流以 tag 为桌面发布版本，并行生成公告和桌面包。两个平台都只在打包暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`。验证通过后会生成带公告和两个 ZIP 的普通 Release 草稿。Android 沿用独立流程。
-4. 核对附件、版本范围、贡献者和正文，合并重复条目，删去内部细节，按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。确认两个 MirrorChyan 工作流执行成功，频道与 tag 一致。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+3. 工作流以 tag 为统一发布版本，并行生成公告、桌面 ZIP 和 Android ARM64 APK。桌面打包只在暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`；Android 作业按同一 tag 写入资源版本和 `versionName`，使用现有固定签名构建，再独立执行 `aapt`、`apksigner` 与包内容校验。
+4. 验证通过后会生成普通 Release 草稿，Windows ZIP、macOS ZIP 和 Android APK 作为同一版本的附件，共用同一份公告。公告由 GitHub 按合并 PR 自动生成，每个 PR 只对应一条变更；核对附件、版本范围、贡献者和正文，删除内部细节并按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。发布后由 Mirror酱上传工作流把三个包上传到同一个 `MATR` RID，Android 使用 `android / arm64`，确认工作流成功且频道与 tag 一致。
 
-正式版汇总上一正式版以来的改动。测试版只包含上一版本以来的增量，首个测试版从上一正式版开始。日期取生成草稿当天的北京时间。自动生成的正文使用提交标题，发布前可在草稿中直接修改。
+Android 自动构建使用仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64` 和 `ANDROID_SIGNING_PASSWORD`。前者是现有固定签名密钥文件的 Base64 内容，后者是同一密钥库的密码；工作流只负责还原文件，缺失或校验失败时停止，禁止自动生成新密钥。已有测试包覆盖安装必须继续使用这套固定签名。
+
+正式版汇总上一正式版以来的改动。测试版只包含上一版本以来的增量，首个测试版从上一正式版开始。日期取生成草稿当天的北京时间。自动生成的正文使用合并 PR 的标题，并按 PR 标签分类；发布前可在草稿中直接修改。PR 标题必须是面向用户的中文公告标题，同一个 PR 的多次提交不会拆成多条公告。
 
 如需在打 tag 前离线预览，安装 `git-cliff==2.14.2` 后，在仓库根目录执行以下示例。预览读取起始 tag 到当前 `HEAD` 的提交，不查询贡献者账号，也不会创建 tag 或发布版本。
 
@@ -99,13 +101,13 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 - 修复 Issue 时在标题或正文末尾注明 `fix #123`，并说明问题是什么。
 - 不要添加 `Co-authored-by` 行。
 
-### 提交如何进入版本公告
+### PR 如何进入版本公告
 
-[公告模板](../.github/cliff.toml) 只提取标题摘要，省略类型和 scope。请用用户能理解的中文描述结果，避免把文件名或调试细节写入摘要。
+[自动公告配置](../.github/release.yml) 按合并 PR 生成条目，PR 标题会直接显示在 Release 正文中。请用用户能理解的中文描述结果，避免把文件名或调试细节写入标题。
 
-- `feat`、`fix`、`chore(deps)`、`perf` 分别进入「新增」「修复」「依赖更新」「优化」。有用户可见变化的重构用 `refactor(user)` 归入「优化」。
-- 其他类型、普通重构及 scope 以 `.yml`、`.yaml`、`Test.cs`、`Tests.cs` 结尾的提交默认隐藏。即使是 `fix`，若只涉及内部实现或本版本开发中的中间状态，也应在标题或正文里加 `[skip changelog]`。
-- 示例为 `fix(ScrollViewerExtensions.cs): 修复日志自动滚动时偶发闪退的问题` 和 `fix(FormationEquipStateMachine.cs): 降低导航超时日志级别 [skip changelog]`。
+- PR 标签用于公告分类：`enhancement` / `feature` 进入「新增」，`bug` / `fix` 进入「修复」，`performance` / `perf` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` / `docs` 进入「文档」。没有匹配标签的 PR 进入「其他变更」。
+- 不应出现在公告中的 PR 添加 `skip-changelog` 标签；内部改动可添加 `internal` 或 `release` 标签。将 `develop` 合入 `main` 的发布 PR 必须添加 `skip-changelog`，因为它只负责分支集成，不是用户可见变更。公告排除以 PR 标签为准，不再依赖提交 scope 或提交次数。
+- 提交仍须遵守 Conventional Commits，但提交标题不再决定最终公告条目。示例 PR 标题为「修复后台截图时偶发卡死的问题」，而不是内部类名或调试步骤。
 
 ## 代码风格
 

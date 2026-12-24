@@ -26,14 +26,18 @@ internal static unsafe partial class Program
                 !RegisterDisassembleActions() ||
                 !RegisterLogisticsCallbacks() ||
                 !RegisterExpeditionBatchCallbacks() ||
-                !RegisterFallbackCallbacks() ||
+                !RegisterNaibanReportAction() ||
+                !RegisterNaibanOutfitActions() ||
                 !RegisterFatigueCallbacks() ||
+                !RegisterTaskActions() ||
                 !RegisterDailyCallbacks() ||
                 !RegisterDragCaptainCallbacks() ||
                 !RegisterDungeonActions() ||
                 !RegisterFlowerBrushActions() ||
                 !RegisterNewMixPreviewActions() ||
                 !RegisterNewMixExecutionActions() ||
+                !RegisterRepairStartLogAction() ||
+                !RegisterEquipCraftRecognition() ||
                 !RegisterActivityRecognitions() ||
                 MaaAgentServerStartUp(args[^1]) == 0)
             {
@@ -136,7 +140,7 @@ internal static unsafe partial class Program
                     return 0;
                 }
 
-                return StartClient(controller, packageName) ? (byte)1 : (byte)0;
+                return StartClient(controller, packageName, tasker) ? (byte)1 : (byte)0;
             }
             finally
             {
@@ -169,7 +173,7 @@ internal static unsafe partial class Program
         return false;
     }
 
-    private static bool StartClient(nint controller, string packageName)
+    private static bool StartClient(nint controller, string packageName, nint tasker = 0)
     {
         var start = MaaControllerPostStartApp(controller, packageName);
         if (start == 0 || MaaControllerWait(controller, start) != MaaStatusSucceeded)
@@ -179,6 +183,12 @@ internal static unsafe partial class Program
         }
 
         Console.Error.WriteLine($"已请求 MaaFW 控制器启动游戏：{packageName}");
+        if (tasker != 0 && !LogisticsWaitForFreshFrame(tasker, controller))
+        {
+            Console.Error.WriteLine($"游戏启动后未取得可识别画面：{packageName}");
+            return false;
+        }
+
         return true;
     }
 

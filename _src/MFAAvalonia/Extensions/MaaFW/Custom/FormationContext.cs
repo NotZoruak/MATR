@@ -11,10 +11,17 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom;
 /// <summary>自定编队任务运行期固化上下文：启动时读取一次预设并固化，执行途中不重新读取</summary>
 public sealed class FormationContext
 {
+#if MATR_ANDROID_AGENT
+    internal bool IsInitial;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, FormationContext> Runs = new();
+    internal static FormationContext For(IMaaContext context) => Runs[context.TaskerId];
+    internal static void Install(nint tasker, FormationContext value) => Runs[tasker] = value;
+#else
     internal static FormationContext For(IMaaContext context) =>
         MaaProcessor.ResolveByTasker(context.Tasker)?.Formation
         ?? throw new InvalidOperationException("无法确定编队所属实例。");
 
+#endif
     /// <summary>目标部队编号 1-5</summary>
     public int Team = 1;
 
@@ -110,6 +117,14 @@ public sealed class FormationContext
     /// <summary>从刀帐目录加载刀名 → 刀种映射表</summary>
     public static Dictionary<string, string> LoadSwordTypeMap()
     {
+#if MATR_ANDROID_AGENT
+        using var stream = typeof(FormationContext).Assembly.GetManifestResourceStream("SwordBookCatalog.json")!;
+        using var catalog = System.Text.Json.JsonDocument.Parse(stream);
+        return catalog.RootElement.EnumerateArray()
+            .Where(item => !string.IsNullOrWhiteSpace(item.GetProperty("name").GetString()))
+            .GroupBy(item => item.GetProperty("name").GetString()!)
+            .ToDictionary(group => group.Key, group => group.First().GetProperty("type").GetString()!);
+#else
         var path = Path.Combine(AppPaths.ResourceDirectory, "base", "SwordBookCatalog.json");
         if (!File.Exists(path))
         {
@@ -129,6 +144,7 @@ public sealed class FormationContext
             LoggerHelper.Warning($"[Formation] SwordBookCatalog.json 解析失败: {e.Message}");
             return [];
         }
+#endif
     }
 
     /// <summary>刀名 → 刀种，未命中返回 null</summary>

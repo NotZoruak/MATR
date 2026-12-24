@@ -1,10 +1,15 @@
-using System.Collections.Concurrent;
+using MFAAvalonia.Services;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
 internal static unsafe partial class Program
 {
-    private static readonly ConcurrentDictionary<string, int> DailyProgress = new(StringComparer.Ordinal);
+    private static string DailyInstance(nint context)
+    {
+        using var node = ReadTaskNode(context, "DailyTask");
+        return node.RootElement.GetProperty("attach").GetProperty("configuration").GetString()
+            ?? throw new InvalidOperationException("缺少日课配置标识");
+    }
 
     internal static bool RegisterDailyCallbacks() =>
         DailyRegisterAction("DailyTaskCompletionMarkAction", &DailyMark, 0) != 0 &&
@@ -21,8 +26,8 @@ internal static unsafe partial class Program
             var required = DailyInt(options.RootElement, "required_count", 1);
             if (string.IsNullOrWhiteSpace(item))
                 return 0;
-            DailyProgress.AddOrUpdate(item, 1, (_, current) => Math.Min(required, current + 1));
-            Console.Error.WriteLine($"[安卓日课] 已记录 {item}：{DailyProgress[item]}/{required}");
+            var count = DailyTaskCompletionService.RecordProgress(DailyInstance(context), item, required, DateTime.UtcNow);
+            Console.Error.WriteLine($"[安卓日课] 已记录 {item}：{count}/{required}");
             return 1;
         }
         catch (Exception error)
@@ -41,7 +46,7 @@ internal static unsafe partial class Program
             using var options = DailyReadOptions(parameters);
             var item = DailyString(options.RootElement, "item");
             var required = DailyInt(options.RootElement, "required_count", 1);
-            if (string.IsNullOrWhiteSpace(item) || !DailyProgress.TryGetValue(item, out var current) || current < required)
+            if (string.IsNullOrWhiteSpace(item) || !DailyTaskCompletionService.ShouldRun(DailyInstance(context), item, required, DateTime.UtcNow))
                 return 0;
             if (roi != null && outBox != null)
                 *outBox = *roi;

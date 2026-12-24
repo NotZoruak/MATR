@@ -1,9 +1,13 @@
 using MaaFramework.Binding;
 using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
+#if !MATR_ANDROID_AGENT
 using MFAAvalonia.Configuration;
+#endif
 using MFAAvalonia.Helper;
+#if !MATR_ANDROID_AGENT
 using MFAAvalonia.Services;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,12 +36,16 @@ public class ForgeDisassembleSelectAction : IMaaCustomAction
         try
         {
             var parameters = ActionParamHelper.Parse(args.ActionParam);
+#if MATR_ANDROID_AGENT
+            var allowList = context.AllowedSwords();
+#else
             if ((string?)parameters["mode"] == "clearance")
                 return RunClearance(context, args.NodeName);
 
             var configuration = ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceConfiguration
                 ?? ConfigurationManager.CurrentInstance;
             var allowList = SwordAllowListService.GetOrInitialize(configuration);
+#endif
 
             var minimumCount = Math.Max(0, parameters["minimum_count"]?.ToObject<int>() ?? 0);
             var requiredCount = Math.Max(DailyTaskForgeContext.RequiredDisassemblyCount, minimumCount);
@@ -174,6 +182,7 @@ public class ForgeDisassembleSelectAction : IMaaCustomAction
             && Math.Abs(b - BottomB) <= BottomColorTolerance;
     }
 
+#if !MATR_ANDROID_AGENT
     private const int ClearanceListTop = 156;
     private const int ClearanceListHeight = 536;
     /// <summary>清仓每次移动约四行，保留超过一整行重叠，避免边缘残行漏扫。</summary>
@@ -418,4 +427,5 @@ public class ForgeDisassembleSelectAction : IMaaCustomAction
     internal static string ResolveClearanceRoute(int selected, int current, int maximum)
         => selected > 0 ? "D_ClickDisassembleButton"
             : current < maximum ? "D_OpenMenuForMailbox" : "D_CompleteClearance";
+#endif
 }

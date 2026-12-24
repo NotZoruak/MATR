@@ -125,8 +125,7 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
             return [];
 
 #if MATR_ANDROID_AGENT
-        LoggerHelper.Warning("[新习合] 当前运行环境未提供习合许可名单，跳过许可名单模式");
-        return [];
+        return context.AllowedSwords();
 #else
         var configuration = ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceConfiguration
             ?? ConfigurationManager.CurrentInstance;

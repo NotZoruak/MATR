@@ -81,12 +81,30 @@ internal static unsafe partial class Program
         }
     }
 
-    private sealed class AndroidMixContext(nint context, nint recognitionImage = 0) : IMaaContext, MFAAvalonia.Extensions.MaaFW.IPortableActivityContext
+    internal sealed class AndroidMixContext(nint context, nint recognitionImage = 0) : IMaaContext, MFAAvalonia.Extensions.MaaFW.IPortableActivityContext
     {
         public MFAAvalonia.Extensions.MaaFW.PortableActivityTask ActivityTask => ReadAndroidActivityTask(context);
+        public nint TaskerId => _tasker;
+        public bool OverridePipeline(string patch) => LogisticsOverridePipeline(context, patch) != 0;
+        public IReadOnlyCollection<string> AllowedSwords()
+        {
+            using var runtime = new DisassembleRuntime(context);
+            return runtime.ReadAllowedNames();
+        }
         public void AddLog(string message) => LogisticsGuiLog(context, message);
         private readonly nint _tasker = MaaContextGetTasker(context);
-        private readonly nint _controller = MaaTaskerGetController(MaaContextGetTasker(context));
+
+        // MaaFW 的远程任务器每次获取控制器都会替换并释放旧对象，原生调用前必须重新获取。
+        private nint AcquireController()
+            => _tasker == 0 ? 0 : MaaTaskerGetController(_tasker);
+
+        private nint RequireController()
+        {
+            var controller = AcquireController();
+            if (controller == 0)
+                throw new InvalidOperationException("MaaFW 控制器不可用。");
+            return controller;
+        }
 
         public void ThrowIfStopping()
         {
@@ -105,13 +123,14 @@ internal static unsafe partial class Program
                 return new MaaImageBuffer(recognitionImage,
                     new(MaaImageBufferWidth(recognitionImage), MaaImageBufferHeight(recognitionImage), channels, pixels), () => { });
             }
-            if (_controller == 0) return null;
+            var controller = AcquireController();
+            if (controller == 0) return null;
             var image = MaaImageBufferCreate();
             if (image == 0) return null;
             try
             {
-                WaitInput(MaaControllerPostScreencap(_controller));
-                if (MaaControllerCachedImage(_controller, image) == 0 ||
+                WaitInput(controller, MaaControllerPostScreencap(controller));
+                if (MaaControllerCachedImage(controller, image) == 0 ||
                     MaaImageBufferWidth(image) != 1280 || MaaImageBufferHeight(image) != 720)
                     throw new InvalidOperationException("习合需要 1280×720 的游戏截图。");
                 var channels = MaaImageBufferType(image) switch { 16 => 3, 24 => 4, _ => 0 };
@@ -137,7 +156,7 @@ internal static unsafe partial class Program
             {
                 parameters["template"] = node.Template;
                 parameters["threshold"] = node.Threshold;
-                parameters["green_mask"] = false;
+                parameters["green_mask"] = node.GreenMask;
             }
             else if (node.Upper != null && node.Lower != null)
             {
@@ -149,10 +168,10 @@ internal static unsafe partial class Program
             if (node.Expected.Count > 0)
             {
                 var expected = new JsonArray();
-                foreach (var text in node.Expected) ((ICollection<JsonNode?>)expected).Add(JsonValue.Create(text));
+                foreach (var text in node.Expected) ((ICollection<JsonNode?>)expected).Add(MatrCreateJsonStringNode(text));
                 parameters["expected"] = expected;
             }
-            var id = MaaContextRunRecognitionDirect(context, node.Recognition, parameters.ToJsonString(), image.NativeHandle);
+            var id = MaaContextRunRecognitionDirect(context, node.Recognition, MatrSerializeJsonNode(parameters), image.NativeHandle);
             var detail = MaaStringBufferCreate();
             try
             {
@@ -172,34 +191,77 @@ internal static unsafe partial class Program
             return ReadCallbackBestText(result.Detail);
         }
 
+        internal NaibanReportOcrReading ReadNaibanReportText(int[] roi, MaaImageBuffer image)
+        {
+            ThrowIfStopping();
+            var id = MaaContextRunRecognitionDirect(
+                context,
+                "OCR",
+                $$"""{"roi":[{{roi[0]}},{{roi[1]}},{{roi[2]}},{{roi[3]}}],"only_rec":true}""",
+                image.NativeHandle);
+            if (id <= 0)
+                return NaibanReportOcrReading.Failed();
+
+            var detail = MaaStringBufferCreate();
+            if (detail == 0)
+                return NaibanReportOcrReading.Failed();
+            try
+            {
+                byte hit = 0;
+                var success = MaaTaskerGetRecognitionDetail(
+                    _tasker,
+                    id,
+                    0,
+                    0,
+                    &hit,
+                    null,
+                    detail,
+                    0,
+                    0);
+                if (success == 0)
+                    return NaibanReportOcrReading.Failed();
+                return ReadNaibanReportOcrDetail(
+                    Marshal.PtrToStringUTF8(MaaStringBufferGet(detail)) ?? "{}",
+                    hit != 0);
+            }
+            finally
+            {
+                MaaStringBufferDestroy(detail);
+            }
+        }
+
         // 所有输入等待控制器成功事件，活动记录随 MaaFW 控制器事件送回外壳。
         public void ClickWithProgress(int x, int y)
         {
             ThrowIfStopping();
-            WaitInput(LogisticsPostClick(_controller, x, y));
+            var controller = RequireController();
+            WaitInput(controller, LogisticsPostClick(controller, x, y));
         }
         public void TouchDownWithProgress(int contact, int x, int y, int pressure)
         {
             ThrowIfStopping();
-            WaitInput(MaaControllerPostTouchDown(_controller, contact, x, y, pressure));
+            var controller = RequireController();
+            WaitInput(controller, MaaControllerPostTouchDown(controller, contact, x, y, pressure));
         }
         public void TouchMoveWithProgress(int contact, int x, int y, int pressure)
         {
             ThrowIfStopping();
-            WaitInput(MaaControllerPostTouchMove(_controller, contact, x, y, pressure));
+            var controller = RequireController();
+            WaitInput(controller, MaaControllerPostTouchMove(controller, contact, x, y, pressure));
         }
         public void TouchUpWithProgress(int contact)
         {
             // 停止时仍尝试抬手，避免遗留按下状态。
-            var id = MaaControllerPostTouchUp(_controller, contact);
-            var status = id > 0 ? MaaControllerWait(_controller, id) : 0;
+            var controller = RequireController();
+            var id = MaaControllerPostTouchUp(controller, contact);
+            var status = id > 0 ? MaaControllerWait(controller, id) : 0;
             ThrowIfStopping();
             if (status != MaaStatusSucceeded)
                 throw new InvalidOperationException("习合抬手未成功。");
         }
-        private void WaitInput(long id)
+        private void WaitInput(nint controller, long id)
         {
-            if (id <= 0 || MaaControllerWait(_controller, id) != MaaStatusSucceeded)
+            if (id <= 0 || MaaControllerWait(controller, id) != MaaStatusSucceeded)
                 throw new InvalidOperationException("习合截图或输入未成功。");
             ThrowIfStopping();
         }

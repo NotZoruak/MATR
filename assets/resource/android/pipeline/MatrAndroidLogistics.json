@@ -5,9 +5,17 @@
   "MatrAndroidLogisticsEntry": {
     "action": {
       "type": "Custom",
-      "custom_action": "MatrApplyExpeditionPlan"
+      "custom_action": "MatrApplyExpeditionPlan",
+      "custom_action_param": {"standalone": true}
     },
     "next": ["Expedition"]
+  },
+  "MatrAndroidLogisticsStartClient": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "MatrStartLogisticsClient"
+    },
+    "next": ["WH_MainHub"]
   },
   "MatrAndroidDailySyncExpedition": {
     "action": {

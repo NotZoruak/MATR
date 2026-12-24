@@ -140,7 +140,19 @@ done = 'TrainingApplicationDone'
 confirm = 'ClickTrainingApplication'
 cancel = 'CancelTrainingApplication'
 checks = json.loads((pipeline / 'Sortie.json').read_bytes())['S_IsResourcePoint']['recognition']['param']['any_of']
-assert interruption[entry] == {**checks[0], 'next': [check, done]}
+expected_training = {
+    **checks[0],
+    'recognition': {
+        **checks[0]['recognition'],
+        'param': {
+            **checks[0]['recognition']['param'],
+            # 中断链独立使用 0.9 阈值，避免资源点图标误触发。
+            'threshold': [0.9],
+        },
+    },
+    'next': [check, done],
+}
+assert interruption[entry] == expected_training
 assert interruption[check]['recognition'] == checks[1]['recognition']
 assert interruption[check]['inverse'] is True
 assert interruption[check]['next'] == [confirm, cancel]

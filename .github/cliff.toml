@@ -1,4 +1,4 @@
-# 版本范围、标题和页脚由 generate_release_notes.py 统一处理。
+# 该模板仅供本地离线预览使用；正式 Release 公告由 GitHub 按合并 PR 生成。
 [changelog]
 header = ""
 footer = ""

@@ -214,7 +214,9 @@ public static class ListOcrScan
     private static void ClickWithLoopDetection<T>(T context, int x, int y, string actionName) where T : IMaaContext
     {
         context.ClickWithProgress(x, y);
+#if !MATR_ANDROID_AGENT
         ActionParamHelper.ResolveOwnerProcessor(context)?.RecordCustomActionClick(actionName, x, y);
+#endif
     }
 
     /// <summary>竖直拖动步数</summary>

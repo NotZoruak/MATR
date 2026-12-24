@@ -1,16 +1,17 @@
 diff --git a/source/MaaFramework/Resource/OCRResMgr.cpp b/source/MaaFramework/Resource/OCRResMgr.cpp
-index 2e72c2d..41fdeb9 100644
+index 2e72c2d..bc9b567 100644
 --- a/source/MaaFramework/Resource/OCRResMgr.cpp
 +++ b/source/MaaFramework/Resource/OCRResMgr.cpp
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  
  #include <filesystem>
  #include <ranges>
++#include <windows.h>
 +#include <onnxruntime/onnxruntime_c_api.h>
  
  #include "FastDeployOCRSession.h"
  #include "InferenceContext.h"
-@@ -15,6 +16,32 @@
+@@ -15,6 +17,37 @@
  
  MAA_RES_NS_BEGIN
  
@@ -18,7 +19,7 @@ index 2e72c2d..41fdeb9 100644
 +{
 +bool configure_cpu_ocr_session(OrtSessionOptions* options, void*)
 +{
-+    // 回调接管会话配置，保留四个推理线程并关闭 CPU 会话空闲自旋。
++    // 回调接管会话配置，关闭 CPU 会话空闲自旋。
 +    const auto* api = OrtGetApiBase()->GetApi(ORT_API_VERSION);
 +    if (!api) {
 +        LogError << "无法取得 OCR 的 ONNX Runtime 接口";
@@ -32,7 +33,12 @@ index 2e72c2d..41fdeb9 100644
 +        api->ReleaseStatus(status);
 +        return false;
 +    };
-+    return check(api->SetIntraOpNumThreads(options, 4))
++    // 直接读取进程环境，避免运行库缓存启动时的旧环境。
++    char value[2] = {};
++    const auto length = GetEnvironmentVariableA("MATR_OCR_THREADS", value, sizeof(value));
++    const int threads = length == 1 && value[0] >= '1' && value[0] <= '8' ? value[0] - '0' : 4;
++    LogInfo << "MATR CPU OCR" << VAR(threads);
++    return check(api->SetIntraOpNumThreads(options, threads))
 +        && check(api->AddSessionConfigEntry(options, "session.intra_op.allow_spinning", "0"))
 +        && check(api->AddSessionConfigEntry(options, "session.inter_op.allow_spinning", "0"));
 +}
@@ -43,13 +49,13 @@ index 2e72c2d..41fdeb9 100644
  OCRResMgr::OCRResMgr()
  {
      LogFunc;
-@@ -289,11 +316,17 @@ std::shared_ptr<fastdeploy::vision::ocr::DBDetector> OCRResMgr::load_deter(const
+@@ -289,11 +322,17 @@ std::shared_ptr<fastdeploy::vision::ocr::DBDetector> OCRResMgr::load_deter(const
          }
          LogDebug << VAR(model_path);
  
 +        auto option = det_option_;
 +        if (option.device == fastdeploy::Device::CPU) {
-+            // 仅关闭 CPU OCR 会话自旋，保留四个推理线程。
++            // 设置 CPU OCR 推理线程数并关闭空闲自旋。
 +            option.ort_option.configure_session_callback = configure_cpu_ocr_session;
 +            option.ort_option.configure_session_callback_data = nullptr;
 +        }
@@ -62,13 +68,13 @@ index 2e72c2d..41fdeb9 100644
              fastdeploy::ModelFormat::ONNX);
          if (!det || !det->Initialized()) {
              LogError << "Failed to load DBDetector:" << VAR(name) << VAR(det) << VAR(det->Initialized());
-@@ -320,12 +353,18 @@ std::shared_ptr<fastdeploy::vision::ocr::Recognizer> OCRResMgr::load_recer(const
+@@ -320,12 +359,18 @@ std::shared_ptr<fastdeploy::vision::ocr::Recognizer> OCRResMgr::load_recer(const
          }
          LogDebug << VAR(model_path);
  
 +        auto option = rec_option_;
 +        if (option.device == fastdeploy::Device::CPU) {
-+            // 仅关闭 CPU OCR 会话自旋，保留四个推理线程。
++            // 设置 CPU OCR 推理线程数并关闭空闲自旋。
 +            option.ort_option.configure_session_callback = configure_cpu_ocr_session;
 +            option.ort_option.configure_session_callback_data = nullptr;
 +        }

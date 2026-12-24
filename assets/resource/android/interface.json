@@ -1,8 +1,10 @@
 {
   "interface_version": 2,
   "name": "MATR",
+  "mirrorchyan_rid": "MATR",
   "label": "MATR 安卓端",
   "description": "MATR 安卓端资源。界面和任务运行器来自 MaaFwApp 上游。",
+  "github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
       "name": "Android",
@@ -30,6 +32,8 @@
     "tasks/disassemble.json",
     "tasks/new-mix.json",
     "tasks/flower-brush.json",
+    "tasks/daily-task.json",
+    "tasks/formation.json",
     "tasks/logistics.json"
   ],
   "agent": [
