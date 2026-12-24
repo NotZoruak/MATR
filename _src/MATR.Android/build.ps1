@@ -932,6 +932,8 @@ $env:PATH = $ndkBin + ';' + $env:PATH
 
 try {
     # .NET 10 需要在还原阶段进入发布上下文，才能解析 NativeAOT 运行时包。
+    # Windows 构建机使用随包提供的宿主 ILCompiler 和 Android NDK 交叉生成目标文件；
+    # 新版 SDK 默认关闭这条路径，因此显式启用，仍由下面的 runtime 参数约束目标平台。
     dotnet restore (Join-Path $PSScriptRoot 'Agent/Agent.csproj') `
         --runtime linux-bionic-arm64 `
         --configfile (Join-Path $PSScriptRoot 'NuGet.Config') `
@@ -939,6 +941,7 @@ try {
         -p:PublishAot=true `
         -p:PublishAotUsingRuntimePack=true `
         -p:_IsPublishing=true `
+        -p:DisableUnsupportedError=true `
         "-p:BaseIntermediateOutputPath=$agentIntermediate/" `
         "-p:BaseOutputPath=$agentBuildOutput/"
     if ($LASTEXITCODE -ne 0) { throw 'C# Android NativeAOT 依赖还原失败。' }
@@ -950,6 +953,7 @@ try {
         --output (Join-Path $buildRoot 'agent-publish') `
         -p:PublishAot=true `
         -p:PublishAotUsingRuntimePack=true `
+        -p:DisableUnsupportedError=true `
         "-p:BaseIntermediateOutputPath=$agentIntermediate/" `
         "-p:BaseOutputPath=$agentBuildOutput/" `
         --no-restore
