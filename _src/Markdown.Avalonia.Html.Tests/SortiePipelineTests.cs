@@ -26,7 +26,11 @@ public class SortiePipelineTests
         Assert.Equal("[137,11,31,30]", recovery["action"]!["param"]!["target"]!.ToJsonString());
         Assert.Null(recovery["repeat"]);
         var verify = common[Assert.Single(recovery["next"]!.AsArray())!.GetValue<string>()]!;
-        Assert.Equal("部队选择", verify["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", verify["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/troops/部队选择.png", verify["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 561, 1, 160, 49 },
+            verify["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Null(verify["action"]);
         Assert.Null(verify["next"]);
     }

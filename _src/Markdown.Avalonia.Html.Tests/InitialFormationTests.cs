@@ -240,7 +240,12 @@ public class InitialFormationTests
         var fc = Read("FormationConfig");
         var finish = fc["FC_InitialPresetDone"]!;
         Assert.False(finish["enabled"]!.Value<bool>());
-        Assert.True(JToken.DeepEquals(fc["FC_IsTeamSelect"]!["recognition"], finish["recognition"]));
+        Assert.Equal("TemplateMatch", fc["FC_IsTeamSelect"]!["recognition"]!["type"]!.Value<string>());
+        Assert.Equal(
+            "templates/Common/troops/部队选择.png",
+            fc["FC_IsTeamSelect"]!["recognition"]!["param"]!["template"]!.Value<string>());
+        Assert.Equal("OCR", finish["recognition"]!["type"]!.Value<string>());
+        Assert.Equal("部队选择", finish["recognition"]!["param"]!["expected"]!.Value<string>());
         Assert.Equal("[Anchor]Hub", finish["next"]!.Single().Value<string>());
         foreach (var exit in new[] { "FC_FinishWithoutSaving", "FC_UseRecord_Step4", "FC_UseRecord_Step5", "FC_IsRecordSaveConfirm" })
             Assert.Contains("FC_InitialPresetDone", fc[exit]!["next"]!.Values<string>());
