@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.runner
 
+import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.RemoteService
 import com.aliothmoon.maafw.i18n.uiTextOf
@@ -17,19 +18,37 @@ import com.aliothmoon.maafw.schedule.UnlockGestureReader
 import com.aliothmoon.maafw.privileged.ServiceConnectResult
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.i18n.isResource
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import com.aliothmoon.maafw.settings.FakeAppSettingsGateway
+import io.mockk.clearMocks
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EnvironmentHooksTest {
+
+    @Before
+    fun setUp() {
+        clearMocks(MaaDispatchers)
+        every { MaaDispatchers.IO } returns Dispatchers.Unconfined
+    }
 
     private fun EngageResult.releaseOrNull(): Release? = when (this) {
         is EngageResult.Engaged -> release
@@ -60,6 +79,9 @@ class EnvironmentHooksTest {
         override suspend fun hide() {
             hidden++
         }
+
+        override suspend fun lift() = Unit
+        override suspend fun restore() = Unit
     }
 
     // ── 连接特权进程 ────────────────────────────────────────────────
@@ -209,7 +231,44 @@ class EnvironmentHooksTest {
         val hook = wakeHook(service, settings)
 
         assertTrue(hook.gating)
-        assertTrue(hook.engage(scheduleContext()) is EngageResult.Failed)
+        val failed = hook.engage(scheduleContext()) as EngageResult.Failed
+        assertEquals(NotRunCause.HookFailed, failed.notRun)
+    }
+
+    /** 锁屏态唤醒遇 IPC_FAILED 是特权服务断连，归入 BackendDown 而非锁屏/凭证失败 */
+    @Test
+    fun `wake unlock reports backend down on ipc failure while locked`() = runTest {
+        val service = FakePrivilegedService().apply {
+            unlockResult = WakeUnlockResult.IPC_FAILED
+        }
+        val hook = wakeHook(service, FakeAppSettingsGateway(), keyguardLocked = true)
+
+        val failed = hook.engage(scheduleContext()) as EngageResult.Failed
+
+        assertEquals(NotRunCause.BackendDown, failed.notRun)
+        assertTrue(failed.reason.isResource(R.string.wake_result_ipc_failed))
+    }
+
+    /** 失败取证命中防误触遮罩或手势失效时，返回对应的精准失败文案 */
+    @Test
+    fun `wake unlock refines credential rejected message from wake trace`() = runTest {
+        val proximityService = FakePrivilegedService().apply {
+            unlockResult = WakeUnlockResult.CREDENTIAL_REJECTED
+            lastWakeTrace = "+5ms screen on in 20ms, wasOn=false, display=OFF->ON (+10ms)\n" +
+                "+3800ms snapshot: screenOn=true, display=ON, dismiss=cancelled, focus=ScreenOnProximitySensorGuide"
+        }
+        val proximityFailed = wakeHook(proximityService, FakeAppSettingsGateway()).engage(scheduleContext()) as EngageResult.Failed
+        assertTrue(proximityFailed.reason.isResource(R.string.wake_result_proximity_blocked))
+
+        val gestureService = FakePrivilegedService().apply {
+            unlockResult = WakeUnlockResult.CREDENTIAL_REJECTED
+            lastWakeTrace = "+5ms replay done, endScreen=on, injected downs all, events all\n" +
+                "+5800ms snapshot: screenOn=true, display=ON, dismiss=none, focus=NotificationShade"
+        }
+        val gestureSettings = FakeAppSettingsGateway().apply { wakeUnlockType.value = UnlockCredential.TYPE_GESTURE }
+        val gestureFailed = wakeHook(gestureService, gestureSettings, gestureJson = "{\"steps\":[]}")
+            .engage(scheduleContext()) as EngageResult.Failed
+        assertTrue(gestureFailed.reason.isResource(R.string.wake_result_gesture_rejected))
     }
 
     /** 报失败但锁屏已经不在（人脸先解开了、手机本就开着）：照常往下跑 */
@@ -592,14 +651,52 @@ class EnvironmentHooksTest {
 
     @Test
     fun `target app is closed after a completed run`() = runTest {
-        val service = FakePrivilegedService()
+        val calls = mutableListOf<String>()
+        val service = object : FakePrivilegedService() {
+            override fun stopVirtualDisplay() {
+                calls += "stopVirtualDisplay"
+            }
+
+            override fun stopTargetApp(): Boolean {
+                calls += "stopTargetApp"
+                return super.stopTargetApp()
+            }
+        }
         val hook = CloseTargetAppHook(FakePrivilegedServicePort(service), FakeAppSettingsGateway())
 
         hook.engage(scheduleContext(ScheduleRunOptions(closeAppAfterTask = true))).releaseOrNull()!!(
             RunEndReason.Ran(ExecutionResult.Completed(emptyList())),
         )
 
+        assertEquals(listOf("stopVirtualDisplay", "stopTargetApp"), calls)
         assertEquals(1, service.stopTargetAppCount)
+    }
+
+    /** 关屏超时不拦住强停，仍继续执行 stopTargetApp */
+    @Test
+    fun `stopVirtualDisplay timeout still proceeds to stopTargetApp`() = runBlocking {
+        every { MaaDispatchers.IO } returns Dispatchers.IO
+        val releaseBlock = CountDownLatch(1)
+        val service = object : FakePrivilegedService() {
+            override fun stopVirtualDisplay() {
+                releaseBlock.await(5, TimeUnit.SECONDS)
+            }
+        }
+        val hook = CloseTargetAppHook(
+            servicePort = FakePrivilegedServicePort(service),
+            settings = FakeAppSettingsGateway(),
+            stopDisplayTimeout = 80.milliseconds,
+            stopTargetTimeout = 2_000.milliseconds,
+        )
+
+        try {
+            hook.engage(scheduleContext(ScheduleRunOptions(closeAppAfterTask = true))).releaseOrNull()!!(
+                RunEndReason.Ran(ExecutionResult.Completed(emptyList())),
+            )
+            assertEquals(1, service.stopTargetAppCount)
+        } finally {
+            releaseBlock.countDown()
+        }
     }
 
     /** 用户手动停多半是想接手看看现场，别把人家应用关了 */
@@ -674,8 +771,35 @@ class EnvironmentHooksTest {
         )
     }
 
-    private companion object {
-        val IDLE = DeviceAtStart(screenOn = false, keyguardLocked = true)
-        val IN_USE = DeviceAtStart(screenOn = true, keyguardLocked = false)
+    @Test
+    fun `collapse hook skips unbind when device shutdown is armed`() = runTest {
+        val port = FakePrivilegedServicePort(FakePrivilegedService())
+        var uiClosed = 0
+        val hook = CollapseAfterRunHook(
+            servicePort = port,
+            runQueued = { false },
+            closeUi = { uiClosed++ },
+            willShutdown = { _, _, _ -> true },
+        )
+
+        hook.engage(scheduleContext(ScheduleRunOptions(collapseAfterTask = true))).releaseOrNull()!!(
+            RunEndReason.Ran(ExecutionResult.Completed(emptyList())),
+        )
+
+        assertEquals(0, port.unbindCount)
+        assertEquals(0, uiClosed)
+    }
+
+    companion object {
+        private val IDLE = DeviceAtStart(screenOn = false, keyguardLocked = true)
+        private val IN_USE = DeviceAtStart(screenOn = true, keyguardLocked = false)
+
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

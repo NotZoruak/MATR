@@ -73,6 +73,7 @@ suspend fun resyncScheduleAlarms(
     store: ScheduleStrategyStore,
     alarms: ScheduleAlarmManager,
     reason: String,
+    holdLate: Boolean = false,
 ) {
     val loaded = withTimeoutOrNull(STORE_READY_TIMEOUT_MS) {
         store.isLoaded.first { it }
@@ -82,7 +83,7 @@ suspend fun resyncScheduleAlarms(
         return
     }
     val strategies = store.strategies.value
-    alarms.rescheduleAll(strategies)
+    alarms.rescheduleAll(strategies, holdLate)
     Timber.i("Rescheduled %d schedule rules (%s)", strategies.size, reason)
 }
 

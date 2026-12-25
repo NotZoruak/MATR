@@ -101,7 +101,7 @@ internal object GestureRecorder {
         }
         // 取消是 App 发起的，它自己已经收了界面，别再留一份终态等人来取
         resultJson = if (signal.cancelled) IDLE_JSON else encode(result)
-        Ln.i("$TAG: finished ${result.status} steps=${result.gesture?.steps?.size ?: 0}")
+        Ln.i("$TAG: finished ${result.status}")
     }
 
     /** 终态取走即清：App 侧每次进设置页都会问一次，不能重复消费同一份结果 */
@@ -175,10 +175,11 @@ internal object GestureRecorder {
             parser.strokes.toList()
         }
 
+        // 点按录 PIN 时笔数就是位数，事件数也随之成比例，只记有没有
         Ln.i(
-            "$TAG: captured ${strokes.size} strokes on ${screen.width}x${screen.height}" +
+            "$TAG: captured=${strokes.isNotEmpty()} on ${screen.width}x${screen.height}" +
                     " rotation=${screen.rotation}," +
-                    " events raw=${rawEvents.get()} collected=${collectedEvents.get()}"
+                    " events raw=${rawEvents.get() > 0} collected=${collectedEvents.get() > 0}"
         )
 
         val mapped = TouchCoordMapper.mapStrokes(strokes, device, screen)
@@ -218,27 +219,38 @@ internal object GestureRecorder {
         }
         if (signal.cancelled) return Outcome(WakeUnlockResult.RECORD_CANCELLED)
 
-        // 自己亮屏：用户只需做解锁动作本身，双击/抬手唤醒不会被录进来
-        // 亮不了就没必要录了，回放走的是同一条唤醒路径
-        if (!WakeUnlockController.wakeScreen()) {
-            Ln.w("$TAG: screen did not turn on, gesture would be useless")
-            return Outcome(WakeUnlockResult.WAKE_FAILED)
+        // 冷唤醒期间压制防误触并覆盖至 KEYGUARD_SETTLE_MS，既不延迟开始采点，又挡住 finishedWakingUpGlobal
+        val proximityToken = if (pm.isScreenOnOrNull(0) == false) {
+            TouchDisableModeGuard.suppress()
+        } else {
+            TouchDisableModeGuard.SuppressToken.NOOP
         }
+        val screen = try {
+            // 自己亮屏：用户只需做解锁动作本身，双击/抬手唤醒不会被录进来
+            // 亮不了就没必要录了，回放走的是同一条唤醒路径
+            if (!WakeUnlockController.wakeScreen()) {
+                Ln.w("$TAG: screen did not turn on, gesture would be useless")
+                return Outcome(WakeUnlockResult.WAKE_FAILED)
+            }
 
-        // 必须在录制当时采样：解锁后可能已经转到别的方向，拿桌面的方向映射会整体偏掉
-        val screen = ScreenGeometry.current() ?: run {
-            Ln.w("$TAG: display info unavailable")
-            return Outcome(WakeUnlockResult.UNSUPPORTED)
-        }
-        // 紧接着开采，中间不留缓冲，免得漏掉用户的第一下
-        startedAt.set(SystemClock.uptimeMillis())
-        collecting.set(true)
-        Ln.i("$TAG: screen on $screen, collecting from $devicePath")
+            // 必须在录制当时采样：解锁后可能已经转到别的方向，拿桌面的方向映射会整体偏掉
+            val sampled = ScreenGeometry.current() ?: run {
+                Ln.w("$TAG: display info unavailable")
+                return Outcome(WakeUnlockResult.UNSUPPORTED)
+            }
+            // 紧接着开采，中间不留缓冲，免得漏掉用户的第一下
+            startedAt.set(SystemClock.uptimeMillis())
+            collecting.set(true)
+            Ln.i("$TAG: screen on $sampled, collecting from $devicePath")
 
-        // 唤醒瞬间 keyguard 状态会抖，先让它稳下来再等它消失，
-        // 否则会把这一瞬的 false 当成「用户已解锁」当场收工
-        if (sleepUnlessCancelled(signal, KEYGUARD_SETTLE_MS)) {
-            return Outcome(WakeUnlockResult.RECORD_CANCELLED)
+            // 唤醒瞬间 keyguard 状态会抖，先让它稳下来再等它消失，
+            // 否则会把这一瞬的 false 当成「用户已解锁」当场收工
+            if (sleepUnlessCancelled(signal, KEYGUARD_SETTLE_MS)) {
+                return Outcome(WakeUnlockResult.RECORD_CANCELLED)
+            }
+            sampled
+        } finally {
+            TouchDisableModeGuard.release(proximityToken)
         }
         if (wm.isKeyguardLocked != true) {
             Ln.w("$TAG: keyguard already gone right after wake")

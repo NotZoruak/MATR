@@ -20,6 +20,8 @@ import com.aliothmoon.maafw.domain.RunConfiguration
 import com.aliothmoon.maafw.domain.OverlayControlMode
 import com.aliothmoon.maafw.domain.RunConfigurationId
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.ShutdownOnTaskEnd
+import com.aliothmoon.maafw.domain.LabFeatures
 import com.aliothmoon.maafw.domain.UserConfiguration
 import com.aliothmoon.maafw.domain.duplicate
 import com.aliothmoon.maafw.privileged.DISPLAY_CALL_TIMEOUT_MS
@@ -55,10 +57,13 @@ import com.aliothmoon.maafw.runner.RunLaunchResult
 import com.aliothmoon.maafw.runner.RunLauncher
 import com.aliothmoon.maafw.runner.RunTrigger
 import com.aliothmoon.maafw.runner.ConfirmToken
+import com.aliothmoon.maafw.runner.DisplayHazardPrecheck
 import com.aliothmoon.maafw.runner.RunLogRecorder
+import com.aliothmoon.maafw.runner.RunDurationLimit
 import com.aliothmoon.maafw.runner.RunnerCommandResult
 import com.aliothmoon.maafw.runner.RunnerPort
 import com.aliothmoon.maafw.runner.RunnerState
+import com.aliothmoon.maafw.runner.TaskRange
 import com.aliothmoon.maafw.runner.focusPlainText
 import com.aliothmoon.maafw.runner.isBusy
 import com.aliothmoon.maafw.runner.ResolutionPreset
@@ -112,11 +117,13 @@ private data class SettingsSnapshot(
 )
 
 
-/** 快捷面板「自动设置」那两项；同样只为压元数 */
+/** 快捷面板与全局默认偏好；同样只为压元数 */
 private data class QuickSnapshot(
     val closeAppAfterTask: Boolean = false,
+    val shutdownOnTaskEnd: ShutdownOnTaskEnd = ShutdownOnTaskEnd.OFF,
     val touchPreviewEnabled: Boolean = true,
     val telemetryEnabled: Boolean = true,
+    val runDurationLimitMinutes: Int = RunDurationLimit.DEFAULT_MINUTES,
 )
 
 /** 提权相关几条流的一次快照；只为把外层 combine 的元数压回 4 以内 */
@@ -149,6 +156,7 @@ class SessionViewModel(
     private val piInstall: PiInstallCoordinator,
     /** URL 形态的 welcome 要先拉正文才知道看没看过 */
     private val welcomeResolver: WelcomeResolver,
+    private val labEnabledIds: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
 ) : ViewModel() {
 
     /**
@@ -187,8 +195,10 @@ class SessionViewModel(
     }.combine(
             combine(
                 appSettings.closeAppAfterTask,
+                appSettings.shutdownOnTaskEnd,
                 appSettings.touchPreviewEnabled,
                 appSettings.telemetryEnabled,
+                appSettings.runDurationLimitMinutes,
                 ::QuickSnapshot,
             ),
         ) { snapshot, quick -> snapshot.copy(quick = quick) }
@@ -215,6 +225,9 @@ class SessionViewModel(
     }.flowOn(MaaDispatchers.Default) // resolve 属重计算，不占用主线程
         .combine(permissionGateway.watchdogState) { base, wd -> base.copy(watchdogState = wd) }
         .combine(piInstall.state) { base, install -> base.copy(piInstallState = install) }
+        .combine(labEnabledIds) { base, labIds ->
+            base.copy(shutdownLabEnabled = LabFeatures.SHUTDOWN_ON_TASK_END in labIds)
+        }
         .combine(welcomePrompt) { base, welcome -> base.copy(welcomePrompt = welcome) }
         .combine(staleResourceNotice) { base, notice ->
             // 写回落定前 Resolver 自己还在报同一条，不去重会闪出两行
@@ -238,6 +251,9 @@ class SessionViewModel(
 
     /** 预览面按它重建，见 [PreviewPort.surfaceEpoch] */
     val previewSurfaceEpoch: StateFlow<Int> = previewPort.surfaceEpoch
+
+    /** 全屏预览当前是否具备独立焦点文本输入能力 */
+    val previewCanInjectInput: StateFlow<Boolean> = previewPort.canInjectInput
 
     /** FPS 每秒更新，独立成流避免整棵 UI 树跟着重组 */
     val gameFps: StateFlow<Float?> = gameFpsWatcher.fps
@@ -389,8 +405,10 @@ class SessionViewModel(
             overlayControlMode = settings.overlayControlMode,
             screenSaverEnabled = settings.screenSaverEnabled,
             closeAppAfterTask = settings.quick.closeAppAfterTask,
+            shutdownOnTaskEnd = settings.quick.shutdownOnTaskEnd,
             touchPreviewEnabled = settings.quick.touchPreviewEnabled,
             telemetryEnabled = settings.quick.telemetryEnabled,
+            globalRunDurationLimitMinutes = settings.quick.runDurationLimitMinutes,
             resolutionPreset = settings.resolutionPreset,
             remoteAccess = privileged.access,
             remoteAccessGranting = privileged.granting,
@@ -473,6 +491,13 @@ class SessionViewModel(
 
             is SessionIntent.RenameConfiguration -> guarded {
                 mutateConfiguration(intent.id) { it.copy(name = intent.name) }
+            }
+
+            is SessionIntent.UpdateConfiguration -> guarded {
+                val limit = RunDurationLimit.normalizeOrNull(intent.runDurationLimitMinutes)
+                mutateConfiguration(intent.id) {
+                    it.copy(name = intent.name, runDurationLimitMinutes = limit)
+                }
             }
 
             is SessionIntent.DeleteConfiguration -> guarded {
@@ -624,6 +649,9 @@ class SessionViewModel(
             is SessionIntent.SetCloseAppAfterTask ->
                 appSettings.setCloseAppAfterTask(intent.enabled)
 
+            is SessionIntent.SetShutdownOnTaskEnd ->
+                appSettings.setShutdownOnTaskEnd(intent.mode)
+
             is SessionIntent.SetTelemetryEnabled ->
                 appSettings.setTelemetryEnabled(intent.enabled)
 
@@ -667,16 +695,41 @@ class SessionViewModel(
             }
 
             is SessionIntent.Start -> launchStart(intent)
+            is SessionIntent.EnableAdbInputAndStart -> enableAdbInputAndStart(intent)
             SessionIntent.Stop -> stop()
 
             // 不走 guarded：预览与配置写入无关，运行中反而更需要它
             is SessionIntent.AttachPreviewSurface -> previewPort.attachSurface(intent.surface)
             SessionIntent.DetachPreviewSurface -> previewPort.detachSurface()
+            is SessionIntent.SetPreviewHeld -> previewPort.setHeld(intent.held)
+            is SessionIntent.SetPreviewPipMode -> previewPort.setMinIntervalMs(
+                if (intent.inPip) PreviewPort.PIP_MIN_INTERVAL_MS else PreviewPort.DEFAULT_MIN_INTERVAL_MS,
+            )
 
             is SessionIntent.PreviewTouch -> when (intent.action) {
                 PreviewTouchAction.Down -> previewPort.touchDown(intent.x, intent.y, intent.contact)
                 PreviewTouchAction.Move -> previewPort.touchMove(intent.x, intent.y, intent.contact)
                 PreviewTouchAction.Up -> previewPort.touchUp(intent.x, intent.y, intent.contact)
+            }
+
+            SessionIntent.RefreshPreviewInputCapability -> viewModelScope.launch {
+                previewPort.refreshInputCapability()
+            }
+
+            SessionIntent.PreparePreviewTextInput -> viewModelScope.launch {
+                previewPort.prepareTextInput()
+            }
+
+            is SessionIntent.PreviewInjectText -> viewModelScope.launch {
+                val failure = previewPort.injectText(intent.text)
+                if (failure != null) emitEffect(SessionEffect.ShowMessage(failure))
+                intent.onResult(failure == null)
+            }
+
+            is SessionIntent.PreviewSendKey -> viewModelScope.launch {
+                if (!previewPort.sendKey(intent.keyCode)) {
+                    emitEffect(SessionEffect.ShowMessage(uiTextOf(R.string.text_input_key_failed)))
+                }
             }
 
             // 提权一律不走 guarded：它不改 UserConfiguration，运行中断了连也得能重授
@@ -695,22 +748,25 @@ class SessionViewModel(
         }
     }
 
-    /**
-     * 先强停看门狗盯着的目标应用，再停虚拟屏：只停屏的话按钮名不副实，应用还在后台活着。
-     * 没有目标包（还没跑过一轮）或强停失败都照样关屏——屏一没，屏上的应用也跟着走
-     *
-     * 只用现成连接：一颗次级按钮，不值得为它弹授权请求
-     */
     /** 收尾卡住时要等到判卡（15s 起），不能占着 intent 循环；连点只跑一次 */
     private fun launchCloseTargetApp() {
         if (closeTargetJob?.isActive == true) return
         closeTargetJob = viewModelScope.launch { closeTargetApp() }
     }
 
+    /**
+     * 先停虚拟屏再强停：存活虚拟屏上强杀唯一 Activity 会触发 Shell Transition 5s 超时，阻塞主屏上滑手势
+     *
+     * 判卡放到强停之后：它会重启特权进程，目标包名只在那边内存里
+     *
+     * 只用现成连接：一颗次级按钮，不值得为它弹授权请求
+     */
     private suspend fun closeTargetApp() {
         val service = servicePort.serviceOrNull() ?: return
+        val displayStopped = servicePort.callWithTimeout(STOP_DISPLAY_TIMEOUT) { it.stopVirtualDisplay() } != null
         val stopped = servicePort.callWithTimeout(CLOSE_TARGET_TIMEOUT) { it.stopTargetApp() }
-        if (stopped != true) Timber.w("stopTargetApp did not succeed (%s), closing the display anyway", stopped)
+        if (stopped != true) Timber.w("stopTargetApp did not succeed (%s)", stopped)
+        if (displayStopped) return
         try {
             servicePort.callOrRestart(service, "stopVirtualDisplay", DISPLAY_CALL_TIMEOUT_MS) { it.stopVirtualDisplay() }
         } catch (e: CancellationException) {
@@ -886,7 +942,18 @@ class SessionViewModel(
      */
     private fun launchStart(intent: SessionIntent.Start) {
         if (startJob?.isActive == true) return
-        startJob = viewModelScope.launch { start(intent.surface, intent.acknowledged, intent.startFromInstanceId) }
+        startJob = viewModelScope.launch { start(intent.surface, intent.acknowledged, intent.range) }
+    }
+
+    private fun enableAdbInputAndStart(intent: SessionIntent.EnableAdbInputAndStart) {
+        if (startJob?.isActive == true) return
+        startJob = viewModelScope.launch {
+            if (permissionGateway.enableXiaomiAdbInput()) {
+                start(TaskSurface.InApp, intent.acknowledged, intent.range)
+            } else {
+                emitEffect(SessionEffect.ShowMessage(uiTextOf(R.string.precheck_enable_adb_input_failed)))
+            }
+        }
     }
 
     /**
@@ -895,7 +962,7 @@ class SessionViewModel(
      * 前台拦截分两层：这里拦应用内入口（前台模式没有应用内的预览环境），
      * ForegroundModePrecheck 拦定时（没人看着的那轮不占主屏）；悬浮窗手动放行
      */
-    private suspend fun start(surface: TaskSurface, acknowledged: Set<ConfirmToken>, startFromInstanceId: String?) {
+    private suspend fun start(surface: TaskSurface, acknowledged: Set<ConfirmToken>, range: TaskRange?) {
         if (surface == TaskSurface.InApp && appSettings.runMode.value == RunMode.FOREGROUND) {
             emitEffect(SessionEffect.ShowMessage(uiTextOf(R.string.runner_foreground_blocked)))
             return
@@ -905,7 +972,7 @@ class SessionViewModel(
             TaskSurface.InApp -> RunTrigger.Manual
             TaskSurface.Overlay -> RunTrigger.Overlay
         }
-        when (val result = runLauncher.launch(trigger, acknowledged, startFromInstanceId = startFromInstanceId)) {
+        when (val result = runLauncher.launch(trigger, acknowledged, range = range)) {
             RunLaunchResult.Started -> emitEffect(SessionEffect.ShowRunLog(surface))
 
             // 手动发起不传 requestId、不排队，这两条到不了
@@ -942,7 +1009,15 @@ class SessionViewModel(
                 emitEffect(SessionEffect.ShowMessage(result.reason))
 
             is RunLaunchResult.NeedsConfirmation ->
-                emitEffect(SessionEffect.ConfirmStart(result.prompt, acknowledged + result.token, startFromInstanceId))
+                emitEffect(
+                    SessionEffect.ConfirmStart(
+                        prompt = result.prompt,
+                        acknowledged = acknowledged + result.token,
+                        range = range,
+                        canEnableAdbInput = result.token == DisplayHazardPrecheck.ADB_INPUT &&
+                            permissionGateway.state.value.configuredBackend == RemoteBackend.ROOT,
+                    ),
+                )
         }
     }
 
@@ -970,9 +1045,16 @@ class SessionViewModel(
         }
     }
 
+    override fun onCleared() {
+        previewPort.setMinIntervalMs(PreviewPort.DEFAULT_MIN_INTERVAL_MS)
+        previewPort.setHeld(false)
+        super.onCleared()
+    }
+
     private companion object {
         // 整帧 PNG 编码在特权进程里做，高分辨率下要几百毫秒
         val CAPTURE_TIMEOUT = 5.seconds
+        val STOP_DISPLAY_TIMEOUT = 5.seconds
         val CLOSE_TARGET_TIMEOUT = 5.seconds
         const val MANUAL_SCREENSHOT_KEEP = 20
         val SCREENSHOT_STAMP = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US)

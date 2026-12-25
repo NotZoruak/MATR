@@ -1,8 +1,11 @@
 package com.aliothmoon.maafw.ui.tasks
 
 import com.aliothmoon.maafw.settings.search.SettingAnchors
+import com.aliothmoon.maafw.ui.components.MaaSingleChoiceFlow
 import com.aliothmoon.maafw.ui.settings.search.SettingSearchTarget
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -10,11 +13,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
@@ -37,14 +43,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.ShutdownOnTaskEnd
 import com.aliothmoon.maafw.runner.RunnerPhase
 import com.aliothmoon.maafw.runner.isBusy
 import com.aliothmoon.maafw.session.SessionIntent
@@ -271,6 +280,12 @@ internal fun TasksQuickOptionsPanel(
                                 onCheckedChange = { onIntent(SessionIntent.SetCloseAppAfterTask(it)) },
                             )
                         }
+                        if (state.shutdownLabEnabled) {
+                            ShutdownOnEndRow(
+                                mode = state.shutdownOnTaskEnd,
+                                onModeChange = { onIntent(SessionIntent.SetShutdownOnTaskEnd(it)) },
+                            )
+                        }
                     }
                     SettingSearchTarget(SettingAnchors.TOUCH_PREVIEW) {
                         SettingToggleRow(
@@ -387,5 +402,47 @@ private fun SettingToggleRow(
                 modifier = Modifier.size(CompactCheckboxSize),
             )
         }
+    }
+}
+
+@Composable
+private fun ShutdownOnEndRow(
+    mode: ShutdownOnTaskEnd,
+    onModeChange: (ShutdownOnTaskEnd) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = MaaDesignTokens.Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xs),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.md),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.PowerSettingsNew,
+                contentDescription = null,
+                modifier = Modifier.size(MaaDesignTokens.IconSize.sm),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.quick_setting_shutdown_on_end),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        MaaSingleChoiceFlow(
+            options = ShutdownOnTaskEnd.entries.map { option ->
+                option to stringResource(
+                    when (option) {
+                        ShutdownOnTaskEnd.OFF -> R.string.quick_setting_shutdown_off
+                        ShutdownOnTaskEnd.ONCE -> R.string.quick_setting_shutdown_once
+                        ShutdownOnTaskEnd.ALWAYS -> R.string.quick_setting_shutdown_always
+                    },
+                )
+            },
+            selected = mode,
+            onSelect = onModeChange,
+        )
     }
 }

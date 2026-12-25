@@ -7,6 +7,7 @@ import com.aliothmoon.maafw.project.DescriptionFetcher
 import com.aliothmoon.maafw.project.InstalledProjectSource
 import com.aliothmoon.maafw.project.PiInstallCoordinator
 import com.aliothmoon.maafw.project.PiInstaller
+import com.aliothmoon.maafw.project.PiUnpackDiagnostics
 import com.aliothmoon.maafw.project.ProjectLoader
 import com.aliothmoon.maafw.project.ProjectRepository
 import com.aliothmoon.maafw.project.ProjectSource
@@ -23,7 +24,14 @@ val projectModule = module {
             logInclude = BuildConfig.MAFW_PI_LOG_INCLUDE.toList(),
         )
     }
-    single { PiInstallCoordinator(get(), get()) }
+    single { PiUnpackDiagnostics(androidContext().filesDir) }
+    single {
+        PiInstallCoordinator(
+            installer = get(),
+            configurationStore = get(),
+            diagnostics = get(),
+        )
+    }
     single<ProjectSource> { InstalledProjectSource(get()) }
     single { ProjectLoader(get()) }
     single<ProjectRepository> { DefaultProjectRepository(get()) }

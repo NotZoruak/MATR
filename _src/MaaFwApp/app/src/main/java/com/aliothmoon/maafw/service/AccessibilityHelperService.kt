@@ -127,10 +127,16 @@ class AccessibilityHelperService : AccessibilityService() {
 
         /**
          * 写进 `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES` 的组件名，代授时要用
-         * 必须跟 applicationId 走：写死包名的话，分包出去的包会去启用一个不存在的组件
+         * 按 `ComponentName.flattenToShortString` 规则生成：包名与类包名相同时用前导点简写，
+         * 带 `.dev` 或 profile 包名后缀时必须保留完整类名，否则系统会去展开一个不存在的类
          */
-        val SERVICE_ID: String =
-            BuildConfig.APPLICATION_ID + "/" + AccessibilityHelperService::class.java.name
+        fun serviceId(packageName: String): String {
+            val cls = AccessibilityHelperService::class.java.name
+            val shortCls = if (cls.startsWith("$packageName.")) cls.substring(packageName.length) else cls
+            return "$packageName/$shortCls"
+        }
+
+        val SERVICE_ID: String = serviceId(BuildConfig.APPLICATION_ID)
 
         @Volatile
         var instance: AccessibilityHelperService? = null

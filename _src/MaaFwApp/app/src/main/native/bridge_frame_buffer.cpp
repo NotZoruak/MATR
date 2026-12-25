@@ -1,20 +1,38 @@
 #include "bridge_frame_buffer.h"
 
+#include "bridge_capture.h"
+#include "bridge_pixels.h"
+
 #include <android/bitmap.h>
 
 #include <atomic>
 #include <chrono>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <thread>
 
-#if defined(__ARM_NEON)
+namespace {
 
-#include <arm_neon.h>
+constexpr int kMaxGeometryLogs = 8;
 
-#endif
+struct FrameGeometry {
+    int32_t image_w = 0;
+    int32_t image_h = 0;
+    uint32_t ahb_w = 0;
+    uint32_t ahb_h = 0;
+    uint32_t stride = 0;
+    uint32_t format = 0;
+
+    bool operator==(const FrameGeometry &o) const {
+        return image_w == o.image_w && image_h == o.image_h && ahb_w == o.ahb_w &&
+               ahb_h == o.ahb_h && stride == o.stride && format == o.format;
+    }
+};
+
+} // namespace
 
 static FrameBuffer g_buffers[FRAME_BUFFER_COUNT] = {};
 static std::atomic<int> g_buffer_states[FRAME_BUFFER_COUNT] = {
@@ -22,55 +40,30 @@ static std::atomic<int> g_buffer_states[FRAME_BUFFER_COUNT] = {
 };
 static std::atomic<int> g_reader_counts[FRAME_BUFFER_COUNT] = {0, 0, 0};
 static std::atomic<FrameBuffer *> g_read_buffer{nullptr};
-static std::atomic<int64_t> g_frame_count{0};
+static std::atomic<int64_t> g_arrived_frame_count{0};
+static std::atomic<int64_t> g_published_frame_id{0};
 static std::atomic<bool> g_frame_buffers_initialized{false};
 // ReleaseFrameBuffers 正在等的槽位，-1 为没在等
 static std::atomic<int> g_release_slot{-1};
-// 写者有两个：采集线程与 BlankFrame。CommitWriteBuffer 先放开状态再发布，两步之间
+static int g_session_epoch = 0;
+static FrameGeometry g_logged_geometry{};
+static int g_geometry_logs = 0;
+// 写者有两个：按需转换（消费端）与 BlankFrame。CommitWriteBuffer 先放开状态再发布，两步之间
 // 另一个写者能把这块刚写好的缓冲抢去改写，所以写者之间串行；读者不拿这把锁
 static std::mutex g_write_mutex;
 
-static void ProcessFrameDataV2(
-        const uint8_t *__restrict src,
-        uint8_t *__restrict dst_bgr,
-        int width,
-        int height,
-        int src_stride) {
-    for (int y = 0; y < height; ++y) {
-        const uint8_t *s = src + static_cast<size_t>(y) * src_stride;
-        uint8_t *d3 = dst_bgr + y * width * 3;
-        int x = 0;
-
-#if defined(__ARM_NEON)
-        for (; x <= width - 16; x += 16) {
-            uint8x16x4_t rgba = vld4q_u8(s);
-            s += 64;
-            uint8x16x3_t bgr;
-            bgr.val[0] = rgba.val[2];
-            bgr.val[1] = rgba.val[1];
-            bgr.val[2] = rgba.val[0];
-            vst3q_u8(d3, bgr);
-            d3 += 48;
-        }
-        for (; x <= width - 8; x += 8) {
-            uint8x8x4_t rgba = vld4_u8(s);
-            s += 32;
-            uint8x8x3_t bgr;
-            bgr.val[0] = rgba.val[2];
-            bgr.val[1] = rgba.val[1];
-            bgr.val[2] = rgba.val[0];
-            vst3_u8(d3, bgr);
-            d3 += 24;
-        }
-#endif
-        for (; x < width; ++x) {
-            d3[0] = s[2];
-            d3[1] = s[1];
-            d3[2] = s[0];
-            s += 4;
-            d3 += 3;
-        }
-    }
+// 首帧和尺寸变化时各记一条，WARN 保证默认日志环落盘
+static void LogFrameGeometryLocked(const AHardwareBuffer_Desc &desc,
+                                   int32_t imageWidth, int32_t imageHeight,
+                                   int targetWidth, int targetHeight) {
+    const FrameGeometry geometry{imageWidth, imageHeight, desc.width, desc.height, desc.stride, desc.format};
+    if (g_geometry_logs >= kMaxGeometryLogs || geometry == g_logged_geometry) return;
+    g_logged_geometry = geometry;
+    ++g_geometry_logs;
+    LOGW("Frame geometry: epoch=%d fb=%dx%d image=%dx%d ahb=%ux%u stride=%u fmt=0x%x usage=0x%llx",
+         g_session_epoch, targetWidth, targetHeight, imageWidth, imageHeight,
+         desc.width, desc.height, desc.stride, desc.format,
+         static_cast<unsigned long long>(desc.usage));
 }
 
 static int GetBufferIndex(FrameBuffer *buf) {
@@ -145,7 +138,7 @@ static FrameBuffer *AcquireWriteBuffer() {
 static constexpr int WRITE_BUFFER_ATTEMPTS = 20;
 static constexpr auto WRITE_BUFFER_RETRY_INTERVAL = std::chrono::microseconds(500);
 
-// 两块非当前缓冲都被读者占着时等一等：应用退出前的最后一帧丢了就没有下一帧来补
+// 两块非当前缓冲都被读者占着时等一等：真帧等不到下次取帧会重试，黑帧等不到这次就不换
 static FrameBuffer *AcquireWriteBufferPatiently() {
     for (int attempt = 0; attempt < WRITE_BUFFER_ATTEMPTS; ++attempt) {
         if (FrameBuffer *buf = AcquireWriteBuffer()) {
@@ -221,11 +214,23 @@ static void FillBlankFrame(FrameBuffer *buf) {
 }
 
 void InitFrameBuffers(int width, int height) {
+    if (width <= 0 || height <= 0 || width > INT_MAX / 3) {
+        LOGE("InitFrameBuffers: invalid dimensions %dx%d", width, height);
+        return;
+    }
+    const size_t stride = static_cast<size_t>(width) * 3u;
+    const size_t heightSz = static_cast<size_t>(height);
+    if (heightSz > SIZE_MAX / stride) {
+        LOGE("InitFrameBuffers: bgrSize overflow %dx%d", width, height);
+        return;
+    }
+    const size_t bgrSize = stride * heightSz;
+
     if (g_frame_buffers_initialized.load(std::memory_order_acquire)) {
         ReleaseFrameBuffers();
     }
 
-    const size_t bgrSize = static_cast<size_t>(width) * height * 3;
+    std::lock_guard<std::mutex> lock(g_write_mutex);
     for (int i = 0; i < FRAME_BUFFER_COUNT; ++i) {
         FrameBuffer &buf = g_buffers[i];
         ReleaseBuffer(&buf);
@@ -237,7 +242,8 @@ void InitFrameBuffers(int width, int height) {
                 g_reader_counts[j].store(0, std::memory_order_release);
             }
             g_read_buffer.store(nullptr, std::memory_order_release);
-            g_frame_count.store(0, std::memory_order_release);
+            g_arrived_frame_count.store(0, std::memory_order_release);
+            g_published_frame_id.store(0, std::memory_order_release);
             return;
         }
 
@@ -250,19 +256,24 @@ void InitFrameBuffers(int width, int height) {
         g_reader_counts[i].store(0, std::memory_order_release);
     }
 
+    ++g_session_epoch;
+    g_logged_geometry = FrameGeometry{};
+    g_geometry_logs = 0;
 
     FrameBuffer &seed = g_buffers[0];
     FillBlankFrame(&seed);
     g_read_buffer.store(&seed, std::memory_order_release);
-    g_frame_count.store(0, std::memory_order_release);
+    g_arrived_frame_count.store(0, std::memory_order_release);
+    g_published_frame_id.store(0, std::memory_order_release);
     g_frame_buffers_initialized.store(true, std::memory_order_release);
-    LOGI("InitFrameBuffers: Success %dx%d, seeded a blank frame", width, height);
+    LOGI("InitFrameBuffers: Success epoch=%d %dx%d, seeded a blank frame", g_session_epoch, width, height);
 }
 
 void ReleaseFrameBuffers() {
     g_frame_buffers_initialized.store(false, std::memory_order_release);
     g_read_buffer.store(nullptr, std::memory_order_release);
 
+    std::lock_guard<std::mutex> lock(g_write_mutex);
     for (int i = 0; i < FRAME_BUFFER_COUNT; ++i) {
         g_release_slot.store(i, std::memory_order_release);
         while (g_buffer_states[i].load(std::memory_order_acquire) == FRAME_STATE_WRITING ||
@@ -277,7 +288,8 @@ void ReleaseFrameBuffers() {
     g_release_slot.store(-1, std::memory_order_release);
 
     g_read_buffer.store(nullptr, std::memory_order_release);
-    g_frame_count.store(0, std::memory_order_release);
+    g_arrived_frame_count.store(0, std::memory_order_release);
+    g_published_frame_id.store(0, std::memory_order_release);
 }
 
 std::string DescribeFrameBufferRelease() {
@@ -292,12 +304,39 @@ std::string DescribeFrameBufferRelease() {
     return buf;
 }
 
-bool WriteHardwareBufferToFrame(AHardwareBuffer *buffer) {
-    if (!buffer || !g_frame_buffers_initialized.load(std::memory_order_acquire)) {
+void PublishArrivedFrame(int64_t frameId) {
+    if (frameId <= 0) {
+        return;
+    }
+    g_arrived_frame_count.store(frameId, std::memory_order_release);
+}
+
+bool WriteHardwareBufferToFrame(AHardwareBuffer *buffer, int64_t frameId,
+                                int32_t imageWidth, int32_t imageHeight) {
+    if (!buffer || frameId <= 0 || !g_frame_buffers_initialized.load(std::memory_order_acquire)) {
         return false;
     }
 
     std::lock_guard<std::mutex> lock(g_write_mutex);
+    if (!g_frame_buffers_initialized.load(std::memory_order_acquire)) {
+        return false;
+    }
+    if (g_published_frame_id.load(std::memory_order_acquire) >= frameId) {
+        return true;
+    }
+
+    const int targetWidth = g_buffers[0].width;
+    const int targetHeight = g_buffers[0].height;
+    AHardwareBuffer_Desc desc{};
+    AHardwareBuffer_describe(buffer, &desc);
+    LogFrameGeometryLocked(desc, imageWidth, imageHeight, targetWidth, targetHeight);
+    if (desc.width < static_cast<uint32_t>(targetWidth) ||
+        desc.height < static_cast<uint32_t>(targetHeight) ||
+        desc.stride < desc.width ||
+        desc.stride > static_cast<uint32_t>(SIZE_MAX / 4u)) {
+        return false;
+    }
+
     FrameBuffer *target = AcquireWriteBufferPatiently();
     if (!target) {
         return false;
@@ -309,19 +348,26 @@ bool WriteHardwareBufferToFrame(AHardwareBuffer *buffer) {
         MarkBufferFree(target);
         return false;
     }
+    if (!srcAddr) {
+        AHardwareBuffer_unlock(buffer, nullptr);
+        MarkBufferFree(target);
+        return false;
+    }
 
-    AHardwareBuffer_Desc desc;
-    AHardwareBuffer_describe(buffer, &desc);
     ProcessFrameDataV2(static_cast<uint8_t *>(srcAddr), target->bgr_data, target->width,
-                       target->height, static_cast<int>(desc.stride) * 4);
+                       target->height, static_cast<size_t>(desc.stride) * 4u);
     AHardwareBuffer_unlock(buffer, nullptr);
 
-    target->frame_count = g_frame_count.fetch_add(1, std::memory_order_acq_rel) + 1;
-    return CommitWriteBuffer(target);
+    target->frame_count = frameId;
+    if (!CommitWriteBuffer(target)) {
+        return false;
+    }
+    g_published_frame_id.store(frameId, std::memory_order_release);
+    return true;
 }
 
 int64_t GetFrameCount() {
-    return g_frame_count.load(std::memory_order_acquire);
+    return g_arrived_frame_count.load(std::memory_order_acquire);
 }
 
 bool BlankFrame(int64_t expectedFrameCount) {
@@ -331,7 +377,8 @@ bool BlankFrame(int64_t expectedFrameCount) {
 
     std::lock_guard<std::mutex> lock(g_write_mutex);
     // 调用方下结论之后来过真帧：那一帧才是屏上现在的样子，盖成黑帧它又不再重绘就一直黑下去
-    if (g_frame_count.load(std::memory_order_acquire) != expectedFrameCount) {
+    if (g_arrived_frame_count.load(std::memory_order_acquire) != expectedFrameCount ||
+        g_published_frame_id.load(std::memory_order_acquire) > expectedFrameCount) {
         return false;
     }
 
@@ -339,7 +386,8 @@ bool BlankFrame(int64_t expectedFrameCount) {
     if (!current) {
         return false;
     }
-    const bool alreadyBlank = current->frame_count == BLANK_FRAME_COUNT;
+    const bool alreadyBlank = current->frame_count == BLANK_FRAME_COUNT &&
+                              g_published_frame_id.load(std::memory_order_acquire) >= expectedFrameCount;
     UnlockFrame(current);
     if (alreadyBlank) {
         return false;
@@ -349,13 +397,19 @@ bool BlankFrame(int64_t expectedFrameCount) {
     if (!blank) {
         return false;
     }
-    // 不动 g_frame_count：awaitFirstFrame 与帧率估算都拿它当「来过真帧」
+    // 不动 g_arrived_frame_count：awaitFirstFrame 与帧率估算都拿它当「来过真帧」
     FillBlankFrame(blank);
-    return CommitWriteBuffer(blank);
+    if (!CommitWriteBuffer(blank)) {
+        return false;
+    }
+    g_published_frame_id.store(expectedFrameCount, std::memory_order_release);
+    return true;
 }
 
 BRIDGE_API FrameInfo GetLockedPixels() {
     FrameInfo result = {0};
+    // 同进程按需转换：只有识别或截图来取帧时才把最新 AImage 转成 BGR
+    EnsureLatestFrameConverted();
     const FrameBuffer *frame = LockCurrentFrame();
     if (!frame) {
         return result;
@@ -431,15 +485,18 @@ static jobject BuildArgb8888BitmapFromBgr(JNIEnv *env, const uint8_t *bgr, int w
 
     uint8_t *dst = static_cast<uint8_t *>(pixels);
     const uint8_t *src = bgr;
+    const size_t srcRowBytes = static_cast<size_t>(width) * 3u;
     for (int y = 0; y < height; ++y) {
+        const uint8_t *s = src + static_cast<size_t>(y) * srcRowBytes;
+        uint8_t *d = dst + static_cast<size_t>(y) * info.stride;
         for (int x = 0; x < width; ++x) {
-            dst[x * 4 + 0] = src[x * 3 + 2];
-            dst[x * 4 + 1] = src[x * 3 + 1];
-            dst[x * 4 + 2] = src[x * 3 + 0];
-            dst[x * 4 + 3] = 255;
+            d[0] = s[2];
+            d[1] = s[1];
+            d[2] = s[0];
+            d[3] = 255;
+            s += 3;
+            d += 4;
         }
-        dst += info.stride;
-        src += static_cast<size_t>(width) * 3;
     }
     AndroidBitmap_unlockPixels(env, bitmap);
     return bitmap;

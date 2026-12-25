@@ -9,15 +9,17 @@ import com.aliothmoon.maafw.domain.RunMode
 import com.aliothmoon.maafw.i18n.uiTextOf
 import com.aliothmoon.maafw.privileged.FakePrivilegedService
 import com.aliothmoon.maafw.privileged.FakePrivilegedServicePort
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 class AppBlacklistTest {
@@ -40,13 +42,8 @@ class AppBlacklistTest {
     @Before
     fun setUp() {
         // callWithTimeout 在 IO 上跑：换成 Unconfined，免得虚拟时间先把 3 秒超时走完
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers)
         every { MaaDispatchers.IO } returns Dispatchers.Unconfined
-    }
-
-    @After
-    fun tearDown() {
-        unmockkObject(MaaDispatchers)
     }
 
     private fun context(
@@ -146,9 +143,17 @@ class AppBlacklistTest {
         assertTrue(!BlockSource.Hook(PrivilegedConnectHook.ID, NotRunCause.HookFailed).isAppBlacklist)
     }
 
-    private companion object {
-        const val GAME = "com.example.game"
-        val IDLE = DeviceAtStart(screenOn = false, keyguardLocked = true)
-        val IN_USE = DeviceAtStart(screenOn = true, keyguardLocked = false)
+    companion object {
+        private const val GAME = "com.example.game"
+        private val IDLE = DeviceAtStart(screenOn = false, keyguardLocked = true)
+        private val IN_USE = DeviceAtStart(screenOn = true, keyguardLocked = false)
+
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

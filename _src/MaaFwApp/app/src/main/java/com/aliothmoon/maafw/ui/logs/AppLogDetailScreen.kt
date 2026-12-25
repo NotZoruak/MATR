@@ -104,12 +104,12 @@ fun AppLogDetailScreen(
 }
 
 /**
- * 按级别上色，只认本项目 `AppLogWriter` 那一种格式：`[时间] E tag: 正文`
- *
- * 不照抄 MaaMeow 的 `contains("[ERROR]")`——它的写入器打的是全词级别，我们打的是单字母，
- * 那个判据在这里一条也命不中。堆栈的续行没有时间戳，取不到级别就跟着默认色
+ * 按级别上色，同时兼容 `libmeowlog` 新格式（`[ERROR]` / `[FATAL]` / `[WARN]`）与
+ * 升级前遗留的旧格式（`[时间] E tag: 正文`）
  */
 private fun appLogLineColor(line: String, error: Color, warning: Color): Color {
+    if ("[ERROR]" in line || "[FATAL]" in line) return error
+    if ("[WARN]" in line) return warning
     val marker = line.indexOf(LEVEL_MARKER)
     if (marker < 0 || line.length <= marker + LEVEL_MARKER.length + 1) return Color.Unspecified
     if (line[marker + LEVEL_MARKER.length + 1] != ' ') return Color.Unspecified

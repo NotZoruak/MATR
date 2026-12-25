@@ -42,10 +42,7 @@ class FocusDispatcher(
     val resolved: Flow<FocusMessage> = _resolved.asSharedFlow()
 
     /** 会话日志用：整条事件按原序透传、focus 换成补完后的，终局 marker 因此不会抢在 focus 前面 */
-    private val _recording = MutableSharedFlow<RunnerEventEnvelope>(
-        extraBufferCapacity = 256,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
+    private val _recording = MutableSharedFlow<RunnerEventEnvelope>(extraBufferCapacity = 256)
     val recording: Flow<RunnerEventEnvelope> = _recording.asSharedFlow()
 
     init {

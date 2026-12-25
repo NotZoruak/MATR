@@ -2,11 +2,13 @@ package com.aliothmoon.maafw.project
 
 import com.aliothmoon.maafw.constant.AppFiles
 import com.aliothmoon.maafw.constant.AppPaths
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -26,12 +28,7 @@ class PiInstallerTest {
 
     @Before
     fun mockAppPaths() {
-        mockkObject(AppPaths)
-    }
-
-    @After
-    fun unmockAppPaths() {
-        unmockkObject(AppPaths)
+        clearMocks(AppPaths)
     }
 
     private val files = mapOf(
@@ -449,6 +446,16 @@ class PiInstallerTest {
         }
 
         assertFalse(error.corrupt)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(AppPaths)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(AppPaths)
     }
 }
 

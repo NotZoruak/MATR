@@ -10,7 +10,11 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 
-internal data class FakeHttpResponse(val code: Int, val body: String)
+internal data class FakeHttpResponse(
+    val code: Int,
+    val body: String,
+    val headers: Map<String, String> = emptyMap(),
+)
 
 /** 按序吐响应并记录请求；桩在具体 helper 的 get 方法上，不为测试保留接口 */
 internal class RecordingHttpClientHelper(
@@ -33,6 +37,7 @@ internal class RecordingHttpClientHelper(
                 .protocol(Protocol.HTTP_1_1)
                 .code(next.code)
                 .message("mock")
+                .apply { next.headers.forEach { (k, v) -> header(k, v) } }
                 .body(next.body.toResponseBody("application/json; charset=utf-8".toMediaType()))
                 .build()
         }

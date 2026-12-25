@@ -1,14 +1,12 @@
 package com.aliothmoon.maafw.third.wrappers;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.IContentProvider;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.IInterface;
 
-import com.aliothmoon.maafw.constant.AndroidVersions;
 import com.aliothmoon.maafw.third.Ln;
 
 import java.lang.reflect.Field;
@@ -21,20 +19,12 @@ public final class ActivityManager {
     private Method getContentProviderExternalMethod;
     private boolean getContentProviderExternalMethodNewVersion = true;
     private Method removeContentProviderExternalMethod;
+    private Method removeContentProviderExternalAsUserMethod;
     private Method startActivityAsUserMethod;
     private Method forceStopPackageMethod;
 
     static ActivityManager create() {
-        try {
-            // On old Android versions, the ActivityManager is not exposed via AIDL,
-            // so use ActivityManagerNative.getDefault()
-            Class<?> cls = Class.forName("android.app.ActivityManagerNative");
-            Method getDefaultMethod = cls.getDeclaredMethod("getDefault");
-            IInterface am = (IInterface) getDefaultMethod.invoke(null);
-            return new ActivityManager(am);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(e);
-        }
+        return new ActivityManager(ServiceManager.getService("activity", "android.app.IActivityManager"));
     }
 
     private ActivityManager(IInterface manager) {
@@ -62,12 +52,10 @@ public final class ActivityManager {
         return removeContentProviderExternalMethod;
     }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
     public IContentProvider getContentProviderExternal(String name, IBinder token) {
         return getContentProviderExternal(name, 0, token, null);
     }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
     public IContentProvider getContentProviderExternal(String name, int userId, IBinder token, String tag) {
         try {
             Method method = getGetContentProviderExternalMethod();
@@ -101,6 +89,23 @@ public final class ActivityManager {
         } catch (ReflectiveOperationException e) {
             Ln.e("Could not invoke method", e);
         }
+    }
+
+    /** 非主用户需通过 removeContentProviderExternalAsUser 释放引用（Android 10+） */
+    public void removeContentProviderExternal(String name, IBinder token, int userId) {
+        if (userId != 0) {
+            try {
+                if (removeContentProviderExternalAsUserMethod == null) {
+                    removeContentProviderExternalAsUserMethod = manager.getClass()
+                            .getMethod("removeContentProviderExternalAsUser", String.class, IBinder.class, int.class);
+                }
+                removeContentProviderExternalAsUserMethod.invoke(manager, name, token, userId);
+                return;
+            } catch (ReflectiveOperationException e) {
+                Ln.w("removeContentProviderExternalAsUser unavailable: " + e);
+            }
+        }
+        removeContentProviderExternal(name, token);
     }
 
 //    public ContentProvider createSettingsProvider() {
@@ -145,8 +150,9 @@ public final class ActivityManager {
                     /* bOptions */ options,
                     /* userId */ /* UserHandle.USER_CURRENT */ -2);
         } catch (Throwable e) {
-            Ln.e("Could not invoke method", e);
-            return 0;
+            Ln.e("Could not invoke startActivityAsUser", e);
+            // 返回 -1 避免把调用异常当成 START_SUCCESS 吞掉
+            return -1;
         }
     }
 

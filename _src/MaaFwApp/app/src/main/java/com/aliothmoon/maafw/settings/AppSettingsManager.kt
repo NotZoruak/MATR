@@ -13,6 +13,8 @@ import com.aliothmoon.maafw.domain.EventNotificationLevel
 import com.aliothmoon.maafw.domain.OverlayControlMode
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.ShutdownOnTaskEnd
+import com.aliothmoon.maafw.domain.VirtualDisplayBackend
 import com.aliothmoon.maafw.domain.UnlockCredential
 import com.aliothmoon.maafw.notification.live.LiveBackend
 import com.aliothmoon.maafw.notification.live.LiveChipContent
@@ -24,6 +26,7 @@ import com.aliothmoon.maafw.runner.ResolutionPresets
 import com.aliothmoon.maafw.runner.RunDurationLimit
 import com.aliothmoon.maafw.theme.ThemeStyle
 import com.aliothmoon.maafw.theme.UiScale
+import com.aliothmoon.maafw.update.AutoDownloadPolicy
 import com.aliothmoon.maafw.update.UpdateChannel
 import com.aliothmoon.maafw.update.UpdateSource
 import com.aliothmoon.maafw.wallpaper.WallpaperSettings
@@ -142,6 +145,9 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
     private val _closeAppAfterTask = MutableStateFlow(defaults.closeAppAfterTask.toBoolean())
     override val closeAppAfterTask: StateFlow<Boolean> = _closeAppAfterTask.asStateFlow()
 
+    private val _shutdownOnTaskEnd = MutableStateFlow(parseShutdownOnTaskEnd(defaults.shutdownOnTaskEnd))
+    override val shutdownOnTaskEnd: StateFlow<ShutdownOnTaskEnd> = _shutdownOnTaskEnd.asStateFlow()
+
     private val _touchPreviewEnabled = MutableStateFlow(defaults.touchPreviewEnabled.toBoolean())
     override val touchPreviewEnabled: StateFlow<Boolean> = _touchPreviewEnabled.asStateFlow()
 
@@ -161,6 +167,10 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
 
     private val _resolutionPreset = MutableStateFlow(ResolutionPresets.resolve(defaults.resolutionPreset))
     override val resolutionPreset: StateFlow<ResolutionPreset> = _resolutionPreset.asStateFlow()
+
+    private val _virtualDisplayBackend =
+        MutableStateFlow(VirtualDisplayBackend.resolve(defaults.virtualDisplayBackend))
+    override val virtualDisplayBackend: StateFlow<VirtualDisplayBackend> = _virtualDisplayBackend.asStateFlow()
 
     private val _debugMode = MutableStateFlow(defaults.debugMode.toBoolean())
     override val debugMode: StateFlow<Boolean> = _debugMode.asStateFlow()
@@ -197,8 +207,8 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
     private val _autoCheckUpdate = MutableStateFlow(defaults.autoCheckUpdate.toBoolean())
     override val autoCheckUpdate: StateFlow<Boolean> = _autoCheckUpdate.asStateFlow()
 
-    private val _autoDownloadUpdate = MutableStateFlow(defaults.autoDownloadUpdate.toBoolean())
-    override val autoDownloadUpdate: StateFlow<Boolean> = _autoDownloadUpdate.asStateFlow()
+    private val _autoDownloadPolicy = MutableStateFlow(AutoDownloadPolicy.fromStored(defaults.autoDownloadUpdate))
+    override val autoDownloadPolicy: StateFlow<AutoDownloadPolicy> = _autoDownloadPolicy.asStateFlow()
 
     private val _updateChannel = MutableStateFlow(parseUpdateChannel(defaults.updateChannel))
     override val updateChannel: StateFlow<UpdateChannel> = _updateChannel.asStateFlow()
@@ -228,8 +238,10 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
                 _overlayControlMode.value = parseOverlayMode(s.overlayControlMode)
                 _screenSaverEnabled.value = s.screenSaverEnabled.toBoolean()
                 _closeAppAfterTask.value = s.closeAppAfterTask.toBoolean()
+                _shutdownOnTaskEnd.value = parseShutdownOnTaskEnd(s.shutdownOnTaskEnd)
                 _touchPreviewEnabled.value = s.touchPreviewEnabled.toBoolean()
                 _resolutionPreset.value = ResolutionPresets.resolve(s.resolutionPreset)
+                _virtualDisplayBackend.value = VirtualDisplayBackend.resolve(s.virtualDisplayBackend)
                 _debugMode.value = s.debugMode.toBoolean()
                 _saveOnError.value = s.saveOnError.toBoolean()
                 _themeStyle.value = parseThemeStyle(s.themeStyle)
@@ -244,7 +256,7 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
                 _runDurationLimitMinutes.value = RunDurationLimit.parse(s.runDurationLimitMinutes)
                 _telemetryEnabled.value = s.telemetryEnabled.toBoolean()
                 _autoCheckUpdate.value = s.autoCheckUpdate.toBoolean()
-                _autoDownloadUpdate.value = s.autoDownloadUpdate.toBoolean()
+                _autoDownloadPolicy.value = AutoDownloadPolicy.fromStored(s.autoDownloadUpdate)
                 _updateChannel.value = parseUpdateChannel(s.updateChannel)
                 _updateSource.value = parseUpdateSource(s.updateSource)
                 _pipOnHome.value = s.pipOnHome.toBoolean()
@@ -288,12 +300,20 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
         context.dataStore.edit { it[closeAppAfterTask] = enabled.toString() }
     }
 
+    override suspend fun setShutdownOnTaskEnd(mode: ShutdownOnTaskEnd): Unit = with(AppSettingsSchema) {
+        context.dataStore.edit { it[shutdownOnTaskEnd] = mode.name }
+    }
+
     override suspend fun setTouchPreviewEnabled(enabled: Boolean): Unit = with(AppSettingsSchema) {
         context.dataStore.edit { it[touchPreviewEnabled] = enabled.toString() }
     }
 
     override suspend fun setResolutionPreset(preset: ResolutionPreset): Unit = with(AppSettingsSchema) {
         context.dataStore.edit { it[resolutionPreset] = preset.id }
+    }
+
+    override suspend fun setVirtualDisplayBackend(backend: VirtualDisplayBackend): Unit = with(AppSettingsSchema) {
+        context.dataStore.edit { it[virtualDisplayBackend] = backend.name }
     }
 
     override suspend fun setDebugMode(enabled: Boolean): Unit = with(AppSettingsSchema) {
@@ -398,8 +418,8 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
         context.dataStore.edit { it[autoCheckUpdate] = enabled.toString() }
     }
 
-    override suspend fun setAutoDownloadUpdate(enabled: Boolean): Unit = with(AppSettingsSchema) {
-        context.dataStore.edit { it[autoDownloadUpdate] = enabled.toString() }
+    override suspend fun setAutoDownloadPolicy(policy: AutoDownloadPolicy): Unit = with(AppSettingsSchema) {
+        context.dataStore.edit { it[autoDownloadUpdate] = policy.name }
     }
 
     override suspend fun setUpdateChannel(channel: UpdateChannel): Unit = with(AppSettingsSchema) {
@@ -479,6 +499,9 @@ class AppSettingsManager(private val context: Context) : AppSettingsGateway {
         if (raw in UnlockCredential.TYPES) raw else UnlockCredential.TYPE_SWIPE
 
     private fun parseRunMode(raw: String): RunMode = RunMode.resolve(raw, BuildConfig.MAFW_FOREGROUND_ALLOWED)
+
+    private fun parseShutdownOnTaskEnd(raw: String): ShutdownOnTaskEnd =
+        runCatching { ShutdownOnTaskEnd.valueOf(raw) }.getOrDefault(ShutdownOnTaskEnd.OFF)
 
     private fun parseOverlayMode(raw: String): OverlayControlMode =
         runCatching { OverlayControlMode.valueOf(raw) }.getOrDefault(OverlayControlMode.FLOAT_BALL)

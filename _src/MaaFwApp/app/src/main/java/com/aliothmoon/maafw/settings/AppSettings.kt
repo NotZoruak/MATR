@@ -54,6 +54,10 @@ data class AppSettings(
     @PrefKey(default = "false")
     val closeAppAfterTask: String = "false",
 
+    /** [com.aliothmoon.maafw.domain.ShutdownOnTaskEnd] 的 name；实验室开关关着时不生效，不进配置导出 */
+    @PrefKey(default = "OFF")
+    val shutdownOnTaskEnd: String = "OFF",
+
     /** 预览上是否画出注入的触点；默认开，关掉即不再向特权进程注册触点回调 */
     @PrefKey(default = "true")
     val touchPreviewEnabled: String = "true",
@@ -66,6 +70,10 @@ data class AppSettings(
      */
     @PrefKey(default = "")
     val resolutionPreset: String = "",
+
+    /** [com.aliothmoon.maafw.domain.VirtualDisplayBackend] 的 name；仅 Android 14+ 后台模式有效，默认 LEGACY */
+    @PrefKey(default = "LEGACY")
+    val virtualDisplayBackend: String = "LEGACY",
 
     /** 调试模式：开启后给特权进程传 isDebug，记录 MaaFramework 详细日志 */
     @PrefKey(default = "false")
@@ -174,9 +182,9 @@ data class AppSettings(
     @PrefKey(default = "true")
     val autoCheckUpdate: String = "true",
 
-    /** 启动自检发现新版本时自动下载并拉起安装器；关闭则弹窗询问。默认关，静默下载近 200MB 要用户先点头 */
-    @PrefKey(default = "false")
-    val autoDownloadUpdate: String = "false",
+    /** 启动自检发现新版本后的自动下载策略，取值见 [com.aliothmoon.maafw.update.AutoDownloadPolicy]，兼容旧版布尔值 */
+    @PrefKey(default = "OFF")
+    val autoDownloadUpdate: String = "OFF",
 
     /** [UpdateChannel] 的 name */
     @PrefKey(default = "STABLE")

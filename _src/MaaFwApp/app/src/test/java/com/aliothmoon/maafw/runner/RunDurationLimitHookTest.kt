@@ -174,4 +174,35 @@ class RunDurationLimitHookTest {
         assertEquals(RunDurationLimit.MAX_MINUTES, RunDurationLimit.normalize(99999))
         assertEquals(90, RunDurationLimit.normalize(90))
     }
+
+    @Test
+    fun `resolve prefers per-configuration limit regardless of global switch`() {
+        assertEquals(45, RunDurationLimit.resolve(45, globalEnabled = false, globalMinutes = 240))
+        assertEquals(45, RunDurationLimit.resolve(45, globalEnabled = true, globalMinutes = 240))
+        assertEquals(RunDurationLimit.MIN_MINUTES, RunDurationLimit.resolve(0, globalEnabled = false, globalMinutes = 240))
+        assertEquals(RunDurationLimit.MAX_MINUTES, RunDurationLimit.resolve(9999, globalEnabled = false, globalMinutes = 240))
+        assertEquals(180, RunDurationLimit.resolve(null, globalEnabled = true, globalMinutes = 180))
+        assertEquals(null, RunDurationLimit.resolve(null, globalEnabled = false, globalMinutes = 180))
+    }
+
+    @Test
+    fun `hook uses per-configuration limit even when global limit is disabled`() = runTest {
+        val customPlan = plan.copy(runDurationLimitMinutes = 2)
+        val customCtx = RunContext(RunTrigger.Manual, RunMode.BACKGROUND, customPlan, journal = journal)
+        val runner = runnerRunning(customCtx.executionId)
+        val settings = FakeAppSettingsGateway().apply {
+            runDurationLimitEnabled.value = false
+            runDurationLimitMinutes.value = 60
+        }
+
+        hook(settings, runner, backgroundScope).engage(customCtx)
+        advanceTimeBy(119_999)
+        runCurrent()
+        assertEquals(0, runner.stopCount)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(1, runner.stopCount)
+        assertTrue(customCtx.stoppedAtLimit.get())
+    }
 }

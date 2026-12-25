@@ -30,4 +30,10 @@ oneway interface IMaaRunnerCallback {
      * crashReport 是 log/crash/ 下的现场文件名，没捞到为 null
      */
     void onAgentExited(int index, String exec, int exitCode, String crashReport) = 7;
+
+    /** 同一时间只等一个页面。只传项目参数，脚本和提交正文不经过 Binder。
+     * deadlineMs 是 Android 两进程按 System.nanoTime() 换算为毫秒的单调时钟截止值，不是 Unix 时间。 */
+    void onWebViewRequested(long id, String url, String script, String output, long deadlineMs) = 8;
+
+    void onWebViewClosed(long id) = 9;
 }

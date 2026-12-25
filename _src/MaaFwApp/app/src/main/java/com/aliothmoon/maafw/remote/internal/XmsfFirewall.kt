@@ -3,6 +3,7 @@ package com.aliothmoon.maafw.remote.internal
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.IBinder
+import com.aliothmoon.maafw.remote.recovery.RecoveryJournalStore
 import com.aliothmoon.maafw.third.Command
 import com.aliothmoon.maafw.third.FakeContext
 import com.aliothmoon.maafw.third.Ln
@@ -57,14 +58,15 @@ object XmsfFirewall {
     }
 
     @Synchronized
-    fun restoreIfNeeded() {
-        restore(full = true)
-    }
+    fun restoreIfNeeded(): Boolean = restore(full = true)
 
     private fun cut(): Boolean {
         if (applied.isNotEmpty()) return true
         ensureRestored()
         val uid = resolveUid() ?: return false
+        if (!RecoveryJournalStore.setXmsfCut(true)) {
+            Ln.w("$TAG: failed to persist xmsfCut=true to recovery journal")
+        }
         var ok = false
         if (binderApply(uid, deny = true) && currentState() == STATE_DENY) {
             applied += Backend.BINDER
@@ -87,6 +89,9 @@ object XmsfFirewall {
         val targets = if (full) Backend.entries.toSet() else applied.toSet()
         // 常态快路径：本进程没下发过规则且系统侧放行
         if (targets.isEmpty() && currentState() != STATE_DENY) {
+            if (!RecoveryJournalStore.setXmsfCut(false)) {
+                Ln.w("$TAG: failed to clear xmsfCut in recovery journal")
+            }
             Ln.d("$TAG: nothing to restore")
             return true
         }
@@ -99,6 +104,9 @@ object XmsfFirewall {
         if (Backend.CMD in targets) cmdApply(deny = false)
         applied.clear()
         val restored = currentState() != STATE_DENY
+        if (restored && !RecoveryJournalStore.setXmsfCut(false)) {
+            Ln.w("$TAG: failed to clear xmsfCut in recovery journal")
+        }
         Ln.i("$TAG: restore xmsf uid=$uid full=$full restored=$restored")
         return restored
     }

@@ -1,7 +1,9 @@
 package com.aliothmoon.maafw.privileged
 import com.aliothmoon.maafw.MaaDispatchers
 
+import android.app.AlarmManager
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -10,6 +12,7 @@ import com.aliothmoon.maafw.service.AccessibilityHelperService
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.i18n.uiTextFromFramework
 import com.aliothmoon.maafw.settings.AppSettingsManager
+import com.aliothmoon.maafw.util.ColorOsPermissionMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +36,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.aliothmoon.maafw.runner.XiaomiAdbInput
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -54,6 +56,7 @@ class PermissionManager(
     private val appSettings: AppSettingsManager,
     private val servicePort: PrivilegedServicePort,
     private val accessPort: RemoteAccessPort,
+    private val autoConnect: AutoConnectGate,
 ) : PermissionGateway, DefaultLifecycleObserver {
 
     private val appContext = context.applicationContext
@@ -144,6 +147,7 @@ class PermissionManager(
         }
         // 授权到手就把特权进程连上，用户不必再手动点一次
         scope.launch {
+            autoConnect.isOpen.first { it }
             accessPort.state
                 .map { it.isGranted(it.configuredBackend) }
                 .distinctUntilChanged()
@@ -154,20 +158,17 @@ class PermissionManager(
         scope.launch {
             serviceConnected.filter { it }.collect {
                 grantViaPrivileged(PrivilegedGrant.ALL)
-                enableXiaomiAdbInputIfRoot()
             }
         }
     }
 
-    /**
-     * 特权进程以 shell 跑，小米没开「USB 调试（安全设置）」时触控输入全被拦；Root 后端连上时直接开掉，
-     * 定时任务也就不受影响。Shizuku 下 shell 写不了这几个属性，只能靠启动前提醒
-     */
-    private suspend fun enableXiaomiAdbInputIfRoot() {
-        if (accessPort.state.value.configuredBackend != RemoteBackend.ROOT) return
-        if (!XiaomiAdbInput.isRestricted()) return
-        val enabled = MiuiAdbInputEnabler.enable()
-        Timber.w("Xiaomi USB debugging (Security settings) is off and blocks shell input; enabled with root: %s", enabled)
+    override suspend fun enableXiaomiAdbInput(): Boolean {
+        if (accessPort.state.value.configuredBackend != RemoteBackend.ROOT) return false
+        return MiuiAdbInputEnabler.enable()
+    }
+
+    override fun onStart(owner: LifecycleOwner) {
+        autoConnect.open()
     }
 
     /** 从 Shizuku 的授权界面切回来时状态已变，但没有回调会通知我们 */
@@ -202,6 +203,7 @@ class PermissionManager(
      * [quickGrant] 传单个位
      */
     private suspend fun grantViaPrivileged(requested: Int): Int? {
+        logColorOsPermissionMonitorStatus()
         val granted = withContext(MaaDispatchers.IO) {
             runCatching {
                 servicePort.serviceOrNull()?.grantPermissions(
@@ -222,7 +224,28 @@ class PermissionManager(
         return granted
     }
 
-    /** 这两项没有变更回调，只能在 onResume 与手动 refresh 时重读 */
+    /** ColorOS 权限监控开启时会拦截 shell 授权限与 AppOps，代授前仅记本地英文诊断日志便于排查 */
+    private suspend fun logColorOsPermissionMonitorStatus() {
+        val monitor = ColorOsPermissionMonitorProbe.detect(
+            backend = accessPort.state.value.configuredBackend,
+        )
+        if (monitor.source == ColorOsPermissionMonitor.Source.NON_COLOROS) return
+        if (monitor.isRestricted) {
+            Timber.w(
+                "ColorOS permission monitor is enabled; shell permission grant and AppOps may be blocked (source=%s, prop=%s)",
+                monitor.source,
+                monitor.rawProp,
+            )
+        } else {
+            Timber.i(
+                "ColorOS permission monitor check passed (source=%s, prop=%s)",
+                monitor.source,
+                monitor.rawProp,
+            )
+        }
+    }
+
+    /** 这些没有变更回调，只能在 onResume 与手动 refresh 时重读 */
     private fun readSystemPermissions() = SystemPermissionState(
         notification = SystemPermissionRequester.isGranted(appContext, SystemPermission.Notification),
         batteryWhitelist = SystemPermissionRequester.isGranted(
@@ -232,6 +255,8 @@ class PermissionManager(
         overlay = SystemPermissionRequester.isGranted(appContext, SystemPermission.Overlay),
         storage = SystemPermissionRequester.isGranted(appContext, SystemPermission.Storage),
         accessibility = SystemPermissionRequester.isGranted(appContext, SystemPermission.Accessibility),
+        exactAlarm = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            appContext.getSystemService(AlarmManager::class.java).canScheduleExactAlarms(),
     )
 
     override suspend fun requestRemoteAccess(): Boolean {
@@ -260,7 +285,7 @@ class PermissionManager(
         if (!current.isGranted(backend) && !requestRemoteAccess()) {
             return ServiceBindResult.AuthRejected(backend)
         }
-        return runCatching { servicePort.bind() }
+        return runCatching { servicePort.bind(force = true) }
             .fold(
                 onSuccess = { ServiceBindResult.Started },
                 onFailure = {

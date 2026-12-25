@@ -4,6 +4,7 @@ import android.app.AppOpsManager.MODE_ALLOWED
 import android.app.AppOpsManager.MODE_IGNORED
 import com.aliothmoon.maafw.third.Ln
 import com.android.internal.app.IAppOpsService
+import io.mockk.clearStaticMockk
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -11,11 +12,12 @@ import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 class AppOpsHelperTest {
@@ -29,13 +31,10 @@ class AppOpsHelperTest {
 
     @Before
     fun setUp() {
-        mockkStatic(Ln::class)
+        clearStaticMockk(Ln::class)
         every { Ln.i(any()) } just runs
         every { Ln.w(any()) } just runs
     }
-
-    @After
-    fun tearDown() = unmockkStatic(Ln::class)
 
     @Test
     fun set_packageOp_writesPackageModeOnly() {
@@ -103,5 +102,15 @@ class AppOpsHelperTest {
         assertNull(AppOpsHelper.check(op, pkg, uid, binder))
         verify(exactly = 0) { service.checkOperation(any(), any(), any()) }
         verify(exactly = 0) { service.setMode(any(), any(), any(), any()) }
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockStatics() = mockkStatic(Ln::class)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockStatics() = unmockkStatic(Ln::class)
     }
 }

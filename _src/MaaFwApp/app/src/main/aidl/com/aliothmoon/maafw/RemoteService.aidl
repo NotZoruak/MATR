@@ -179,6 +179,57 @@ interface RemoteService {
     /** 当前帧编码成 JPEG 直接回传（长边缩到 1280）；无帧或失败返回 null。完成推送附图用 */
     byte[] captureFrameJpeg(int quality) = 93;
 
+    /** 预览渲染最小帧间隔（ms）；画中画小窗限频到 20 FPS（50ms），默认 16ms */
+    oneway void setPreviewMinIntervalMs(int intervalMs) = 94;
+
+    /** 后台虚拟屏状态快照，VirtualDisplayStatus 的 JSON（含 displayId / flagTier / displayGroupId） */
+    String getVirtualDisplayStatusJson() = 95;
+
+    /** 同步特权进程原生日志的最低输出级别（android.util.Log.*） */
+    oneway void setLogMinPriority(int priority) = 96;
+
+    /** 同步特权进程原生日志的时区偏移（秒） */
+    oneway void setLogTzOffsetSeconds(int offsetSec) = 97;
+
+    /** 回捞特权暂存目录下单个日志文件的尾部（受限字节数，UTF-8 安全截断） */
+    String readRuntimeLogTail(String fileName, int maxBytes) = 98;
+
+    /** 按已死亡进程 PID 与进程名从 logd 提取原生崩溃 tombstone 块 */
+    String dumpCrashLog(int deadPid, String processName, long sinceMs) = 99;
+
+    /** 按需回捞与本应用或指定 PID 相关的 SELinux avc: denied 去重摘要 */
+    String dumpAvcDenied(String packageName, in int[] pids) = 100;
+
+    /** 切换后台虚拟屏后端（VirtualDisplayBackendMode.LEGACY / VDM）；已有活跃虚拟屏时拒绝返回 false */
+    boolean setVirtualDisplayBackend(int mode) = 101;
+
+    /** 全屏预览手动文本输入：复用 TextInputDispatcher（按键 → 无障碍），返回 TextInputResult 结果码 */
+    int injectText(String text) = 102;
+
+    /** 全屏预览手动发送功能键（退格 / 回车 / 返回等），DOWN 失败时仍补 UP 防卡键 */
+    boolean sendKey(int keyCode) = 103;
+
+    /** 下发当前已启用的特权侧实验室开关 id 列表 */
+    oneway void setLabFlags(in String[] enabledIds) = 104;
+
+    /** App 侧正通过软件屏保 FLAG_KEEP_SCREEN_ON 保持主屏常亮，供 HyperOS 防变暗保活 */
+    oneway void setPrimaryScreenKeepOn(boolean enabled) = 105;
+
+    /** 不弹确认直接关机，依赖 shell 自带的 REBOOT 权限；返回关机请求是否成功发出 */
+    boolean shutdown() = 106;
+
+    /** 同步定时唤醒守护进程计划（纯文本 ScheduleWakePlan）；空条目将删除计划让守护进程退出 */
+    boolean syncScheduleDaemon(String plan) = 107;
+
+    /** 到尾或读不了返回空数组 */
+    byte[] readRuntimeLogChunk(String fileName, long offset, int maxBytes) = 108;
+
+    /** 距本进程上次强停该包多少毫秒；没停过或停完又拉起来了返回 -1 */
+    long millisSinceForceStop(String packageName) = 109;
+
+    /** App 在前台时置 true：预览停投期间仍给空闲虚拟屏续命，14 / 15 上睡了叫不醒 */
+    oneway void setPreviewHeld(boolean held) = 110;
+
     /** 后台虚拟屏上的目标游戏帧率；未监控返回 -1 */
     float getGameFps() = 76;
     /** app 每轮开始前注册；InputText 里按键打不出来的文本经它交给无障碍写入 */
@@ -214,4 +265,7 @@ interface RemoteService {
      * 超级岛的云端鉴权断网即放行，运行通知选「超级岛」时在进度通知期间断开它
      */
     boolean setPackageNetworkingEnabled(String packageName, boolean enabled) = 84;
+
+    /** 项目脚本的结果已经写完，或页面提前结束。 */
+    oneway void finishWebView(long id, boolean success) = 111;
 }

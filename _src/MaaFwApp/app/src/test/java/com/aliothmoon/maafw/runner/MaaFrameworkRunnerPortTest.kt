@@ -7,34 +7,48 @@ import com.aliothmoon.maafw.privileged.ServiceConnectResult
 import com.aliothmoon.maafw.ITextInputSink
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.RemoteService
 import com.aliothmoon.maafw.constant.AppPaths
+import com.aliothmoon.maafw.constant.DefaultDisplayConfig
+import com.aliothmoon.maafw.constant.PrivilegedGrant
+import com.aliothmoon.maafw.constant.VirtualDisplayBackendMode
 import com.aliothmoon.maafw.domain.ControllerDefinition
 import com.aliothmoon.maafw.domain.ResourceDefinition
 import com.aliothmoon.maafw.domain.RunConfigurationId
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.VirtualDisplayBackend
 import com.aliothmoon.maafw.i18n.uiTextOf
 import com.aliothmoon.maafw.privileged.FakePrivilegedService
 import com.aliothmoon.maafw.privileged.FakePrivilegedServicePort
+import com.aliothmoon.maafw.privileged.FakeRemoteAccessPort
 import com.aliothmoon.maafw.privileged.PrivilegedServiceState
+import com.aliothmoon.maafw.privileged.RemoteAccessState
 import com.aliothmoon.maafw.project.PiInstaller
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.slot
 import io.mockk.unmockkObject
+import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -53,19 +67,12 @@ class MaaFrameworkRunnerPortTest {
 
     @Before
     fun setUp() {
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers, AppPaths)
         every { MaaDispatchers.IO } returns dispatcher
         every { MaaDispatchers.Default } returns dispatcher
-        mockkObject(AppPaths)
         val root = temp.newFolder("external")
         every { AppPaths.ROOT } returns root
         every { AppPaths.LOG_DIR } returns File(root, "log").apply { mkdirs() }
-    }
-
-    @After
-    fun tearDown() {
-        unmockkObject(MaaDispatchers)
-        unmockkObject(AppPaths)
     }
 
     private fun plan() = RunPlan(
@@ -96,13 +103,34 @@ class MaaFrameworkRunnerPortTest {
         return callbacks to events
     }
 
+    /** 下一次读 `_state` 返回后立刻跑 [action]，把别的线程抢进来的时机钉死 */
+    @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
+    private fun MaaFrameworkRunnerPort.afterNextStateRead(action: () -> Unit) {
+        val field = MaaFrameworkRunnerPort::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val real = field.get(this) as MutableStateFlow<RunnerState>
+        var pending: (() -> Unit)? = action
+        field.set(this, object : MutableStateFlow<RunnerState> by real {
+            override var value: RunnerState
+                get() = real.value.also { pending?.let { run -> pending = null; run() } }
+                set(new) { real.value = new }
+        })
+    }
+
     private fun port(
         scope: TestScope,
         service: FakePrivilegedService = FakePrivilegedService(),
         servicePort: FakePrivilegedServicePort = FakePrivilegedServicePort(service),
+        accessPort: FakeRemoteAccessPort = FakeRemoteAccessPort(
+            RemoteAccessState(shizukuAvailable = true, shizukuGranted = true),
+        ),
         saveOnError: () -> Boolean = { true },
         resolutionPreset: () -> ResolutionPreset = { ResolutionPresets.builtIn.first() },
+        virtualDisplayBackend: () -> VirtualDisplayBackend = { VirtualDisplayBackend.LEGACY },
         debugMode: () -> Boolean = { false },
+        webViewHost: WebViewHost = mockk(relaxed = true),
+        packageName: String = "",
+        appUid: Int = 0,
     ): Pair<MaaFrameworkRunnerPort, FakePrivilegedServicePort> {
         val installer = mockk<PiInstaller>()
         every { installer.installedDir() } returns temp.newFolder("pi")
@@ -112,15 +140,94 @@ class MaaFrameworkRunnerPortTest {
             nativeLibraryDir = "/lib",
             runMode = { RunMode.BACKGROUND },
             resolutionPreset = resolutionPreset,
+            virtualDisplayBackend = virtualDisplayBackend,
             debugMode = debugMode,
             saveOnError = saveOnError,
             scope = scope.backgroundScope,
             servicePort = servicePort,
+            accessPort = accessPort,
+            wakeUnlockBridge = mockk(relaxed = true),
             textInputSink = { textInputSink },
+            webViewHost = webViewHost,
+            packageName = packageName,
+            appUid = appUid,
         )
-        // JVM 单测构造不了 AIDL Stub；本文件只测 phase，不测回调转发
+        // JVM 单测构造不了 AIDL Stub，需要回调的用例通过 recordCallbacks 取得本轮回调。
         runner.bindRunnerCallback = { _, _ -> }
         return runner to servicePort
+    }
+
+    @Test
+    fun `loss of Shizuku alone keeps the live remote execution running`() = runTest(dispatcher) {
+        val access = FakeRemoteAccessPort(RemoteAccessState(shizukuAvailable = true, shizukuGranted = true))
+        val (runner, remote) = port(this, accessPort = access)
+        val (callbacks, events) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        callbacks.single().onTaskStarted("first", 0, 1)
+        access.emit(RemoteAccessState(shizukuAvailable = false, shizukuGranted = false))
+        advanceTimeBy(1_100)
+        assertEquals(RunnerPhase.Running, runner.state.value.phase)
+        assertEquals(0, remote.unbindCount)
+        assertTrue(events.none { it.event is RunnerEvent.ExecutionFinished })
+        callbacks.single().onFinished(RunOutcome.COMPLETED, null)
+        assertTrue(runner.state.value.latestResult is ExecutionResult.Completed)
+    }
+
+    @Test
+    fun `remote exit after first task started is a running failure`() = runTest(dispatcher) {
+        val (runner, remote) = port(this)
+        val (callbacks, _) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        callbacks.single().onTaskStarted("first", 0, 1)
+        remote.emit(PrivilegedServiceState.Died)
+        advanceTimeBy(1_100)
+        assertEquals(FailureStage.RUNNING, (runner.state.value.latestResult as ExecutionResult.Failed).stage)
+    }
+
+    @Test
+    fun `exception before first task callback is a preparation failure`() = runTest(dispatcher) {
+        val (runner, _) = port(this)
+        val (callbacks, _) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        callbacks.single().onFinished(RunOutcome.FAILED, "resource loading failed")
+        assertEquals(FailureStage.PREPARING, (runner.state.value.latestResult as ExecutionResult.Failed).stage)
+    }
+
+    @Test
+    fun `remote exit before first task is a preparation failure`() = runTest(dispatcher) {
+        val (runner, remote) = port(this)
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        // 远端已接单，加载资源时还没走到 onTaskStarted 就退出。
+        assertEquals(null, runner.state.value.activeExecution?.currentTaskName)
+        remote.emit(PrivilegedServiceState.Died)
+        advanceTimeBy(1_100)
+        testScheduler.runCurrent()
+        val result = runner.state.value.latestResult as ExecutionResult.Failed
+        assertEquals(FailureStage.PREPARING, result.stage)
+    }
+
+    @Test
+    fun `delayed death diagnosis for a failed start cannot abort the next run`() = runTest(dispatcher) {
+        val hold = CompletableDeferred<Unit>()
+        val (runner, remote) = port(this)
+        remote.holdUseService = hold
+        val first = async { runner.start(plan(), "e1") }
+        testScheduler.runCurrent()
+        assertEquals(RunnerPhase.Preparing, runner.state.value.phase)
+        remote.service = null
+        remote.emit(PrivilegedServiceState.Died)
+        advanceTimeBy(100)
+        hold.complete(Unit)
+        testScheduler.runCurrent()
+        assertTrue(first.await() is RunnerCommandResult.Rejected)
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+        remote.service = FakePrivilegedService()
+        remote.emit(PrivilegedServiceState.Connected)
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e2"))
+        assertEquals("e2", runner.state.value.activeExecution?.executionId)
+        advanceTimeBy(1_100)
+        testScheduler.runCurrent()
+        assertEquals("e2", runner.state.value.activeExecution?.executionId)
     }
 
     @Test
@@ -146,6 +253,22 @@ class MaaFrameworkRunnerPortTest {
     }
 
     @Test
+    fun `a run finishing while stop reads the state stays Idle`() = runTest(dispatcher) {
+        val (runner, _) = port(this)
+        val (callbacks, _) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        testScheduler.runCurrent()
+        // onFinished 走 binder 线程，可能落在 stop 读到 Running 之后、写 Stopping 之前
+        runner.afterNextStateRead { callbacks.single().onFinished(RunOutcome.COMPLETED, null) }
+
+        assertEquals(RunnerCommandResult.Accepted, runner.stop())
+
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+        assertTrue(runner.state.value.latestResult is ExecutionResult.Completed)
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e2"))
+    }
+
+    @Test
     fun `saveOnError is read per run and pushed to the service`() = runTest(dispatcher) {
         val service = FakePrivilegedService()
         val (runner, _) = port(this, service, saveOnError = { false })
@@ -154,6 +277,33 @@ class MaaFrameworkRunnerPortTest {
         advanceUntilIdle()
 
         assertFalse(service.saveOnError)
+    }
+
+    @Test
+    fun `backend switch rejected once stops residual virtual display and retries`() = runTest(dispatcher) {
+        val service = FakePrivilegedService()
+        service.setVirtualDisplayBackendHandler = { service.stopVirtualDisplayCount > 0 }
+        val (runner, _) = port(this, service, virtualDisplayBackend = { VirtualDisplayBackend.VDM })
+
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        advanceUntilIdle()
+
+        assertEquals(1, service.stopVirtualDisplayCount)
+        assertEquals(
+            listOf(VirtualDisplayBackendMode.VDM, VirtualDisplayBackendMode.VDM),
+            service.setVirtualDisplayBackendCalls,
+        )
+    }
+
+    @Test
+    fun `vdm display creation failure rejects with dedicated vdm error message`() = runTest(dispatcher) {
+        val service = FakePrivilegedService().apply {
+            startVirtualDisplayResult = DefaultDisplayConfig.DISPLAY_NONE
+        }
+        val (runner, _) = port(this, service, virtualDisplayBackend = { VirtualDisplayBackend.VDM })
+
+        val result = runner.start(plan(), "e1") as RunnerCommandResult.Rejected
+        assertEquals(uiTextOf(R.string.msg_reject_vdm_display_failed), result.reason)
     }
 
     /** dpi 跟着预设走，不再是写死的常量 */
@@ -305,6 +455,26 @@ class MaaFrameworkRunnerPortTest {
     }
 
     @Test
+    fun `a burst while the collector is parked drops nothing`() = runTest(dispatcher) {
+        val (runner, _) = port(this)
+        val (callbacks, _) = recordCallbacks(runner)
+        val received = mutableListOf<RunnerEvent>()
+        backgroundScope.launch { runner.events.collect { received += it.event } }
+        runner.start(plan(), "e1")
+        testScheduler.runCurrent()
+        received.clear()
+
+        val callback = callbacks.single()
+        callback.onAgentOutput("买到了", false)
+        repeat(1_000) { callback.onEvent("Node.PipelineNode.Starting", """{"name":"n$it"}""") }
+        assertEquals(0, received.size)
+        testScheduler.runCurrent()
+
+        assertEquals(RunnerEvent.AgentOutput("买到了", false), received.first())
+        assertEquals(1_001, received.size)
+    }
+
+    @Test
     fun `the terminal marker is emitted before state turns idle`() = runTest(dispatcher) {
         val (runner, _) = port(this)
         val (callbacks, events) = recordCallbacks(runner)
@@ -355,6 +525,47 @@ class MaaFrameworkRunnerPortTest {
     }
 
     @Test
+    fun `web requests and closes are forwarded with the execution and original service`() = runTest(dispatcher) {
+        val host = mockk<WebViewHost>(relaxed = true)
+        val service = FakePrivilegedService()
+        val (runner, _) = port(this, service, webViewHost = host)
+        val (callbacks, _) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        val callback = callbacks.single()
+        callback.onWebViewRequested(service, 7, "https://example.org/", "script.js", "out.json", 123)
+        val request = slot<WebViewRequest>()
+        verify { host.open(capture(request)) }
+        with(request.captured) {
+            assertEquals("e1", executionId)
+            assertEquals(7L, id)
+            assertTrue(this.service === service)
+            assertEquals("https://example.org/", url)
+            assertEquals("script.js", script)
+            assertEquals("out.json", output)
+            assertEquals(123L, deadlineMs)
+        }
+        callback.onWebViewClosed(7)
+        verify { host.close("e1", 7) }
+    }
+
+    @Test
+    fun `stale web request replies to its original service without opening a window`() = runTest(dispatcher) {
+        val host = mockk<WebViewHost>(relaxed = true)
+        val oldService = mockk<RemoteService>(relaxed = true)
+        val (runner, _) = port(this, webViewHost = host)
+        val (callbacks, _) = recordCallbacks(runner)
+        runner.start(plan(), "e1")
+        val stale = callbacks.single()
+        stale.onFinished(RunOutcome.COMPLETED, null)
+        runner.start(plan(), "e2")
+
+        stale.onWebViewRequested(oldService, 7, "https://example.org/", "script.js", "out.json", 123)
+
+        verify(exactly = 1) { oldService.finishWebView(7, false) }
+        verify(exactly = 0) { host.open(any()) }
+    }
+
+    @Test
     fun `a callback from the previous run cannot touch the next one`() = runTest(dispatcher) {
         val (runner, _) = port(this)
         val (callbacks, events) = recordCallbacks(runner)
@@ -384,10 +595,61 @@ class MaaFrameworkRunnerPortTest {
 
         runner.start(plan(), "e1")
         servicePort.emit(PrivilegedServiceState.Died)
-        repeat(4) { testScheduler.runCurrent() }
+        advanceTimeBy(1_500)
+        testScheduler.runCurrent()
 
         assertEquals(RunnerPhase.Idle, runner.state.value.phase)
         assertEquals(listOf("e1"), events.filter { it.event is RunnerEvent.ExecutionFinished }.map { it.executionId })
+    }
+
+    @Test
+    fun `privileged death followed by Shizuku stopping within 1s reports Shizuku stopped`() = runTest(dispatcher) {
+        val servicePort = FakePrivilegedServicePort()
+        val accessPort = FakeRemoteAccessPort(RemoteAccessState(shizukuAvailable = true, shizukuGranted = true))
+        val (runner, _) = port(this, servicePort = servicePort, accessPort = accessPort)
+
+        runner.start(plan(), "e1")
+        servicePort.emit(PrivilegedServiceState.Died)
+        advanceTimeBy(300)
+        testScheduler.runCurrent()
+        // Shizuku 死讯晚到 300ms
+        accessPort.emit(RemoteAccessState(shizukuAvailable = false, shizukuGranted = false))
+        testScheduler.runCurrent()
+
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+        val result = runner.state.value.latestResult as ExecutionResult.Failed
+        assertTrue(result.reason.isResource(R.string.service_died_shizuku_stopped))
+    }
+
+    @Test
+    fun `privileged death while Shizuku stays alive reports generic privileged exit`() = runTest(dispatcher) {
+        val servicePort = FakePrivilegedServicePort()
+        val accessPort = FakeRemoteAccessPort(RemoteAccessState(shizukuAvailable = true, shizukuGranted = true))
+        val (runner, _) = port(this, servicePort = servicePort, accessPort = accessPort)
+
+        runner.start(plan(), "e1")
+        servicePort.emit(PrivilegedServiceState.Died)
+        advanceTimeBy(1_100)
+        testScheduler.runCurrent()
+
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+        val result = runner.state.value.latestResult as ExecutionResult.Failed
+        assertTrue(result.reason.isResource(R.string.msg_fail_privileged_exited))
+    }
+
+    @Test
+    fun `privileged death on Root backend aborts immediately without waiting for Shizuku`() = runTest(dispatcher) {
+        val servicePort = FakePrivilegedServicePort().apply { currentBackend = RemoteBackend.ROOT }
+        val accessPort = FakeRemoteAccessPort(RemoteAccessState(shizukuAvailable = false, configuredBackend = RemoteBackend.ROOT))
+        val (runner, _) = port(this, servicePort = servicePort, accessPort = accessPort)
+
+        runner.start(plan(), "e1")
+        servicePort.emit(PrivilegedServiceState.Died)
+        repeat(4) { testScheduler.runCurrent() }
+
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+        val result = runner.state.value.latestResult as ExecutionResult.Failed
+        assertTrue(result.reason.isResource(R.string.msg_fail_privileged_exited))
     }
 
     /** 主动断开会 destroy 远端，死亡通知先解绑了，只看得到 Disconnected；不收回就永远锁着 */
@@ -441,5 +703,49 @@ class MaaFrameworkRunnerPortTest {
 
         assertEquals(RunnerCommandResult.Accepted, started.await())
         assertEquals(RunnerPhase.Running, runner.state.value.phase)
+    }
+
+    @Test
+    fun `start refreshes self battery and background exemption before setup`() = runTest(dispatcher) {
+        val service = FakePrivilegedService()
+        val (runner, _) = port(this, service, packageName = "com.example.maafw", appUid = 10200)
+
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        assertEquals(
+            listOf(Triple("com.example.maafw", 10200, PrivilegedGrant.BATTERY or PrivilegedGrant.BACKGROUND)),
+            service.grantPermissionsCalls,
+        )
+    }
+
+    @Test
+    fun `non-stuck battery exemption failure does not block starting run`() = runTest(dispatcher) {
+        val service = FakePrivilegedService().apply {
+            grantPermissionsError = IllegalStateException("transient failure")
+        }
+        val (runner, _) = port(this, service, packageName = "com.example.maafw", appUid = 10200)
+
+        assertEquals(RunnerCommandResult.Accepted, runner.start(plan(), "e1"))
+        assertEquals(RunnerPhase.Running, runner.state.value.phase)
+    }
+
+    @Test
+    fun `stuck battery exemption fails preparation with stuck error`() = runTest(dispatcher) {
+        val service = FakePrivilegedService()
+        val servicePort = FakePrivilegedServicePort(service).apply { stuckCall = "grantSelfBatteryExemption" }
+        val (runner, _) = port(this, service, servicePort, packageName = "com.example.maafw", appUid = 10200)
+
+        val result = runner.start(plan(), "e1") as RunnerCommandResult.Rejected
+        assertTrue(result.reason.isResource(R.string.msg_fail_privileged_stuck))
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers, AppPaths)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers, AppPaths)
     }
 }

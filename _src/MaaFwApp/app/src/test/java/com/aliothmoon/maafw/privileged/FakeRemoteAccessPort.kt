@@ -10,6 +10,10 @@ class FakeRemoteAccessPort(initial: RemoteAccessState = RemoteAccessState()) : R
     private val _state = MutableStateFlow(initial)
     override val state: StateFlow<RemoteAccessState> = _state.asStateFlow()
 
+    fun emit(state: RemoteAccessState) {
+        _state.value = state
+    }
+
     /** 依次交给后续的 refresh，用完停在最后一个；模拟冷进程里 binder / 授权晚到 */
     val upcoming = ArrayDeque<RemoteAccessState>()
 

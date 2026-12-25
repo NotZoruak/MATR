@@ -5,10 +5,12 @@ import android.content.Context
 import com.aliothmoon.maafw.MaaDispatchers
 import androidx.lifecycle.ViewModel
 import com.aliothmoon.maafw.config.UserConfigurationStore
+import com.aliothmoon.maafw.domain.LabFeatures
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.domain.RunMode
 import com.aliothmoon.maafw.privileged.PermissionGateway
 import com.aliothmoon.maafw.settings.AppSettingsGateway
+import com.aliothmoon.maafw.settings.LabSettingsManager
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -17,8 +19,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -47,6 +51,7 @@ private data class HealthSettings(
     val backgroundMode: Boolean,
     val screenSaverEnabled: Boolean,
     val anyRuleUsesScreenSaver: Boolean,
+    val strategies: List<ScheduleStrategy>,
     val wakeUnlockType: String,
     val wakeCredential: String,
     val hasGesture: Boolean,
@@ -68,6 +73,7 @@ class ScheduleViewModel(
     appSettings: AppSettingsGateway,
     gestureStore: UnlockGestureStore,
     context: Context,
+    private val labSettings: LabSettingsManager? = null,
 ) : ViewModel() {
 
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
@@ -78,19 +84,40 @@ class ScheduleViewModel(
     private val autoStartPrefs by lazy { AutoStartHelper.prefs(context) }
     private val appContext = context.applicationContext
     private val loadedLog = MutableStateFlow<List<TriggerLogEntry>>(emptyList())
+    private val wakeDaemonTipDismissed = MutableStateFlow(ScheduleDaemonEntry.isTipDismissed(appContext))
+
+    // 等实验室开关读盘完成，免得已开启的用户闪一下提示
+    private val wakeDaemonSettled: Flow<Boolean> = if (labSettings == null) {
+        MutableStateFlow(true)
+    } else {
+        combine(
+            labSettings.enabledIds.onStart { labSettings.awaitLoaded() },
+            wakeDaemonTipDismissed,
+        ) { enabledIds, dismissed ->
+            dismissed || LabFeatures.SCHEDULE_WAKE_DAEMON in enabledIds
+        }.distinctUntilChanged()
+    }
 
     private val healthSettings: Flow<HealthSettings> = combine(
         appSettings.runMode,
         combine(appSettings.screenSaverEnabled, store.strategies) { saver, rules ->
             // 一条都没启用时按要用屏保算：健康卡在建第一条规则之前就该把缺的报出来（见 ScheduleHealth.failingIssues）
             val enabled = rules.filter { it.enabled }
-            saver to (enabled.isEmpty() || enabled.any { !it.hardwareScreenOff })
+            Triple(saver, enabled.isEmpty() || enabled.any { !it.hardwareScreenOff }, rules)
         },
         appSettings.wakeUnlockType,
         appSettings.wakeCredential,
         gestureStore.gesture,
-    ) { runMode, (screenSaver, anyRuleUsesSaver), unlockType, credential, gesture ->
-        HealthSettings(runMode == RunMode.BACKGROUND, screenSaver, anyRuleUsesSaver, unlockType, credential, gesture != null)
+    ) { runMode, (screenSaver, anyRuleUsesSaver, rules), unlockType, credential, gesture ->
+        HealthSettings(
+            backgroundMode = runMode == RunMode.BACKGROUND,
+            screenSaverEnabled = screenSaver,
+            anyRuleUsesScreenSaver = anyRuleUsesSaver,
+            strategies = rules,
+            wakeUnlockType = unlockType,
+            wakeCredential = credential,
+            hasGesture = gesture != null,
+        )
     }
 
     private val health: Flow<HealthState> = combine(
@@ -98,7 +125,8 @@ class ScheduleViewModel(
         permissionGateway.systemPermissions,
         combine(exactAlarmAllowed, deviceSecure, ::Pair),
         healthSettings,
-    ) { access, system, (exact, secure), settings ->
+        wakeDaemonSettled,
+    ) { access, system, (exact, secure), settings, daemonSettled ->
         val snapshot = ScheduleHealthSnapshot(
             backendGranted = access.isGranted(access.configuredBackend),
             backendAvailable = access.isAvailable(access.configuredBackend),
@@ -116,6 +144,11 @@ class ScheduleViewModel(
                 deviceSecure = secure,
                 pin = settings.wakeCredential,
                 hasGesture = settings.hasGesture,
+            ),
+            wakeDaemonRecommended = ScheduleHealthLogic.wakeDaemonRecommended(
+                oem = OemPowerHints.current(),
+                enabledOrDismissed = daemonSettled,
+                strategies = settings.strategies,
             ),
         )
         HealthState(
@@ -194,6 +227,14 @@ class ScheduleViewModel(
         viewModelScope.launch {
             for (intent in intents) handle(intent)
         }
+        // 特权进程代授完不会再走一次回前台，不在这里重读，刚授权就会报「未允许」
+        viewModelScope.launch {
+            permissionGateway.systemPermissions
+                .map { it.exactAlarm }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { onIntent(ScheduleIntent.RefreshEnvironment) }
+        }
     }
 
     fun onIntent(intent: ScheduleIntent) {
@@ -209,17 +250,23 @@ class ScheduleViewModel(
                 if (existing == null) store.add(intent.strategy) else store.update(intent.strategy)
                 // 规则变了旧闹钟就不作数了，先撤后立；挂着的重试留着
                 alarms.replace(intent.strategy)
+                alarms.syncReconcileJob(store.strategies.value.any { it.enabled })
             }
 
             is ScheduleIntent.Delete -> {
                 alarms.cancel(intent.strategyId)
                 store.remove(intent.strategyId)
+                alarms.syncReconcileJob(store.strategies.value.any { it.enabled })
             }
 
             is ScheduleIntent.SetEnabled -> {
                 val written = store.setEnabled(intent.strategyId, intent.enabled)
                 alarms.cancel(intent.strategyId)
-                if (written?.enabled == true) alarms.scheduleNext(written)
+                if (written?.enabled == true) {
+                    alarms.scheduleNext(written)
+                } else {
+                    alarms.syncReconcileJob(store.strategies.value.any { it.enabled })
+                }
             }
 
             ScheduleIntent.LoadTriggerLog -> loadedLog.value = triggerLog.readAll()
@@ -236,8 +283,16 @@ class ScheduleViewModel(
                 effectChannel.send(ScheduleEffect.RequestExactAlarmPermission)
 
             ScheduleIntent.RefreshEnvironment -> {
-                exactAlarmAllowed.value = alarms.canScheduleExact()
+                val wasAllowed = exactAlarmAllowed.value
+                val allowed = alarms.canScheduleExact()
+                exactAlarmAllowed.value = allowed
                 deviceSecure.value = readDeviceSecure()
+                if (allowed != wasAllowed && store.isLoaded.value) {
+                    withContext(MaaDispatchers.IO) { alarms.rescheduleAll(store.strategies.value) }
+                } else if (allowed && store.isLoaded.value) {
+                    // 可能要等晚到的闹钟；intent 是串行处理的，挂在这里后面的保存都得跟着等
+                    viewModelScope.launch(MaaDispatchers.IO) { alarms.patrol { store.strategies.value } }
+                }
             }
 
             ScheduleIntent.RequestSetupWizard -> viewModelScope.launch {
@@ -257,6 +312,16 @@ class ScheduleViewModel(
                 if (intent.neverRemind) {
                     withContext(MaaDispatchers.IO) { AutoStartHelper.markNeverRemind(autoStartPrefs) }
                 }
+            }
+
+            ScheduleIntent.EnableWakeDaemon -> {
+                val feature = LabFeatures.all.first { it.id == LabFeatures.SCHEDULE_WAKE_DAEMON }
+                labSettings?.setEnabled(feature, true)
+            }
+
+            ScheduleIntent.DismissWakeDaemonTip -> {
+                withContext(MaaDispatchers.IO) { ScheduleDaemonEntry.markTipDismissed(appContext) }
+                wakeDaemonTipDismissed.value = true
             }
         }
     }

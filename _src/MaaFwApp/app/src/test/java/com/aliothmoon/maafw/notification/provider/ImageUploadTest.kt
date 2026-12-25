@@ -31,16 +31,13 @@ class ImageUploadTest {
         assertEquals(1, provider.textSends)
     }
 
-    /** 网络异常默认不重发：对端可能其实已经收到 */
+    /** 网络异常不重发：对端可能其实已经收到 */
     @Test
-    fun `a transient failure is not resent unless asked`() = runTest {
+    fun `a transient failure is not resent`() = runTest {
         val transient = NotificationSendResult.Transient(uiTextOf(R.string.notification_err_network))
         val provider = TextOnly()
 
         assertEquals(transient, provider.sendWithTextFallback("t", "c") { transient })
         assertEquals(0, provider.textSends)
-
-        provider.sendWithTextFallback("t", "c", retryOnTransient = true) { transient }
-        assertEquals(1, provider.textSends)
     }
 }

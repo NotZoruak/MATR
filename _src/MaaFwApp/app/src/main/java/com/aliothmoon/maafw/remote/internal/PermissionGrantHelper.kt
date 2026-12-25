@@ -7,13 +7,25 @@ import android.provider.Settings
 import com.aliothmoon.maafw.third.FakeContext
 import com.aliothmoon.maafw.third.Ln
 import com.aliothmoon.maafw.util.userIdOf
+import java.util.concurrent.atomic.AtomicBoolean
 
 object PermissionGrantHelper {
     private const val TAG = "PermissionGrantHelper"
+    private val phantomKillerDisabled = AtomicBoolean(false)
+
+    internal var sdkInt: () -> Int = { Build.VERSION.SDK_INT }
+
+    internal val isPhantomKillerDisabled: Boolean
+        get() = phantomKillerDisabled.get()
+
+    internal fun resetForTest() {
+        phantomKillerDisabled.set(false)
+        sdkInt = { Build.VERSION.SDK_INT }
+    }
 
 
     fun grantAccessibilityService(serviceId: String): Boolean {
-        if (serviceId == "") {
+        if (serviceId.isBlank()) {
             return false
         }
         return try {
@@ -23,7 +35,7 @@ object PermissionGrantHelper {
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
             ) ?: ""
 
-            if (existingServices.contains(serviceId)) {
+            if (isAccessibilityServiceListed(existingServices, serviceId)) {
                 Ln.i("$TAG: Accessibility service already enabled: $serviceId")
                 return true
             }
@@ -50,6 +62,23 @@ object PermissionGrantHelper {
             Ln.e("$TAG: Failed to enable accessibility service: $e")
             false
         }
+    }
+
+    /** 展开前导点简写后按冒号分段比对，避免短/长类名重复写入或被相近包名子串误命中 */
+    internal fun isAccessibilityServiceListed(existing: String, serviceId: String): Boolean {
+        val target = canonicalAccessibilityServiceId(serviceId)
+        if (target.isEmpty()) return false
+        return existing.split(':').any { canonicalAccessibilityServiceId(it) == target }
+    }
+
+    internal fun canonicalAccessibilityServiceId(entry: String): String {
+        val trimmed = entry.trim()
+        val slash = trimmed.indexOf('/')
+        if (slash <= 0 || slash == trimmed.lastIndex) return trimmed
+        val pkg = trimmed.substring(0, slash)
+        val cls = trimmed.substring(slash + 1)
+        val fullCls = if (cls.startsWith(".")) "$pkg$cls" else cls
+        return "$pkg/$fullCls"
     }
 
 
@@ -93,17 +122,23 @@ object PermissionGrantHelper {
         val opsAllowed =
             allow(packageName, uid, AppOps.RUN_IN_BACKGROUND, AppOps.RUN_ANY_IN_BACKGROUND)
         return try {
-            RemoteUtils.shellExec("am set-standby-bucket $packageName active")
-            RemoteUtils.shellExec("am set-inactive $packageName false")
-
-            // set-bg-restriction-level 仅 Android 14+ 可用
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                RemoteUtils.shellExec("am set-bg-restriction-level $packageName unrestricted")
+            // 合并为单次 shell 调用：减少 fork/exec 开销，且最多串行两条 shell（2×5s < 15s 判卡）
+            val cmds = buildString {
+                append("am set-standby-bucket ").append(packageName).append(" active; ")
+                append("am set-inactive ").append(packageName).append(" false")
+                if (sdkInt() >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    append("; am set-bg-restriction-level ").append(packageName).append(" unrestricted")
+                }
             }
+            val exitCode = RemoteUtils.shellExec(cmds)
 
             disablePhantomProcessKiller()
 
-            Ln.i("$TAG: Background unrestricted for $packageName")
+            if (exitCode == 0) {
+                Ln.i("$TAG: Background unrestricted for $packageName")
+            } else {
+                Ln.w("$TAG: Background unrestricted shell failed ($exitCode) for $packageName")
+            }
             opsAllowed
         } catch (e: Exception) {
             Ln.e("$TAG: Failed to grant background unrestricted: $e")
@@ -130,19 +165,23 @@ object PermissionGrantHelper {
      * 禁用 Android 12+ 的 Phantom Process Killer
      */
     fun disablePhantomProcessKiller(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return true
-        }
+        if (sdkInt() < Build.VERSION_CODES.S) return true
+        if (!phantomKillerDisabled.compareAndSet(false, true)) return true
         return try {
-            // Android 12L & 13+
-            RemoteUtils.shellExec("device_config put activity_manager max_phantom_processes 2147483647")
-            // Android 12 Beta
-            RemoteUtils.shellExec("settings put global settings_config_disable_monitor_phantom_procs true")
-            // Android 11+
-            RemoteUtils.shellExec("settings put global phantom_process_killer_enable false")
+            val exitCode = RemoteUtils.shellExec(
+                "device_config put activity_manager max_phantom_processes 2147483647; " +
+                    "settings put global settings_config_disable_monitor_phantom_procs true; " +
+                    "settings put global phantom_process_killer_enable false",
+            )
+            if (exitCode != 0) {
+                phantomKillerDisabled.set(false)
+                Ln.w("$TAG: Disable phantom process killer failed ($exitCode), retry next grant")
+                return false
+            }
             Ln.i("$TAG: Phantom process killer disabled")
             true
         } catch (e: Exception) {
+            phantomKillerDisabled.set(false)
             Ln.e("$TAG: Failed to disable phantom process killer: $e")
             false
         }

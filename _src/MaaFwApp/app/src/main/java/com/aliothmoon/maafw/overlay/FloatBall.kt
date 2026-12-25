@@ -23,9 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,11 +56,16 @@ fun FloatBall(
     }
     val color by animateColorAsState(target.copy(alpha = 0.85f), tween(300))
 
-    val breathing by rememberInfiniteTransition().animateFloat(
-        initialValue = 1f,
-        targetValue = 0.6f,
-        animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Reverse),
-    )
+    val breathing = if (phase == RunnerPhase.Running) {
+        rememberInfiniteTransition(label = "floatBallPulse").animateFloat(
+            initialValue = 1f,
+            targetValue = 0.6f,
+            animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Reverse),
+            label = "floatBallAlpha",
+        )
+    } else {
+        null
+    }
 
     val description = stringResource(
         when (phase) {
@@ -78,7 +83,7 @@ fun FloatBall(
             .size(BALL_SIZE)
             .clip(CircleShape)
             .border(MaaDesignTokens.Separator.thickness, Color.White.copy(alpha = 0.15f), CircleShape)
-            .then(if (phase == RunnerPhase.Running) Modifier.alpha(breathing) else Modifier)
+            .graphicsLayer { alpha = breathing?.value ?: 1f }
             .semantics { contentDescription = description },
         shape = CircleShape,
         color = color,

@@ -35,6 +35,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.aliothmoon.maafw.BuildConfig
+import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.domain.DiagnosticSeverity
 import com.aliothmoon.maafw.domain.OverlayControlMode
@@ -55,9 +57,14 @@ import com.aliothmoon.maafw.domain.RunMode
 import com.aliothmoon.maafw.privileged.SystemPermission
 import com.aliothmoon.maafw.project.ProjectState
 import com.aliothmoon.maafw.privileged.PrivilegedServiceState
+import com.aliothmoon.maafw.schedule.AutoStartHelper
+import com.aliothmoon.maafw.schedule.AutoStartTarget
+import com.aliothmoon.maafw.schedule.OemPowerHints
 import com.aliothmoon.maafw.session.ServiceStatus
 import com.aliothmoon.maafw.session.SessionIntent
 import com.aliothmoon.maafw.session.StatusTone
+import com.aliothmoon.maafw.ui.components.MaaPromptDialog
+import kotlinx.coroutines.withContext
 import com.aliothmoon.maafw.runner.screenSize
 import com.aliothmoon.maafw.session.SessionUiState
 import com.aliothmoon.maafw.i18n.asString
@@ -220,6 +227,17 @@ private fun PermissionCard(state: SessionUiState, onIntent: (SessionIntent) -> U
             R.string.permission_request
         },
     )
+    val context = LocalContext.current
+    val oemPowerHint = remember { OemPowerHints.current() }
+    var showOemPowerDialog by remember { mutableStateOf(false) }
+    var oemAutoStart by remember { mutableStateOf<AutoStartTarget.Oem?>(null) }
+    LaunchedEffect(showOemPowerDialog) {
+        if (showOemPowerDialog && oemAutoStart == null) {
+            oemAutoStart = withContext(MaaDispatchers.IO) {
+                AutoStartHelper.resolveTarget(context) as? AutoStartTarget.Oem
+            }
+        }
+    }
     MaaCard(title = stringResource(R.string.permission_section)) {
         PermissionRow(
             label = access.configuredBackend.display,
@@ -254,6 +272,8 @@ private fun PermissionCard(state: SessionUiState, onIntent: (SessionIntent) -> U
                     granted = state.systemPermissions.batteryWhitelist,
                     grantedText = stringResource(R.string.permission_battery_added),
                     requestText = requestText,
+                    extraActionText = oemPowerHint?.let { stringResource(R.string.home_permission_oem_settings) },
+                    onExtraAction = oemPowerHint?.let { { showOemPowerDialog = true } },
                     onRequest = {
                         onIntent(
                             SessionIntent.RequestSystemPermission(SystemPermission.BatteryWhitelist),
@@ -285,6 +305,27 @@ private fun PermissionCard(state: SessionUiState, onIntent: (SessionIntent) -> U
             }
         }
     }
+
+    if (showOemPowerDialog && oemPowerHint != null) {
+        MaaPromptDialog(
+            title = stringResource(R.string.home_permission_oem_dialog_title),
+            message = stringResource(oemPowerHint.stringRes),
+            icon = Icons.Outlined.Build,
+            confirmText = stringResource(R.string.home_permission_oem_app_details),
+            onConfirm = {
+                AutoStartHelper.open(context, AutoStartTarget.AppDetails)
+                showOemPowerDialog = false
+            },
+            neutralText = oemAutoStart?.let { stringResource(R.string.home_permission_oem_autostart) },
+            onNeutralClick = {
+                oemAutoStart?.let { AutoStartHelper.open(context, it) }
+                showOemPowerDialog = false
+            },
+            dismissText = stringResource(R.string.common_close),
+            onDismissRequest = { showOemPowerDialog = false },
+            dismissOnOutsideClick = true,
+        )
+    }
 }
 
 @Composable
@@ -295,29 +336,45 @@ private fun PermissionRow(
     loading: Boolean = false,
     grantedText: String = stringResource(R.string.permission_granted),
     requestText: String = stringResource(R.string.permission_request),
+    extraActionText: String? = null,
+    onExtraAction: (() -> Unit)? = null,
 ) {
     MaaLabeledControlRow(
         modifier = Modifier.height(MaaDesignTokens.RowHeight.compact),
         label = label,
         labelStyle = MaterialTheme.typography.bodyMedium,
         trailing = {
-            TextButton(
-                onClick = onRequest,
-                enabled = !granted && !loading,
-                modifier = Modifier.height(MaaDesignTokens.RowHeight.compact),
-                contentPadding = PaddingValues(horizontal = MaaDesignTokens.Spacing.sm),
-                // 已授权是状态而不是「不可用」，禁用态仍按主色显示
-                colors = ButtonDefaults.textButtonColors(
-                    disabledContentColor = MaterialTheme.colorScheme.primary,
-                ),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.xxs),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(MaaDesignTokens.IconSize.md),
-                        strokeWidth = MaaDesignTokens.Border.marker,
-                    )
-                } else {
-                    Text(if (granted) grantedText else requestText)
+                if (extraActionText != null && onExtraAction != null) {
+                    TextButton(
+                        onClick = onExtraAction,
+                        modifier = Modifier.height(MaaDesignTokens.RowHeight.compact),
+                        contentPadding = PaddingValues(horizontal = MaaDesignTokens.Spacing.sm),
+                    ) {
+                        Text(extraActionText)
+                    }
+                }
+                TextButton(
+                    onClick = onRequest,
+                    enabled = !granted && !loading,
+                    modifier = Modifier.height(MaaDesignTokens.RowHeight.compact),
+                    contentPadding = PaddingValues(horizontal = MaaDesignTokens.Spacing.sm),
+                    // 已授权是状态而不是「不可用」，禁用态仍按主色显示
+                    colors = ButtonDefaults.textButtonColors(
+                        disabledContentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    if (loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(MaaDesignTokens.IconSize.md),
+                            strokeWidth = MaaDesignTokens.Border.marker,
+                        )
+                    } else {
+                        Text(if (granted) grantedText else requestText)
+                    }
                 }
             }
         },

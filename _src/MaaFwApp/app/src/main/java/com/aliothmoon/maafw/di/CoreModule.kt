@@ -16,6 +16,7 @@ import com.aliothmoon.maafw.domain.UserConfiguration
 import com.aliothmoon.maafw.i18n.LocalizedTextRenderer
 import com.aliothmoon.maafw.settings.AppSettingsGateway
 import com.aliothmoon.maafw.settings.AppSettingsManager
+import com.aliothmoon.maafw.settings.LabSettingsManager
 import com.aliothmoon.maafw.wallpaper.WallpaperStore
 import com.aliothmoon.maafw.util.HttpClientHelper
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -63,6 +64,7 @@ val coreModule = module {
     single<UserConfigurationStore> { DataStoreUserConfigurationStore(get()) }
 
     single { AppSettingsManager(androidContext()) }
+    single { LabSettingsManager.create(androidContext()) }
     // 设置搜索的定位请求要跨过 tab 切换与子页面推入，挂在哪个页面的 VM 上都活不到那一头
     single { SettingSearchNavigator() }
     single<AppSettingsGateway> { get<AppSettingsManager>() }

@@ -75,6 +75,7 @@ object PrepareFailureCode {
     const val CAPTURE_NOT_STARTED = "capture-not-started"
     const val DISPLAY_NOT_STARTED = "display-not-started"
     const val RESOURCE_CREATE = "resource-create"
+    const val RESOURCE_OPTION = "resource-option"
     const val RESOURCE_LOAD = "resource-load"
     const val CONTROLLER_CREATE = "controller-create"
     const val CONTROLLER_CONNECT = "controller-connect"

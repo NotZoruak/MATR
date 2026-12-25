@@ -62,6 +62,7 @@ import com.aliothmoon.maafw.runner.RunnerPhase
 import com.aliothmoon.maafw.runner.RunnerPort
 import com.aliothmoon.maafw.runner.StubRunnerPort
 import com.aliothmoon.maafw.runner.StubRunnerScenario
+import com.aliothmoon.maafw.runner.TaskRange
 import com.aliothmoon.maafw.runner.isBusy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,6 +72,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import io.mockk.Runs
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockkObject
@@ -85,11 +87,13 @@ import java.io.FileNotFoundException
 import java.io.InputStream
 import kotlin.io.path.createTempDirectory
 import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 /** 不带任何条目的 PI 包；解包走完整条路径但一个文件都不落 */
@@ -132,15 +136,13 @@ class SessionViewModelTest {
 
     @Before
     fun setUp() {
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers, AppPaths, AppLocales)
         every { MaaDispatchers.Default } returns mainDispatcher
         every { MaaDispatchers.IO } returns mainDispatcher
         // VM init 就会去解包，落点必须先指走：AppPaths 在单测里没 init 过，直读 lateinit 会抛
-        mockkObject(AppPaths)
         every { AppPaths.ROOT } returns createTempDirectory("pi-install").toFile()
         every { AppPaths.LOG_DIR } returns createTempDirectory("run-log").toFile()
         // SetLanguage 直落 AppLocales，桩掉免得单测碰 AppCompatDelegate
-        mockkObject(AppLocales)
         every { AppLocales.apply(any()) } just Runs
         Dispatchers.setMain(mainDispatcher)
     }
@@ -148,9 +150,6 @@ class SessionViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
-        unmockkObject(MaaDispatchers)
-        unmockkObject(AppPaths)
-        unmockkObject(AppLocales)
     }
 
     private fun readyStore(
@@ -538,6 +537,20 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `update configuration writes name and duration limit together`() = runTest(mainDispatcher) {
+        val (vm, store, _) = createVm()
+        advanceUntilIdle()
+        val id = store.current.configurations.first().id
+
+        vm.onIntent(SessionIntent.UpdateConfiguration(id, name = "改名", runDurationLimitMinutes = 30))
+        advanceUntilIdle()
+
+        val updated = store.current.configurations.first { it.id == id }
+        assertEquals("改名", updated.name)
+        assertEquals(30, updated.runDurationLimitMinutes)
+    }
+
+    @Test
     fun `busy runner rejects configuration mutation`() = runTest(mainDispatcher) {
         val runner = StubRunnerPort(
             scope = backgroundScope,
@@ -555,6 +568,9 @@ class SessionViewModelTest {
 
         val before = store.current
         vm.onIntent(SessionIntent.CreateConfiguration("locked"))
+        vm.onIntent(
+            SessionIntent.UpdateConfiguration(before.configurations.first().id, name = "locked", runDurationLimitMinutes = 30),
+        )
         advanceUntilIdle()
 
         assertEquals(before, store.current)
@@ -599,6 +615,98 @@ class SessionViewModelTest {
         advanceUntilIdle()
         assertEquals(2, effects.filterIsInstance<SessionEffect.ConfirmStart>().size)
         assertTrue(runner.state.value.phase.isBusy)
+    }
+
+    /** 点过头重发的那一轮仍只跑原来那一段，不变成整份 */
+    @Test
+    fun `confirmed start keeps the task range`() = runTest(mainDispatcher) {
+        val runner = StubRunnerPort(
+            scope = backgroundScope,
+            scenario = StubRunnerScenario(prepareDelayMillis = 60_000, taskDelayMillis = 60_000),
+        )
+        val store = readyStore(
+            tasks = listOf(
+                ConfiguredTask("启动游戏", instanceId = "t1"),
+                ConfiguredTask("启动游戏", instanceId = "t2"),
+            ),
+        )
+        val (vm, _, _) = createVm(store = store, runner = runner, hazards = DisplayHazards(smartResolution = true))
+        advanceUntilIdle()
+        val effects = mutableListOf<SessionEffect>()
+        backgroundScope.launch { vm.effects.collect { effects += it } }
+
+        vm.onIntent(SessionIntent.Start(range = TaskRange.Only("t2")))
+        advanceUntilIdle()
+        val confirm = effects.filterIsInstance<SessionEffect.ConfirmStart>().single()
+        assertEquals(TaskRange.Only("t2"), confirm.range)
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+
+        vm.onIntent(SessionIntent.Start(acknowledged = confirm.acknowledged, range = confirm.range))
+        advanceUntilIdle()
+        assertTrue(runner.state.value.phase.isBusy)
+        assertEquals(1, runner.state.value.activeExecution?.totalTaskCount)
+    }
+
+    private fun TestScope.adbInputVm(permissions: FakePermissionGateway, runner: StubRunnerPort) =
+        createVm(runner = runner, permissions = permissions, hazards = DisplayHazards(adbInputRestricted = true)).first
+
+    private fun TestScope.slowRunner() = StubRunnerPort(
+        scope = backgroundScope,
+        scenario = StubRunnerScenario(prepareDelayMillis = 60_000, taskDelayMillis = 60_000),
+    )
+
+    /** 改系统安全设置要用户点头：弹窗只给按钮，点了才开，开成功接着跑 */
+    @Test
+    fun `adb input is enabled with root only after the user taps`() = runTest(mainDispatcher) {
+        val permissions = FakePermissionGateway().apply { setBackend(RemoteBackend.ROOT) }
+        val runner = slowRunner()
+        val vm = adbInputVm(permissions, runner)
+        advanceUntilIdle()
+        val effects = mutableListOf<SessionEffect>()
+        backgroundScope.launch { vm.effects.collect { effects += it } }
+
+        vm.onIntent(SessionIntent.Start())
+        advanceUntilIdle()
+        val confirm = effects.filterIsInstance<SessionEffect.ConfirmStart>().single()
+        assertTrue(confirm.canEnableAdbInput)
+        assertEquals(0, permissions.enableAdbInputCount)
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+
+        vm.onIntent(SessionIntent.EnableAdbInputAndStart(confirm.acknowledged, confirm.range))
+        advanceUntilIdle()
+        assertEquals(1, permissions.enableAdbInputCount)
+        assertTrue(runner.state.value.phase.isBusy)
+    }
+
+    @Test
+    fun `failing to enable adb input does not start the run`() = runTest(mainDispatcher) {
+        val permissions = FakePermissionGateway().apply {
+            setBackend(RemoteBackend.ROOT)
+            enableAdbInputResult = false
+        }
+        val runner = slowRunner()
+        val vm = adbInputVm(permissions, runner)
+        advanceUntilIdle()
+        val effects = mutableListOf<SessionEffect>()
+        backgroundScope.launch { vm.effects.collect { effects += it } }
+
+        vm.onIntent(SessionIntent.EnableAdbInputAndStart(setOf(DisplayHazardPrecheck.ADB_INPUT)))
+        advanceUntilIdle()
+        assertTrue(effects.hasMessage(R.string.precheck_enable_adb_input_failed))
+        assertEquals(RunnerPhase.Idle, runner.state.value.phase)
+    }
+
+    /** shell 写不了那几个属性，Shizuku 下不给按钮 */
+    @Test
+    fun `adb input prompt has no root button on shizuku`() = runTest(mainDispatcher) {
+        val vm = adbInputVm(FakePermissionGateway(), slowRunner())
+        advanceUntilIdle()
+        val effects = mutableListOf<SessionEffect>()
+        backgroundScope.launch { vm.effects.collect { effects += it } }
+
+        vm.onIntent(SessionIntent.Start())
+        advanceUntilIdle()
+        assertFalse(effects.filterIsInstance<SessionEffect.ConfirmStart>().single().canEnableAdbInput)
     }
 
     /** 悬浮窗里弹不了框：提醒照跑，不问 */
@@ -1001,9 +1109,9 @@ class SessionViewModelTest {
         assertTrue(SessionEffect.ShowRunLog(TaskSurface.InApp) in effects)
     }
 
-    /** 关目标应用：空闲时先强停再关屏；运行中只发确认，点了头才动 */
+    /** 关目标应用：空闲时先关屏再强停；运行中只发确认，点了头才动 */
     @Test
-    fun `close target app stops the app before the display and asks first while running`() = runTest(mainDispatcher) {
+    fun `close target app stops the display before the app and asks first while running`() = runTest(mainDispatcher) {
         val calls = mutableListOf<String>()
         val service = object : FakePrivilegedService() {
             override fun stopTargetApp(): Boolean = true.also { calls += "stopTargetApp" }
@@ -1022,7 +1130,7 @@ class SessionViewModelTest {
 
         vm.onIntent(SessionIntent.CloseTargetApp)
         advanceUntilIdle()
-        assertEquals(listOf("stopTargetApp", "stopVirtualDisplay"), calls)
+        assertEquals(listOf("stopVirtualDisplay", "stopTargetApp"), calls)
 
         calls.clear()
         vm.onIntent(SessionIntent.Start())
@@ -1034,7 +1142,7 @@ class SessionViewModelTest {
 
         vm.onIntent(SessionIntent.CloseTargetAppConfirmed)
         advanceUntilIdle()
-        assertEquals(listOf("stopTargetApp", "stopVirtualDisplay"), calls)
+        assertEquals(listOf("stopVirtualDisplay", "stopTargetApp"), calls)
     }
 
     /** 运行中系统语言被改：不弹锁定提示、当场不重载，这一轮结束再按新语言重载 */
@@ -1127,4 +1235,14 @@ class SessionViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf("云端预设"), store.current.configurations.map { it.name })
         }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers, AppPaths, AppLocales)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers, AppPaths, AppLocales)
+    }
 }

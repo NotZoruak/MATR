@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.notification
 
+import android.content.Context
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.notification.provider.BarkProvider
@@ -16,6 +17,7 @@ import com.aliothmoon.maafw.notification.provider.ServerChanProvider
 import com.aliothmoon.maafw.notification.provider.SmtpProvider
 import com.aliothmoon.maafw.notification.provider.TelegramProvider
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -30,6 +32,7 @@ import org.junit.Test
  */
 class NotificationProviderConfigTest {
 
+    private val context = mockk<Context>(relaxed = true)
     private val httpClient = mockk<HttpClientHelper>()
 
     private fun manager(settings: NotificationSettings = NotificationSettings()) =
@@ -50,6 +53,17 @@ class NotificationProviderConfigTest {
     }
 
     @Test
+    fun serverChanWhitespaceOnlyKey() = runBlocking {
+        assertFailed(
+            ServerChanProvider(
+                httpClient,
+                manager(NotificationSettings(serverChanSendKey = "   \t\n ")),
+            ).send("t", "c"),
+            R.string.notification_err_serverchan_key_empty,
+        )
+    }
+
+    @Test
     fun serverChanSctpBadFormat() = runBlocking {
         assertFailed(
             ServerChanProvider(
@@ -57,6 +71,17 @@ class NotificationProviderConfigTest {
                 manager(NotificationSettings(serverChanSendKey = "sctpNOTNUM")),
             ).send("t", "c"),
             R.string.notification_err_serverchan_sctp_fmt,
+        )
+    }
+
+    @Test
+    fun serverChanScxBadFormat() = runBlocking {
+        assertFailed(
+            ServerChanProvider(
+                httpClient,
+                manager(NotificationSettings(serverChanSendKey = "scx-0-abc")),
+            ).send("t", "c"),
+            R.string.notification_err_serverchan_scx_fmt,
         )
     }
 
@@ -136,7 +161,7 @@ class NotificationProviderConfigTest {
     @Test
     fun smtpEmptyServer() = runBlocking {
         assertFailed(
-            SmtpProvider(manager()).send("t", "c"),
+            SmtpProvider(context, manager(), UiText::toString).send("t", "c"),
             R.string.notification_err_smtp_server_empty,
         )
     }
@@ -145,7 +170,9 @@ class NotificationProviderConfigTest {
     fun smtpInvalidPort() = runBlocking {
         assertFailed(
             SmtpProvider(
+                context,
                 manager(NotificationSettings(smtpServer = "smtp.x", smtpPort = "abc")),
+                UiText::toString,
             ).send("t", "c"),
             R.string.notification_err_smtp_port_invalid,
         )
@@ -155,6 +182,7 @@ class NotificationProviderConfigTest {
     fun smtpRequireAuthMissingCredentials() = runBlocking {
         assertFailed(
             SmtpProvider(
+                context,
                 manager(
                     NotificationSettings(
                         smtpServer = "smtp.x",
@@ -164,6 +192,7 @@ class NotificationProviderConfigTest {
                         smtpRequireAuthentication = "true",
                     ),
                 ),
+                UiText::toString,
             ).send("t", "c"),
             R.string.notification_err_smtp_auth_empty,
         )
@@ -248,6 +277,16 @@ class NotificationProviderConfigTest {
             ).send("t", "c"),
             R.string.notification_err_webhook_url_empty,
         )
+    }
+
+    @Test
+    fun smtpMissingConfigDoesNotRetryWithoutImage() = runBlocking {
+        val mgr = manager()
+        assertFailed(
+            SmtpProvider(context, mgr, UiText::toString).send("t", "c", NotificationImage(byteArrayOf(1, 2, 3))),
+            R.string.notification_err_smtp_server_empty,
+        )
+        coVerify(exactly = 1) { mgr.current() }
     }
 
     @Test

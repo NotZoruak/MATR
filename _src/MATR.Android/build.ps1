@@ -970,6 +970,7 @@ $agentPath = (Join-Path $buildRoot 'agent').Replace('\', '/')
 $profilePath = Join-Path $buildRoot 'profile.yaml'
 $profile = @"
 assets: "$assetsPath"
+inference: onnx
 app:
   id: matrandroid
   label: MATR
@@ -1030,6 +1031,7 @@ if ($localPropertiesForBuild.Length -gt 0 -and !$localPropertiesForBuild.EndsWit
     $localPropertiesForBuild += "`n"
 }
 $localPropertiesForBuild += "build.debugAbi=arm64-v8a`n"
+$localPropertiesForBuild += "build.releaseAbi=arm64-v8a`n"
 [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesForBuild, [Text.UTF8Encoding]::new($false))
 Push-Location $upstreamPath
 try {
@@ -1065,6 +1067,15 @@ try {
 
 $builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/debug/app-debug.apk'
 if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK。' }
+
+# 上游 0.4.2 起 debug 构建类型默认追加 .dev 包名后缀。MATR 发布包必须保持旧 applicationId，
+# 否则已安装用户无法覆盖升级；用 aapt 独立核对，避免只依赖 init 脚本。
+$packageBadgingLines = @(& $aaptPath dump badging $builtApk 2>$null)
+if ($LASTEXITCODE -ne 0) { throw 'aapt 无法读取生成的 APK 信息。' }
+$packageBadging = $packageBadgingLines | Where-Object { $_ -match '^package:' } | Select-Object -First 1
+if ([string]$packageBadging -notmatch "name='com\.aliothmoon\.maafw\.matrandroid'") {
+    throw "MATR APK 包名错误，必须为 com.aliothmoon.maafw.matrandroid：$packageBadging"
+}
 
 # 构建后再次检查 Agent 描述文件，防止旧版 YAML 解析把 {nativeLibs} 变成空字符串。
 Add-Type -AssemblyName System.IO.Compression

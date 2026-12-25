@@ -214,6 +214,7 @@ def download_file(url: str, dest: Path):
                     )
         print()
     if total and downloaded != total:
+        part.unlink(missing_ok=True)
         raise OSError(f"{dest.name} 下载不完整：{downloaded}/{total} 字节")
     part.replace(dest)
 

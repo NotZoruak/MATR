@@ -2,31 +2,33 @@ package com.aliothmoon.maafw.privileged
 
 import android.os.Build
 import android.os.Process
+import com.aliothmoon.maafw.RemoteService
 import com.aliothmoon.maafw.constant.AppPaths
+import com.aliothmoon.maafw.remote.RemoteRuntimePaths
 import timber.log.Timber
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * 远程服务绑定链路诊断日志（App 进程侧）。
+ * 远程服务绑定链路诊断日志（App 进程侧）
  *
- * 写入 {externalFilesDir}/debug/service_bind_debug.log（与 root_launch_debug.log 同目录），
- * 按时间线记录 bind → CONNECTING → onServiceConnected → BINDER_CONNECTED 以及 onError / binderDied /
- * getInstance 超时。
- *
- * 当服务进程在启动阶段静默死亡、binder 永不回投时，文件会停在 CONNECTING 行而无任何终态行，并由看门狗
- * 补一条 STUCK 标记，直接定位"流程卡在 IPC 边界、服务进程未起来"——再配合服务进程侧的
- * service_boot_debug.log 即可判断是 native 加载崩溃还是连接后才死亡。
- *
- * 设计为 object：RemoteServiceManager / 各连接器均为单例 object，统一静态访问，
- * 不必把引用穿透各处。init() 前调用一律 no-op。路径直接由 Context 推导，不依赖 MaaPathConfig。
+ * 写入 `{externalFilesDir}/debug/service_bind_debug.log`，并在特权服务启动成功或失败时
+ * 将 `/data/local/tmp/maafw_runtime*` 下的 launcher / boot 诊断日志镜像到同目录，供离线日志导出读取
  */
 object ServiceBootLogger {
 
     private const val FILE_NAME = "service_bind_debug.log"
     private const val MAX_BYTES = 512 * 1024L
+    private const val RUNTIME_MIRROR_MAX_BYTES = 65_536
+    private val OBSOLETE_FILES = listOf(
+        "service_boot_debug.log",
+        "shizuku_logcat_launch_debug.log",
+        "root_logcat_launch_debug.log",
+    )
 
     private val timeFmt = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss.SSS")
     private val lock = Any()
@@ -40,10 +42,12 @@ object ServiceBootLogger {
             // 磁盘只读等极端情况建不了目录；诊断不强求，失败即放弃写盘不影响主流程
             runCatching { dir.mkdirs() }
             debugDir = dir
+            // 旧版本留下的，不删会被当成这次的一起导出
+            for (name in OBSOLETE_FILES) runCatching { File(dir, name).delete() }
         }
         event(
             "SESSION",
-            "app start pid=${Process.myPid()} device=${Build.MANUFACTURER} ${Build.MODEL} api=${Build.VERSION.SDK_INT}"
+            "app start pid=${Process.myPid()} device=${Build.MANUFACTURER} ${Build.MODEL} api=${Build.VERSION.SDK_INT}",
         )
     }
 
@@ -51,12 +55,49 @@ object ServiceBootLogger {
         val dir = debugDir ?: return
         synchronized(lock) {
             runCatching {
+                dir.mkdirs()
                 val file = File(dir, FILE_NAME)
                 rotateIfNeeded(file, dir)
                 val time = Instant.now().atZone(ZoneId.systemDefault()).format(timeFmt)
                 val line = if (msg.isEmpty()) "$time  $stage\n" else "$time  $stage  $msg\n"
                 file.appendText(line)
             }.onFailure { Timber.w(it, "ServiceBootLogger write failed") }
+        }
+    }
+
+    /** 把从特权暂存目录回捞到的启动日志镜像到 App debug 目录 */
+    fun mirrorRuntimeLog(fileName: String, content: String) {
+        if (content.isBlank()) return
+        val dir = debugDir ?: return
+        synchronized(lock) {
+            runCatching {
+                val safeName = File(fileName).name
+                dir.mkdirs()
+                val dst = File(dir, safeName)
+                val tmp = File(dir, ".$safeName.tmp")
+                tmp.writeText(content)
+                // 旧版遗留的 shell 0644 日志不可原位 O_TRUNC，由目录属主先解链再原子移入
+                if (dst.exists()) runCatching { dst.delete() }
+                Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }.onFailure { Timber.w(it, "ServiceBootLogger mirror %s failed", fileName) }
+        }
+    }
+
+    /** 特权服务连接完成后同步启动期 runtime 日志镜像 */
+    fun syncFromRemote(srv: RemoteService) {
+        for (name in RemoteRuntimePaths.RUNTIME_LOG_NAMES) {
+            val tail = runCatching { srv.readRuntimeLogTail(name, RUNTIME_MIRROR_MAX_BYTES) }.getOrDefault("")
+            if (tail.isNotBlank()) {
+                mirrorRuntimeLog(name, tail)
+            }
+        }
+    }
+
+    /** 后台守护线程异步回捞启动日志，不阻塞特权服务连接关键路径 */
+    fun syncFromRemoteAsync(srv: RemoteService) {
+        Thread({ syncFromRemote(srv) }, "boot-log-mirror").apply {
+            isDaemon = true
+            start()
         }
     }
 

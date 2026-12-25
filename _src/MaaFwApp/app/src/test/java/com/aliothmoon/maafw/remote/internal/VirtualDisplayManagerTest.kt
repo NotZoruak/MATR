@@ -1,16 +1,18 @@
 package com.aliothmoon.maafw.remote.internal
 
 import com.aliothmoon.maafw.third.Ln
+import io.mockk.clearStaticMockk
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkStatic
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 class VirtualDisplayManagerTest {
@@ -22,12 +24,9 @@ class VirtualDisplayManagerTest {
 
     @Before
     fun setUp() {
-        mockkStatic(Ln::class)
+        clearStaticMockk(Ln::class)
         every { Ln.w(any()) } just runs
     }
-
-    @After
-    fun tearDown() = unmockkStatic(Ln::class)
 
     private fun combined(sdkInt: Int) =
         VirtualDisplayManager.flagTiers(sdkInt).map { tier -> tier.fold(0, Int::or) }
@@ -91,6 +90,14 @@ class VirtualDisplayManagerTest {
     }
 
     @Test
+    fun `isOwnDisplayGroupMissed only flags group 0 when OWN_DISPLAY_GROUP was requested`() {
+        assertTrue(VirtualDisplayManager.isOwnDisplayGroupMissed(ownDisplayGroup, 0))
+        assertFalse(VirtualDisplayManager.isOwnDisplayGroupMissed(ownDisplayGroup, 2))
+        assertFalse(VirtualDisplayManager.isOwnDisplayGroupMissed(ownDisplayGroup, VirtualDisplayManager.DISPLAY_GROUP_UNKNOWN))
+        assertFalse(VirtualDisplayManager.isOwnDisplayGroupMissed(trusted, 0))
+    }
+
+    @Test
     fun `other failures do not fall back`() {
         val tried = mutableListOf<Int>()
         val error = runCatching {
@@ -101,5 +108,15 @@ class VirtualDisplayManagerTest {
         }.exceptionOrNull()
         assertTrue(error is IllegalStateException)
         assertEquals(listOf(1), tried)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockStatics() = mockkStatic(Ln::class)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockStatics() = unmockkStatic(Ln::class)
     }
 }

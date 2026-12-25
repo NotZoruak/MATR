@@ -4,6 +4,7 @@ import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.constant.AppPaths
 import com.aliothmoon.maafw.constant.MiscConstants
 import com.aliothmoon.maafw.util.HttpClientHelper
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
@@ -16,12 +17,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -39,13 +41,8 @@ class OkHttpUpdateDownloaderTest {
 
     @Before
     fun mockDispatchers() {
-        mockkObject(MaaDispatchers, AppPaths)
+        clearMocks(MaaDispatchers, AppPaths)
         every { MaaDispatchers.IO } returns dispatcher
-    }
-
-    @After
-    fun unmockDispatchers() {
-        unmockkObject(MaaDispatchers, AppPaths)
     }
 
     @Test
@@ -235,7 +232,15 @@ class OkHttpUpdateDownloaderTest {
         MessageDigest.getInstance("SHA-256").digest(value)
             .joinToString("") { byte -> String.format("%02x", byte) }
 
-    private companion object {
-        val APK_MEDIA_TYPE = "application/vnd.android.package-archive".toMediaType()
+    companion object {
+        private val APK_MEDIA_TYPE = "application/vnd.android.package-archive".toMediaType()
+
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers, AppPaths)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers, AppPaths)
     }
 }

@@ -26,6 +26,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +78,14 @@ fun ScheduleScreen(
         ScheduleAutoStartPrompt(
             target = target,
             onDismiss = { never -> onIntent(ScheduleIntent.DismissAutoStartPrompt(never)) },
+        )
+    }
+    var showWakeDaemonPrompt by remember { mutableStateOf(false) }
+    if (showWakeDaemonPrompt) {
+        ScheduleWakeDaemonPrompt(
+            onEnable = { onIntent(ScheduleIntent.EnableWakeDaemon) },
+            onDontRemind = { onIntent(ScheduleIntent.DismissWakeDaemonTip) },
+            onDismiss = { showWakeDaemonPrompt = false },
         )
     }
     // 编辑与日志都进二级页面（NavHost 推入），草稿与日志快照归各自的页面管
@@ -154,7 +166,13 @@ fun ScheduleScreen(
                     ScheduleHealthCard(
                         issues = state.healthIssues,
                         backend = state.backend,
-                        onFix = onFixIssue,
+                        onFix = { issue ->
+                            if (issue == ScheduleHealthIssue.WAKE_DAEMON) {
+                                showWakeDaemonPrompt = true
+                            } else {
+                                onFixIssue(issue)
+                            }
+                        },
                     )
                 }
             }

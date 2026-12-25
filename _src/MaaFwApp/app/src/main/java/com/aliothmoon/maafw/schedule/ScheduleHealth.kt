@@ -28,6 +28,9 @@ enum class ScheduleHealthIssue {
 
     /** 设备有安全锁屏，选的解锁方式却解不开（「无密码」、没填 PIN、没录手势）：整轮被锁屏拦下 */
     WAKE_CREDENTIAL,
+
+    /** 漏触发集中的 ROM（OriginOS / ColorOS / MagicOS）上未开启定时唤醒守护进程 */
+    WAKE_DAEMON,
 }
 
 /** 全部为「是否满足」语义 */
@@ -42,6 +45,7 @@ data class ScheduleHealthSnapshot(
     val overlayGranted: Boolean,
     val overlayNeeded: Boolean,
     val wakeCredentialMissing: Boolean,
+    val wakeDaemonRecommended: Boolean = false,
 )
 
 object ScheduleHealthLogic {
@@ -64,6 +68,13 @@ object ScheduleHealthLogic {
         hasGesture: Boolean,
     ): Boolean = deviceSecure && !UnlockCredential.isReady(unlockType, pin, hasGesture)
 
+    /** 漏触发集中的 ROM 且已有启用规则时，若用户既未开启也未忽略提示则推荐开启唤醒守护进程 */
+    fun wakeDaemonRecommended(
+        oem: OemPowerHint?,
+        enabledOrDismissed: Boolean,
+        strategies: List<ScheduleStrategy>,
+    ): Boolean = oem in WAKE_DAEMON_OEMS && !enabledOrDismissed && strategies.any { it.enabled }
+
     /**
      * 未通过项，枚举顺序即展示顺序；空 = 健康卡不出现
      *
@@ -80,12 +91,13 @@ object ScheduleHealthLogic {
             if (!snapshot.notification) add(ScheduleHealthIssue.NOTIFICATION)
             if (snapshot.overlayNeeded && !snapshot.overlayGranted) add(ScheduleHealthIssue.OVERLAY)
             if (snapshot.wakeCredentialMissing) add(ScheduleHealthIssue.WAKE_CREDENTIAL)
+            if (snapshot.wakeDaemonRecommended) add(ScheduleHealthIssue.WAKE_DAEMON)
         }
 
     /**
      * 保存后逐项引导的那几项：都是跳一次系统页就能解决的
      *
-     * 后端启动与授权要走 Shizuku/Root 的整套流程，PIN 要去设置页填，都不是一个弹窗能收尾的，留给健康卡
+     * 后端启动与授权要走 Shizuku/Root 的整套流程，PIN 要去设置页填，守护进程只是可选建议，都留给健康卡
      */
     fun wizardItems(snapshot: ScheduleHealthSnapshot): List<ScheduleHealthIssue> =
         failingIssues(snapshot).filterNot { it in NOT_IN_WIZARD }
@@ -94,5 +106,12 @@ object ScheduleHealthLogic {
         ScheduleHealthIssue.BACKEND_DOWN,
         ScheduleHealthIssue.BACKEND,
         ScheduleHealthIssue.WAKE_CREDENTIAL,
+        ScheduleHealthIssue.WAKE_DAEMON,
+    )
+
+    private val WAKE_DAEMON_OEMS = setOf(
+        OemPowerHint.VIVO,
+        OemPowerHint.OPPO,
+        OemPowerHint.HONOR,
     )
 }

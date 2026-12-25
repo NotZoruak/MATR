@@ -1,9 +1,11 @@
 package com.aliothmoon.maafw.ui.tasks
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +50,7 @@ import com.aliothmoon.maafw.i18n.asString
 import com.aliothmoon.maafw.theme.MaaDesignTokens
 import com.aliothmoon.maafw.theme.MaaIcons
 import com.aliothmoon.maafw.theme.MaaTheme
+import com.aliothmoon.maafw.ui.components.textFieldHeightCap
 import com.aliothmoon.maafw.theme.MaaTone
 import com.aliothmoon.maafw.ui.components.MaaButton
 import com.aliothmoon.maafw.ui.components.ExpandableTipContent
@@ -57,6 +60,7 @@ import com.aliothmoon.maafw.ui.components.MaaChoiceChip
 import com.aliothmoon.maafw.ui.components.MaaDescriptionPanel
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaModalSheet
+import com.aliothmoon.maafw.ui.components.MaaOutlinedButton
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
 import com.aliothmoon.maafw.ui.components.MaaSheetHeader
 import com.aliothmoon.maafw.ui.components.MaaSkipReason
@@ -143,7 +147,7 @@ internal fun AddTasksContent(
                     }
                 },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldHeightCap(),
             )
             Text(
                 text = stringResource(R.string.tasks_add_hint),
@@ -347,6 +351,9 @@ fun TaskOptionSheet(
     /** 「从此处运行」：只跑这一条及其后的任务；不可起跑或这条没勾选时置灰 */
     canRunFromHere: Boolean,
     onRunFromHere: () -> Unit,
+    /** 「仅运行此任务」：只跑这一条，不看勾选；不可起跑或这条当前跑不了时置灰 */
+    canRunOnlyThis: Boolean,
+    onRunOnlyThis: () -> Unit,
     /** 前台模式灰显但仍可点，对齐启停条：点了由 SessionViewModel 拦下并给提示 */
     foregroundBlocked: Boolean = false,
 ) {
@@ -363,17 +370,9 @@ fun TaskOptionSheet(
                 thickness = MaaDesignTokens.Separator.thickness,
                 color = MaterialTheme.colorScheme.outline,
             )
-            MaaButton(
-                onClick = onRunFromHere,
-                enabled = canRunFromHere,
-                colors = if (foregroundBlocked) {
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                        contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                    )
-                } else {
-                    ButtonDefaults.buttonColors()
-                },
+            // 次级按钮按内容取宽，对齐启停条：剩下的宽度留给主操作
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.md),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
@@ -381,13 +380,45 @@ fun TaskOptionSheet(
                         bottom = MaaDesignTokens.Spacing.lg,
                     ),
             ) {
-                Icon(
-                    imageVector = MaaIcons.Play,
-                    contentDescription = null,
-                    modifier = Modifier.size(MaaDesignTokens.IconSize.md),
-                )
-                Spacer(Modifier.width(MaaDesignTokens.Spacing.xs))
-                Text(stringResource(R.string.tasks_run_from_here))
+                MaaButton(
+                    onClick = onRunFromHere,
+                    enabled = canRunFromHere,
+                    contentPadding = PaddingValues(horizontal = MaaDesignTokens.Spacing.md),
+                    colors = if (foregroundBlocked) {
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                        )
+                    } else {
+                        ButtonDefaults.buttonColors()
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = MaaIcons.Play,
+                        contentDescription = null,
+                        modifier = Modifier.size(MaaDesignTokens.IconSize.md),
+                    )
+                    Spacer(Modifier.width(MaaDesignTokens.Spacing.xs))
+                    Text(stringResource(R.string.tasks_run_from_here))
+                }
+                MaaOutlinedButton(
+                    onClick = onRunOnlyThis,
+                    enabled = canRunOnlyThis,
+                    contentPadding = PaddingValues(horizontal = MaaDesignTokens.Spacing.md),
+                    // 前台模式与主按钮一样灰显：文字与描边都压到禁用态
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (foregroundBlocked) 0.38f else 1f),
+                    ),
+                    // 默认描边与文字太淡，能点时也像禁用
+                    border = if (canRunOnlyThis && !foregroundBlocked) {
+                        BorderStroke(MaaDesignTokens.Border.selected, MaterialTheme.colorScheme.outline)
+                    } else {
+                        ButtonDefaults.outlinedButtonBorder(enabled = false)
+                    },
+                ) {
+                    Text(stringResource(R.string.tasks_run_only_this), maxLines = 1)
+                }
             }
         }
     }

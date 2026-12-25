@@ -2,16 +2,19 @@ package com.aliothmoon.maafw.root
 
 import com.aliothmoon.maafw.TestSources
 import com.aliothmoon.maafw.third.Ln
+import io.mockk.clearStaticMockk
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkStatic
 import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
@@ -26,7 +29,7 @@ class ProcessExitTest {
 
     @Before
     fun setUp() {
-        mockkStatic(Ln::class)
+        clearStaticMockk(Ln::class)
         every { Ln.i(any()) } just runs
         every { Ln.e(any()) } just runs
         every { Ln.e(any(), any()) } just runs
@@ -40,7 +43,16 @@ class ProcessExitTest {
         ProcessExit.halt = defaultHalt
         ProcessExit.deadlineMs = ProcessExit.DEADLINE_MS
         ProcessExit.resetForTest()
-        unmockkStatic(Ln::class)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockStatics() = mockkStatic(Ln::class)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockStatics() = unmockkStatic(Ln::class)
     }
 
     @Test

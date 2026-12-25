@@ -1,16 +1,35 @@
 package com.aliothmoon.maafw.runner
 
+import android.view.KeyEvent
 import android.view.Surface
+import com.aliothmoon.maafw.ITextInputSink
+import com.aliothmoon.maafw.MaaDispatchers
+import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.constant.TextInputResult
+import com.aliothmoon.maafw.constant.VirtualDisplayStatus
+import com.aliothmoon.maafw.i18n.uiTextOf
 import com.aliothmoon.maafw.privileged.FakePrivilegedService
 import com.aliothmoon.maafw.privileged.FakePrivilegedServicePort
 import com.aliothmoon.maafw.privileged.PrivilegedServiceState
+import io.mockk.clearMocks
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -24,8 +43,17 @@ class RemotePreviewPortTest {
         }
     }
 
-    private fun TestScope.port(servicePort: FakePrivilegedServicePort) =
-        RemotePreviewPort(backgroundScope, servicePort, MutableStateFlow(false)).also { runCurrent() }
+    @Before
+    fun setUp() {
+        clearMocks(MaaDispatchers)
+        every { MaaDispatchers.IO } returns Dispatchers.Unconfined
+    }
+
+    private fun TestScope.port(
+        servicePort: FakePrivilegedServicePort,
+        sink: ITextInputSink? = null,
+    ) = RemotePreviewPort(backgroundScope, servicePort, MutableStateFlow(false), textInputSink = { sink })
+        .also { runCurrent() }
 
     /** 模拟特权进程换了一个：断开，再带着新的服务面连上 */
     private fun TestScope.reconnect(servicePort: FakePrivilegedServicePort, next: FakePrivilegedService) {
@@ -150,5 +178,116 @@ class RemotePreviewPortTest {
         assertEquals(listOf(null, first, null, second), old.surfaces)
         assertEquals(listOf(null, replacement), new.surfaces)
         assertEquals(1, port.surfaceEpoch.value)
+    }
+
+    @Test
+    fun `preview min interval updates deduplicate and sync across reconnect`() = runTest {
+        val first = SurfaceRecordingService()
+        val second = SurfaceRecordingService()
+        val servicePort = FakePrivilegedServicePort(first)
+        val port = port(servicePort)
+
+        assertEquals(listOf(PreviewPort.DEFAULT_MIN_INTERVAL_MS), first.previewMinIntervals)
+
+        port.setMinIntervalMs(PreviewPort.PIP_MIN_INTERVAL_MS)
+        port.setMinIntervalMs(PreviewPort.PIP_MIN_INTERVAL_MS)
+        assertEquals(
+            listOf(PreviewPort.DEFAULT_MIN_INTERVAL_MS, PreviewPort.PIP_MIN_INTERVAL_MS),
+            first.previewMinIntervals,
+        )
+
+        reconnect(servicePort, second)
+        assertEquals(listOf(PreviewPort.PIP_MIN_INTERVAL_MS), second.previewMinIntervals)
+
+        port.setMinIntervalMs(PreviewPort.DEFAULT_MIN_INTERVAL_MS)
+        assertEquals(
+            listOf(PreviewPort.PIP_MIN_INTERVAL_MS, PreviewPort.DEFAULT_MIN_INTERVAL_MS),
+            second.previewMinIntervals,
+        )
+    }
+
+    @Test
+    fun `preview min interval clamps below default and syncs cached pip interval on connect`() = runTest {
+        val service = SurfaceRecordingService()
+        val servicePort = FakePrivilegedServicePort(service = null).apply {
+            emit(PrivilegedServiceState.Disconnected)
+        }
+        val port = port(servicePort)
+        val surface = mockk<Surface>()
+
+        port.attachSurface(surface)
+        port.setMinIntervalMs(PreviewPort.PIP_MIN_INTERVAL_MS)
+        reconnect(servicePort, service)
+
+        assertEquals(listOf(PreviewPort.PIP_MIN_INTERVAL_MS), service.previewMinIntervals)
+        assertEquals(listOf<Surface?>(surface), service.surfaces)
+
+        port.setMinIntervalMs(0)
+        assertEquals(
+            listOf(PreviewPort.PIP_MIN_INTERVAL_MS, PreviewPort.DEFAULT_MIN_INTERVAL_MS),
+            service.previewMinIntervals,
+        )
+    }
+
+    @Test
+    fun `refreshInputCapability reflects virtual display own focus status`() = runTest {
+        val service = FakePrivilegedService().apply {
+            virtualDisplayStatus = VirtualDisplayStatus(displayId = 5, hasOwnFocus = true)
+        }
+        val port = port(FakePrivilegedServicePort(service))
+
+        assertTrue(port.refreshInputCapability())
+        assertTrue(port.canInjectInput.value)
+
+        service.virtualDisplayStatus = VirtualDisplayStatus(displayId = 5, hasOwnFocus = false)
+        assertFalse(port.refreshInputCapability())
+        assertFalse(port.canInjectInput.value)
+    }
+
+    @Test
+    fun `idle preview text input registers sink and surfaces typed failure message`() = runTest {
+        val sink = mockk<ITextInputSink>()
+        val service = FakePrivilegedService().apply {
+            virtualDisplayStatus = VirtualDisplayStatus(displayId = 5, hasOwnFocus = true)
+            injectTextResult = TextInputResult.NO_FOCUSED_INPUT
+        }
+        val port = port(FakePrivilegedServicePort(service), sink = sink)
+
+        port.prepareTextInput()
+        assertSame(sink, service.textInputSink)
+
+        val failure = port.injectText("你好")
+        assertEquals(listOf("你好"), service.injectedTexts)
+        assertEquals(uiTextOf(R.string.text_input_no_focused_input), failure)
+
+        service.injectTextResult = TextInputResult.OK
+        assertNull(port.injectText("ok"))
+    }
+
+    @Test
+    fun `sendKey forwards function key and clears capability when own focus is lost`() = runTest {
+        val service = FakePrivilegedService().apply {
+            virtualDisplayStatus = VirtualDisplayStatus(displayId = 5, hasOwnFocus = true)
+        }
+        val port = port(FakePrivilegedServicePort(service))
+        assertTrue(port.refreshInputCapability())
+
+        assertTrue(port.sendKey(KeyEvent.KEYCODE_DEL))
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL), service.sentKeys)
+
+        service.sendKeyResult = false
+        service.virtualDisplayStatus = VirtualDisplayStatus(displayId = -1, hasOwnFocus = false)
+        assertFalse(port.sendKey(KeyEvent.KEYCODE_ENTER))
+        assertFalse(port.canInjectInput.value)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }
