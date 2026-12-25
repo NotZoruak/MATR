@@ -712,7 +712,7 @@
       }
     },
     "inverse": true,
-    "rate_limit": 100,
+    "rate_limit": 200,
     "next": [
       "S_IsResourcePoint",
       "[JumpBack]S_IsKebiishi",

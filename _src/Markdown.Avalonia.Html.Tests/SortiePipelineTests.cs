@@ -145,6 +145,7 @@ public class SortiePipelineTests
             var next = pipeline[hubName]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
             Assert.Contains("[JumpBack]S_IsKebiishi", next);
         }
+        Assert.Equal(200, pipeline["S_IsMarchingGone"]!["rate_limit"]!.GetValue<int>());
 
         Assert.False(pipeline.ContainsKey("S_IsKebiishi1"));
         Assert.False(pipeline.ContainsKey("S_IsKebiishi2"));
