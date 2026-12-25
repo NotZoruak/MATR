@@ -235,11 +235,12 @@
   },
   "DT_LoginRewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -311,11 +312,12 @@
   },
   "DT_LoginRewardClosePopupCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -375,11 +377,12 @@
   },
   "DT_WarmGiftIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -541,11 +544,12 @@
   },
   "DT_WarmGiftLeaveShopCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -607,11 +611,12 @@
   },
   "DT_MixIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -841,11 +846,12 @@
   },
   "DT_ForgeIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1599,11 +1605,12 @@
   },
   "DT_DrillIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1651,10 +1658,12 @@
   "DT_DrillOpponent1": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 174, 62, 33],
-        "expected": "挑战"
+        "roi": [1116, 165, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1668,10 +1677,12 @@
   },
   "DT_DrillOpponentRetry1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 174, 62, 33],
-        "expected": "挑战"
+        "roi": [1116, 165, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1686,10 +1697,12 @@
   "DT_DrillOpponent2": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 287, 63, 34],
-        "expected": "挑战"
+        "roi": [1116, 276, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1703,10 +1716,12 @@
   },
   "DT_DrillOpponentRetry2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 287, 63, 34],
-        "expected": "挑战"
+        "roi": [1116, 276, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1721,10 +1736,12 @@
   "DT_DrillOpponent3": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 398, 64, 35],
-        "expected": "挑战"
+        "roi": [1116, 388, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1738,10 +1755,12 @@
   },
   "DT_DrillOpponentRetry3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 398, 64, 35],
-        "expected": "挑战"
+        "roi": [1116, 388, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1756,10 +1775,12 @@
   "DT_DrillOpponent4": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 508, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 499, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1773,10 +1794,12 @@
   },
   "DT_DrillOpponentRetry4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 508, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 499, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1791,10 +1814,12 @@
   "DT_DrillOpponent5": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 620, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 611, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1809,10 +1834,12 @@
   },
   "DT_DrillOpponentRetry5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 620, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 611, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2342,11 +2369,12 @@
   },
   "DT_RewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2538,11 +2566,12 @@
   },
   "DT_MailIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2863,11 +2892,12 @@
   },
   "DT_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

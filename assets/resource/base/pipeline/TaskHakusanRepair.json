@@ -55,10 +55,12 @@
   },
   "THR_NavigateIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -330,10 +332,12 @@
   },
   "THR_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -687,10 +691,12 @@
   },
   "THR_IsBackAtTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1165, 587, 78, 38],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -700,10 +706,12 @@
   },
   "THR_ClickSortieNow": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1165, 587, 78, 38],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -751,10 +759,12 @@
   },
   "THR_ClickConfigureSlot2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -782,10 +792,12 @@
   },
   "THR_IsSwordSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [537, 3, 212, 42],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1238,7 +1250,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "templates/Common/troops/部队记录.png",
+        "template": "templates/Common/troops/部队记录按钮.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1302,18 +1314,15 @@
   },
   "THR_UseRecord_Step4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [576, 151, 126, 34],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [789, 512, 1, 4]
-      }
-    },
+    "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
     "next": [
       "THR_UseRecord_Step5",
@@ -1326,10 +1335,12 @@
   },
   "THR_UseRecord_Step5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [577, 35, 127, 39],
-        "expected": "记录确认"
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1368,10 +1379,12 @@
   },
   "THR_VerifyMenuOpened": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [599, 36, 80, 43],
-        "expected": "目录"
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [

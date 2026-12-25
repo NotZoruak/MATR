@@ -150,6 +150,27 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
+    public void 右下角部队选择按钮使用公共按钮模板()
+    {
+        foreach (var (file, name) in new[]
+        {
+            ("RegimentBattle", "RB_EnterEvent"),
+            ("Underground", "U_EnterUnderground"),
+        })
+        {
+            var node = ReadPipeline(file)[name]!;
+            var recognition = node["recognition"]!;
+            Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+            var param = recognition["param"]!;
+            Assert.Equal("templates/Common/troops/部队选择按钮.png", param["template"]!.GetValue<string>());
+            Assert.Equal(new[] { 1138, 603, 128, 72 }, Numbers(param["roi"]!));
+            Assert.False(param["green_mask"]!.GetValue<bool>());
+            Assert.Equal(0.95, param["threshold"]![0]!.GetValue<double>());
+            Assert.Equal("Click", node["action"]!["type"]!.GetValue<string>());
+        }
+    }
+
+    [Fact]
     public void 所有选队选项覆盖应接近同一队伍点击位置()
     {
         var expectedTargets = new[]

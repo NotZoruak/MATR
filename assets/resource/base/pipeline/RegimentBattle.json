@@ -162,10 +162,12 @@
   },
   "RB_EnterEvent": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1144, 617, 118, 42],
-        "expected": "部队选择"
+        "roi": [1138, 603, 128, 72],
+        "template": "templates/Common/troops/部队选择按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -225,10 +227,12 @@
   },
   "RB_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,

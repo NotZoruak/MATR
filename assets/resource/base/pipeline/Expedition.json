@@ -147,10 +147,12 @@
   },
   "E_BatchVerifyScreen": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -193,10 +195,12 @@
   },
   "E_BatchConfirmDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -422,10 +426,12 @@
   },
   "E_VerifyMenuDir": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -500,10 +506,12 @@
   "E_StandaloneReturnHome": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -579,10 +587,12 @@
   "E_StandaloneWaitMenu": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -684,10 +694,12 @@
   },
   "E_IsMenuDirectory": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -697,10 +709,12 @@
   },
   "E_LogDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -735,10 +749,12 @@
   },
   "E_OpenTeamRecord": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -752,10 +768,12 @@
   },
   "E_IsInTeamRecordPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -819,10 +837,12 @@
   },
   "E_OpenTeamRecordForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -836,10 +856,12 @@
   },
   "E_IsInTeamRecordPageForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1210,10 +1232,12 @@
   },
   "E_FlowerSortie": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1806,7 +1830,8 @@
       "type": "OCR",
       "param": {
         "roi": [915, 297, 296, 43],
-        "expected": "机"
+        "expected": "机",
+        "only_rec": true
       }
     },
     "pre_delay": 0,
@@ -1844,10 +1869,12 @@
   "E_NaibanVerifyTodayTable": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -1860,10 +1887,12 @@
   },
   "E_NaibanCheckFullHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2129,10 +2158,12 @@
   },
   "E_NaibanRemoveAssignedHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2189,7 +2220,8 @@
       "type": "OCR",
       "param": {
         "roi": [182, 380, 55, 27],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2243,7 +2275,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2259,7 +2292,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2274,7 +2308,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2294,7 +2329,8 @@
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2312,10 +2348,12 @@
   },
   "E_NaibanVerifyFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2362,10 +2400,12 @@
   },
   "E_NaibanClickAcquisitionOrder1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2383,7 +2423,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2417,7 +2458,8 @@
       "type": "OCR",
       "param": {
         "roi": [178, 473, 66, 30],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2471,7 +2513,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2487,7 +2530,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2502,7 +2546,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2522,7 +2567,8 @@
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2540,10 +2586,12 @@
   },
   "E_NaibanVerifyFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2590,10 +2638,12 @@
   },
   "E_NaibanClickAcquisitionOrder2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2611,7 +2661,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2671,7 +2722,8 @@
       "type": "OCR",
       "param": {
         "roi": [575, 55, 130, 32],
-        "expected": "肥料选择"
+        "expected": "肥料选择",
+        "only_rec": true
       }
     },
     "action": {
@@ -2693,7 +2745,8 @@
       "type": "OCR",
       "param": {
         "roi": [598, 573, 82, 49],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2707,10 +2760,12 @@
   },
   "E_NaibanVerifyTable": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2733,7 +2788,8 @@
       "type": "OCR",
       "param": {
         "roi": [541, 55, 196, 41],
-        "expected": "内番设置确认"
+        "expected": "内番设置确认",
+        "only_rec": true
       }
     },
     "action": {

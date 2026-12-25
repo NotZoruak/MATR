@@ -49,6 +49,23 @@ public class EquipSupplyPipelineTests
             .Select(item => item!.GetValue<string>()));
     }
 
+    [Fact]
+    public void 部队选择页标题使用公共模板()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
+        foreach (var name in new[] { "VerifyEquipmentShortageTeamSelect", "LogSupplyDone" })
+        {
+            var recognition = pipeline[name]!["recognition"]!;
+            Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+            var param = recognition["param"]!;
+            Assert.Equal("templates/Common/troops/部队选择.png", param["template"]!.GetValue<string>());
+            Assert.Equal(new[] { 561, 1, 160, 49 }, param["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
+            Assert.False(param["green_mask"]!.GetValue<bool>());
+            Assert.Equal(0.95, param["threshold"]![0]!.GetValue<double>());
+        }
+        Assert.Equal("OCR", pipeline["LogRecordShortage"]!["recognition"]!["type"]!.GetValue<string>());
+    }
+
     [Theory]
     [InlineData("LogStopOnRemainingShortage")]
     [InlineData("StopOnAutoEquipShortage")]
@@ -84,15 +101,19 @@ public class EquipSupplyPipelineTests
 
         var equipmentShortage = pipeline["ConfirmRecordEquipmentShortage"]!.AsObject();
         Assert.False(equipmentShortage["enabled"]!.GetValue<bool>());
-        Assert.Equal("OCR", equipmentShortage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", equipmentShortage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 568, 34, 142, 35 },
+            new[] { 577, 35, 127, 39 },
             equipmentShortage["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         Assert.Equal(
-            "记录确认",
-            equipmentShortage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+            "templates/Common/troops/记录确认页面.png",
+            equipmentShortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.False(equipmentShortage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            equipmentShortage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", equipmentShortage["action"]!["type"]!.GetValue<string>());
         // 确认区域避开弹窗下方五号位的替换按钮，转场时不再点击确认。
         Assert.Equal(
@@ -109,15 +130,19 @@ public class EquipSupplyPipelineTests
             equipmentShortage["on_error"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var shortage = pipeline["ConfirmRecordShortageWithoutFallback"]!.AsObject();
-        Assert.Equal("OCR", shortage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", shortage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 568, 34, 142, 35 },
+            new[] { 577, 35, 127, 39 },
             shortage["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         Assert.Equal(
-            "记录确认",
-            shortage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+            "templates/Common/troops/记录确认页面.png",
+            shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.False(shortage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            shortage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
         Assert.Equal(
             new[] { 776, 526, 56, 41 },
@@ -129,13 +154,19 @@ public class EquipSupplyPipelineTests
             shortage["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var leave = pipeline["LeaveTroopRecordSupply"]!.AsObject();
-        Assert.Equal("OCR", leave["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", leave["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 571, 4, 146, 40 },
+            new[] { 577, 8, 130, 35 },
             leave["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
-        Assert.Equal("部队记录", leave["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/troops/部队记录页面.png",
+            leave["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.True(leave["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            leave["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", leave["action"]!["type"]!.GetValue<string>());
         Assert.Equal(
             new[] { 57, 19, 31, 30 },
@@ -337,11 +368,17 @@ public class EquipSupplyPipelineTests
             enterMenu["next"]!.AsArray().Select(item => item!.GetValue<string>()));
 
         var enterCraftPage = pipeline["EQC_EnterCraftPage"]!;
-        Assert.Equal("OCR", enterCraftPage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", enterCraftPage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
             new[] { 599, 36, 80, 43 },
             Numbers(enterCraftPage["recognition"]!["param"]!["roi"]!));
-        Assert.Equal("目录", enterCraftPage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/navigation/目录页面.png",
+            enterCraftPage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.False(enterCraftPage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            enterCraftPage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", enterCraftPage["action"]!["type"]!.GetValue<string>());
         Assert.Equal(
             new[] { 747, 381, 80, 34 },
