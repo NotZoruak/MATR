@@ -101,15 +101,19 @@ public class EquipSupplyPipelineTests
 
         var equipmentShortage = pipeline["ConfirmRecordEquipmentShortage"]!.AsObject();
         Assert.False(equipmentShortage["enabled"]!.GetValue<bool>());
-        Assert.Equal("OCR", equipmentShortage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", equipmentShortage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 568, 34, 142, 35 },
+            new[] { 577, 35, 127, 39 },
             equipmentShortage["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         Assert.Equal(
-            "记录确认",
-            equipmentShortage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+            "templates/Common/troops/记录确认页面.png",
+            equipmentShortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.False(equipmentShortage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            equipmentShortage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", equipmentShortage["action"]!["type"]!.GetValue<string>());
         // 确认区域避开弹窗下方五号位的替换按钮，转场时不再点击确认。
         Assert.Equal(
@@ -126,15 +130,19 @@ public class EquipSupplyPipelineTests
             equipmentShortage["on_error"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
 
         var shortage = pipeline["ConfirmRecordShortageWithoutFallback"]!.AsObject();
-        Assert.Equal("OCR", shortage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", shortage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 568, 34, 142, 35 },
+            new[] { 577, 35, 127, 39 },
             shortage["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
         Assert.Equal(
-            "记录确认",
-            shortage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+            "templates/Common/troops/记录确认页面.png",
+            shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.False(shortage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(
+            new[] { 0.95 },
+            shortage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
         Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
         Assert.Equal(
             new[] { 776, 526, 56, 41 },

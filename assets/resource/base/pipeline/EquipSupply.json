@@ -144,10 +144,12 @@
     "desc": "记录确认只点击一次，避开弹窗下方五号位的替换按钮",
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [568, 34, 142, 35],
-        "expected": "记录确认"
+        "roi": [577, 35, 127, 39],
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -424,10 +426,12 @@
   },
   "ConfirmRecordShortageWithoutFallback": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [568, 34, 142, 35],
-        "expected": "记录确认"
+        "roi": [577, 35, 127, 39],
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
