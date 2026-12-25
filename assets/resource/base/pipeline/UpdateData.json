@@ -29,7 +29,7 @@
   "UD_DetectWhereAmI": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",
@@ -257,7 +257,7 @@
       "UD_SB_IsSwordBook",
       "UD_SB_IsSerial",
       "UD_SB_LeaveTroopRecord",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",

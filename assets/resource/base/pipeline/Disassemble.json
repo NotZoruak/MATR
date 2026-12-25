@@ -10,7 +10,7 @@
     "timeout": 120000,
     "next": [
       "D_DetectEmptyMailbox",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "D_CheckHomeBrightness",

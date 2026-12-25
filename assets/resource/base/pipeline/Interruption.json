@@ -82,27 +82,14 @@
     "repeat": 2,
     "repeat_delay": 800
   },
-  "IsExpeditionReturn_Exp": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [907, 605, 16, 14]
-      }
-    }
-  },
   "IsExpeditionReturn_Title": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [558, 1, 162, 52],
-        "expected": "远征结果"
+        "roi": [571, 7, 137, 35],
+        "template": "templates/Common/interruption/远征结果.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -131,12 +118,35 @@
     "repeat": 2,
     "repeat_delay": 500
   },
-  "IsBattleResult_Exp": {
+  "IsBattleOrExpeditionExp": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
+        "all_of": [
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [69, 6, 24, 27],
+                "template": "templates/Common/interruption/获得经验.png",
+                "green_mask": false,
+                "threshold": [0.95]
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [582, 2, 125, 6],
+                "lower": [165, 14, 14],
+                "upper": [185, 34, 34],
+                "connected": true,
+                "count": 100
+              }
+            }
+          }
+        ]
       }
     },
     "action": {
@@ -205,18 +215,15 @@
   },
   "IsOtherDeviceLogin": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [390, 278, 276, 34],
-        "expected": "您的账号已在其它设备登录"
+        "roi": [566, 449, 154, 37],
+        "template": "templates/Common/interruption/startup/重启客户端.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [569, 448, 144, 37]
-      }
-    }
+    "action": {"type": "Click"}
   },
   "IsGameUpdatePopup": {
     "recognition": {
@@ -264,10 +271,12 @@
   },
   "IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [599, 36, 80, 43],
-        "expected": "目录"
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -415,11 +424,12 @@
   },
   "IsFatigueRecoveryPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [570, 48, 120, 35],
-        "expected": "疲劳恢复",
-        "only_rec": true
+        "roi": [571, 48, 119, 33],
+        "template": "templates/Common/interruption/补给页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -431,10 +441,12 @@
   },
   "BackFromSwordSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [530, 6, 224, 45],
-        "expected": "刀剑男士选择"
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -444,7 +456,8 @@
       }
     },
     "next": [
-      "VerifyTeamSelectAfterSwordBack"
+      "VerifyTeamSelectAfterSwordBack",
+      "BackFromSwordSelect"
     ],
     "focus": {
       "Node.Action.Succeeded": {
@@ -611,10 +624,12 @@
   },
   "IsServerSelection": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [565, 303, 151, 36],
-        "expected": "请选择服务器"
+        "template": "templates/Common/interruption/startup/请选择服务器.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

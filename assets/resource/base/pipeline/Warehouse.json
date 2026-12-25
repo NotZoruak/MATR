@@ -2,7 +2,7 @@
   "Warehouse_Start": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",

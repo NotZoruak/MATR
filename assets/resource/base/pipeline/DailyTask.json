@@ -204,7 +204,7 @@
   "DT_LoginRewardEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -344,7 +344,7 @@
   "DT_WarmGiftEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -574,7 +574,7 @@
   "DT_MixEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -809,7 +809,7 @@
   "DT_ForgeEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -1564,7 +1564,7 @@
   "DT_DrillEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2311,7 +2311,7 @@
   "DT_RewardEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2506,7 +2506,7 @@
   "DT_MailEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2791,7 +2791,7 @@
     "timeout": 120000,
     "next": [
       "DT_ReturnHomeCheckHomeBrightness",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",

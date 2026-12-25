@@ -46,7 +46,7 @@ public class FormationFallbackPipelineTests
             {
                 if (node?["next"] is not JsonArray next) continue;
                 var values = next.Select(item => item!.GetValue<string>()).ToArray();
-                if (!values.Contains("[JumpBack]IsExpeditionReturn_Exp") &&
+                if (!values.Contains("[JumpBack]IsBattleOrExpeditionExp") &&
                     !values.Contains("[JumpBack]IsExpeditionReturn_Title")) continue;
 
                 found++;

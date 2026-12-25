@@ -19,13 +19,17 @@ public class SortiePipelineTests
 
         var recovery = common["BackFromSwordSelect"]!;
         var recognition = recovery["recognition"]!;
-        Assert.Equal("OCR", recognition["type"]!.GetValue<string>());
-        Assert.Equal("刀剑男士选择", recognition["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/interruption/刀剑男士选择.png", recognition["param"]!["template"]!.GetValue<string>());
         Assert.Equal("[530,6,224,45]", recognition["param"]!["roi"]!.ToJsonString());
+        Assert.False(recognition["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal("[0.95]", recognition["param"]!["threshold"]!.ToJsonString());
         Assert.Equal("Click", recovery["action"]!["type"]!.GetValue<string>());
         Assert.Equal("[137,11,31,30]", recovery["action"]!["param"]!["target"]!.ToJsonString());
         Assert.Null(recovery["repeat"]);
-        var verify = common[Assert.Single(recovery["next"]!.AsArray())!.GetValue<string>()]!;
+        Assert.Equal(["VerifyTeamSelectAfterSwordBack", "BackFromSwordSelect"],
+            recovery["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        var verify = common["VerifyTeamSelectAfterSwordBack"]!;
         Assert.Equal("TemplateMatch", verify["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", verify["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(
@@ -87,7 +91,7 @@ public class SortiePipelineTests
 
         Assert.Equal(["TF_ClickMenu", "TF_Hub"], next);
         var hub = flower["TF_Hub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
-        Assert.Contains("[JumpBack]IsExpeditionReturn_Exp", hub);
+        Assert.Contains("[JumpBack]IsBattleOrExpeditionExp", hub);
         Assert.Contains("[JumpBack]IsExpeditionReturn_Title", hub);
         Assert.Equal("TF_Hub", flower["TF_ClickMenu"]!["next"]![0]!.GetValue<string>());
     }
@@ -169,9 +173,8 @@ public class SortiePipelineTests
 
         var expectedInterruptions = new[]
         {
-            "[JumpBack]IsBattleResult_Exp",
+            "[JumpBack]IsBattleOrExpeditionExp",
             "[JumpBack]IsBattleResult_Title",
-            "[JumpBack]IsExpeditionReturn_Exp",
             "[JumpBack]IsExpeditionReturn_Title",
             "[JumpBack]IsInMenu",
             "[JumpBack]IsAnnouncementPopup",

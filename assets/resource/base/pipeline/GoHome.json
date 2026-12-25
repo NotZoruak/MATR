@@ -10,7 +10,8 @@
     "next": [
       "G_IsHome",
       "G_IsSwordDropColor",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "G_GoHomeAfterBattle",
       "G_LeaveTeamSwitch",
       "G_IsCloseablePage",

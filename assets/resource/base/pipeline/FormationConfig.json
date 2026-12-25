@@ -31,7 +31,7 @@
       "[JumpBack]IsConnectionInterrupted",
       "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "FC_ForceRecallReturnToFormation",

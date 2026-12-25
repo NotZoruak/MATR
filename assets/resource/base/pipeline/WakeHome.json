@@ -28,7 +28,7 @@
     "next": [
       "WH_LeaveTeamSwitch",
       "WH_ClickRetreat",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]WH_IsSwordDrop",
       "[JumpBack]IsAnnouncementPopup",

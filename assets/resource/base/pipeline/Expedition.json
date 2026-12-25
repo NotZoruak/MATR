@@ -4,7 +4,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]E_IsInSorties",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "E_DetectExpeditionScreen",
@@ -379,7 +379,8 @@
       "E_CloseBlackButton",
       "E_ClickRetreat",
       "E_CheckHomeBrightness",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]E_IsSwordDropColor"
     ],
     "on_error": [
@@ -1257,14 +1258,13 @@
   "E_FlowerBattleHub": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "E_FlowerNavigate",
       "E_FlowerIsSwordDropColor",
       "E_FlowerMarching",
       "E_FlowerFormation",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "E_FlowerClickSortieInMenu",
       "E_FlowerClickFirstEra",
