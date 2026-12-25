@@ -14,7 +14,7 @@ public class DailyTaskInterruptionTests
         var pipeline = JsonNode.Parse(File.ReadAllText(FindPipelinePath()))!.AsObject();
         var publicInterruptions = new[]
         {
-            "[JumpBack]IsExpeditionReturn_Exp",
+            "[JumpBack]IsBattleOrExpeditionExp",
             "[JumpBack]IsAnnouncementPopup",
             "[JumpBack]IsTrainingLetter",
             "[JumpBack]IsLoginReward",

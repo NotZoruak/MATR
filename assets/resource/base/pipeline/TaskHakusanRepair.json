@@ -5,7 +5,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -35,10 +35,12 @@
   },
   "THR_NavigateClickMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -73,9 +75,8 @@
       "THR_ClickRetreat",
       "THR_CheckHomeBrightness",
       "THR_IsSwordDrop",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsBattleResult_Title",
-      "[JumpBack]IsExpeditionReturn_Exp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInMenu",
@@ -108,7 +109,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -146,10 +147,12 @@
   },
   "THR_ClickRetreat": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1164, 407, 88, 40],
-        "expected": "返回"
+        "roi": [1170, 409, 81, 78],
+        "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -166,10 +169,12 @@
   },
   "THR_ConfirmRetreat": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -203,7 +208,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -215,10 +220,12 @@
   },
   "THR_NavigateToSortie": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -231,7 +238,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "Common/时代选择.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -264,7 +271,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -303,7 +310,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -362,7 +369,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -377,7 +384,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 92],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -397,7 +404,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [231, 220, 64, 54],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -450,7 +457,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1074, 211, 37, 421],
-        "template": "Common/移除队员.png",
+        "template": "templates/Common/troops/移除队员.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -713,7 +720,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [229, 116, 90, 569],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.85]
       }
@@ -870,10 +877,12 @@
   },
   "THR_ClickConfirmSwordFilter": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [599, 607, 84, 33],
-        "expected": "确定"
+        "roi": [596, 604, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_2.png",
+        "green_mask": false,
+        "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
@@ -1229,7 +1238,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "Common/部队记录.png",
+        "template": "templates/Common/troops/部队记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1249,7 +1258,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1273,7 +1282,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1339,10 +1348,12 @@
   },
   "THR_NavigateBack": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},

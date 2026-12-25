@@ -16,8 +16,8 @@ public class FlowerBrushPipelineTests
         var next = pipeline["FB_IsSwordSelect"]!["next"]!.AsArray();
 
         Assert.Equal("FB_IsTeamSelectAfterSwordSelection", next[0]!.GetValue<string>());
-        Assert.Equal("OCR", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal("部队选择", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/troops/部队选择.png", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal("FB_ClickSortieNow", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["next"]![1]!.GetValue<string>());
         Assert.Equal("未找到可选的上锁刀剑", pipeline["FB_CompleteCurrentTaskAfterNoLockedSword"]!["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
@@ -74,8 +74,8 @@ public class FlowerBrushPipelineTests
         var leaveNext = pipeline["FB_LeaveEquipmentPageAfterUnequip"]!["next"]!.AsArray();
         Assert.Equal("FB_IsTeamSelectAfterUnequip", leaveNext[0]!.GetValue<string>());
         Assert.Equal("FB_LeaveEquipmentPageAfterUnequip", leaveNext[1]!.GetValue<string>());
-        Assert.Equal("OCR", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal("部队选择", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/troops/部队选择.png", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal(
             new[] { "[Anchor]FB_AfterUnequip" },

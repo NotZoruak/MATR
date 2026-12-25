@@ -202,7 +202,7 @@ public class EquipSupplyPipelineTests
         Assert.Equal(button, Numbers(gray["roi"]!));
         var empty = checks.Single(c => c!["recognition"]!["type"]!.GetValue<string>() == "TemplateMatch")!["recognition"]!["param"]!;
         Assert.Equal(new[] { 322, 136, 57, 256 }, Numbers(empty["roi"]!));
-        Assert.Equal("Common/装备为空.png", empty["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/equipment/装备为空.png", empty["template"]!.GetValue<string>());
         var leave = pipeline["LeaveAutoEquip"]!;
         Assert.Equal("更换装备", leave["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal("VerifyEquipmentShortageTeamSelect", Assert.Single(leave["next"]!.AsArray())!.GetValue<string>());
@@ -320,11 +320,17 @@ public class EquipSupplyPipelineTests
         Assert.Equal("刀装制作次数已达上限", stop["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
 
         var enterMenu = pipeline["EQC_EnterMenu"]!;
-        Assert.Equal("OCR", enterMenu["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", enterMenu["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 1183, 18, 87, 40 },
+            new[] { 1181, 4, 91, 68 },
             Numbers(enterMenu["recognition"]!["param"]!["roi"]!));
-        Assert.Equal("目", enterMenu["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/navigation/目录按钮.png",
+            enterMenu["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 0.95 },
+            enterMenu["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
+        Assert.False(enterMenu["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
         Assert.Equal("Click", enterMenu["action"]!["type"]!.GetValue<string>());
         Assert.Contains(
             "EQC_EnterCraftPage",
@@ -603,11 +609,17 @@ public class EquipSupplyPipelineTests
             craftOne["next"]!.AsArray()[1]!.GetValue<string>());
 
         var leaveCraftPage = pipeline["EQC_LeaveCraftPage"]!;
-        Assert.Equal("OCR", leaveCraftPage["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", leaveCraftPage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 1183, 18, 87, 40 },
+            new[] { 1181, 4, 91, 68 },
             Numbers(leaveCraftPage["recognition"]!["param"]!["roi"]!));
-        Assert.Equal("目", leaveCraftPage["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/navigation/目录按钮.png",
+            leaveCraftPage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 0.95 },
+            leaveCraftPage["recognition"]!["param"]!["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
+        Assert.False(leaveCraftPage["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
         Assert.Equal("Click", leaveCraftPage["action"]!["type"]!.GetValue<string>());
         Assert.Null(leaveCraftPage["next"]);
         Assert.Null(leaveCraftPage["on_error"]);
@@ -654,7 +666,7 @@ public class EquipSupplyPipelineTests
         Assert.Equal(
             new[] { 423, 123, 185, 560 },
             Numbers(shortage["recognition"]!["param"]!["roi"]!));
-        Assert.Equal("Common/刀装不足.png", shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/equipment/刀装不足.png", shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
         Assert.Null(shortage["action"]!["param"]);
         Assert.Equal(

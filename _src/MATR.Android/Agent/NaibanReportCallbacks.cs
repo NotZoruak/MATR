@@ -92,7 +92,7 @@ internal sealed class NaibanReportAction : IMaaCustomAction
     internal const double DefaultGoldMinimumRatio = 0.55;
     internal const int FrameWidth = 1280;
     internal const int FrameHeight = 720;
-    internal const string ReportTemplate = "Common/内番报告.png";
+    internal const string ReportTemplate = "templates/Common/interruption/内番报告.png";
     internal const double ReportThreshold = 0.97;
     private const long DuplicateWindowMilliseconds = 10_000;
 

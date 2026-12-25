@@ -26,9 +26,8 @@
       "FB_IsSortieActivity",
       "FB_CheckHomeBrightness",
       "FB_ClickSortieInMenu",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -60,7 +59,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [229, 116, 90, 569],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.85]
       }
@@ -88,10 +87,12 @@
   "FB_ClickRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1164, 407, 88, 40],
-        "expected": "返回"
+        "roi": [1170, 409, 81, 78],
+        "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -110,10 +111,12 @@
   "FB_ConfirmRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -162,7 +165,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -184,7 +187,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -223,10 +226,12 @@
   },
   "FB_IsTeamSelectAfterSwordSelection": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -353,7 +358,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -387,7 +392,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [423, 484, 145, 56],
-        "template": "Common/整备刀装.png",
+        "template": "templates/Common/equipment/整备刀装.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -525,10 +530,12 @@
   },
   "FB_IsTeamSelectAfterUnequip": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -545,10 +552,12 @@
   },
   "FB_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -595,7 +604,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1074, 211, 37, 421],
-        "template": "Common/移除队员.png",
+        "template": "templates/Common/troops/移除队员.png",
         "threshold": [0.97]
       }
     },
@@ -640,7 +649,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "Common/时代选择.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -693,7 +702,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -755,7 +764,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [0, 302, 49, 86],
-        "template": "Common/活动选中.png",
+        "template": "templates/Common/battle/活动选中.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -784,7 +793,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -796,10 +805,12 @@
   },
   "FB_ClickMenuForSortie": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},

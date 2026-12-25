@@ -90,7 +90,7 @@ public class ExpeditionBatchTests
         var recognition = openNode["recognition"]!;
 
         Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
-        Assert.Equal("Common/本丸远征.png", recognition["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/expedition/本丸远征.png", recognition["param"]!["template"]!.GetValue<string>());
         Assert.Equal(new[] { 374, 42, 39, 108 }, recognition["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal("Click", openNode["action"]!["type"]!.GetValue<string>());
     }

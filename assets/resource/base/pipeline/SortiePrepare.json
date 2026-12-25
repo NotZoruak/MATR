@@ -32,7 +32,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1173, 373, 57, 23],
-        "template": "Common/自动行军_委托中.png",
+        "template": "templates/Common/battle/自动行军_委托中.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -118,10 +118,12 @@
   },
   "SP_VerifyTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [

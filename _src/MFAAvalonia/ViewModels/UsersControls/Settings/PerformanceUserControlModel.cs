@@ -51,9 +51,6 @@ public partial class PerformanceUserControlModel : ViewModelBase
         set => UpdateTiming(PipelineTiming.Current with { RateLimit = value == PipelineTiming.Defaults.RateLimit ? null : value });
     }
 
-    [CommunityToolkit.Mvvm.Input.RelayCommand]
-    private void ResetTiming() => UpdateTiming(PipelineTiming.Empty);
-
     private void UpdateTiming(PipelineTiming timing)
     {
         if (timing == PipelineTiming.Current) return;

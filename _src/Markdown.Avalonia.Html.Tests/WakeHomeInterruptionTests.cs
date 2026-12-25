@@ -23,7 +23,7 @@ public class WakeHomeInterruptionTests
         var next = pipeline["WH_MainHub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>());
         var publicInterruptions = new[]
         {
-            "[JumpBack]IsExpeditionReturn_Exp",
+            "[JumpBack]IsBattleOrExpeditionExp",
             "[JumpBack]IsAnnouncementPopup",
             "[JumpBack]IsTrainingLetter",
             "[JumpBack]IsLoginReward",

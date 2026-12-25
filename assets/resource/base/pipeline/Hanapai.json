@@ -29,12 +29,11 @@
       "HP_IsTeamSelect",
       "HP_IsSwordDropColor",
       "HP_IsSpecialDrop1",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInSortie",
       "[JumpBack]IsInMenu",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -81,7 +80,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -96,7 +95,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -147,10 +146,12 @@
   },
   "HP_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -173,7 +174,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -189,7 +190,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -212,7 +213,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [349, 265, 579, 158],
-        "template": "Activity/秘宝之里_达成报酬1.png",
+        "template": "templates/Hanapai/settlement/秘宝之里_达成报酬1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -229,7 +230,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [169, 154, 117, 120],
-        "template": "Activity/秘宝之里_达成报酬2.png",
+        "template": "templates/Hanapai/settlement/秘宝之里_达成报酬2.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -275,7 +276,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -307,7 +308,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -324,7 +325,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -357,7 +358,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

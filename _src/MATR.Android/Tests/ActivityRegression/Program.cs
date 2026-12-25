@@ -227,7 +227,7 @@ internal static class ActivityRegression
         public string GetText(int x, int y, int width, int height, MaaImageBuffer image) => Pt;
         public MaaRecognitionDetail? RunRecognition(MaaNode node, MaaImageBuffer image)
             => node.Recognition == "TemplateMatch"
-                ? node.Template == "Activity/江户潜入_旗帜.png" && node.Roi.SequenceEqual([766, 511, 18, 13])
+                ? node.Template == "templates/EdoCastle/action_select/江户潜入_旗帜.png" && node.Roi.SequenceEqual([766, 511, 18, 13])
                     ? new MaaRecognitionDetail("{}") : null
                 : new("{\"filtered\":[{\"text\":\"" + JsonEncodedText.Encode(EndTime ?? "") + "\"}]}");
         public void DrawTarget()
