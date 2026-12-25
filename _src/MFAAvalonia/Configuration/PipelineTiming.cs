@@ -14,7 +14,7 @@ public sealed record PipelineTiming(
 {
     public const int Maximum = 60000;
     public static readonly PipelineTiming Empty = new();
-    // 资源包内 default_pipeline.json 的初始值；重启写入覆盖后仍以这里作为“恢复默认”的基线。
+    // 资源包内 default_pipeline.json 的初始值；没有用户覆盖时以这里作为默认值。
     private static readonly PipelineTiming PackagedDefaults = new(100, 100, 500);
     private static volatile PipelineTiming _current = Load();
     public static PipelineTiming Current => _current;
