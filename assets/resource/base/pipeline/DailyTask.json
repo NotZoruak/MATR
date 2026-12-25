@@ -522,11 +522,12 @@
   },
   "DT_WarmGiftLeaveShop": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -756,11 +757,12 @@
   },
   "DT_MixClickCombineCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2875,11 +2877,12 @@
   },
   "DT_EnterMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"}

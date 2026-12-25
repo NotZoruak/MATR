@@ -381,11 +381,12 @@
   },
   "FC_ForceRecallOpenMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1193, 23, 26, 32],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
