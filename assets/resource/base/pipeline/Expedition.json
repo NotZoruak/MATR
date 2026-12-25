@@ -2326,12 +2326,11 @@
   },
   "E_NaibanOpenFilter1": {
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "template": "templates/Common/filter/筛选排序按钮_2.png",
-        "green_mask": false,
-        "threshold": [0.95]
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2565,12 +2564,11 @@
   },
   "E_NaibanOpenFilter2": {
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "template": "templates/Common/filter/筛选排序按钮_2.png",
-        "green_mask": false,
-        "threshold": [0.95]
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},

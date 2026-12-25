@@ -32,6 +32,14 @@ public class NaibanOcrStrategyTests
                 param["threshold"]!.AsArray().Select(item => item!.GetValue<double>()).ToArray());
         }
         Assert.False(pipeline["E_NaibanVerifyTodayTable"]!["enabled"]!.GetValue<bool>());
+        foreach (var name in new[] { "E_NaibanOpenFilter1", "E_NaibanOpenFilter2" })
+        {
+            var openFilter = pipeline[name]!["recognition"]!;
+            Assert.Equal("OCR", openFilter["type"]!.GetValue<string>());
+            Assert.Equal("筛选", openFilter["param"]!["expected"]!.GetValue<string>());
+            Assert.Equal(new[] { 881, 81, 107, 28 }, Numbers(openFilter["param"]!["roi"]!));
+            Assert.True(openFilter["param"]!["only_rec"]!.GetValue<bool>());
+        }
 
         var remaining = pipeline.AsObject()
             .Where(pair => pair.Key.StartsWith("E_Naiban", StringComparison.Ordinal)
@@ -41,7 +49,7 @@ public class NaibanOcrStrategyTests
                 && typeValue.TryGetValue<string>(out var type)
                 && type == "OCR")
             .ToArray();
-        Assert.Equal(14, remaining.Length);
+        Assert.Equal(16, remaining.Length);
         foreach (var pair in remaining)
         {
             var param = pair.Value!["recognition"]!["param"]!;
