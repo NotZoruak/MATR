@@ -5,7 +5,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -108,7 +108,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "templates/Common/battle/formation_select.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -203,7 +203,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -231,7 +231,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "templates/Common/navigation/era_region/era_select.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -264,7 +264,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "templates/Common/navigation/era_region/region_select.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -303,7 +303,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "templates/Common/navigation/era_region/region_select.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -362,7 +362,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -377,7 +377,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 92],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -397,7 +397,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [231, 220, 64, 54],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -450,7 +450,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1074, 211, 37, 421],
-        "template": "templates/Common/troops/remove_member.png",
+        "template": "templates/Common/troops/移除队员.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -713,7 +713,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [229, 116, 90, 569],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.85]
       }
@@ -1229,7 +1229,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "templates/Common/troops/troop_record.png",
+        "template": "templates/Common/troops/部队记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1249,7 +1249,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "templates/Common/troops/usage_record.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1273,7 +1273,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "templates/Common/troops/usage_record.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }

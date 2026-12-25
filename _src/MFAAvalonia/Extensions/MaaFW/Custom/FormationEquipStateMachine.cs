@@ -248,11 +248,11 @@ public class FormationEquipStateMachine : IMaaCustomAction
             Name = "FormationEquipEmptyCheck",
             Recognition = "TemplateMatch",
 #if MATR_ANDROID_AGENT
-            Template = "templates/Common/equipment/equipment_empty.png",
+            Template = "templates/Common/equipment/装备为空.png",
             Threshold = 0.9,
             Roi = new List<int>(roi),
 #else
-            Template = ["templates/Common/equipment/equipment_empty.png"],
+            Template = ["templates/Common/equipment/装备为空.png"],
             Roi = new List<int>(roi),
             Threshold = new List<double> { 0.9 },
 #endif

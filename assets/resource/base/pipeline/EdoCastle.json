@@ -97,7 +97,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [1125, 577, 33, 26],
-                "template": "templates/Common/drop/resource_node.png",
+                "template": "templates/Common/drop/资源点.png",
                 "green_mask": true,
                 "threshold": [0.8]
               }
@@ -150,7 +150,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -214,7 +214,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "templates/Common/activity/entry/edo_castle.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -229,7 +229,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "templates/Common/activity/entry/edo_castle.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -250,7 +250,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [468, 188, 313, 41],
-        "template": "templates/Common/activity/edo_castle/special_drop.png",
+        "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -404,7 +404,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [468, 188, 313, 41],
-        "template": "templates/Common/activity/edo_castle/special_drop.png",
+        "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -419,7 +419,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "templates/Common/activity/entry/edo_castle.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -434,7 +434,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [59, 647, 141, 26],
-        "template": "templates/EdoCastle/action_select/page.png",
+        "template": "templates/EdoCastle/action_select/江户潜入_行动选择页面.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -549,7 +549,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

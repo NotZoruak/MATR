@@ -91,7 +91,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [349, 395, 63, 39],
-        "template": "templates/Underground/entry/event_tutorial.png",
+        "template": "templates/Underground/entry/活动教程.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -106,7 +106,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "templates/Common/battle/battle_marching.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -149,7 +149,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [334, 267, 135, 92],
-        "template": ["templates/Underground/drop/koban_chest_1.png", "templates/Underground/drop/koban_chest_2.png"],
+        "template": ["templates/Underground/drop/小判箱掉落.png", "templates/Underground/drop/小判箱掉落2.png"],
         "green_mask": true,
         "threshold": [0.8]
       }
@@ -164,7 +164,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [414, 285, 38, 37],
-        "template": ["templates/Underground/drop/koban_chest_1.png", "templates/Underground/drop/koban_chest_2.png"],
+        "template": ["templates/Underground/drop/小判箱掉落.png", "templates/Underground/drop/小判箱掉落2.png"],
         "green_mask": true,
         "threshold": [0.8]
       }
@@ -185,7 +185,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1044, 29, 166, 87],
-        "template": "templates/Underground/drop/special_drop.png",
+        "template": "templates/Underground/drop/特殊掉落_地下城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -215,7 +215,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [1125, 577, 33, 26],
-                "template": "templates/Common/drop/resource_node.png",
+                "template": "templates/Common/drop/资源点.png",
                 "green_mask": true,
                 "threshold": [0.8]
               }
@@ -244,7 +244,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "templates/Common/battle/formation_select.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -306,7 +306,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [3, 164, 43, 92],
-        "template": "templates/Common/battle/battlefield_selected.png",
+        "template": "templates/Common/battle/合战场选中.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -326,7 +326,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "templates/Common/activity/entry/dungeon.png",
+        "template": "templates/Common/activity/entry/地下城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -434,7 +434,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "templates/Common/battle/battle_marching.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -589,7 +589,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "templates/Common/troops/troop_record_page.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -609,7 +609,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [576, 60, 127, 33],
-        "template": "templates/Underground/sortie/confirm.png",
+        "template": "templates/Underground/sortie/出阵确认.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -645,7 +645,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -660,7 +660,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [229, 116, 90, 569],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.85]
       }
@@ -742,7 +742,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -836,7 +836,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [254, 154, 31, 502],
-        "template": ["templates/Common/status/heavy_fatigue.png", "templates/Common/status/fatigue.png"],
+        "template": ["templates/Common/status/重疲劳.png", "templates/Common/status/疲劳.png"],
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -878,7 +878,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [576, 135, 162, 529],
-        "template": "templates/Common/status/troop_broken.png",
+        "template": "templates/Common/status/刀装破坏.png",
         "green_mask": true,
         "threshold": [0.85]
       }

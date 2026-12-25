@@ -4,7 +4,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "templates/Common/status/heavy_damage.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -92,7 +92,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [345, 182, 175, 474],
-        "template": "templates/Common/repair/unused_slot.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },

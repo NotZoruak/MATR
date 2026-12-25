@@ -217,7 +217,7 @@ public sealed class EdoActionSelectAction : IMaaCustomAction
         {
             var roi = pair.Value;
             if (context.TemplateMatch(
-                    "templates/EdoCastle/action_select/banner.png",
+                    "templates/EdoCastle/action_select/江户潜入_旗帜.png",
                     image,
                     out _,
                     FlagThreshold,

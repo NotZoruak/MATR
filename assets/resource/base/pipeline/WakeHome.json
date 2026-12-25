@@ -85,7 +85,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [19, 3, 31, 35],
-        "template": "templates/Common/battle/leave_team_rotation.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -198,7 +198,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

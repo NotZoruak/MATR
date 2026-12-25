@@ -37,7 +37,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -736,7 +736,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1112, 12, 68, 64],
-        "template": ["templates/Common/navigation/black_close_1.png"],
+        "template": ["templates/Common/navigation/黑色关闭按钮1.png"],
         "green_mask": true,
         "threshold": [0.8]
       }
@@ -758,7 +758,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1225, 6, 52, 51],
-        "template": ["templates/Common/navigation/black_close_1.png"],
+        "template": ["templates/Common/navigation/黑色关闭按钮1.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -805,7 +805,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

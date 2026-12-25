@@ -86,7 +86,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -104,7 +104,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [122, 137, 245, 53],
-        "template": "templates/RegimentBattle/entry/special_battlefield_open.png",
+        "template": "templates/RegimentBattle/entry/特别合战场开放.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -271,7 +271,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -289,7 +289,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -385,7 +385,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [780, 12, 51, 30],
-        "template": "templates/RegimentBattle/action_select/naval_land_alliance.png",
+        "template": "templates/RegimentBattle/action_select/海陆联队_行动选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -404,7 +404,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [918, 337, 31, 35],
-        "template": "templates/Common/battle/leave_team_rotation.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -504,7 +504,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "templates/Common/navigation/home.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

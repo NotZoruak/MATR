@@ -29,7 +29,7 @@ public class FormationFallbackPipelineTests
     {
         var node = ReadPipeline("Interruption")["IsFormationSelect"]!;
         Assert.Equal("TemplateMatch", node["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal("templates/Common/battle/formation_select.png", node["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/阵形选择.png", node["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(new[] { 212, 234, 1, 1 }, node["action"]!["param"]!["target"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal(2, node["repeat"]!.GetValue<int>());
         Assert.Equal(500, node["repeat_delay"]!.GetValue<int>());
