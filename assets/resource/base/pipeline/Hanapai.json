@@ -4,7 +4,8 @@
       "Hub": "HP_DetectWhereAmI",
       "PublicFlowDone": "HP_DetectWhereAmI",
       "SupplyDone": "HP_DetectWhereAmI",
-      "GrindDone": "HP_DetectWhereAmI"
+      "GrindDone": "HP_DetectWhereAmI",
+      "RoundInProgress": ""
     },
     "next": [
       "HP_DetectWhereAmI"
@@ -21,6 +22,7 @@
     "timeout": 120000,
     "next": [
       "HP_IsMarching",
+      "[Anchor]RoundInProgress",
       "HP_IsEventPage",
       "HP_CheckHomeBrightness",
       "[JumpBack]IsFatigueRecoveryPage",
@@ -105,6 +107,7 @@
         "target": [1072, 563, 110, 69]
       }
     },
+    "anchor": {"RoundInProgress": "HP_RoundReturned"},
     "next": [
       "HP_DetectWhereAmI"
     ],
@@ -259,6 +262,25 @@
     ]
   },
   "HP_TerminateRound": {
+    "anchor": {"RoundInProgress": ""},
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[秘宝之里] 完成一圈",
+        "display": "file"
+      }
+    }
+  },
+  "HP_RoundReturned": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "Activity/秘宝之里.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "anchor": {"RoundInProgress": ""},
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 完成一圈",
@@ -308,6 +330,7 @@
       }
     },
     "inverse": true,
+    "anchor": {"RoundInProgress": "HP_RoundReturned"},
     "next": [
       "HP_DetectWhereAmI"
     ],
