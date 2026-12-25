@@ -870,10 +870,12 @@
   },
   "THR_ClickConfirmSwordFilter": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [599, 607, 84, 33],
-        "expected": "确定"
+        "roi": [596, 604, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_2.png",
+        "green_mask": false,
+        "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},

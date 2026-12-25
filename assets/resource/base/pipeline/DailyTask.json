@@ -2703,10 +2703,12 @@
   },
   "DT_MailConfirmFilter": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 73, 46],
-        "expected": ["确认", "确定"]
+        "roi": [599, 607, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},

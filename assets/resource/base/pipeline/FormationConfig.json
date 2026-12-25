@@ -1022,10 +1022,12 @@
   },
   "FC_ConfirmEquipRemove": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [602, 582, 77, 43],
-        "expected": "确定"
+        "roi": [600, 584, 80, 42],
+        "template": ["templates/Common/filter/绿色确定按钮_3.png", "templates/Common/filter/灰色确定按钮_3.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},

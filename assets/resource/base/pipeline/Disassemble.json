@@ -386,10 +386,10 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 607, 85, 43],
-        "template": "templates/Common/filter/确定按钮_1.png",
+        "roi": [596, 604, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_2.png",
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
@@ -784,7 +784,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [599, 607, 85, 43],
-        "template": "templates/Common/filter/确定按钮_1.png",
+        "template": "templates/Common/filter/绿色确定按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
       }
