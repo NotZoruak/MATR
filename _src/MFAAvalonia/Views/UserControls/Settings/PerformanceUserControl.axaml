@@ -18,7 +18,7 @@
     </Design.DataContext>
     <suki:GlassCard Margin="0,15,0,0" Padding="25,10,25,10">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <Grid ColumnDefinitions="1.8*,1*" ColumnSpacing="20">
+            <Grid ColumnDefinitions="*,180" ColumnSpacing="16">
                 <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <TextBlock
                         FontSize="16"
@@ -33,8 +33,6 @@
                            HorizontalAlignment="Stretch"
                            IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
                            ItemsSource="{Binding GpuOptions}" SelectedIndex="{Binding GpuIndex}"
-                           MaxWidth="215"
-                           MinWidth="160"
                            VerticalAlignment="Center"
                            />
             </Grid>
