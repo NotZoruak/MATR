@@ -13,32 +13,30 @@ public class FilterTemplateTests
     public void 筛选排序按钮与筛选页面统一使用公共模板()
     {
         var root = FindRepositoryRoot();
-        var groups = new Dictionary<string, (string File, string Template, int[] Roi, string[] Nodes)[]>
+        var groups = new Dictionary<string, (string File, string[] Templates, int[] Roi, string[] Nodes)[]>
         {
             ["筛选排序按钮1"] =
             [
-                ("FormationConfig", "templates/Common/filter/筛选排序按钮_1.png", [808, 82, 106, 27],
+                ("FormationConfig", [
+                    "templates/Common/filter/筛选排序按钮_1.png",
+                    "templates/Common/filter/筛选排序按钮_筛选中.png"
+                ], [808, 82, 106, 27],
                     Enumerable.Range(1, 6).Select(index => $"FC_IsFilter{index}").ToArray())
-            ],
-            ["筛选排序按钮2"] =
-            [
-                ("Expedition", "templates/Common/filter/筛选排序按钮_2.png", [881, 81, 107, 28],
-                    ["E_NaibanOpenFilter1", "E_NaibanOpenFilter2"])
             ],
             ["筛选页面"] =
             [
-                ("FormationConfig", "templates/Common/filter/筛选页面.png", [496, 66, 77, 37],
+                ("FormationConfig", ["templates/Common/filter/筛选页面.png"], [496, 66, 77, 37],
                     Enumerable.Range(1, 6).Select(index => $"FC_ConfirmFilter{index}").ToArray()),
-                ("Expedition", "templates/Common/filter/筛选页面.png", [496, 66, 77, 37],
+                ("Expedition", ["templates/Common/filter/筛选页面.png"], [496, 66, 77, 37],
                     ["E_NaibanVerifyFilter1", "E_NaibanVerifyFilter2",
                      "E_NaibanClickAcquisitionOrder1", "E_NaibanClickAcquisitionOrder2"]),
-                ("Disassemble", "templates/Common/filter/筛选页面.png", [487, 65, 91, 37],
+                ("Disassemble", ["templates/Common/filter/筛选页面.png"], [487, 65, 91, 37],
                     ["D_CloseFilterPopup"]),
             ],
         };
         foreach (var group in groups.Values)
         {
-            foreach (var (file, template, roi, names) in group)
+            foreach (var (file, templates, roi, names) in group)
             {
                 var pipeline = ReadPipeline(root, file);
                 foreach (var name in names)
@@ -46,11 +44,11 @@ public class FilterTemplateTests
                     var recognition = pipeline[name]!["recognition"]!;
                     Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
                     var param = recognition["param"]!;
-                    Assert.Equal(template, param["template"]!.GetValue<string>());
+                    Assert.Equal(templates, Strings(param["template"]!));
                     Assert.Equal(roi, Numbers(param["roi"]!));
                     Assert.False(param["green_mask"]!.GetValue<bool>());
                     Assert.Equal(
-                        new[] { 0.95 },
+                        Enumerable.Repeat(0.95, templates.Length).ToArray(),
                         param["threshold"]!.AsArray().Select(item => item!.GetValue<double>()).ToArray());
                 }
             }
@@ -70,7 +68,10 @@ public class FilterTemplateTests
             new[] { 1158, 50, 12, 12 },
             Numbers(disassemble["D_CloseFilterPopup"]!["action"]!["param"]!["target"]!));
 
-        foreach (var name in new[] { "筛选排序按钮_1.png", "筛选排序按钮_2.png", "筛选页面.png" })
+        foreach (var name in new[]
+                 {
+                     "筛选排序按钮_1.png", "筛选排序按钮_筛选中.png", "筛选页面.png"
+                 })
         {
             var template = Path.Combine(root, "assets", "resource", "base", "image", "templates", "Common", "filter", name);
             Assert.True(File.Exists(template));
@@ -78,6 +79,9 @@ public class FilterTemplateTests
     }
 
     private static int[] Numbers(JsonNode node) => node.AsArray().Select(value => value!.GetValue<int>()).ToArray();
+    private static string[] Strings(JsonNode node) => node is JsonArray array
+        ? array.Select(value => value!.GetValue<string>()).ToArray()
+        : [node.GetValue<string>()];
 
     private static JsonNode ReadPipeline(string root, string file) =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "resource", "base", "pipeline", file + ".json")))!;

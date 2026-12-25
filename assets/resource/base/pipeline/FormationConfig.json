@@ -1206,9 +1206,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1392,9 +1392,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1578,9 +1578,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1764,9 +1764,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1950,9 +1950,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2136,9 +2136,9 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "template": "templates/Common/filter/筛选排序按钮_1.png",
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
         "green_mask": false,
-        "threshold": [0.95]
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
