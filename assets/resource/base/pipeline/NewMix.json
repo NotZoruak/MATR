@@ -309,10 +309,12 @@
   },
   "NM_FilterConfirmForMix": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 75, 43],
-        "expected": "确定"
+        "roi": [599, 607, 85, 43],
+        "template": "templates/Common/filter/确定按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -606,10 +608,12 @@
   },
   "NM_FilterConfirmForMail": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 75, 43],
-        "expected": "确定"
+        "roi": [599, 607, 85, 43],
+        "template": "templates/Common/filter/确定按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
