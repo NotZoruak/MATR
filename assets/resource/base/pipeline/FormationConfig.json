@@ -1102,10 +1102,12 @@
   },
   "FC_ConfigureSwordSlot1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1280,10 +1282,12 @@
   },
   "FC_ConfigureSwordSlot2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1458,10 +1462,12 @@
   },
   "FC_ConfigureSwordSlot3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1636,10 +1642,12 @@
   },
   "FC_ConfigureSwordSlot4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1814,10 +1822,12 @@
   },
   "FC_ConfigureSwordSlot5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1992,10 +2002,12 @@
   },
   "FC_ConfigureSwordSlot6": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -2363,10 +2375,12 @@
   },
   "FC_OpenEquip": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
