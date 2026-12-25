@@ -27,11 +27,13 @@
     "post_wait_freezes": {"time": 200}
   },
   "IsConfirmPopup": {
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [609, 494, 62, 33],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {
@@ -86,7 +88,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [571, 7, 137, 35],
+        "roi": [568, 5, 143, 39],
         "template": "templates/Common/interruption/远征结果.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -127,10 +129,10 @@
             "recognition": {
               "type": "TemplateMatch",
               "param": {
-                "roi": [69, 6, 24, 27],
+                "roi": [66, 4, 30, 31],
                 "template": "templates/Common/interruption/获得经验.png",
                 "green_mask": false,
-                "threshold": [0.95]
+                "threshold": [0.92]
               }
             }
           },
@@ -160,7 +162,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [571, 7, 137, 35],
+        "roi": [568, 5, 143, 39],
         "template": "templates/Common/interruption/战斗结果.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -242,7 +244,8 @@
       "type": "OCR",
       "param": {
         "roi": [498, 291, 77, 50],
-        "expected": "更新"
+        "expected": "更新",
+        "only_rec": true
       }
     },
     "action": {
@@ -550,7 +553,8 @@
       "type": "OCR",
       "param": {
         "roi": [460, 587, 69, 37],
-        "expected": "取消"
+        "expected": "取消",
+        "only_rec": true
       }
     },
     "action": {
@@ -565,7 +569,8 @@
       "type": "OCR",
       "param": {
         "roi": [524, 304, 56, 35],
-        "expected": "网络"
+        "expected": "网络",
+        "only_rec": true
       }
     },
     "action": {
@@ -580,7 +585,8 @@
       "type": "OCR",
       "param": {
         "roi": [588, 274, 96, 39],
-        "expected": "连接中断"
+        "expected": "连接中断",
+        "only_rec": true
       }
     },
     "action": {
@@ -595,7 +601,8 @@
       "type": "OCR",
       "param": {
         "roi": [480, 285, 300, 55],
-        "expected": "服务器开始维护"
+        "expected": "服务器开始维护",
+        "only_rec": true
       }
     },
     "action": {
@@ -608,11 +615,13 @@
     }
   },
   "IsSettlementPrompt": {
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [544, 334, 185, 24],
-        "expected": "点击确定进行结算"
+        "expected": "点击确定进行结算",
+        "only_rec": true
       }
     },
     "action": {
@@ -677,7 +686,8 @@
       "type": "OCR",
       "param": {
         "roi": [519, 267, 248, 37],
-        "expected": "系统错误，请反馈客服"
+        "expected": "系统错误，请反馈客服",
+        "only_rec": true
       }
     },
     "action": {
