@@ -92,7 +92,7 @@ public class ExpeditionTimeTracker : IMaaCustomAction
 
                 var roi = DefaultRois[i];
                 var text = image != null
-                    ? context.GetText(roi[0], roi[1], roi[2], roi[3], image)
+                    ? context.GetText(roi[0], roi[1], roi[2], roi[3], image, onlyRec: true)
                     : null;
                 LoggerHelper.Info($"[后勤计时] 部队{i + 1} OCR: '{text}'");
 
