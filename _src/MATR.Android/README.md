@@ -87,6 +87,7 @@ GitHub 自动构建需要仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64`
 - DriverClass.java、AppWatchdog.kt 在等待期间允许手动游玩，自动化重启游戏后恢复虚拟屏监控。检查等待期间不抢回主屏。
 - MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。
 - FocusMessage.kt、RunLog.kt、RunLogComposer.kt 和 RunLogRecorder.kt 支持回调焦点条目的可选 `file_content`：实时日志、提示和通知显示 `content`，会话文件只在同一条记录中写入 `file_content`。内番结果因此实时显示 `[内番结果]`，落盘保留 `[后勤] 内番结果`，不会重复生成业务记录。显式 file 渠道不参与界面去重；上游 0.4.2 新增的允许重复 focus 前缀仍然保留。
+- SmtpProvider.kt 的 `logStyle` 把 `SpecialFocus` 与 `Focus` 一样映射为 `log-focus` 邮件日志配色，匹配 `RunLogKind` 的定制枚举项。
 - MaaFrameworkRunnerPortTest.kt 在构造运行器时注入 relaxed 的 `WakeUnlockAgentBridge`，与新增的构造参数保持一致。升级时如果上游调整测试辅助函数，需要保留这行注入。
 - 发布包使用 release 构建类型（开启 R8）。`build-profile.init.gradle` 将固定密钥同时注入 release 与 debug，`build.ps1` 调用 `assembleRelease` 并用 aapt 核对包名为 `com.aliothmoon.maafw.matrandroid`。新增自定义类仍在 `app/proguard-rules.pro` 的 `com.aliothmoon.maafw.**` 通配保留规则内，升级时核对序列化、枚举与 native 入口的保留规则。
 

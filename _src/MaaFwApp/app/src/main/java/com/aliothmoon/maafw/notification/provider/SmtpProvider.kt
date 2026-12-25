@@ -228,7 +228,7 @@ class SmtpProvider(
             RunLogKind.Success -> "log-success" to "#1f883d"
             RunLogKind.Warning -> "log-warning" to "#9a6700"
             RunLogKind.Error, RunLogKind.AgentError -> "log-error" to "#cf222e"
-            RunLogKind.Focus -> "log-focus" to "#0969da"
+            RunLogKind.Focus, RunLogKind.SpecialFocus -> "log-focus" to "#0969da"
             RunLogKind.Agent, RunLogKind.Verbose -> "log-trace" to "#6e7681"
         }
 

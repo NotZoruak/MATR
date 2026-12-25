@@ -1,14 +1,73 @@
 """检查 APK 内最终生效的任务、名单与后勤配置，不连接游戏。"""
 import io
 import json
+import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 from zipfile import ZipFile
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def find_aapt2():
+    """在 Android SDK 或 PATH 中查找 aapt2，用于读取 release 包缩短后的资源名。"""
+    for env_name in ("ANDROID_SDK_ROOT", "ANDROID_HOME"):
+        sdk = os.environ.get(env_name)
+        if not sdk:
+            continue
+        build_tools = Path(sdk) / "build-tools"
+        if not build_tools.is_dir():
+            continue
+        for version in sorted(build_tools.iterdir(), reverse=True):
+            for name in ("aapt2.exe", "aapt2"):
+                candidate = version / name
+                if candidate.is_file():
+                    return str(candidate)
+    return shutil.which("aapt2")
+
+
+def read_resource_files(apk):
+    """返回资源名到 (配置, 包内路径) 列表的映射；没有 aapt2 时返回 None。"""
+    aapt2 = find_aapt2()
+    if not aapt2:
+        return None
+    result = subprocess.run(
+        [aapt2, "dump", "resources", str(apk)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if result.returncode != 0:
+        return None
+    resources = {}
+    current = None
+    for line in result.stdout.splitlines():
+        match = re.match(r"^\s*resource 0x[0-9a-f]+ (\S+)\s*$", line)
+        if match:
+            current = match.group(1).split(":")[-1]
+            resources.setdefault(current, [])
+            continue
+        match = re.match(r"^\s*\(([^)]*)\) \(file\) (\S+)(?: type=\S+)?\s*$", line)
+        if match and current is not None:
+            resources[current].append((match.group(1), match.group(2)))
+    return resources
+
+
+def pick_resource(resources, name, config_prefix=None, exact_config=None):
+    """按资源名与配置挑选包内路径，配置名如 mdpi、anydpi-v26 或空字符串。"""
+    for config, path in resources[name]:
+        if exact_config is not None and config != exact_config:
+            continue
+        if config_prefix is not None and not config.startswith(config_prefix):
+            continue
+        return path
+    raise AssertionError(f"APK 缺少资源 {name}（配置 {config_prefix or exact_config}）")
 
 
 def registered_agent_callbacks():
@@ -42,6 +101,7 @@ def verify(apk, expected_version=None):
     with ZipFile(apk) as package:
         assert "lib/arm64-v8a/libmatr-android.so" in package.namelist()
         files = package.namelist()
+        resources = read_resource_files(apk)
         assert {
             name.split("/")[1] for name in files if name.startswith("lib/")
         } == {"arm64-v8a"}, "MATR APK 必须只包含 arm64-v8a 原生库"
@@ -53,8 +113,11 @@ def verify(apk, expected_version=None):
             if name.endswith(".dex")
         )
         for name in ("ic_launcher", "ic_launcher_round"):
-            adaptive, = [path for path in files if path.startswith("res/mipmap-anydpi")
-                         and path.endswith(f"/{name}.xml")]
+            if resources is not None:
+                adaptive = pick_resource(resources, f"mipmap/{name}", config_prefix="anydpi")
+            else:
+                adaptive, = [path for path in files if path.startswith("res/mipmap-anydpi")
+                             and path.endswith(f"/{name}.xml")]
             xml = package.read(adaptive)
             for tag in ("adaptive-icon", "background", "foreground"):
                 assert any(tag.encode(codec) in xml for codec in ("utf-8", "utf-16le"))
@@ -62,8 +125,12 @@ def verify(apk, expected_version=None):
             folder = f"mipmap-{density}"
             for suffix in ("", "_round", "_foreground"):
                 filename = f"ic_launcher{suffix}.webp"
-                path, = [item for item in files if item.startswith(f"res/{folder}")
-                         and item.endswith("/" + filename)]
+                if resources is not None:
+                    candidates = resources[f"mipmap/ic_launcher{suffix}"]
+                    path, = [item for config, item in candidates if config.split("-")[0] == density]
+                else:
+                    path, = [item for item in files if item.startswith(f"res/{folder}")
+                             and item.endswith("/" + filename)]
                 data = package.read(path)
                 assert data == (branding / folder / filename).read_bytes(), path
                 with Image.open(io.BytesIO(data)) as image:
@@ -76,7 +143,10 @@ def verify(apk, expected_version=None):
                     else:
                         assert image.convert("RGB").getpixel((side // 2, side // 5)) == (255, 255, 255)
         for resource in ("ic_notification", "ic_progress_tracker"):
-            vector = package.read(f"res/drawable/{resource}.xml")
+            if resources is not None:
+                vector = package.read(pick_resource(resources, f"drawable/{resource}", exact_config=""))
+            else:
+                vector = package.read(f"res/drawable/{resource}.xml")
             for attr in ("vector", "viewportWidth", "viewportHeight", "pathData"):
                 assert any(attr.encode(codec) in vector for codec in ("utf-8", "utf-16le"))
         with ZipFile(io.BytesIO(package.read("assets/pi.zip"))) as bundle:

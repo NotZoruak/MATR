@@ -33,5 +33,6 @@
   "app/src/main/java/com/aliothmoon/maafw/project/PiInstallCoordinator.kt": "6c423e14263abc588c552d20a61b46950284a08c732fe4f51a1769501d84f534",
   "app/src/main/java/com/aliothmoon/maafw/project/RuntimeTimingDefaults.kt": "1bf2005cbf1bb0fe985a1b472992fb5703d3580cada5b45cdd312a3466713b53",
   "app/src/main/java/com/aliothmoon/maafw/di/ProjectModule.kt": "4c6e9097257c72f0908f2d095a3ef284a8b3f3d56f7a519c7c91e79fc73f0a62",
-  "app/src/test/java/com/aliothmoon/maafw/runner/MaaFrameworkRunnerPortTest.kt": "6762b4a0660bf7d5503191c920b456c4d2bb64d484e31adc0bb7966a0d1c4150"
+  "app/src/test/java/com/aliothmoon/maafw/runner/MaaFrameworkRunnerPortTest.kt": "6762b4a0660bf7d5503191c920b456c4d2bb64d484e31adc0bb7966a0d1c4150",
+  "app/src/main/java/com/aliothmoon/maafw/notification/provider/SmtpProvider.kt": "4aee586624db794493ff715d4b5a64a560faa534676c79b7acfe07aa28fa7f24"
 }
