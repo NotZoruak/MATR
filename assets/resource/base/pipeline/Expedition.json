@@ -931,7 +931,10 @@
       "type": "Custom",
       "custom_action": "ExpeditionTimerAction"
     },
-    "post_delay": 0,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [230, 12, 71, 19]
+    },
     "next": [],
     "on_error": [
       "Expedition"
