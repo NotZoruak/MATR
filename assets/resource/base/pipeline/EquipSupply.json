@@ -51,7 +51,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "templates/Common/troops/部队记录.png",
+        "template": "templates/Common/troops/部队记录按钮.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -120,18 +120,15 @@
   },
   "ConfirmEquipmentSupply": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [576, 151, 126, 34],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [789, 512, 1, 4]
-      }
-    },
+    "action": {"type": "Click"},
     "post_delay": 500,
     "next": [
       "ConfirmRecordEquipmentShortage",
@@ -188,10 +185,12 @@
   },
   "VerifyEquipmentShortageTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [571, 4, 146, 40],
-        "expected": "部队选择"
+        "roi": [561, 1, 160, 49],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -447,10 +446,12 @@
   },
   "LeaveTroopRecordSupply": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [571, 4, 146, 40],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -483,10 +484,12 @@
   },
   "LogSupplyDone": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [563, 4, 153, 45],
-        "expected": "部队选择"
+        "roi": [561, 1, 160, 49],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [

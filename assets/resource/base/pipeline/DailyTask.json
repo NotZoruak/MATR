@@ -235,11 +235,12 @@
   },
   "DT_LoginRewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -311,11 +312,12 @@
   },
   "DT_LoginRewardClosePopupCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -375,11 +377,12 @@
   },
   "DT_WarmGiftIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -541,11 +544,12 @@
   },
   "DT_WarmGiftLeaveShopCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -607,11 +611,12 @@
   },
   "DT_MixIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -841,11 +846,12 @@
   },
   "DT_ForgeIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1599,11 +1605,12 @@
   },
   "DT_DrillIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2342,11 +2349,12 @@
   },
   "DT_RewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2538,11 +2546,12 @@
   },
   "DT_MailIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2863,11 +2872,12 @@
   },
   "DT_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

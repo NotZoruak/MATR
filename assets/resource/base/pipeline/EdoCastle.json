@@ -372,10 +372,12 @@
   },
   "EC_ConfirmReturnHome": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [552, 293, 187, 59],
-        "expected": "确认返回本丸"
+        "roi": [548, 295, 182, 56],
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

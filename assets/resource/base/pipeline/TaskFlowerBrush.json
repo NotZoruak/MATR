@@ -88,10 +88,12 @@
   },
   "TF_VerifyMenuOpenedForEntry": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [599, 36, 80, 43],
-        "expected": "目录"
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -252,10 +254,12 @@
   },
   "TF_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -560,10 +564,12 @@
   },
   "TF_VerifyMenuOpened": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [599, 36, 80, 43],
-        "expected": "目录"
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -586,7 +592,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "templates/Common/troops/部队记录.png",
+        "template": "templates/Common/troops/部队记录按钮.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -650,18 +656,15 @@
   },
   "TF_UseRecord_Step4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [576, 151, 126, 34],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [789, 512, 1, 4]
-      }
-    },
+    "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
     "next": [
       "TF_UseRecord_Step5",

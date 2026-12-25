@@ -147,10 +147,12 @@
   },
   "E_BatchVerifyScreen": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -193,10 +195,12 @@
   },
   "E_BatchConfirmDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -422,10 +426,12 @@
   },
   "E_VerifyMenuDir": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -500,10 +506,12 @@
   "E_StandaloneReturnHome": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -579,10 +587,12 @@
   "E_StandaloneWaitMenu": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -684,10 +694,12 @@
   },
   "E_IsMenuDirectory": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -697,10 +709,12 @@
   },
   "E_LogDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -735,10 +749,12 @@
   },
   "E_OpenTeamRecord": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -752,10 +768,12 @@
   },
   "E_IsInTeamRecordPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -819,10 +837,12 @@
   },
   "E_OpenTeamRecordForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -836,10 +856,12 @@
   },
   "E_IsInTeamRecordPageForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
