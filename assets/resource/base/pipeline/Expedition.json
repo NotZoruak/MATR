@@ -2315,10 +2315,12 @@
   },
   "E_NaibanOpenFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选排序按钮_2.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2336,10 +2338,12 @@
   },
   "E_NaibanVerifyFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2386,10 +2390,12 @@
   },
   "E_NaibanClickAcquisitionOrder1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2543,10 +2549,12 @@
   },
   "E_NaibanOpenFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选排序按钮_2.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2564,10 +2572,12 @@
   },
   "E_NaibanVerifyFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2614,10 +2624,12 @@
   },
   "E_NaibanClickAcquisitionOrder2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

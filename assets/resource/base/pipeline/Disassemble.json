@@ -853,10 +853,12 @@
   },
   "D_CloseFilterPopup": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [487, 65, 91, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
