@@ -74,7 +74,7 @@ public sealed class ExpeditionBatchRecognition : IMaaCustomRecognition
         for (var team = 1; team <= 5; team++)
         {
             var roi = TeamStatusRois[team - 1];
-            var statusText = context.GetText(roi[0], roi[1], roi[2], roi[3], image);
+            var statusText = context.GetText(roi[0], roi[1], roi[2], roi[3], image, onlyRec: true);
             var mapIndex = processor.GetLogisticsTeamMapIndex(TeamToConfigName(team)) ?? 0;
             if (!ExpeditionBatchState.IsDispatchable(statusText, mapIndex))
                 continue;
