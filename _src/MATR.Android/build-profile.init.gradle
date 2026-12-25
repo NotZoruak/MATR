@@ -15,22 +15,21 @@ gradle.beforeProject { project ->
             def iconRes = project.providers.gradleProperty("matr.iconRes").get()
             androidDsl.sourceSets.getByName("debug").res.srcDir(iconRes)
             androidDsl.sourceSets.getByName("release").res.srcDir(iconRes)
-            // 上游 0.4.2 起给 debug 构建类型追加 .dev 包名后缀。MATR 的正式包一直使用
-            // debug 构建类型与固定签名，必须保持原包名 com.aliothmoon.maafw.matrandroid，
-            // 已安装用户才能直接覆盖安装并保留配置。
-            androidDsl.buildTypes.getByName('debug').applicationIdSuffix = null
-            // 测试包使用仓库外的固定密钥，避免每次构建使用不同的临时 debug 密钥。
+            // 发布包与本地调试包都使用仓库外的固定密钥，避免每次构建使用不同的临时密钥。
+            // 早期发布包用的就是这把密钥，切换 release 构建类型后继续沿用，已安装用户才能
+            // 直接覆盖安装并保留配置；release 构建类型本身不带 .dev 包名后缀。
             def signingStoreFile = project.providers.gradleProperty('matr.signingStoreFile')
             if (signingStoreFile.present) {
-                def signingConfig = androidDsl.signingConfigs.maybeCreate('matrFixedDebug')
+                def signingConfig = androidDsl.signingConfigs.maybeCreate('matrFixed')
                 signingConfig.storeFile = project.file(signingStoreFile.get())
                 def passwordFile = project.file(project.providers.gradleProperty('matr.signingPasswordFile').get())
                 def password = passwordFile.getText('UTF-8').replaceFirst(/[\r\n]+$/, '')
-                if (password.isEmpty()) throw new GradleException('固定测试签名密码文件为空')
+                if (password.isEmpty()) throw new GradleException('固定签名密码文件为空')
                 signingConfig.storePassword = password
                 signingConfig.keyAlias = project.providers.gradleProperty('matr.signingKeyAlias').get()
                 signingConfig.keyPassword = password
                 androidDsl.buildTypes.getByName('debug').signingConfig = signingConfig
+                androidDsl.buildTypes.getByName('release').signingConfig = signingConfig
             }
         }
     }

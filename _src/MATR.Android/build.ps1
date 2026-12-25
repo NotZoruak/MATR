@@ -847,10 +847,10 @@ if ([string]::IsNullOrWhiteSpace($javaHomePath) -or !(Test-Path -LiteralPath (Jo
 }
 $javaHomePath = (Resolve-Path -LiteralPath $javaHomePath).Path
 
-# 测试包固定使用本机密钥，密钥位于被忽略的配置目录，不进入仓库版本控制。
+# 发布包固定使用本机密钥，密钥位于被忽略的配置目录，不进入仓库版本控制。
 $signingPasswordPath = Join-Path $repoRoot 'config/android/matr-debug.password'
 if (!(Test-Path -LiteralPath $signingPasswordPath -PathType Leaf)) {
-    throw '缺少 config/android/matr-debug.password，请恢复固定测试签名对应的密码文件。'
+    throw '缺少 config/android/matr-debug.password，请恢复固定签名对应的密码文件。'
 }
 $androidSigningKeyAlias = 'matr-debug'
 if ([string]::IsNullOrWhiteSpace($SigningKeyStorePath)) {
@@ -858,7 +858,7 @@ if ([string]::IsNullOrWhiteSpace($SigningKeyStorePath)) {
 }
 $SigningKeyStorePath = [IO.Path]::GetFullPath($SigningKeyStorePath)
 if (!(Test-Path -LiteralPath $SigningKeyStorePath)) {
-    throw "固定 Android 测试签名密钥不存在：$SigningKeyStorePath。为避免更新时签名改变，请先恢复原固定密钥。"
+    throw "固定 Android 签名密钥不存在：$SigningKeyStorePath。为避免更新时签名改变，请先恢复原固定密钥。"
 }
 
 $localPropertiesPath = Join-Path $upstreamPath 'local.properties'
@@ -1047,7 +1047,7 @@ try {
         "-Pmatr.signingPasswordFile=$signingPasswordPath",
         "-Pmatr.signingKeyAlias=$androidSigningKeyAlias",
         "-Ppi.profile=$profilePath",
-        ':app:assembleDebug'
+        ':app:assembleRelease'
     )
     if ($GradleOffline) { $gradleArguments += '--offline' }
     & $gradleCommand @gradleArguments
@@ -1065,11 +1065,11 @@ try {
     }
 }
 
-$builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/debug/app-debug.apk'
-if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK。' }
+$builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/release/app-release.apk'
+if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 release APK。' }
 
-# 上游 0.4.2 起 debug 构建类型默认追加 .dev 包名后缀。MATR 发布包必须保持旧 applicationId，
-# 否则已安装用户无法覆盖升级；用 aapt 独立核对，避免只依赖 init 脚本。
+# MATR 发布包必须保持旧 applicationId，否则已安装用户无法覆盖升级；
+# 用 aapt 独立核对，避免只依赖 init 脚本。
 $packageBadgingLines = @(& $aaptPath dump badging $builtApk 2>$null)
 if ($LASTEXITCODE -ne 0) { throw 'aapt 无法读取生成的 APK 信息。' }
 $packageBadging = $packageBadgingLines | Where-Object { $_ -match '^package:' } | Select-Object -First 1
@@ -1109,7 +1109,7 @@ try {
 }
 
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-debug.apk"
+    $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-release.apk"
 }
 if ($isBundledHost) {
     & python -X utf8 (Join-Path $PSScriptRoot 'verify_host.py') $upstreamPath

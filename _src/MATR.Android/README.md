@@ -7,7 +7,7 @@
 - MATR 资源版本取自 `assets/interface.json` 的 `version`。打包时写入安卓资源入口和「关于」的 MATR 版本，安卓模板无需单独维护版本号。
 - 「关于」中的 MaaFwApp 版本使用 `upstream.json` 中的 `maafwapp_version`。升级固定提交时，在带完整标签历史的上游仓库运行 `git describe --tags --always <提交号>`，按上游 `GitVersion.kt` 计算并同步该字段。当前提交对应 `v0.4.2`。
 - Android 包的 `versionName` 与 MATR 资源版本保持一致。日常构建使用源码 `assets/interface.json` 中的版本；正式发布通过 `-Version` 传入 tag，资源版本和 `versionName` 都写为该 tag。
-- MaaFramework 版本由上游读取实际运行库版本。测试包的 `versionCode` 以构建时间为基准并严格递增，用于覆盖安装和资源重新解包。
+- MaaFramework 版本由上游读取实际运行库版本。发布包的 `versionCode` 以构建时间为基准并严格递增，用于覆盖安装和资源重新解包。
 - 安卓端与桌面端共用 `MATR` RID。`assets/resource/android/interface.json` 写入 `mirrorchyan_rid` 和 GitHub 仓库地址，生成 profile 时再把该 rid 固定写入 `update.mirrorchyanRid`，避免资源接口尚未加载时无法检查更新。
 
 ## 任务与设置
@@ -39,17 +39,17 @@
 
 ## 构建 ARM64 安装包
 
-固定测试签名默认使用 `config/android/matr-debug.keystore`。将密钥库和密钥共用的密码以单行 UTF-8 无 BOM 文本保存在 `config/android/matr-debug.password`。两个文件均由本机保管，禁止提交。即使通过 `-SigningKeyStorePath` 指定其他密钥库，密码文件位置仍保持不变。
+固定签名默认使用 `config/android/matr-debug.keystore`。文件名保留历史命名，证书由 debug 与 release 构建类型共用，早期 debug 构建的正式包同样由它签名。将密钥库和密钥共用的密码以单行 UTF-8 无 BOM 文本保存在 `config/android/matr-debug.password`。两个文件均由本机保管，禁止提交。即使通过 `-SigningKeyStorePath` 指定其他密钥库，密码文件位置仍保持不变。
 
 需要 .NET 10 NativeAOT Android 工具链、JDK 17、SDK、NDK 和固定签名。默认使用仓内宿主，构建前验证已登记定制。通知频道 run_focus_popup 已固化，只有外部对照源码仍使用旧的补丁流程。构建时按 upstream.json 部署并检查双架构原生库。
 
-当前发布包仍以 debug 构建类型加固定签名打包，保证本周已安装用户可直接覆盖升级。上游 v0.4.2 起 debug 构建类型会追加 `.dev` 包名后缀，`build-profile.init.gradle` 已将其清空，applicationId 保持 `com.aliothmoon.maafw.matrandroid`。后续切换 release 构建类型时继续沿用同一固定密钥与包名，并完成 R8 回归。
+发布包使用 release 构建类型并启用 R8，由 `build-profile.init.gradle` 注入同一把固定密钥签名，applicationId 为 `com.aliothmoon.maafw.matrandroid`（release 不带 `.dev` 后缀）。早期 debug 构建的正式包用户可直接覆盖安装并保留配置；本地手动构建的 debug 包沿用上游 `.dev` 后缀，与发布包并存。R8 保留规则见上游 `app/proguard-rules.pro`，`assembleRelease` 结束时会自动运行 `verifyReleaseR8Keeps`。
 
 ```powershell
 pwsh _src/MATR.Android/build.ps1 -AllowMaaFwAppSourceChanges -SigningKeyStorePath config/android/matr-debug.keystore -JavaHome <JDK目录>
 ```
 
-默认 APK 输出到仓库的 `dist/`，文件名包含构建号；使用 `-OutputPath` 可显式指定位置。正式版本用 `-Version vX.Y.Z` 把目标版本同时写入资源接口和 Android `versionName`。未传入 `-VersionCode` 时，构建脚本会综合本地版本记录、`dist/` 中已有 APK 和当前 UTC 时间戳，自动生成严格递增的版本号，并在构建成功后写入 `config/android/matr-android-version-code.txt`。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
+默认 APK 输出到仓库的 `dist/MATR-Android-<构建号>-arm64-release.apk`；使用 `-OutputPath` 可显式指定位置。正式版本用 `-Version vX.Y.Z` 把目标版本同时写入资源接口和 Android `versionName`。未传入 `-VersionCode` 时，构建脚本会综合本地版本记录、`dist/` 中已有 APK 和当前 UTC 时间戳，自动生成严格递增的版本号，并在构建成功后写入 `config/android/matr-android-version-code.txt`。中间资源、Agent 发布文件和构建配方留在 `temp/android-build/<构建标识>/`。完整目录约定见 [贡献指南](../../docs/CONTRIBUTING.md#项目文件放置规范)。
 
 源码检出须位于固定提交；源码归档需在根目录放置 `.matr-upstream-commit`，内容为 `upstream.json` 中的提交号。构建时会把共享 `assets/resource/base` 复制到忽略的 `temp/android-build/`，本目录不维护共享资源副本。自定义 C# Agent 以 `linux-bionic-arm64` NativeAOT 编译，并由 MaaFwApp 配方放进 ARM64 APK。
 
@@ -88,6 +88,7 @@ GitHub 自动构建需要仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64`
 - MaaFwApp.kt、RunnerModule.kt、ScheduleModule.kt、MaaFrameworkRunnerPort.kt、WakeUnlockEngine.kt、WakeUnlockAgentBridge.kt 连接 Agent/WakeUnlockBridge.cs。检查息屏、唤醒、停止清理以及解锁失败时不继续输入。
 - FocusMessage.kt、RunLog.kt、RunLogComposer.kt 和 RunLogRecorder.kt 支持回调焦点条目的可选 `file_content`：实时日志、提示和通知显示 `content`，会话文件只在同一条记录中写入 `file_content`。内番结果因此实时显示 `[内番结果]`，落盘保留 `[后勤] 内番结果`，不会重复生成业务记录。显式 file 渠道不参与界面去重；上游 0.4.2 新增的允许重复 focus 前缀仍然保留。
 - MaaFrameworkRunnerPortTest.kt 在构造运行器时注入 relaxed 的 `WakeUnlockAgentBridge`，与新增的构造参数保持一致。升级时如果上游调整测试辅助函数，需要保留这行注入。
+- 发布包使用 release 构建类型（开启 R8）。`build-profile.init.gradle` 将固定密钥同时注入 release 与 debug，`build.ps1` 调用 `assembleRelease` 并用 aapt 核对包名为 `com.aliothmoon.maafw.matrandroid`。新增自定义类仍在 `app/proguard-rules.pro` 的 `com.aliothmoon.maafw.**` 通配保留规则内，升级时核对序列化、枚举与 native 入口的保留规则。
 
 从仓库根目录运行 python _src/MATR.Android/verify_host.py _src/MaaFwApp。host-baseline.json 只记录固定提交原始文件的 SHA256。日常修改先核对差异，将确认过的相对路径与小写 SHA256 写入 host-changes.json，新增同理，删除用 null，恢复上游时移除对应条目。摘要按原始字节计算，仓内宿主关闭 Git 换行转换。不要把密钥、本机配置或缓存登记为定制。使用外部 Git 对照源码时显式指定 -MaaFwAppPath，仍需固定提交。
 
