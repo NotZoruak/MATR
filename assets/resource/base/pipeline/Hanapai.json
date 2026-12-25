@@ -275,7 +275,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
