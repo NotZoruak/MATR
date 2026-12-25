@@ -1830,7 +1830,8 @@
       "type": "OCR",
       "param": {
         "roi": [915, 297, 296, 43],
-        "expected": "机"
+        "expected": "机",
+        "only_rec": true
       }
     },
     "pre_delay": 0,
@@ -1868,10 +1869,12 @@
   "E_NaibanVerifyTodayTable": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -1884,10 +1887,12 @@
   },
   "E_NaibanCheckFullHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2153,10 +2158,12 @@
   },
   "E_NaibanRemoveAssignedHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2213,7 +2220,8 @@
       "type": "OCR",
       "param": {
         "roi": [182, 380, 55, 27],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2267,7 +2275,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2283,7 +2292,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2298,7 +2308,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2413,7 +2424,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2447,7 +2459,8 @@
       "type": "OCR",
       "param": {
         "roi": [178, 473, 66, 30],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2501,7 +2514,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2517,7 +2531,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2532,7 +2547,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2647,7 +2663,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2707,7 +2724,8 @@
       "type": "OCR",
       "param": {
         "roi": [575, 55, 130, 32],
-        "expected": "肥料选择"
+        "expected": "肥料选择",
+        "only_rec": true
       }
     },
     "action": {
@@ -2729,7 +2747,8 @@
       "type": "OCR",
       "param": {
         "roi": [598, 573, 82, 49],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2743,10 +2762,12 @@
   },
   "E_NaibanVerifyTable": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2769,7 +2790,8 @@
       "type": "OCR",
       "param": {
         "roi": [541, 55, 196, 41],
-        "expected": "内番设置确认"
+        "expected": "内番设置确认",
+        "only_rec": true
       }
     },
     "action": {
