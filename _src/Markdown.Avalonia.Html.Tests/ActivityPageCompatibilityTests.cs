@@ -71,7 +71,7 @@ public class ActivityPageCompatibilityTests
         var recognitionObject = Assert.IsType<JObject>(recognition);
         Assert.Equal("TemplateMatch", recognitionObject["type"]?.Value<string>());
         var param = Assert.IsType<JObject>(recognitionObject["param"]);
-        Assert.Equal("Activity/百鬼迎击.png", param["template"]?.Value<string>());
+        Assert.Equal("templates/Common/activity/entry/hyakki_intercept.png", param["template"]?.Value<string>());
         Assert.True(param["green_mask"]?.Value<bool>());
         Assert.Equal([427, 69, 388, 52], Assert.IsType<JArray>(param["roi"]).Values<int>().ToArray());
         Assert.Equal(0.97, Assert.IsType<JArray>(param["threshold"]).Values<double>().Single());

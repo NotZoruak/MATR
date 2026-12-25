@@ -202,7 +202,7 @@ public class EquipSupplyPipelineTests
         Assert.Equal(button, Numbers(gray["roi"]!));
         var empty = checks.Single(c => c!["recognition"]!["type"]!.GetValue<string>() == "TemplateMatch")!["recognition"]!["param"]!;
         Assert.Equal(new[] { 322, 136, 57, 256 }, Numbers(empty["roi"]!));
-        Assert.Equal("Common/装备为空.png", empty["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/equipment/equipment_empty.png", empty["template"]!.GetValue<string>());
         var leave = pipeline["LeaveAutoEquip"]!;
         Assert.Equal("更换装备", leave["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal("VerifyEquipmentShortageTeamSelect", Assert.Single(leave["next"]!.AsArray())!.GetValue<string>());
@@ -654,7 +654,7 @@ public class EquipSupplyPipelineTests
         Assert.Equal(
             new[] { 423, 123, 185, 560 },
             Numbers(shortage["recognition"]!["param"]!["roi"]!));
-        Assert.Equal("Common/刀装不足.png", shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/equipment/troop_insufficient.png", shortage["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("Click", shortage["action"]!["type"]!.GetValue<string>());
         Assert.Null(shortage["action"]!["param"]);
         Assert.Equal(

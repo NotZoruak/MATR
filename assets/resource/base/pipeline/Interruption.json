@@ -4,7 +4,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/home_expedition.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -18,7 +18,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1056, 463, 63, 193],
-        "template": "Common/公告弹窗.png",
+        "template": "templates/Common/interruption/announcement_popup.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -46,7 +46,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1131, 438, 112, 98],
-        "template": "Common/修行书信.png",
+        "template": "templates/Common/interruption/training/training_letter.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -58,7 +58,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [816, 577, 182, 59],
-        "template": "Common/登录奖励.png",
+        "template": "templates/Common/interruption/login_reward.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -117,7 +117,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/formation_select.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -166,7 +166,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1017, 101, 62, 21],
-        "template": "Common/广告.png",
+        "template": "templates/Common/interruption/ad.png",
         "threshold": [0.8]
       }
     },
@@ -182,7 +182,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [0, 0, 1280, 720],
-        "template": ["Common/游戏图标.png", "Common/游戏图标bilibili.png"],
+        "template": ["templates/Common/interruption/startup/game_icon.png", "templates/Common/interruption/startup/game_icon_bilibili.png"],
         "green_mask": true,
         "threshold": [0.8]
       }
@@ -194,7 +194,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [665, 529, 124, 78],
-        "template": "Common/登录.png",
+        "template": "templates/Common/interruption/startup/login.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -221,7 +221,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [443, 431, 120, 46],
-        "template": "Common/游戏更新.png",
+        "template": "templates/Common/interruption/update/game_update.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -248,7 +248,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [3, 164, 43, 92],
-        "template": "Common/合战场选中.png",
+        "template": "templates/Common/battle/battlefield_selected.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -280,7 +280,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [569, 322, 138, 31],
-        "template": "Common/内番报告.png",
+        "template": "templates/Common/interruption/internal_report.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -467,7 +467,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1125, 577, 33, 26],
-        "template": "Common/资源点.png",
+        "template": "templates/Common/drop/resource_node.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -509,7 +509,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [96, 558, 54, 38],
-        "template": "Common/修行申请_狐之助.png",
+        "template": "templates/Common/interruption/training/training_request_konosuke.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -632,7 +632,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [665, 529, 124, 78],
-        "template": "Common/登录.png",
+        "template": "templates/Common/interruption/startup/login.png",
         "green_mask": true,
         "threshold": [0.97]
       }

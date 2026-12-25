@@ -218,7 +218,7 @@ public class ResourcePointLogAction : IMaaCustomAction
                 Name = "ResourcePointVisible",
                 Recognition = "TemplateMatch",
                 Roi = new int[] { 1125, 577, 33, 26 },
-                Template = new List<string> { "Common/资源点.png" },
+                Template = new List<string> { "templates/Common/drop/resource_node.png" },
                 Threshold = new List<double> { ResourcePointThreshold },
                 GreenMask = true
             }, image);

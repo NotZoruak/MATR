@@ -22,7 +22,7 @@ public class ReturnHomePipelineTests
         var node = pipeline[nodeName]!;
         Assert.Equal("TemplateMatch", node["recognition"]!["type"]!.GetValue<string>());
         var param = node["recognition"]!["param"]!;
-        Assert.Equal("Activity/离开部队交替.png", param["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/leave_team_rotation.png", param["template"]!.GetValue<string>());
         Assert.Equal([19, 3, 31, 35], param["roi"]!.AsArray()
             .Select(item => item!.GetValue<int>()).ToArray());
         Assert.True(param["green_mask"]!.GetValue<bool>());

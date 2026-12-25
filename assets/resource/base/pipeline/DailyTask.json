@@ -182,7 +182,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/home.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -293,7 +293,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1184, 13, 32, 31],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/black_close_1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -665,7 +665,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1186, 129, 65, 486],
-        "template": "Common/选择合成对象.png",
+        "template": "templates/DailyTask/fusion/select_target.png",
         "threshold": [0.97]
       }
     },
@@ -1171,7 +1171,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [31, 18, 61, 38],
-        "template": "Common/十连锻刀收获.png"
+        "template": "templates/DailyTask/forge/ten_pull_result.png"
       }
     },
     "action": {"type": "Click"},
@@ -1346,7 +1346,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 178, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50_formula.png",
         "threshold": [0.97]
       }
     },
@@ -1363,7 +1363,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 310, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50_formula.png",
         "threshold": [0.97]
       }
     },
@@ -1380,7 +1380,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 442, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50_formula.png",
         "threshold": [0.97]
       }
     },
@@ -1397,7 +1397,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 575, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50_formula.png",
         "threshold": [0.97]
       }
     },
@@ -2194,7 +2194,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/formation_select.png",
         "green_mask": true,
         "threshold": [0.97]
       }

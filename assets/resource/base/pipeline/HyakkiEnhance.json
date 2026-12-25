@@ -80,7 +80,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/home.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -95,7 +95,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/battle_marching.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -168,7 +168,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/hyakki_enhance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -185,7 +185,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/hyakki_enhance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -231,7 +231,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/hyakki_enhance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -275,7 +275,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/hyakki_enhance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -289,7 +289,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/hyakki_enhance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -322,7 +322,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/home.png",
         "green_mask": true,
         "threshold": [0.97]
       }

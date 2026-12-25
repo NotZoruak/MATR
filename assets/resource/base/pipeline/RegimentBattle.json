@@ -86,7 +86,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -104,7 +104,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [122, 137, 245, 53],
-        "template": "Activity/特别合战场开放.png",
+        "template": "templates/RegimentBattle/entry/special_battlefield_open.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -271,7 +271,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -289,7 +289,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/land_alliance.png", "templates/Common/activity/entry/naval_alliance.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -385,7 +385,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [780, 12, 51, 30],
-        "template": "Activity/海陆联队_行动选择.png",
+        "template": "templates/RegimentBattle/action_select/naval_land_alliance.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -404,7 +404,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [918, 337, 31, 35],
-        "template": "Activity/离开部队交替.png",
+        "template": "templates/Common/battle/leave_team_rotation.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -504,7 +504,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/home.png",
         "green_mask": true,
         "threshold": [0.97]
       }

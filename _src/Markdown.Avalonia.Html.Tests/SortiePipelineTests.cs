@@ -97,7 +97,7 @@ public class SortiePipelineTests
 
         Assert.Equal("TemplateMatch", anyOf[0]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("OCR", anyOf[1]!["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal("Common/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/drop/resource_node.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("获得", anyOf[1]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal(0.8, anyOf[0]!["recognition"]!["param"]!["threshold"]![0]!.GetValue<double>());
         Assert.Equal(
@@ -125,8 +125,8 @@ public class SortiePipelineTests
 
         Assert.Equal("Or", kebiishi["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(2, anyOf.Count);
-        Assert.Equal("Common/检非.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal("Common/检非2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/kebiishi_1.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/kebiishi_2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("Click", kebiishi["action"]!["type"]!.GetValue<string>());
         Assert.Equal(3, kebiishi["repeat"]!.GetValue<int>());
         Assert.Equal(500, kebiishi["repeat_delay"]!.GetValue<int>());
@@ -280,7 +280,7 @@ public class SortiePipelineTests
         var templates = battleEnd["recognition"]!["param"]!["template"]!.AsArray();
 
         Assert.Equal("TemplateMatch", battleEnd["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal(["Common/异去结算_1.png", "Common/异去结算_5.png"], templates.Select(item => item!.GetValue<string>()));
+        Assert.Equal(["templates/Sortie/expedition_variant/result_1.png", "templates/Sortie/expedition_variant/result_5.png"], templates.Select(item => item!.GetValue<string>()));
         Assert.Equal("S_IsIsekaiRegionEnd", battleEnd["next"]![0]!.GetValue<string>());
         Assert.Equal("S_DetectWhereAmI", battleEnd["on_error"]![0]!.GetValue<string>());
         Assert.Equal("[常驻作战] 完成一圈", battleEnd["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());
