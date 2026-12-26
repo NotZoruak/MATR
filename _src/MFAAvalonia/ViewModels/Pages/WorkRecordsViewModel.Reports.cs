@@ -12,6 +12,8 @@ namespace MFAAvalonia.ViewModels.Pages;
 public sealed record WorkReportRow(string Name, string Runs, string Duration, string Rounds,
     string Wood, string Steel, string Coolant, string Stone, bool Active);
 
+public sealed record WorkReportResourceRow(string Name, IReadOnlyList<string> Values, bool IsTotal);
+
 public partial class WorkRecordsViewModel
 {
     public string SaveLabel => SelectedLogRecords.Count > 1 ? "合并保存" : "保存记录";
@@ -29,16 +31,18 @@ public partial class WorkRecordsViewModel
     [ObservableProperty] private IReadOnlyList<WorkRecord> _visibleRuns = [];
     [ObservableProperty] private IReadOnlyList<SavedWorkRecord> _visibleArchives = [];
     [ObservableProperty] private IReadOnlyList<WorkReportRow> _categories = [];
+    [ObservableProperty] private IReadOnlyList<string> _resourceColumns = [];
+    [ObservableProperty] private IReadOnlyList<WorkReportResourceRow> _resourceRows = [];
     [ObservableProperty] private WorkReportRow _total = Summarize("合计", []);
     [ObservableProperty] private string _reportTitle = "";
     [ObservableProperty] private string _logistics = "";
     [ObservableProperty] private string _dispatch = "";
     [ObservableProperty] private string _dispatchDetails = "";
     [ObservableProperty] private string _events = "";
-    [ObservableProperty] private string _otherResources = "";
-    public string RunsLabel => $"运行记录 {_currentPeriod.Count}";
+    public string RunsLabel => "运行记录";
     public string ArchivesLabel => $"已保存 {SavedRecords.Count}";
     public bool CanExpandDispatch => Monthly && DispatchDetails.Length > 0;
+    public bool HasResourceColumns => ResourceColumns.Count > 0;
 
     public static DateOnly GameDate(DateTime time) =>
         DateOnly.ParseExact(DailyTaskCompletionService.GetGameDay(time), "yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -50,6 +54,7 @@ public partial class WorkRecordsViewModel
     }
 
     partial void OnSelectionSummaryChanged(string value) => OnPropertyChanged(nameof(ShowReport));
+    partial void OnResourceColumnsChanged(IReadOnlyList<string> value) => OnPropertyChanged(nameof(HasResourceColumns));
     partial void OnSearchTextChanged(string value) => FilterLists();
     partial void OnShowSavedChanged(bool value) => ClearFilters();
 
@@ -120,15 +125,36 @@ public partial class WorkRecordsViewModel
         Categories = ended.GroupBy(r => r.TaskName)
             .Select(g => Summarize(g.Key, g.ToList())).ToList();
 
-        var extras = ended.SelectMany(r => r.ResourceGains.Keys).Except(["木炭", "玉钢", "冷却材", "砥石"])
-            .OrderBy(k => Array.IndexOf(ResourceOrder, k) is var index && index >= 0 ? index : int.MaxValue)
-            .ThenBy(k => k, StringComparer.Ordinal);
-        OtherResources = string.Join("    ", extras.Select(k => $"{k} ×{ended.Sum(r => r.ResourceGains.GetValueOrDefault(k))}"));
+        var resourceNames = ended.SelectMany(r => r.ResourceGains.Keys)
+            .Distinct(StringComparer.Ordinal)
+            .Where(name => ended.Sum(r => r.ResourceGains.GetValueOrDefault(name)) != 0)
+            .OrderBy(name => Array.IndexOf(ResourceOrder, name) is var index && index >= 0 ? index : int.MaxValue)
+            .ThenBy(name => name, StringComparer.Ordinal)
+            .ToList();
+        ResourceColumns = resourceNames;
+        static string FormatResource(int amount) => amount == 0 ? "—" : amount.ToString();
+        ResourceRows =
+        [
+            new WorkReportResourceRow("合计", resourceNames.Select(name => FormatResource(ended.Sum(r => r.ResourceGains.GetValueOrDefault(name)))).ToList(), true),
+            .. ended.GroupBy(r => r.TaskName)
+                .Select(group =>
+                {
+                    var amounts = resourceNames.Select(name => group.Sum(r => r.ResourceGains.GetValueOrDefault(name))).ToList();
+                    return new { group.Key, Amounts = amounts };
+                })
+                .Where(item => item.Amounts.Any(amount => amount != 0))
+                .Select(item => new WorkReportResourceRow(
+                    item.Key,
+                    item.Amounts.Select(FormatResource).ToList(),
+                    false))
+        ];
         var counts = ended.SelectMany(r => r.LogisticsCounts).GroupBy(k => k.Key)
             .ToDictionary(g => g.Key, g => g.Sum(k => k.Value));
         var dispatches = ended.SelectMany(r => r.LogisticsDispatches).OrderBy(d => d.Time).ToList();
         Dispatch = FormatDispatch(counts.GetValueOrDefault("派遣远征", dispatches.Count), dispatches);
-        Logistics = string.Join("    ", counts.Where(k => k.Key != "派遣远征").Select(k => $"{k.Key} ×{k.Value}"));
+        Logistics = string.Join("    ", counts
+            .Where(k => k.Key is not ("派遣远征" or "倒计时结束" or "检查队伍状况" or "刷花"))
+            .Select(k => $"{k.Key} ×{k.Value}"));
         DispatchDetails = monthly ? string.Join("\n", dispatches.Select(d => $"{d.Time:MM-dd HH:mm}  {d.Unit} → {d.Map}")) : "";
         OnPropertyChanged(nameof(CanExpandDispatch));
         Events = string.Join("\n", ended.SelectMany(r =>
@@ -142,7 +168,11 @@ public partial class WorkRecordsViewModel
 
     private static string FormatDispatch(int count, IEnumerable<LogisticsDispatch> dispatches)
     {
-        var maps = dispatches.GroupBy(d => d.Map)
+        var dispatchList = dispatches.ToList();
+        if (count <= 0 && dispatchList.Count == 0)
+            return "";
+
+        var maps = dispatchList.GroupBy(d => d.Map)
             .OrderBy(g => GetDispatchMapSortKey(g.Key).Area)
             .ThenBy(g => GetDispatchMapSortKey(g.Key).Stage)
             .ThenBy(g => g.Key, StringComparer.Ordinal)

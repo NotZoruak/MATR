@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using MFAAvalonia.ViewModels.Pages;
 using MFAAvalonia.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +8,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.VisualTree;
 using Avalonia.Interactivity;
 
@@ -111,11 +113,20 @@ public partial class WorkRecordsView : UserControl
                 FontSize = 13
             });
             if (active)
-                content.Children.Add(new TextBlock
+            {
+                var marker = new Ellipse
                 {
-                    Text = "•", FontSize = 10, Margin = new Thickness(0, 0, 0, -2), HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Bottom
-                });
+                    Width = 4,
+                    Height = 4,
+                    Margin = new Thickness(0, 0, 0, -1),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    IsHitTestVisible = false
+                };
+                marker.Bind(Shape.FillProperty, new DynamicResourceExtension("SukiPrimaryColor"));
+                marker.SetValue(Panel.ZIndexProperty, 1);
+                content.Children.Add(marker);
+            }
             var button = new Button
             {
                 Content = content, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0,
@@ -147,6 +158,7 @@ public partial class WorkRecordsView : UserControl
         ClearSelection();
         ViewModel.ShowSaved = true;
     }
+
     private void CategoryClicked(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: WorkReportRow row })

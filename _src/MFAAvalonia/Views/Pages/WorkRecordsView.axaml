@@ -41,6 +41,35 @@
                 <Setter Property="FontWeight" Value="Bold" />
                 <Setter Property="Foreground" Value="{DynamicResource SukiLowText}" />
             </Style>
+            <Style Selector="TextBlock.ReportSectionTitle">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource RecordTextBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="TextBlock.ReportTableHeader">
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style Selector="TextBlock.ReportTableCell">
+                <Setter Property="FontWeight" Value="Normal" />
+            </Style>
+            <Style Selector="Border.RecordTabsContainer">
+                <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor5}" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="2" />
+            </Style>
+            <Style Selector="Border.ReportSectionDivider">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Background" Value="{DynamicResource SukiControlBorderBrush}" />
+                <Setter Property="Margin" Value="0,3,0,2" />
+            </Style>
+            <Style Selector="Border.ResourceTableRow">
+                <Setter Property="Padding" Value="0,2" />
+            </Style>
+            <Style Selector="Border.ResourceTableRow.total">
+                <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
             <Style Selector="TextBlock.RecordBody">
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{DynamicResource RecordTextBrush}" />
@@ -64,7 +93,7 @@
             </Style>
             <Style Selector="Button.report">
                 <Setter Property="Foreground" Value="{DynamicResource RecordTextBrush}" />
-                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="MinHeight" Value="28" />
                 <Setter Property="MinWidth" Value="20" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="Template">
@@ -88,6 +117,20 @@
                 <Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}" />
                 <Setter Property="FontWeight" Value="Bold" />
             </Style>
+            <Style Selector="Button.report.category.current">
+                <Setter Property="Foreground" Value="{DynamicResource RecordTextBrush}" />
+                <Setter Property="FontWeight" Value="Normal" />
+            </Style>
+            <Style Selector="Button.report.category">
+                <Setter Property="FontWeight" Value="Normal" />
+            </Style>
+            <Style Selector="Button.report.segment">
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+            </Style>
+            <Style Selector="Button.report.segment.current /template/ Border#Tint">
+                <Setter Property="Opacity" Value="0.24" />
+            </Style>
         </Grid.Styles>
         <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <cards:GlassCard Padding="10" CornerRadius="14" IsAnimated="False">
@@ -106,12 +149,27 @@
             </cards:GlassCard>
             <cards:GlassCard Grid.Row="1" Padding="9" CornerRadius="14" IsAnimated="False">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="5">
-                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                        <Button Classes="report" Padding="6,3" Classes.current="{Binding !ShowSaved}" Content="{Binding RunsLabel}" Click="Runs" />
-                        <Button Grid.Column="1" Classes="report" Padding="6,3" Classes.current="{Binding ShowSaved}" Content="{Binding ArchivesLabel}" Click="Archives" />
-                        <Button Grid.Column="3" Classes="report" Padding="5,3" Content="刷新" Command="{Binding RefreshCommand}" />
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Border Classes="RecordTabsContainer" Grid.Column="0">
+                            <Grid ColumnDefinitions="*,*">
+                                <Button Classes="report segment"
+                                        Classes.current="{Binding !ShowSaved}"
+                                        Content="{Binding RunsLabel}"
+                                        Click="Runs" />
+                                <Button Grid.Column="1"
+                                        Classes="report segment"
+                                        Classes.current="{Binding ShowSaved}"
+                                        Content="{Binding ArchivesLabel}"
+                                        Click="Archives" />
+                            </Grid>
+                        </Border>
+                        <Button Grid.Column="1" Classes="report" Padding="7,3" Content="刷新" Command="{Binding RefreshCommand}" />
                     </Grid>
-                    <TextBox Grid.Row="1" Watermark="搜索任务、配置或日期" Text="{Binding SearchText, Mode=TwoWay}" />
+                    <TextBox Grid.Row="1"
+                             Margin="0,3,0,2"
+                             MinHeight="34"
+                             Watermark="搜索运行记录、配置或日期"
+                             Text="{Binding SearchText, Mode=TwoWay}" />
                     <ListBox x:Name="LogRecordsList"
                                  ItemsSource="{Binding VisibleRuns}"
                                  Grid.Row="2" IsVisible="{Binding !ShowSaved}" SelectionMode="Multiple"
@@ -268,92 +326,142 @@
                 </Grid>
             </cards:GlassCard>
         </Grid>
-        <ScrollViewer Grid.Column="1" x:Name="ReportScroll" HorizontalScrollBarVisibility="Disabled">
+        <Border Grid.Column="1"
+                BorderBrush="{DynamicResource SukiControlBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="10">
+        <ScrollViewer x:Name="ReportScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="10">
-                <cards:GlassCard MinHeight="{Binding #ReportScroll.Bounds.Height}" IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="14" IsAnimated="False">
+                <StackPanel IsVisible="{Binding ShowReport}" Spacing="10">
+                <cards:GlassCard IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="12" IsAnimated="False">
                     <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="{Binding ReportTitle}" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="北京时间　05:00 日切" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1"
+                                       Text="北京时间　05:00 日切"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SukiLowText}"
+                                       VerticalAlignment="Center" />
                         </Grid>
-                        <Grid ColumnDefinitions="*,1.3*,*" Margin="0,6">
+                        <Border Classes="RecordCardHeaderDivider" Margin="0,0,0,2" />
+                        <Grid ColumnDefinitions="*,1.3*,*" ColumnSpacing="12" Margin="0,8,0,6">
                             <StackPanel Grid.Column="0" Spacing="4"><TextBlock FontSize="12" Text="已结束运行" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Runs, StringFormat={}{0} 次}" /></StackPanel>
                             <StackPanel Grid.Column="1" Spacing="4"><TextBlock FontSize="12" Text="运行时长" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Duration}" /></StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4"><TextBlock FontSize="12" Text="完成圈数" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Rounds}" /></StackPanel>
                         </Grid>
-                        <Border Classes="RecordCardHeaderDivider" />
-                        <TextBlock Classes="RecordCardTitle" Text="任务分类" />
+                    </StackPanel>
+                </cards:GlassCard>
+
+                <cards:GlassCard IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="12" IsAnimated="False">
+                    <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <TextBlock Classes="ReportSectionTitle" Text="任务分类" Margin="0,8,0,0" />
+                        <Border Classes="ReportSectionDivider" />
                         <Grid ColumnDefinitions="1.5*,*,1.3*,*" Margin="4,3">
-                            <TextBlock Grid.Column="0" Text="任务" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
-                            <TextBlock Grid.Column="1" Text="运行次数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="累计时长" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="完成圈数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Classes="ReportTableHeader" Grid.Column="0" Text="任务" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableHeader" Grid.Column="1" Text="运行次数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableHeader" Grid.Column="2" Text="累计时长" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableHeader" Grid.Column="3" Text="完成圈数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
                         </Grid>
                         <ItemsControl ItemsSource="{Binding Categories}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="pages:WorkReportRow">
-                                    <Button Classes="report" Classes.current="{Binding Active}" Padding="0" HorizontalAlignment="Stretch"
+                                    <Button Classes="report category" Classes.current="{Binding Active}" Padding="0" HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Stretch" Click="CategoryClicked" ToolTip.Tip="{Binding Name}">
                                         <Grid ColumnDefinitions="1.5*,*,1.3*,*" Margin="4,3">
-                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
-                            <TextBlock Grid.Column="1" Text="{Binding Runs}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="{Binding Duration}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="{Binding Rounds}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Classes="ReportTableCell" Grid.Column="0" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableCell" Grid.Column="1" Text="{Binding Runs}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableCell" Grid.Column="2" Text="{Binding Duration}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Classes="ReportTableCell" Grid.Column="3" Text="{Binding Rounds}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
                         </Grid>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="RecordCardTitle" Text="资源收获" />
-                        <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
-                            <TextBlock Grid.Column="0" Text="来源" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
-                            <TextBlock Grid.Column="1" Text="木炭" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="玉钢" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="冷却材" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="4" Text="砥石" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                        </Grid>
-                        <Grid>
-                            <Border Background="{DynamicResource SukiPrimaryColor}" CornerRadius="6" Opacity="0.1" />
-                            <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
-                            <TextBlock Grid.Column="0" Text="{Binding Total.Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
-                            <TextBlock Grid.Column="1" Text="{Binding Total.Wood}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="{Binding Total.Steel}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="{Binding Total.Coolant}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="4" Text="{Binding Total.Stone}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                        </Grid>
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Categories}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="pages:WorkReportRow">
-                                    <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
-                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
-                            <TextBlock Grid.Column="1" Text="{Binding Wood}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="{Binding Steel}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="{Binding Coolant}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                            <TextBlock Grid.Column="4" Text="{Binding Stone}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
-                        </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding OtherResources}" TextWrapping="Wrap" IsVisible="{Binding OtherResources, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
-                        <TextBlock Classes="RecordCardTitle" Text="后勤记录" />
+                    </StackPanel>
+                </cards:GlassCard>
+
+                <cards:GlassCard IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="12" IsAnimated="False">
+                    <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <TextBlock Classes="ReportSectionTitle" Text="资源收获" Margin="0,8,0,0" />
+                        <Border Classes="ReportSectionDivider" />
+                        <StackPanel IsVisible="{Binding HasResourceColumns}">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="4,3">
+                                        <TextBlock Classes="ReportTableHeader" Width="150" Text="来源" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <ItemsControl ItemsSource="{Binding ResourceColumns}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Classes="ReportTableHeader" Width="92" Text="{Binding}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding ResourceRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="pages:WorkReportResourceRow">
+                                                <Border Classes="ResourceTableRow" Classes.total="{Binding IsTotal}">
+                                                    <StackPanel Orientation="Horizontal" Margin="4,3">
+                                                        <TextBlock Classes="ReportTableCell" Width="150" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                        <ItemsControl ItemsSource="{Binding Values}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <StackPanel Orientation="Horizontal" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Classes="ReportTableCell" Width="92" Text="{Binding}" FontSize="13" TextAlignment="Left" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </StackPanel>
+                        <TextBlock Text="暂无资源收获"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource SukiLowText}"
+                                   IsVisible="{Binding !HasResourceColumns}" />
+                    </StackPanel>
+                </cards:GlassCard>
+
+                <cards:GlassCard IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="12" IsAnimated="False">
+                    <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <TextBlock Classes="ReportSectionTitle" Text="后勤记录" Margin="0,8,0,0" />
+                        <Border Classes="ReportSectionDivider" />
                         <TextBlock Text="{Binding Logistics}" TextWrapping="Wrap" IsVisible="{Binding Logistics, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      IsVisible="{Binding Dispatch, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}">
                             <TextBlock Text="{Binding Dispatch}" />
                         </ScrollViewer>
                         <Expander x:Name="DispatchExpander" Header="具体远征派遣记录" IsVisible="{Binding CanExpandDispatch}">
                             <TextBlock Text="{Binding DispatchDetails}" TextWrapping="Wrap" />
                         </Expander>
                         <StackPanel Spacing="6" IsVisible="{Binding Events, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}">
-                            <TextBlock Classes="RecordCardTitle" Text="特殊情况" />
+                            <TextBlock Classes="ReportSectionTitle" Text="特殊情况" Margin="0,8,0,0" />
+                            <Border Classes="ReportSectionDivider" />
                             <TextBlock Text="{Binding Events}" TextWrapping="Wrap" />
                         </StackPanel>
                     </StackPanel>
                 </cards:GlassCard>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding !ShowReport}" Spacing="10">
                 <cards:GlassCard IsAnimated="False" IsVisible="{Binding HasSelectionSummary}"
 
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         CornerRadius="12"
                         Padding="18,16">
                     <TextBlock Text="{Binding SelectionSummary}"
@@ -363,7 +471,7 @@
                 <!-- 任务概况 -->
                 <cards:GlassCard IsAnimated="False"
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         CornerRadius="12"
                         IsVisible="{Binding SelectedRecord, Converter={x:Static avaConverters:ObjectConverters.IsNotNull}}"
                         Padding="18,16">
@@ -461,7 +569,7 @@
                 <!-- 任务收获：资源、刀剑掉落与跳过剪影 -->
                 <cards:GlassCard IsAnimated="False"
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         CornerRadius="12"
                         Padding="18,16"
                         IsVisible="{Binding SelectedHasOutcomes}">
@@ -619,7 +727,7 @@
                 <!-- 后勤记录 -->
                 <cards:GlassCard IsAnimated="False"
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         CornerRadius="12"
                         Padding="18,16"
                         IsVisible="{Binding SelectedHasLogistics}">
@@ -752,7 +860,7 @@
                 <!-- 特殊情况 -->
                 <cards:GlassCard IsAnimated="False"
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="0"
                         CornerRadius="12"
                         Padding="18,16"
                         IsVisible="{Binding SelectedHasSpecialEvents}">
@@ -795,7 +903,9 @@
                         </StackPanel>
                     </StackPanel>
                 </cards:GlassCard>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
+        </Border>
     </Grid>
 </UserControl>
