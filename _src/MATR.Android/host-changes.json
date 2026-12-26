@@ -11,7 +11,7 @@
   "app/src/main/java/com/aliothmoon/maafw/runner/RunPlanBuilder.kt": "f8e6746d512dd11ec3e29c1f4f144c95e212c3ef2f731e87797af4175bb956e8",
   "app/src/main/java/com/aliothmoon/maafw/runner/FormationPreset.kt": "455772c48bdcb8851c00afeca771e349c910815e088909dc2443f280fc64db59",
   "app/src/main/java/com/aliothmoon/maafw/ui/options/FormationEditor.kt": "3bce5a4dd05250c4fd7d410c424be0f9beba0449ac44624145b9c0117da3a512",
-  "app/src/main/java/com/aliothmoon/maafw/ui/options/OptionEditor.kt": "1966405b41915be68a229a88bf53e1552a0d6b5fcf86efa40dff724613bc6ac7",
+  "app/src/main/java/com/aliothmoon/maafw/ui/options/OptionEditor.kt": "9728c0982872774494361908f6818436083ca2cee46ea23aa1bfdbd2da3d6d16",
   "app/src/main/java/com/aliothmoon/maafw/overlay/OverlayOptionEditor.kt": "22f49ac49dec47f6300813184601dbf66041fdeba6883708426aef9c6b44bca5",
   "app/src/main/java/com/aliothmoon/maafw/ui/options/MatrOptions.kt": "582dd6c1cea0d3fe3c63448e91b9a1065e1a621303a4845df1da7128e8755292",
   "app/src/main/java/com/aliothmoon/maafw/config/ConfigurationResolver.kt": "c82a468a0c5ae008367fa8a0b172668af4528673d617c6c5cec8f12bb42ed317",
