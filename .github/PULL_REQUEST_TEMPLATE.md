@@ -22,6 +22,7 @@
 - [ ] 不进入公告的改动使用 `internal`、`release` 或 `skip-changelog`；发布 PR 必须添加 `skip-changelog`
 - [ ] PR 标题可以直接作为面向用户的公告条目
 - [ ] 没有使用 `feat`、`fix`、`perf`、`docs` 等非标准公告别名
+- [ ] 已添加且只添加一个公告分类标签；标签检查未通过时 PR 不能合并
 
 ## 验证
 
