@@ -155,8 +155,8 @@
       "type": "ColorMatch",
       "param": {
         "roi": [1162, 258, 6, 4],
-        "lower": [172, 21, 21],
-        "upper": [178, 27, 27]
+        "lower": [165, 14, 14],
+        "upper": [185, 34, 34]
       }
     },
     "next": [
@@ -164,18 +164,31 @@
     ]
   },
   "ClickAccel": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1161, 245, 17, 17],
+        "lower": [250, 250, 250],
+        "upper": [255, 255, 255],
+        "count": 289
+      }
+    },
     "action": {
       "type": "Click",
       "param": {
-        "target": [1156, 241, 27, 25]
+        "target": [1161, 245, 17, 17]
       }
     },
     "post_wait_freezes": {
-      "time": 100,
+      "time": 200,
       "target": [1156, 241, 27, 25]
     },
     "next": [
-      "CaptureRepairInfo"
+      "CheckAccel",
+      "ClickAccel"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
     ]
   },
   "CaptureRepairInfo": {
