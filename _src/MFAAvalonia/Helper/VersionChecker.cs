@@ -500,7 +500,7 @@ public static class VersionChecker
             {
                 var release = File.ReadAllText(releasePath);
                 if (!string.IsNullOrWhiteSpace(release) && !release.Trim().Equals("placeholder", StringComparison.OrdinalIgnoreCase))
-                    return new UpdateToastContentView($"{summary}\n\n{release}");
+                    return new UpdateToastContentView($"{summary}\n\n{ReleaseNoteFormatter.Format(release)}");
             }
         }
         catch (Exception ex)

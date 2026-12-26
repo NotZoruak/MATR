@@ -39,7 +39,7 @@ public partial class ChangelogViewModel : ViewModelBase
             if (File.Exists(mdPath))
             {
                 var content = File.ReadAllText(mdPath);
-                viewModel.AnnouncementInfo = content;
+                viewModel.AnnouncementInfo = ReleaseNoteFormatter.Format(content);
             }
         }
         catch (Exception ex)
@@ -80,7 +80,7 @@ public partial class ChangelogViewModel : ViewModelBase
             if (File.Exists(mdPath))
             {
                 var content = File.ReadAllText(mdPath);
-                viewModel.AnnouncementInfo = content;
+                viewModel.AnnouncementInfo = ReleaseNoteFormatter.Format(content);
             }
         }
         catch (Exception ex)
