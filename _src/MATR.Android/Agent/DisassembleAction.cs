@@ -146,8 +146,11 @@ internal static unsafe partial class Program
         string? name = null;
         foreach (var result in results.EnumerateArray())
         {
-            var y = result.GetProperty("box")[1].GetInt32();
-            if (y < row.Bottom - 28 || y > row.Bottom || result.GetProperty("score").GetDouble() < 0.7)
+            var box = result.GetProperty("box");
+            var x = box[0].GetInt32();
+            var y = box[1].GetInt32();
+            if (!MFAAvalonia.Extensions.MaaFW.Custom.ForgeDisassembleSelectAction.IsClearanceSwordNameResult(x)
+                || y < row.Bottom - 28 || y > row.Bottom || result.GetProperty("score").GetDouble() < 0.7)
                 continue;
             var text = result.GetProperty("text").GetString();
             if (string.IsNullOrWhiteSpace(text))
