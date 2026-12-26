@@ -1,20 +1,23 @@
 package com.aliothmoon.maafw.ui.options
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,11 @@ import com.aliothmoon.maafw.ui.components.MaaChoiceChip
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
+import com.aliothmoon.maafw.ui.components.MaaExpandChevron
+import com.aliothmoon.maafw.ui.components.CardCollapse
+import com.aliothmoon.maafw.ui.components.CardExpand
+import com.aliothmoon.maafw.ui.components.cardRowClickable
+import com.aliothmoon.maafw.ui.components.LocalCardRowBleed
 import com.aliothmoon.maafw.ui.components.textFieldHeightCap
 
 private val DAILY_REWARD_OPTIONS = setOf(
@@ -429,9 +437,64 @@ private fun InputEditor(
     locked: Boolean,
     onSetOption: (String, OptionValue) -> Unit,
 ) {
+    if (option.name == "运行设置" && option.inputs.size > 1) {
+        CollapsibleRuntimeInputEditor(option, locked, onSetOption)
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm)) {
         if (option.name != "其它客户端包名") OptionLabelRow(option)
         InputFields(option, locked, onSetOption)
+    }
+}
+
+@Composable
+private fun CollapsibleRuntimeInputEditor(
+    option: OptionEditorState,
+    locked: Boolean,
+    onSetOption: (String, OptionValue) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val summary = option.inputs.joinToString(" · ") { field ->
+        "${field.label.substringBefore('（')}=${field.value}"
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .cardRowClickable(LocalCardRowBleed.current) { expanded = !expanded }
+                .semantics { role = Role.Button }
+                .padding(vertical = MaaDesignTokens.Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
+        ) {
+            MaaPiIcon(option.icon, optionIconSize(option.depth), null)
+            Text(
+                text = option.label,
+                style = optionLabelStyle(option.depth),
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            MaaExpandChevron(expanded)
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = CardExpand,
+            exit = CardCollapse,
+        ) {
+            Column(
+                modifier = Modifier.padding(bottom = MaaDesignTokens.Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
+            ) {
+                InputFields(option, locked, onSetOption)
+            }
+        }
     }
 }
 
