@@ -20,6 +20,7 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom;
 public class ForgeDisassembleSelectAction : IMaaCustomAction
 {
     private static readonly int[] SwordNameListRoi = [125, 155, 260, 535];
+    private const int ClearanceSwordNameRight = 300;
     private static readonly int[] SelectedCountRoi = [1140, 313, 125, 29];
     private static readonly int[] BottomMarkerRoi = [1115, 692, 1, 2];
     /// <summary>刀解列表上滑坐标：x, 起点 y, x, 终点 y</summary>
@@ -182,6 +183,10 @@ public class ForgeDisassembleSelectAction : IMaaCustomAction
             && Math.Abs(b - BottomB) <= BottomColorTolerance;
     }
 
+    /// <summary>只接受刀名列内的 OCR 结果，排除同一行右侧的状态文字。</summary>
+    internal static bool IsClearanceSwordNameResult(int x)
+        => x >= SwordNameListRoi[0] && x < ClearanceSwordNameRight;
+
 #if !MATR_ANDROID_AGENT
     private const int ClearanceListTop = 156;
     private const int ClearanceListHeight = 536;
@@ -251,6 +256,7 @@ public class ForgeDisassembleSelectAction : IMaaCustomAction
             {
                 // 刀名位于行的下部，只处理完整行，不点击上下边缘的残行。
                 var names = query?.All.Where(item => item.Box is { Count: >= 4 }
+                        && IsClearanceSwordNameResult(item.Box[0])
                         && item.Box[1] >= row.Bottom - 28 && item.Box[1] <= row.Bottom
                         && item.Score >= ListOcrScan.SwordNameMinScore && !string.IsNullOrWhiteSpace(item.Text))
                     .Select(item => item.Text!).ToList() ?? [];
