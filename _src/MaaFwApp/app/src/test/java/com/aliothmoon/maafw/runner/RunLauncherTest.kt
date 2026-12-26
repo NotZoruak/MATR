@@ -18,12 +18,17 @@ import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.i18n.uiTextOf
 import com.aliothmoon.maafw.project.FakeProjectRepository
 import com.aliothmoon.maafw.project.ProjectState
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
@@ -131,6 +136,8 @@ class RunLauncherTest {
 
         assertEquals(RunLaunchResult.Started, launcher.launch(RunTrigger.Manual))
         assertEquals(1, keepAlive.startCount)
+        advanceUntilIdle()
+        assertEquals(1, keepAlive.stopCount)
     }
 
     @Test
@@ -891,5 +898,76 @@ class RunLauncherTest {
         override suspend fun end(executionId: String, reason: RunEndReason) = Unit
 
         override fun note(executionId: String, level: RunNote, text: UiText) = Unit
+    }
+
+    // ── 关机闸门：倒计时走完到真正关机之间，新来的投递不能被一起关掉 ──
+
+    @Test
+    fun `shutdown guard runs its block only while nothing is running or waiting`() = runTest(testDispatcher) {
+        val runner = slowStub(backgroundScope)
+        val launcher = launcher(scope = backgroundScope, runner = runner)
+        assertEquals("off", launcher.withShutdownGuard { "off" })
+
+        assertEquals(RunLaunchResult.Started, launcher.launch(RunTrigger.Manual))
+        assertTrue(runner.state.value.phase.isBusy)
+        assertNull(launcher.withShutdownGuard { "off" })
+    }
+
+    @Test
+    fun `a launch arriving inside the guard is refused or queued but never dispatched`() = runTest(testDispatcher) {
+        val launcher = launcher(scope = backgroundScope, runner = fastStub(backgroundScope))
+        val release = CompletableDeferred<Unit>()
+        val guarded = async { launcher.withShutdownGuard { release.await(); "off" } }
+
+        val manual = launcher.launch(RunTrigger.Manual)
+        assertTrue(manual is RunLaunchResult.Blocked && manual.source == BlockSource.Busy)
+
+        val launched = async { launcher.launch(RunTrigger.Manual, whenBusy = WhenBusy.Queue(60_000L)) }
+        runCurrent()
+        assertTrue(launched.isActive)
+        assertTrue(launcher.hasWaitersFlow.value)
+
+        release.complete(Unit)
+        assertEquals("off", guarded.await())
+        assertEquals(RunLaunchResult.Started, launched.await())
+        assertEquals(false, launcher.hasWaitersFlow.value)
+    }
+
+    @Test
+    fun `shutdown guard gives way to a launch that is still being dispatched`() = runTest(testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val launcher = launcher(
+            scope = backgroundScope,
+            runner = fastStub(backgroundScope),
+            prechecks = listOf(precheck { gate.await(); Verdict.Pass }),
+        )
+        val launched = async { launcher.launch(RunTrigger.Manual) }
+        runCurrent()
+
+        assertNull(launcher.withShutdownGuard { "off" })
+
+        gate.complete(Unit)
+        assertEquals(RunLaunchResult.Started, launched.await())
+    }
+
+    @Test
+    fun `shutdown hook reports background runs only and carries the limit flag`() = runTest(testDispatcher) {
+        val shutdown = mockk<DeviceShutdown>(relaxed = true)
+        val hook = DeviceShutdownHook { shutdown }
+        fun context(mode: RunMode) = RunContext(
+            trigger = RunTrigger.Manual,
+            runMode = mode,
+            plan = mockk(),
+            journal = DiscardingRunJournal,
+        )
+
+        assertTrue(hook.engage(context(RunMode.FOREGROUND)) is EngageResult.Skipped)
+
+        val ctx = context(RunMode.BACKGROUND)
+        val engaged = hook.engage(ctx) as EngageResult.Engaged
+        ctx.stoppedAtLimit.set(true)
+        val reason = RunEndReason.Ran(ExecutionResult.Completed(emptyList()))
+        engaged.release(reason)
+        verify(exactly = 1) { shutdown.onRunEnded(reason, stoppedAtLimit = true, runMode = RunMode.BACKGROUND) }
     }
 }

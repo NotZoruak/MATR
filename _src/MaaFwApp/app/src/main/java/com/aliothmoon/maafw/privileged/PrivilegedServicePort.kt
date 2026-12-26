@@ -25,10 +25,11 @@ interface PrivilegedServicePort {
     /** 连接态；binder 不出这一层（见 [PrivilegedServiceState]） */
     val serviceState: StateFlow<PrivilegedServiceState>
 
-    fun bind()
+    /** [force] 为用户手动重连：清掉「起来就崩」熔断计数再试 */
+    fun bind(force: Boolean = false)
     fun unbind()
 
-    /** 当前绑定用的后端；LogcatService 要跟主服务同后端、同拉起方式，未绑定时为 null */
+    /** 未绑定时为 null；发出 Died 前已清空，要问死的是哪个后端用配置里的那个 */
     val currentBackend: RemoteBackend?
 
     /** 已连接时给出服务面，否则 null；不触发绑定 */
@@ -71,7 +72,7 @@ class RemoteAccessException(
     val failure: RemoteAccessFailure,
 ) : IllegalStateException("$backend ${failure.name.lowercase()}")
 
-/** [call] 限时内没回，特权进程已重启；[threadDump] 已写进 service_boot_debug.log */
+/** [call] 限时内没回，特权进程已重启；[threadDump] 已写进 service_bind_debug.log */
 class RemoteCallStuckException(val call: String, val threadDump: String?) :
     Exception("$call did not return, privileged process restarted")
 

@@ -2,6 +2,7 @@ package com.aliothmoon.maafw.runner
 
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.constant.AppPaths
+import com.aliothmoon.maafw.log.LogCatalog
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -183,7 +184,7 @@ class RunSessionLogStore {
     private fun sessionDir(): File = File(AppPaths.LOG_DIR, DIR_NAME).apply { mkdirs() }
 
     private companion object {
-        const val DIR_NAME = "run"
+        const val DIR_NAME = LogCatalog.RUN_DIR
         const val PREFIX = "run_"
         const val SUFFIX = ".jsonl"
         const val SEPARATOR = "_"

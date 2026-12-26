@@ -1,6 +1,7 @@
 package com.aliothmoon.maafw.runner
 
 import android.view.Surface
+import com.aliothmoon.maafw.i18n.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 class RecordingPreviewPort : PreviewPort {
     override val markers: StateFlow<List<PreviewTouchMarker>> = MutableStateFlow(emptyList())
     override val surfaceEpoch: StateFlow<Int> = MutableStateFlow(0)
+    override val canInjectInput = MutableStateFlow(false)
 
     var attachCount: Int = 0
         private set
@@ -20,6 +22,17 @@ class RecordingPreviewPort : PreviewPort {
 
     override fun detachSurface() {
         detachCount++
+    }
+
+    val minIntervals = mutableListOf<Int>()
+    val heldCalls = mutableListOf<Boolean>()
+
+    override fun setHeld(held: Boolean) {
+        heldCalls += held
+    }
+
+    override fun setMinIntervalMs(intervalMs: Int) {
+        minIntervals += intervalMs
     }
 
     /** 预览上的手动触摸，按调用顺序记 */
@@ -37,5 +50,31 @@ class RecordingPreviewPort : PreviewPort {
 
     override fun touchUp(x: Int, y: Int, contact: Int) {
         touches += Touch(x, y, "up", contact)
+    }
+
+    var refreshInputCapabilityCount: Int = 0
+    var prepareTextInputCount: Int = 0
+    val injectedTexts = mutableListOf<String>()
+    var injectTextFailure: UiText? = null
+    val sentKeys = mutableListOf<Int>()
+    var sendKeyResult: Boolean = true
+
+    override suspend fun refreshInputCapability(): Boolean {
+        refreshInputCapabilityCount++
+        return canInjectInput.value
+    }
+
+    override suspend fun prepareTextInput() {
+        prepareTextInputCount++
+    }
+
+    override suspend fun injectText(text: String): UiText? {
+        injectedTexts += text
+        return injectTextFailure
+    }
+
+    override suspend fun sendKey(keyCode: Int): Boolean {
+        sentKeys += keyCode
+        return sendKeyResult
     }
 }

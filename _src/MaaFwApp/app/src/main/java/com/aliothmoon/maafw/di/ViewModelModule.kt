@@ -10,8 +10,11 @@ import com.aliothmoon.maafw.schedule.ScheduleViewModel
 import com.aliothmoon.maafw.schedule.ScheduleWakeUnlockViewModel
 import com.aliothmoon.maafw.schedule.ScheduleAppBlacklistViewModel
 import com.aliothmoon.maafw.session.SessionViewModel
+import com.aliothmoon.maafw.settings.LabSettingsManager
+import com.aliothmoon.maafw.settings.LabSettingsViewModel
 import com.aliothmoon.maafw.settings.SettingsViewModel
 import com.aliothmoon.maafw.ui.SessionMessagePresenter
+import com.aliothmoon.maafw.update.isActiveNetworkWifi
 import com.aliothmoon.maafw.wallpaper.WallpaperViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
@@ -28,7 +31,25 @@ val viewModelModule = module {
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::LiveStyleViewModel)
     viewModelOf(::WallpaperViewModel)
-    singleOf(::SessionViewModel)
+    single {
+        SessionViewModel(
+            projectRepository = get(),
+            configurationStore = get(),
+            runnerPort = get(),
+            runLauncher = get(),
+            previewPort = get(),
+            permissionGateway = get(),
+            servicePort = get(),
+            displaySize = get(),
+            appSettings = get(),
+            focusDispatcher = get(),
+            recorder = get(),
+            gameFpsWatcher = get(),
+            piInstall = get(),
+            welcomeResolver = get(),
+            labEnabledIds = get<LabSettingsManager>().enabledIds,
+        )
+    }
     single {
         SessionMessagePresenter(
             context = androidContext() as android.app.Application,
@@ -36,9 +57,22 @@ val viewModelModule = module {
             scope = get(named<AppCoroutineScope>()),
         )
     }
-    viewModelOf(::ScheduleViewModel)
+    viewModel {
+        ScheduleViewModel(
+            store = get(),
+            alarms = get(),
+            triggerLog = get(),
+            configurationStore = get(),
+            permissionGateway = get(),
+            appSettings = get(),
+            gestureStore = get(),
+            context = androidContext(),
+            labSettings = get(),
+        )
+    }
     viewModelOf(::ScheduleWakeUnlockViewModel)
     viewModelOf(::ScheduleAppBlacklistViewModel)
+    viewModelOf(::LabSettingsViewModel)
 
     viewModel {
         SettingsViewModel(
@@ -48,6 +82,8 @@ val viewModelModule = module {
             updateService = get(),
             updateDownloader = get(),
             apkInstaller = get(),
+            isWifiNetwork = { isActiveNetworkWifi(androidContext()) },
+            labEnabledIds = get<LabSettingsManager>().enabledIds,
         )
     }
 }

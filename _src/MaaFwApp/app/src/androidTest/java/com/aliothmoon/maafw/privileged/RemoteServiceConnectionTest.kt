@@ -19,7 +19,11 @@ class RemoteServiceConnectionTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun connectOrSkip(backend: RemoteBackend) = runBlocking {
-        RemoteServiceManager.initialize(context) { backend }
+        RemoteServiceManager.initialize(
+            context,
+            backendProvider = { backend },
+            autoConnect = AutoConnectGate().apply { open() },
+        )
         // Shizuku 的 binder 由 ShizukuProvider 异步送达，初始化后不是立刻可用
         var available = false
         repeat(20) {

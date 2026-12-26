@@ -15,16 +15,20 @@ data class DeviceInfo(
     val buildType: String,
     val appVersion: String,
     val frameworkVersion: String,
+    val inferenceBackend: String,
     val device: String,
     val android: String,
     val securityPatch: String,
     val abi: String,
     val screen: String,
     val memory: String,
+    val externalDir: String = UNKNOWN,
     val storage: String,
+    val internalStorage: String = UNKNOWN,
     val batteryOptimization: String,
     val exactAlarm: String,
     val selinux: String,
+    val labFlags: String = "none",
 )
 
 object DeviceInfoText {
@@ -42,6 +46,7 @@ object DeviceInfoText {
             .append(info.buildType).append('\n')
         append("MaaFwApp    : ").append(info.appVersion).append('\n')
         append("Framework   : ").append(info.frameworkVersion.ifEmpty { UNKNOWN }).append('\n')
+        append("Inference   : ").append(info.inferenceBackend).append('\n')
         append("Device      : ").append(info.device).append('\n')
         append("Android     : ").append(info.android).append('\n')
         append("Security    : ").append(info.securityPatch).append('\n')
@@ -49,10 +54,13 @@ object DeviceInfoText {
         append("--- Device ---\n")
         append("Screen      : ").append(info.screen).append('\n')
         append("RAM         : ").append(info.memory).append('\n')
+        append("ExternalDir : ").append(info.externalDir).append('\n')
         append("Storage     : ").append(info.storage).append('\n')
+        append("Internal    : ").append(info.internalStorage).append('\n')
         append("Battery Opt : ").append(info.batteryOptimization).append('\n')
         append("Exact Alarm : ").append(info.exactAlarm).append('\n')
         append("SELinux     : ").append(info.selinux).append('\n')
+        append("Lab Flags   : ").append(info.labFlags).append('\n')
         append(line).append('\n')
     }
 }

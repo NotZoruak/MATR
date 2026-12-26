@@ -21,7 +21,7 @@ data class ScheduleLaunchOutcome(
     val detail: UiText? = null,
     /** null = 不发通知：起跑了、重投，或用户自己取消的 */
     val notice: ScheduleNotice? = null,
-    /** 拦下这次的前置检查 id，进 [TriggerLogEntry.blockedBy] */
+    /** 拦下这次的检查/归因 id（前置检查 id，或挂载物因后端断连失败时记为 [PrivilegedConnectHook.ID]），进 [TriggerLogEntry.blockedBy] */
     val blockedBy: String? = null,
 )
 
@@ -72,7 +72,7 @@ fun RunLaunchResult.toScheduleOutcome(): ScheduleLaunchOutcome = when (this) {
             if (source.isAppBlacklist) TriggerFailureReason.BLACKLISTED else TriggerFailureReason.BLOCKED,
             reason,
             source.notice(),
-            blockedBy = (source as? BlockSource.Precheck)?.id,
+            blockedBy = source.blockedBy(),
         )
 
     is RunLaunchResult.NeedsConfirmation ->
@@ -91,11 +91,19 @@ private fun BlockSource.notice(): ScheduleNotice? = if (isAppBlacklist) Schedule
     BlockSource.Busy -> ScheduleNotice.SKIPPED
     is BlockSource.Hook -> when {
         cause == NotRunCause.Cancelled -> null
-        id == PrivilegedConnectHook.ID -> ScheduleNotice.BACKEND_DOWN
+        cause == NotRunCause.BackendDown || id == PrivilegedConnectHook.ID -> ScheduleNotice.BACKEND_DOWN
         else -> ScheduleNotice.FAILED
     }
     is BlockSource.Precheck ->
         if (id == PrivilegedAccessPrecheck.ID) ScheduleNotice.BACKEND_DOWN else ScheduleNotice.FAILED
+}
+
+private fun BlockSource.blockedBy(): String? = when (this) {
+    is BlockSource.Precheck -> id
+    // 挂载物因后端断连失败（如解锁时 IPC_FAILED）记下 PrivilegedConnectHook.ID，
+    // 让触发日志把「去修复」指向特权连接而不是误指成唤醒解锁设置
+    is BlockSource.Hook -> if (cause == NotRunCause.BackendDown) PrivilegedConnectHook.ID else null
+    BlockSource.Busy -> null
 }
 
 /** 原定时刻过去这么久还没开跑就作废：送达太晚，或排队等前一轮等到了这个点 */

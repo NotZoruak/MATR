@@ -51,8 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import com.aliothmoon.maafw.ui.components.textFieldHeightCap
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.domain.ConfigurationTemplate
 import com.aliothmoon.maafw.domain.ResolvedConfigurationTemplate
@@ -61,13 +63,16 @@ import com.aliothmoon.maafw.domain.RunConfigurationId
 import com.aliothmoon.maafw.domain.TaskCatalogGroup
 import com.aliothmoon.maafw.domain.TemplateTask
 import com.aliothmoon.maafw.domain.UnavailableReasons
+import com.aliothmoon.maafw.runner.RunDurationLimit
 import com.aliothmoon.maafw.session.SessionUiState
 import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.i18n.asString
 import com.aliothmoon.maafw.i18n.uiTextPlural
 import com.aliothmoon.maafw.theme.MaaDesignTokens
+import com.aliothmoon.maafw.theme.MaaIcons
 import com.aliothmoon.maafw.theme.MaaMotion
 import com.aliothmoon.maafw.theme.MaaTheme
+import com.aliothmoon.maafw.ui.components.ITextFieldWithFocus
 import com.aliothmoon.maafw.ui.components.MaaButton
 import com.aliothmoon.maafw.ui.components.MaaCard
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
@@ -76,6 +81,7 @@ import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaModalSheet
 import com.aliothmoon.maafw.ui.components.MaaSelectableCard
 import com.aliothmoon.maafw.ui.components.MaaSelectionMarker
+import com.aliothmoon.maafw.ui.components.MaaSettingSwitchRow
 import com.aliothmoon.maafw.ui.components.MaaSheetHeader
 import com.aliothmoon.maafw.ui.components.MaaSingleChoiceFlow
 import com.aliothmoon.maafw.ui.components.MaaSkipReason
@@ -99,10 +105,12 @@ private sealed interface ConfigSheetPage {
         override val depth = 1
     }
 
-    data class Rename(val id: RunConfigurationId) : ConfigSheetPage {
+    data class Edit(val id: RunConfigurationId) : ConfigSheetPage {
         override val depth = 1
     }
 }
+
+private val CONFIG_MINUTE_INPUT_MAX_LENGTH = RunDurationLimit.MAX_MINUTES.toString().length
 
 @Composable
 internal fun ConfigurationSheet(
@@ -111,7 +119,7 @@ internal fun ConfigurationSheet(
     locked: Boolean,
     onSelect: (RunConfigurationId) -> Unit,
     onDuplicate: (RunConfigurationId, String) -> Unit,
-    onRename: (RunConfigurationId, String) -> Unit,
+    onUpdate: (RunConfigurationId, String, Int?) -> Unit,
     onDelete: (RunConfigurationId) -> Unit,
     onCreateEmpty: (name: String) -> Unit,
     onCreateFromTemplate: (templateName: String, configurationName: String, taskNames: List<String>) -> Unit,
@@ -146,26 +154,27 @@ internal fun ConfigurationSheet(
                     onTabChange = { homeTab = it },
                     onSelect = onSelect,
                     onDuplicate = onDuplicate,
-                    onOpenRename = { page = ConfigSheetPage.Rename(it) },
+                    onOpenEdit = { page = ConfigSheetPage.Edit(it) },
                     onDelete = onDelete,
                     onOpenCreateEmpty = { page = ConfigSheetPage.CreateEmpty },
                     onOpenTemplate = { page = ConfigSheetPage.TemplatePreview(it) },
                     onClose = onDismiss,
                 )
 
-                is ConfigSheetPage.Rename -> {
+                is ConfigSheetPage.Edit -> {
                     val configuration = state.configurationList.firstOrNull { it.id == current.id }
                     if (configuration == null) {
                         LaunchedEffect(current) { page = ConfigSheetPage.Home }
                     } else {
-                        RenameConfigurationPage(
+                        EditConfigurationPage(
                             configuration = configuration,
+                            defaultDurationLimitMinutes = state.globalRunDurationLimitMinutes,
                             writeEnabled = !locked,
                             onBack = { page = ConfigSheetPage.Home },
                             onClose = onDismiss,
-                            onRename = { name ->
+                            onSave = { name, limitMinutes ->
                                 page = ConfigSheetPage.Home
-                                onRename(configuration.id, name)
+                                onUpdate(configuration.id, name, limitMinutes)
                             },
                         )
                     }
@@ -211,7 +220,7 @@ private fun ConfigSheetHomePage(
     onTabChange: (Int) -> Unit,
     onSelect: (RunConfigurationId) -> Unit,
     onDuplicate: (RunConfigurationId, String) -> Unit,
-    onOpenRename: (RunConfigurationId) -> Unit,
+    onOpenEdit: (RunConfigurationId) -> Unit,
     onDelete: (RunConfigurationId) -> Unit,
     onOpenCreateEmpty: () -> Unit,
     onOpenTemplate: (String) -> Unit,
@@ -252,7 +261,7 @@ private fun ConfigSheetHomePage(
                             writeEnabled = !locked,
                             onSelect = { onSelect(configuration.id) },
                             onDuplicate = { onDuplicate(configuration.id, duplicatedName) },
-                            onRename = { onOpenRename(configuration.id) },
+                            onEdit = { onOpenEdit(configuration.id) },
                             onDelete = { onDelete(configuration.id) },
                         )
                     }
@@ -317,7 +326,7 @@ private fun TemplatePreviewPage(
             label = { Text(stringResource(R.string.config_name_label)) },
             singleLine = true,
             enabled = writeEnabled,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().textFieldHeightCap(),
         )
         template.description?.takeIf { it.isNotBlank() }?.let {
             MaaDescriptionPanel {
@@ -423,7 +432,7 @@ private fun CreateEmptyPage(
             label = { Text(stringResource(R.string.config_name_label)) },
             singleLine = true,
             enabled = writeEnabled,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().textFieldHeightCap(),
         )
         Text(
             text = stringResource(R.string.config_create_empty_hint),
@@ -444,24 +453,42 @@ private fun CreateEmptyPage(
 }
 
 @Composable
-private fun RenameConfigurationPage(
+private fun EditConfigurationPage(
     configuration: ResolvedRunConfiguration,
+    defaultDurationLimitMinutes: Int,
     writeEnabled: Boolean,
     onBack: () -> Unit,
     onClose: () -> Unit,
-    onRename: (String) -> Unit,
+    onSave: (name: String, runDurationLimitMinutes: Int?) -> Unit,
 ) {
     var name by remember(configuration.id) {
         mutableStateOf(
             TextFieldValue(configuration.name, selection = TextRange(0, configuration.name.length)),
         )
     }
+    var customLimitEnabled by remember(configuration.id, configuration.runDurationLimitMinutes) {
+        mutableStateOf(configuration.runDurationLimitMinutes != null)
+    }
+    val initialMinutes = configuration.runDurationLimitMinutes ?: defaultDurationLimitMinutes
+    var minutesDraft by remember(configuration.id, configuration.runDurationLimitMinutes) {
+        mutableStateOf(initialMinutes.toString())
+    }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (writeEnabled) focusRequester.requestFocus() }
-    val commit = { if (writeEnabled && name.text.isNotBlank()) onRename(name.text.trim()) }
+    val commit = {
+        if (writeEnabled && name.text.isNotBlank()) {
+            val resolvedLimit = if (customLimitEnabled) {
+                minutesDraft.toIntOrNull()?.let(RunDurationLimit::normalize)
+                    ?: RunDurationLimit.normalize(initialMinutes)
+            } else {
+                null
+            }
+            onSave(name.text.trim(), resolvedLimit)
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.md)) {
-        MaaSheetHeader(title = stringResource(R.string.config_rename_title), onClose = onClose, onBack = onBack)
+        MaaSheetHeader(title = stringResource(R.string.config_edit_title), onClose = onClose, onBack = onBack)
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -472,8 +499,53 @@ private fun RenameConfigurationPage(
             keyboardActions = KeyboardActions(onDone = { commit() }),
             modifier = Modifier
                 .fillMaxWidth()
+                .textFieldHeightCap()
                 .focusRequester(focusRequester),
         )
+        MaaCard(contentPadding = PaddingValues(MaaDesignTokens.Spacing.md)) {
+            MaaSettingSwitchRow(
+                title = stringResource(R.string.config_run_duration_limit),
+                description = stringResource(R.string.config_run_duration_limit_hint),
+                icon = MaaIcons.Timer,
+                checked = customLimitEnabled,
+                enabled = writeEnabled,
+                onCheckedChange = { enabled ->
+                    customLimitEnabled = enabled
+                    if (enabled && minutesDraft.isBlank()) {
+                        minutesDraft = RunDurationLimit.normalize(defaultDurationLimitMinutes).toString()
+                    }
+                },
+                footer = if (customLimitEnabled) {
+                    {
+                        ITextFieldWithFocus(
+                            value = minutesDraft,
+                            onValueChange = { minutesDraft = it },
+                            onFocusLost = {
+                                val committed = minutesDraft.toIntOrNull()?.let(RunDurationLimit::normalize)
+                                    ?: RunDurationLimit.normalize(initialMinutes)
+                                minutesDraft = committed.toString()
+                            },
+                            label = stringResource(R.string.settings_duration_limit_minutes),
+                            enabled = writeEnabled,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            inputFilter = { it.length <= CONFIG_MINUTE_INPUT_MAX_LENGTH && it.all(Char::isDigit) },
+                            supportingText = {
+                                Text(
+                                    text = stringResource(
+                                        R.string.settings_duration_limit_hint,
+                                        RunDurationLimit.MIN_MINUTES,
+                                        RunDurationLimit.MAX_MINUTES,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            },
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
+        }
         Spacer(Modifier.weight(1f))
         MaaButton(
             onClick = commit,
@@ -539,7 +611,7 @@ private fun ConfigRowCard(
     writeEnabled: Boolean,
     onSelect: () -> Unit,
     onDuplicate: () -> Unit,
-    onRename: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val active = configuration.isActive
@@ -588,10 +660,10 @@ private fun ConfigRowCard(
                     modifier = Modifier.size(MaaDesignTokens.IconSize.md),
                 )
             }
-            MaaIconButton(onClick = onRename, enabled = writeEnabled) {
+            MaaIconButton(onClick = onEdit, enabled = writeEnabled) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
-                    contentDescription = stringResource(R.string.common_rename),
+                    contentDescription = stringResource(R.string.config_edit_title),
                     tint = contentColor.copy(alpha = MaaDesignTokens.Alpha.secondary),
                     modifier = Modifier.size(MaaDesignTokens.IconSize.md),
                 )

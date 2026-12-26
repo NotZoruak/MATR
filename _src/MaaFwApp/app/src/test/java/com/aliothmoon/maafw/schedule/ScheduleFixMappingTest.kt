@@ -43,6 +43,18 @@ class ScheduleFixMappingTest {
                 ),
             ),
         )
+        // 锁屏态解锁遇 IPC_FAILED：步骤里是 wake-unlock FAILED，但 blockedBy 记了特权连接，应导向后端而非解锁设置
+        assertEquals(
+            ScheduleFixAction.BACKEND,
+            ScheduleFixMapping.fixActionFor(
+                entry(
+                    TriggerResult.FAILED_START,
+                    TriggerFailureReason.BLOCKED,
+                    blockedBy = PrivilegedConnectHook.ID,
+                    steps = listOf(TriggerStep(WakeUnlockHook.ID, TriggerStepOutcome.FAILED)),
+                ),
+            ),
+        )
     }
 
     /** 关机期间漏的没什么可修；没被唤起的多半是自启动 / 后台管控 */

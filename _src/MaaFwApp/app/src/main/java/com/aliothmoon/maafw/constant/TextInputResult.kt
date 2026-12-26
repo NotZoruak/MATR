@@ -14,4 +14,19 @@ object TextInputResult {
     const val FOREIGN_PACKAGE = 4
 
     const val ACTION_FAILED = 5
+
+    /** 当前没有活跃且支持独立焦点的后台虚拟屏 */
+    const val NO_DISPLAY = 6
+
+    /** 字符已映射成按键但按键注入失败 */
+    const val KEY_INJECT_FAILED = 7
+
+    /** 文本超过 16 KiB 上限 */
+    const val TEXT_TOO_LONG = 8
+
+    /** 特权侧尚未注册无障碍文本输入回调 */
+    const val NO_SINK = 9
+
+    /** App 与特权进程通信失败或未连接 */
+    const val IPC_FAILED = 10
 }

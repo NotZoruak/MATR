@@ -90,6 +90,12 @@ sealed interface ScheduleIntent {
 
     /** [neverRemind] = 用户点了「不再提醒」，以后保存规则也不再问 */
     data class DismissAutoStartPrompt(val neverRemind: Boolean) : ScheduleIntent
+
+    /** 在调度健康卡弹窗中直接开启定时唤醒守护进程 */
+    data object EnableWakeDaemon : ScheduleIntent
+
+    /** 在调度健康卡弹窗中选择不再提醒定时唤醒守护进程 */
+    data object DismissWakeDaemonTip : ScheduleIntent
 }
 
 sealed interface ScheduleEffect {

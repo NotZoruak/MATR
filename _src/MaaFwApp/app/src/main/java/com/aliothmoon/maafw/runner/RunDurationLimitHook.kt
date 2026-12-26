@@ -16,8 +16,20 @@ object RunDurationLimit {
 
     fun normalize(minutes: Int): Int = minutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
 
+    fun normalizeOrNull(minutes: Int?): Int? = minutes?.let(::normalize)
+
     fun parse(raw: String): Int =
         raw.toIntOrNull()?.takeIf { it in MIN_MINUTES..MAX_MINUTES } ?: DEFAULT_MINUTES
+
+    /**
+     * 本轮生效的上限（分钟），null 表示不限时
+     * 配置单独设置的优先且不看全局开关；未设置时才跟随全局开关与时长
+     */
+    fun resolve(configurationMinutes: Int?, globalEnabled: Boolean, globalMinutes: Int): Int? = when {
+        configurationMinutes != null -> normalize(configurationMinutes)
+        globalEnabled -> normalize(globalMinutes)
+        else -> null
+    }
 }
 
 /**
@@ -41,9 +53,11 @@ class RunDurationLimitHook(
     override val gating: Boolean = false
 
     override suspend fun engage(ctx: RunContext): EngageResult {
-        if (!settings.runDurationLimitEnabled.value) return EngageResult.Skipped()
-
-        val minutes = RunDurationLimit.normalize(settings.runDurationLimitMinutes.value)
+        val minutes = RunDurationLimit.resolve(
+            configurationMinutes = ctx.plan.runDurationLimitMinutes,
+            globalEnabled = settings.runDurationLimitEnabled.value,
+            globalMinutes = settings.runDurationLimitMinutes.value,
+        ) ?: return EngageResult.Skipped()
         val job = scope.launch {
             delay(minutes.minutes)
             // 本轮恰好自然跑完、release 还没轮到时，下一轮可能已经受理；stop 不带轮次，停下去就停错了

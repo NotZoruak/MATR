@@ -119,4 +119,30 @@ class MaaRunnerConnectTest {
         assertEquals(AgentConnectOutcome.TIMED_OUT, outcome)
         verify(exactly = 0) { agentLib.MaaAgentClientConnect(any()) }
     }
+
+    @Test
+    fun `agent exit releases the call waiting for its reply`() {
+        val agentLib = mockk<MaaAgentClientLibrary>(relaxed = true)
+        val session = FakeSession(alive = true)
+        val agent = ActiveAgent(client, session)
+
+        agent.failPendingCalls(agentLib)
+        verify(exactly = 0) { agentLib.MaaAgentClientSetTimeout(any(), any()) }
+
+        session.alive = false
+        agent.failPendingCalls(agentLib)
+        verify(exactly = 1) { agentLib.MaaAgentClientSetTimeout(client, 1L) }
+    }
+
+    @Test
+    fun `agent exit reported after destroy does not touch the freed client`() {
+        val agentLib = mockk<MaaAgentClientLibrary>(relaxed = true)
+        val agent = ActiveAgent(client, FakeSession(alive = false))
+
+        agent.destroy(agentLib)
+        agent.failPendingCalls(agentLib)
+
+        verify(exactly = 1) { agentLib.MaaAgentClientDestroy(client) }
+        verify(exactly = 0) { agentLib.MaaAgentClientSetTimeout(any(), any()) }
+    }
 }

@@ -32,13 +32,15 @@ enum class ScheduleFixAction {
 object ScheduleFixMapping {
 
     fun fixActionFor(entry: TriggerLogEntry): ScheduleFixAction? = when {
-        // 排最前：解锁是 gating，失败时结局只是笼统的 BLOCKED，要看步骤才认得出
-        entry.steps.any { it.hookId == WakeUnlockHook.ID && it.outcome == TriggerStepOutcome.FAILED } ->
-            ScheduleFixAction.WAKE_UNLOCK_SETTINGS
-
+        // 排最前：解锁步骤失败但 blockedBy 标了后端（如锁屏态 IPC_FAILED），归因是特权进程断连而非密码/手势错误
         entry.blockedBy == PrivilegedAccessPrecheck.ID ||
+            entry.blockedBy == PrivilegedConnectHook.ID ||
             entry.steps.any { it.hookId == PrivilegedConnectHook.ID && it.outcome == TriggerStepOutcome.FAILED } ->
             ScheduleFixAction.BACKEND
+
+        // 解锁是 gating，失败时结局只是笼统的 BLOCKED，要看步骤才认得出
+        entry.steps.any { it.hookId == WakeUnlockHook.ID && it.outcome == TriggerStepOutcome.FAILED } ->
+            ScheduleFixAction.WAKE_UNLOCK_SETTINGS
 
         entry.result == TriggerResult.FAILED_SERVICE_START -> ScheduleFixAction.BATTERY
 

@@ -2,6 +2,7 @@ package com.aliothmoon.maafw.ui.components
 
 import android.text.InputType
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,6 +20,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 import com.aliothmoon.maafw.theme.MaaTheme
 import com.aliothmoon.maafw.ui.LocalFloatingWindowContext
 import com.aliothmoon.maafw.ui.rememberInputFocusManager
@@ -57,6 +59,9 @@ private fun rememberBufferedTextState(
 
 // 多行也限高，LazyColumn 里高度无约束
 internal const val MULTI_LINE_MAX_LINES = 8
+
+// 无界高度下 M3 输入框偶发测出数十万 px，外框 Constraints 越界闪退
+internal fun Modifier.textFieldHeightCap(): Modifier = heightIn(max = 800.dp)
 
 private fun maxLinesOf(singleLine: Boolean): Int = if (singleLine) 1 else MULTI_LINE_MAX_LINES
 
@@ -112,7 +117,7 @@ fun ITextField(
         OutlinedTextField(
             value = bufferedValue,
             onValueChange = bufferedOnChange,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().textFieldHeightCap(),
             label = label?.let { { Text(it) } },
             placeholder = { Text(placeholder) },
             singleLine = singleLine,
@@ -191,6 +196,7 @@ fun ITextFieldWithFocus(
             onValueChange = bufferedOnChange,
             modifier = modifier
                 .fillMaxWidth()
+                .textFieldHeightCap()
                 .onFocusChanged { focusState ->
                     if (!focusState.isFocused) {
                         onFocusLost()

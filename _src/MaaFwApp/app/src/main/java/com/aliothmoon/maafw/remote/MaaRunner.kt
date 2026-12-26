@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.remote
 
+import com.aliothmoon.maafw.BuildConfig
 import com.aliothmoon.maafw.IMaaRunnerCallback
 import com.aliothmoon.maafw.bridge.NativeBridgeLib
 import com.aliothmoon.maafw.constant.DefaultDisplayConfig
@@ -9,17 +10,22 @@ import com.aliothmoon.maafw.maa.MaaAgentClientLoader
 import com.aliothmoon.maafw.maa.MaaFrameworkLibrary
 import com.aliothmoon.maafw.maa.MaaFrameworkLoader
 import com.aliothmoon.maafw.maa.MaaGlobalOption
+import com.aliothmoon.maafw.maa.MaaInferenceDevice
+import com.aliothmoon.maafw.maa.MaaInferenceExecutionProvider
 import com.aliothmoon.maafw.maa.MaaLoggingLevel
+import com.aliothmoon.maafw.maa.MaaResOption
 import com.aliothmoon.maafw.maa.MaaStatus
+import com.aliothmoon.maafw.remote.internal.BackgroundDisplay
 import com.aliothmoon.maafw.remote.internal.PrimaryDisplayManager
-import com.aliothmoon.maafw.remote.internal.VirtualDisplayManager
 import com.aliothmoon.maafw.runner.AgentPayload
+import com.aliothmoon.maafw.runner.CallbackFilter
 import com.aliothmoon.maafw.runner.PrepareFailureCode
 import com.aliothmoon.maafw.runner.RunOutcome
 import com.aliothmoon.maafw.runner.RunPlanPayload
 import com.aliothmoon.maafw.runner.runPlanWireJson
 import com.aliothmoon.maafw.third.Ln
 import com.sun.jna.Memory
+import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -75,20 +81,13 @@ class MaaRunner(
      * 与 resource 同生命周期：client 绑在 resource 上，resource 重建则整批重来
      * 另外每个 client 还登记着当前的 resource / controller / tasker（见 [registerAgentSinks]）
      */
+    @Volatile
     private var agents: List<ActiveAgent> = emptyList()
     private var loadedAgents: List<AgentPayload> = emptyList()
 
     /** app 侧经 binder 现读设置后设置；不设时框架核心默认 false，出错不存现场图 */
     @Volatile
     private var saveOnError = true
-
-    private class ActiveAgent(val client: Pointer, val session: AgentSession) {
-        /** 这个 client 当前登记着的对象；null 表示还没登记 */
-        var sinks: SinkTargets? = null
-    }
-
-    /** JNA Pointer 按地址判等 */
-    private data class SinkTargets(val resource: Pointer, val controller: Pointer, val tasker: Pointer)
 
     /** 换 controller 时退下来的旧对象，等 agent 改登记到新对象上之后再拆 */
     private class RetiredHandles(val controller: Pointer?, val tasker: Pointer?)
@@ -108,12 +107,35 @@ class MaaRunner(
     private val eventSink = MaaFrameworkLibrary.MaaEventCallback { _, message, detailsJson, _ ->
         Ln.i("MaaEventCallback on $message")
         runCatching {
-            callbackRef.get()?.onEvent(message.orEmpty(), detailsJson.orEmpty())
+            val msg = message.orEmpty()
+            val details = detailsJson.orEmpty()
+            if (CallbackFilter.isConsumed(msg, details)) callbackRef.get()?.onEvent(msg, details)
         }.onFailure {
             // 回调穿回 native 会直接崩进程
             Ln.w("MaaRunner: event dispatch failed: ${it.message}")
         }
     }
+
+    private val webView = WebViewAction()
+
+    // 与 eventSink 一样由 runner 强引用，复用 Resource 时不必重新注册。
+    private val webViewAction = MaaFrameworkLibrary.MaaCustomActionCallback { _, _, _, _, param, _, _, _ ->
+        val success = runCatching {
+            val callback = callbackRef.get() ?: run {
+                Ln.w("MaaFwAppWebView: no runner callback")
+                return@runCatching false
+            }
+            val args = runPlanWireJson.decodeFromString(WebViewParams.serializer(), param.orEmpty())
+            webView.run(args, callback, ::isStopRequested)
+        }.onFailure {
+            // 解析异常的 message 可能包含原始参数，不能直接写日志。
+            val reason = if (it is IllegalArgumentException) "invalid parameters" else "request failed: ${it.javaClass.simpleName}"
+            Ln.w("MaaFwAppWebView: $reason")
+        }.getOrDefault(false)
+        if (success) 1 else 0
+    }
+
+    fun finishWebView(id: Long, success: Boolean) = webView.finish(id, success)
 
     fun setCallback(callback: IMaaRunnerCallback?) {
         callbackRef.set(callback)
@@ -127,6 +149,7 @@ class MaaRunner(
     /** 由 [AgentHost] 等 child 退出的那条线程调用；不在这里重拉，下一轮 [prepareAgents] 见它死了自会整批重来 */
     fun onAgentExited(exit: AgentExit) {
         notify { onAgentExited(exit.index, exit.executable, exit.exitCode, exit.crashReport) }
+        agents.getOrNull(exit.index)?.failPendingCalls(MaaAgentClientLoader.library)
     }
 
     /**
@@ -235,6 +258,7 @@ class MaaRunner(
             if (!running) return true
             stopRequested = true
             tasker?.let(lib::MaaTaskerPostStop)
+            webView.cancel()
         }
         return true
     }
@@ -373,16 +397,24 @@ class MaaRunner(
                     PrimaryDisplayManager.DISPLAY_ID
                 }
 
-            else -> VirtualDisplayManager.getDisplayId().takeIf {
+            else -> BackgroundDisplay.displayId().takeIf {
                 it != DefaultDisplayConfig.DISPLAY_NONE
             } ?: return PrepareFailure.of(PrepareFailureCode.DISPLAY_NOT_STARTED, "virtual display not started")
         }
 
+        if (USE_NCNN) pinOpenMpRuntime()
         if (resource == null || loadedResourcePaths != payload.resourcePaths) {
             releaseResource(lib)
             val res = lib.MaaResourceCreate()
                 ?: return PrepareFailure.of(PrepareFailureCode.RESOURCE_CREATE, "MaaResourceCreate failed")
             lib.MaaResourceAddSink(res, eventSink, null)
+            if (USE_NCNN && !enableNcnn(lib, res)) {
+                lib.MaaResourceDestroy(res)
+                return PrepareFailure.of(PrepareFailureCode.RESOURCE_OPTION, "MaaResourceSetOption rejected NCNN")
+            }
+            if (lib.MaaResourceRegisterCustomAction(res, "MaaFwAppWebView", webViewAction, null).toInt() == 0) {
+                Ln.w("MaaRunner: failed to register MaaFwAppWebView")
+            }
             payload.resourcePaths.forEach { path ->
                 val id = lib.MaaResourcePostBundle(res, path)
                 if (id == INVALID_ID || lib.MaaResourceWait(res, id) != MaaStatus.SUCCEEDED) {
@@ -572,6 +604,8 @@ class MaaRunner(
         }
 
         agents = started
+        // 连上之后、登记之前就退的，onAgentExited 那时还找不到它
+        started.forEach { it.failPendingCalls(agentLib) }
         loadedAgents = payload.agents
         return null
     }
@@ -626,7 +660,7 @@ class MaaRunner(
             }
         }
         runCatching { agent.session.close() }
-        runCatching { agentLib?.MaaAgentClientDestroy(agent.client) }
+        runCatching { agent.destroy(agentLib) }
     }
 
     /**
@@ -644,7 +678,7 @@ class MaaRunner(
                 ?: (DefaultDisplayConfig.WIDTH to DefaultDisplayConfig.HEIGHT)
 
             else -> {
-                val vd = VirtualDisplayManager.getConfig()
+                val vd = BackgroundDisplay.config()
                 (payload.screenWidth.takeIf { it > 0 } ?: vd.width) to
                     (payload.screenHeight.takeIf { it > 0 } ?: vd.height)
             }
@@ -746,8 +780,9 @@ class MaaRunner(
         const val AGENT_CONNECT_TIMEOUT_MILLIS = 30_000L
 
         /**
-         * 单次 custom 调用里 agent 一声不吭的上限。框架默认不限时，但 agent 中途被杀时 poll 会永远等下去，
-         * 停止任务也打断不了；10 分钟远超任何正常识别，寻路这类长动作一路都有控制器往返，不会被它截断
+         * 单次 custom 调用里 agent 一声不吭的上限，停止任务打断不了这段等待；agent 退出时由
+         * [ActiveAgent.failPendingCalls] 提前放行，这里兜的是进程还在却不回话的
+         * 10 分钟远超任何正常识别，寻路这类长动作一路都有控制器往返，不会被它截断
          */
         const val AGENT_REQUEST_TIMEOUT_MILLIS = 10 * 60_000L
 
@@ -768,6 +803,35 @@ class MaaRunner(
         const val AUTO_PORT: Short = 0
     }
 }
+
+/** JNA Pointer 按地址判等 */
+internal data class SinkTargets(val resource: Pointer, val controller: Pointer, val tasker: Pointer)
+
+internal class ActiveAgent(val client: Pointer, val session: AgentSession) {
+    /** 这个 client 当前登记着的对象；null 表示还没登记 */
+    var sinks: SinkTargets? = null
+
+    private var destroyed = false
+
+    /**
+     * child 已经没了就让等它回包的那次调用立刻失败，否则要等满请求超时，期间停止也停不下来
+     *
+     * 框架等回包时最多隔 1 秒重读一次超时，改短即可放行。由退出监听线程调，与 [destroy] 互斥
+     */
+    @Synchronized
+    fun failPendingCalls(agentLib: MaaAgentClientLibrary?) {
+        if (destroyed || session.isAlive()) return
+        agentLib?.MaaAgentClientSetTimeout(client, AGENT_GONE_TIMEOUT_MILLIS)
+    }
+
+    @Synchronized
+    fun destroy(agentLib: MaaAgentClientLibrary?) {
+        destroyed = true
+        agentLib?.MaaAgentClientDestroy(client)
+    }
+}
+
+private const val AGENT_GONE_TIMEOUT_MILLIS = 1L
 
 internal enum class AgentConnectOutcome {
     CONNECTED,
@@ -823,3 +887,33 @@ internal fun awaitAgentConnect(
 
 private const val AGENT_CONNECT_POLL_MILLIS = 50L
 private const val MIN_HANDSHAKE_TIMEOUT_MILLIS = 1_000L
+
+private const val USE_NCNN = BuildConfig.MAFW_INFERENCE_BACKEND == "ncnn"
+
+/** 必须在首次 `MaaResourcePostBundle` 之前：开始加载后 MaaFramework 拒绝切进或切出 NCNN */
+private fun enableNcnn(lib: MaaFrameworkLibrary, res: Pointer): Boolean =
+    setResourceIntOption(lib, res, MaaResOption.INFERENCE_EXECUTION_PROVIDER, MaaInferenceExecutionProvider.NCNN) &&
+        setResourceIntOption(lib, res, MaaResOption.INFERENCE_DEVICE, MaaInferenceDevice.CPU)
+
+/**
+ * libncnn.so 静态链了 libomp，最后一个用过它的线程（旧 Tasker 的）退出时会关掉整个运行时，再初始化就断言 abort
+ * 让与特权进程同寿命的 worker 占住一个 OpenMP 根线程，它就不会关
+ *
+ * TODO: 上游 libncnn.so 改为动态链接 libomp，或换用 LLVM 22.1 及以上的 libomp 后删掉；在那之前升级 MaaFramework 要复测重建 Tasker
+ */
+private fun pinOpenMpRuntime() {
+    runCatching {
+        NativeLibrary.getInstance("ncnn").getFunction("omp_get_max_threads").invokeInt(emptyArray())
+    }.onFailure { Ln.w("MaaRunner: failed to pin the OpenMP runtime: $it") }
+}
+
+private fun setResourceIntOption(
+    lib: MaaFrameworkLibrary,
+    res: Pointer,
+    key: Int,
+    value: Int,
+): Boolean {
+    val memory = Memory(Int.SIZE_BYTES.toLong())
+    memory.setInt(0, value)
+    return lib.MaaResourceSetOption(res, key, memory, Int.SIZE_BYTES.toLong()).toInt() != 0
+}

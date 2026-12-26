@@ -31,7 +31,8 @@ sealed interface EngageResult {
 
     /**
      * 预期失败；中不中止看 [RunEnvHook.gating]
-     * [notRun] 仅 gating 失败时有意义：倒计时取消用 [NotRunCause.Cancelled]，其余默认 HookFailed
+     * [notRun] 仅 gating 失败时有意义：倒计时取消用 [NotRunCause.Cancelled]，
+     * 通信断连用 [NotRunCause.BackendDown]，其余默认 HookFailed
      */
     data class Failed(
         val reason: UiText,
@@ -96,6 +97,9 @@ sealed interface RunEndReason {
 enum class NotRunCause {
     /** 声明为 gating 的挂载物失败或超时 */
     HookFailed,
+
+    /** 投递前与特权进程的通信断了（如锁屏态解锁遇 IPC_FAILED），并非规则或锁屏本身的问题 */
+    BackendDown,
 
     /** RunnerPort 拒绝了投递 */
     Rejected,

@@ -52,10 +52,10 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 
 1. 将待发布改动通过发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
 2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
-3. 工作流以 tag 为统一发布版本，并行生成公告、桌面 ZIP 和 Android ARM64 APK。桌面打包只在暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`；Android 作业按同一 tag 写入资源版本和 `versionName`，使用现有固定签名构建，再独立执行 `aapt`、`apksigner` 与包内容校验。
+3. 工作流以 tag 为统一发布版本，并行生成公告、桌面 ZIP 和 Android ARM64 APK。桌面打包只在暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`；Android 作业按同一 tag 写入资源版本和 `versionName`，以 release 构建类型（开启 R8）和现有固定签名构建，再独立执行 `aapt`、`apksigner` 与包内容校验。
 4. 验证通过后会生成普通 Release 草稿，Windows ZIP、macOS ZIP 和 Android APK 作为同一版本的附件，共用同一份公告。公告由 GitHub 按合并 PR 自动生成，每个 PR 只对应一条变更；核对附件、版本范围、贡献者和正文，删除内部细节并按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。发布后由 Mirror酱上传工作流把三个包上传到同一个 `MATR` RID，Android 使用 `android / arm64`，确认工作流成功且频道与 tag 一致。
 
-Android 自动构建使用仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64` 和 `ANDROID_SIGNING_PASSWORD`。前者是现有固定签名密钥文件的 Base64 内容，后者是同一密钥库的密码；工作流只负责还原文件，缺失或校验失败时停止，禁止自动生成新密钥。已有测试包覆盖安装必须继续使用这套固定签名。
+Android 自动构建使用仓库 Actions secret `ANDROID_SIGNING_KEYSTORE_BASE64` 和 `ANDROID_SIGNING_PASSWORD`。前者是现有固定签名密钥文件的 Base64 内容，后者是同一密钥库的密码；工作流只负责还原文件，缺失或校验失败时停止，禁止自动生成新密钥。已有安卓发布包（包括早期 debug 构建类型版本）覆盖安装必须继续使用这套固定签名。
 
 正式版汇总上一正式版以来的改动。测试版只包含上一版本以来的增量，首个测试版从上一正式版开始。日期取生成草稿当天的北京时间。自动生成的正文使用合并 PR 的标题，并按 PR 标签分类；发布前可在草稿中直接修改。PR 标题必须是面向用户的中文公告标题，同一个 PR 的多次提交不会拆成多条公告。
 

@@ -2,18 +2,21 @@ package com.aliothmoon.maafw.runner
 
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.constant.AppPaths
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -28,17 +31,14 @@ class RunSessionLogStoreTest {
         logDir = createTempDirectory("run-session").toFile()
         // 落点与 IO 线程都是进程级固定值，store 内部直读；不打桩会写到真 LOG_DIR，
         // 且 runBlocking 等不到 Dispatchers.IO 上的写盘
-        mockkObject(AppPaths)
+        clearMocks(AppPaths, MaaDispatchers)
         every { AppPaths.LOG_DIR } returns logDir
-        mockkObject(MaaDispatchers)
         every { MaaDispatchers.IO } returns Dispatchers.Unconfined
         store = RunSessionLogStore()
     }
 
     @After
     fun tearDown() {
-        unmockkObject(AppPaths)
-        unmockkObject(MaaDispatchers)
         logDir.deleteRecursively()
     }
 
@@ -148,8 +148,16 @@ class RunSessionLogStoreTest {
         assertEquals(emptyList<RunSessionLogFile>(), store.list())
     }
 
-    private companion object {
+    companion object {
         /** 2023-11-14；`cleanup` 读真实时钟，这个时刻必须确实是过去 */
-        const val START = 1_700_000_000_000L
+        private const val START = 1_700_000_000_000L
+
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(AppPaths, MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(AppPaths, MaaDispatchers)
     }
 }

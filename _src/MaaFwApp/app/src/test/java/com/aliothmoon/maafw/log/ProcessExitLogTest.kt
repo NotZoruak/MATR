@@ -2,6 +2,7 @@ package com.aliothmoon.maafw.log
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
@@ -75,20 +76,27 @@ class ProcessExitLogTest {
             ProcessExitLog.isExpected(
                 ExitSubject.SELF,
                 record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example due to installPackageLI"),
-            )
+            ),
         )
         assertTrue(
             ProcessExitLog.isExpected(
                 ExitSubject.TARGET,
-                record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.hypergryph.arknights due to from pid 4993"),
-            )
+                record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.example.target due to from pid 4993"),
+            ),
         )
         // MIUI 的写法
         assertTrue(
             ProcessExitLog.isExpected(
                 ExitSubject.TARGET,
-                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.hypergryph.arknights due to from process:8818"),
-            )
+                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example.target due to from process:8818"),
+            ),
+        )
+        // vivo 的写法
+        assertTrue(
+            ProcessExitLog.isExpected(
+                ExitSubject.TARGET,
+                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example.target due to stop by 8818"),
+            ),
         )
     }
 
@@ -99,16 +107,94 @@ class ProcessExitLogTest {
         assertFalse(
             ProcessExitLog.isExpected(
                 ExitSubject.TARGET,
-                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.hypergryph.arknights due to AutoLockOffClean"),
-            )
+                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example.target due to AutoLockOffClean"),
+            ),
+        )
+        // 厂商后台查杀即使带 from pid 也不得当预期退出
+        assertFalse(
+            ProcessExitLog.isExpected(
+                ExitSubject.TARGET,
+                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example.target due to from pid 1000 com.vivo.sps"),
+            ),
         )
         assertFalse(ProcessExitLog.isExpected(ExitSubject.SELF, record(1, reason = 1, reasonName = "EXIT_SELF", status = 1)))
         // App 自身被强行停止要 WARN：排查时据此排除「用户自己关的」
         assertFalse(
             ProcessExitLog.isExpected(
                 ExitSubject.SELF,
-                record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.example due to from pid 1"),
+                record(1, reason = 10, reasonName = "USER REQUESTED", description = "stop com.example due to from pid 1"),
+            ),
+        )
+    }
+
+    @Test
+    fun explain_returnsNullForPrivilegedServiceSelfForceStop() {
+        val pidStop = record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.example.target due to from pid 4993")
+        val miuiStop = record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.example.target due to from process:4993")
+        val vivoStop = record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop com.example.target due to stop by 4993")
+
+        assertNull(ProcessExitLog.explain(pidStop, servicePid = 4993))
+        assertNull(ProcessExitLog.explain(miuiStop, servicePid = 4993))
+        assertNull(ProcessExitLog.explain(vivoStop, servicePid = 4993))
+
+        // 不同 pid 视为外部强停
+        val external = ProcessExitLog.explain(vivoStop, servicePid = 9999)
+        assertEquals(TargetExitCause.Kind.FORCE_STOPPED, external?.kind)
+    }
+
+    @Test
+    fun explain_classifiesOemBackgroundKillsAndAllCauses() {
+        val oemSamples = listOf(
+            "stop com.example due to com.vivo.sps",
+            "stop com.example due to ScreenOffCPUCheckKill",
+            "stop com.example due to Nirvana kill",
+            "stop com.example due to hans freezer",
+            "stop com.example due to freecess",
+            "stop com.example due to mars",
+            "stop com.example due to com.zui.safecenter",
+            "stop com.example due to heartyservice",
+            "stop com.example due to com.oplus.battery",
+            "stop com.example due to powergenie",
+        )
+        for (desc in oemSamples) {
+            assertTrue("expected OEM marker: $desc", ProcessExitLog.isOemBackgroundKill(desc))
+            val cause = ProcessExitLog.explain(
+                record(1, reason = 10, reasonName = "USER_REQUESTED", description = desc),
+                servicePid = 4993,
             )
+            assertEquals(desc, TargetExitCause.Kind.BACKGROUND_KILL, cause?.kind)
+        }
+
+        assertEquals(
+            TargetExitCause.Kind.LOW_MEMORY,
+            ProcessExitLog.explain(record(1, reason = 3, reasonName = "LOW_MEMORY"), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.BACKGROUND_KILL,
+            ProcessExitLog.explain(record(1, reason = 2, reasonName = "SIGNALED", status = 9), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.CRASH,
+            ProcessExitLog.explain(record(1, reason = 2, reasonName = "SIGNALED", status = 11), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.CRASH,
+            ProcessExitLog.explain(record(1, reason = 5, reasonName = "CRASH_NATIVE"), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.EXIT_SELF,
+            ProcessExitLog.explain(record(1, reason = 1, reasonName = "EXIT_SELF", status = 0), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.PACKAGE_CHANGE,
+            ProcessExitLog.explain(record(1, reason = 16, reasonName = "PACKAGE_UPDATED"), 1)?.kind,
+        )
+        assertEquals(
+            TargetExitCause.Kind.PACKAGE_CHANGE,
+            ProcessExitLog.explain(
+                record(1, reason = 10, reasonName = "USER_REQUESTED", description = "stop pkg due to installPackageLI"),
+                1,
+            )?.kind,
         )
     }
 

@@ -4,15 +4,24 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.edit
 import com.aliothmoon.maafw.BuildConfig
+import com.aliothmoon.maafw.root.ScheduleWakePlan
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import timber.log.Timber
+import java.time.Instant
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -23,7 +32,14 @@ import java.time.ZonedDateTime
  * 服务起不来时由 [ScheduleReceiver] 兜底补注册——否则链一断就再也不响；
  * 规则暂时读不出时走 [scheduleRetry]，重试用尽仍读不出走 [scheduleReconnect]，读得出再接回正常链
  */
-class ScheduleAlarmManager(private val context: Context) {
+class ScheduleAlarmManager internal constructor(
+    private val context: Context,
+    private val onReconcileJobSync: (Boolean) -> Unit,
+) {
+    constructor(context: Context) : this(
+        context = context,
+        onReconcileJobSync = { enabled -> ScheduleReconcileJobService.sync(context, enabled) },
+    )
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -42,6 +58,8 @@ class ScheduleAlarmManager(private val context: Context) {
      */
     private val ledgerLock = Any()
 
+    private fun missedGraceMs(): Long = missedGraceMs(context)
+
     private val _missedQueued = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -50,23 +68,40 @@ class ScheduleAlarmManager(private val context: Context) {
     /** 漏触发入队即发，由应用进程取走补记（[drainMissed]） */
     val missedQueued: SharedFlow<Unit> = _missedQueued.asSharedFlow()
 
+    private val _rescheduleCount = MutableStateFlow(0)
+
+    /** 闹钟重排、增删改与巡检计数，供定时唤醒守护进程同步最新计划 */
+    val rescheduleCount: StateFlow<Int> = _rescheduleCount.asStateFlow()
+
     /** [rebooted]：触发点之后设备重启过，可能到点时就是关机的 */
     data class MissedTrigger(val strategyId: String, val scheduledTimeMs: Long, val rebooted: Boolean)
 
-    fun scheduleNext(strategy: ScheduleStrategy, afterEpochMs: Long = 0L) {
-        if (!strategy.enabled) return
+    /** 增量巡检单条启用策略的结论 */
+    internal enum class ReconcileAction {
+        /** 未来正常待触发，或刚过点仍在宽限期内等待延迟投递，不动 */
+        KEEP,
+
+        /** 未挂载、确认漏触发、已触发未续排或 PendingIntent 丢失，需补挂 */
+        REPAIR,
+    }
+
+    fun scheduleNext(strategy: ScheduleStrategy, afterEpochMs: Long = 0L): Boolean {
+        if (!strategy.enabled) return false
         val next = computeNextTrigger(strategy, afterEpochMs)
         if (next == null) {
             Timber.d("Strategy %s has no next trigger; not scheduling", strategy.id)
             clearPendingRetry(strategy.id)
             arm(strategy.id, 0L)
-            return
+            return false
         }
         val triggerMs = next.toInstant().toEpochMilli()
         // 没挂上也要撤掉旧触发点，否则过期后会被误报成漏触发
         val registered = register(strategy.id, scheduledTimeMs = triggerMs, triggerMs = triggerMs)
         arm(strategy.id, if (registered) triggerMs else 0L)
+        if (registered) onReconcileJobSync(true)
+        _rescheduleCount.update { it + 1 }
         Timber.i("Strategy %s next trigger %s", strategy.id, next)
+        return registered
     }
 
     /**
@@ -117,7 +152,8 @@ class ScheduleAlarmManager(private val context: Context) {
     fun markFired(strategyId: String, scheduledTimeMs: Long) {
         if (scheduledTimeMs <= 0L) return
         synchronized(ledgerLock) {
-            ledger.edit(commit = true) { putLong(FIRED_PREFIX + strategyId, scheduledTimeMs) }
+            markFired(context, strategyId, scheduledTimeMs)
+            if (hasPendingMissedLocked()) _missedQueued.tryEmit(Unit)
         }
     }
 
@@ -129,21 +165,48 @@ class ScheduleAlarmManager(private val context: Context) {
         }
     }
 
-    /** 换上新触发点前，旧的过了宽限还没到就记进漏触发队列；[scheduledTimeMs] 为 0 即撤掉 */
+    /** 换上新触发点前，旧的过了宽限还没到就记进漏触发队列；宽限期内被换下的先暂存到 parked:；[scheduledTimeMs] 为 0 即撤掉 */
     private fun arm(strategyId: String, scheduledTimeMs: Long) {
         synchronized(ledgerLock) {
-            val armed = ledger.getLong(ARMED_PREFIX + strategyId, 0L)
             val now = System.currentTimeMillis()
-            if (isMissed(armed, ledger.getLong(FIRED_PREFIX + strategyId, 0L), now)) {
-                val rebooted = now - SystemClock.elapsedRealtime() > armed
-                Timber.w("Strategy %s missed its trigger at %d, rebooted since: %s", strategyId, armed, rebooted)
-                ledger.edit(commit = true) { putBoolean("$MISSED_PREFIX$strategyId$MISSED_SEP$armed", rebooted) }
-                _missedQueued.tryEmit(Unit)
+            val grace = missedGraceMs()
+            synchronized(settleLock) {
+                val armed = ledger.getLong(ARMED_PREFIX + strategyId, 0L)
+                val fired = ledger.getLong(FIRED_PREFIX + strategyId, 0L)
+                ledger.edit(commit = true) {
+                    val displaced = armed.takeIf { it in 1..now && fired < it }
+                    settleParked(ledger, strategyId, now, grace, displaced = displaced)
+                    if (scheduledTimeMs > 0L) putLong(ARMED_PREFIX + strategyId, scheduledTimeMs)
+                    else remove(ARMED_PREFIX + strategyId)
+                }
             }
-            ledger.edit(commit = true) {
-                if (scheduledTimeMs > 0L) putLong(ARMED_PREFIX + strategyId, scheduledTimeMs) else remove(ARMED_PREFIX + strategyId)
-            }
+            if (hasPendingMissedLocked()) _missedQueued.tryEmit(Unit)
         }
+    }
+
+    /** 时间往回拨后不把响过的那几次再交给守护进程 */
+    fun planStartMs(strategyId: String, nowMs: Long): Long =
+        maxOf(nowMs, resyncAfterEpochMs(lastDelivered(strategyId), nowMs))
+
+    /** (fromMs, toMs] 内还没启动服务的触发时刻，守护进程重推计划时保留 */
+    fun pendingTriggers(strategyId: String, fromMs: Long, toMs: Long): List<Long> = synchronized(ledgerLock) {
+        val times = buildSet {
+            add(ledger.getLong(ARMED_PREFIX + strategyId, 0L))
+            addAll(ledger.triggerTimes(REPLACED_PREFIX + strategyId))
+            addAll(ledger.triggerTimes(PARKED_PREFIX + strategyId))
+            add(ledger.getLong(FIRED_PREFIX + strategyId, 0L))
+        }
+        times.filter { it in (fromMs + 1)..toMs && ScheduleTriggerClaim.startedBy(context, strategyId, it) == null }
+    }
+
+    /** 是否有尚未取走上报的漏触发记录 */
+    fun hasPendingMissed(): Boolean = synchronized(ledgerLock) { hasPendingMissedLocked() }
+
+    private fun hasPendingMissedLocked(): Boolean = ledger.all.keys.any { it.startsWith(MISSED_PREFIX) }
+
+    /** 同步定期巡检 Job 的启停状态 */
+    fun syncReconcileJob(hasEnabledStrategies: Boolean) {
+        onReconcileJobSync(hasEnabledStrategies)
     }
 
     /** 取走漏触发队列；同一触发点后来到了的（晚于重排）在此剔除 */
@@ -170,6 +233,7 @@ class ScheduleAlarmManager(private val context: Context) {
         } else {
             clearPendingRetry(strategyId)
         }
+        revokeTrigger(strategyId)
         val pendingIntent = buildTriggerIntent(strategyId, scheduledTimeMs, retryCount)
 
         try {
@@ -237,25 +301,39 @@ class ScheduleAlarmManager(private val context: Context) {
 
     /** 禁用、删除、改规则：撤掉槽位与挂着的重试，旧触发点也不再算漏触发 */
     fun cancel(strategyId: String) {
-        cancelSlot(strategyId)
-        if (ledger.contains(ARMED_PREFIX + strategyId)) {
-            ledger.edit { remove(ARMED_PREFIX + strategyId) }
+        synchronized(ledgerLock) {
+            cancelSlot(strategyId)
+            synchronized(settleLock) {
+                val keys = listOf(ARMED_PREFIX, PARKED_PREFIX, REPLACED_PREFIX).map { it + strategyId }.filter(ledger::contains)
+                if (keys.isNotEmpty()) ledger.edit { keys.forEach(::remove) }
+            }
         }
+        _rescheduleCount.update { it + 1 }
     }
 
     /** 只撤闹钟与重试；整批重排紧接着要拿旧触发点判漏触发，不能连它一起撤 */
     private fun cancelSlot(strategyId: String) {
-        val pendingIntent = buildTriggerIntent(strategyId, 0L)
+        revokeTrigger(strategyId)
+        clearPendingRetry(strategyId)
+    }
+
+    /**
+     * 连 PendingIntent 一起作废，不能只原地改 extras：被 ROM 冻结扣住的闹钟放出来时才取 extras，
+     * 改过就会带着下一次的时刻送来，当场多跑一轮，下一次也被记成跑过
+     */
+    private fun revokeTrigger(strategyId: String) {
+        val pendingIntent = pendingTrigger(strategyId) ?: return
         alarmManager.cancel(pendingIntent)
         pendingIntent.cancel()
-        clearPendingRetry(strategyId)
     }
 
     /** 规则确定已不在（删了，或规则文件损坏被重置）：撤掉槽位，账也一起清 */
     fun forget(strategyId: String) {
-        cancel(strategyId)
-        val keys = listOf(DELIVERED_PREFIX + strategyId, FIRED_PREFIX + strategyId).filter(ledger::contains)
-        if (keys.isNotEmpty()) ledger.edit { keys.forEach(::remove) }
+        synchronized(ledgerLock) {
+            cancel(strategyId)
+            val keys = listOf(DELIVERED_PREFIX + strategyId, FIRED_PREFIX + strategyId).filter(ledger::contains)
+            if (keys.isNotEmpty()) ledger.edit { keys.forEach(::remove) }
+        }
     }
 
     /**
@@ -265,9 +343,11 @@ class ScheduleAlarmManager(private val context: Context) {
      * - 挂着的重试原样接回：触发日志写了「将重试」，不能被正常的下一环顶掉
      * - 正常的下一环以最近已投递的原定时刻为界，时间往回拨也不会把响过的那次再挂一遍
      * - 账上有、规则表里没有的是删掉或规则文件重置后的孤儿，撤掉
+     * - [holdLate] 留着晚到的那条不动，调用方须接着跑 [patrol]：压着的闹钟常随进程启动一起放出来
      */
-    fun rescheduleAll(strategies: List<ScheduleStrategy>) {
+    fun rescheduleAll(strategies: List<ScheduleStrategy>, holdLate: Boolean = false) {
         val now = System.currentTimeMillis()
+        val grace = missedGraceMs()
         strategies.forEach { strategy ->
             if (!strategy.enabled) {
                 cancel(strategy.id)
@@ -277,19 +357,150 @@ class ScheduleAlarmManager(private val context: Context) {
                 val delivered = lastDelivered(strategy.id)
                 val retry = pendingRetry(strategy.id)
                 if (retry != null && retry.isResumable(delivered, now)) {
+                    settleParked(strategy.id, now)
                     register(strategy.id, retry.scheduledTimeMs, retry.resumeAt(now), retry.retryCount)
                     Timber.i("Strategy %s keeps pending retry #%d", strategy.id, retry.retryCount)
+                } else if (holdLate && isLate(strategy.id, now, grace)) {
+                    Timber.i("Strategy %s has a late trigger, leaving its alarm to the patrol", strategy.id)
                 } else {
                     cancelSlot(strategy.id)
                     scheduleNext(strategy, resyncAfterEpochMs(delivered, now))
                 }
             }
         }
-        val known = strategies.mapTo(HashSet()) { it.id }
-        ledgerStrategyIds().filterNot { it in known }.forEach { orphan ->
-            Timber.w("Strategy %s no longer exists; cancelling its alarm", orphan)
-            forget(orphan)
+        synchronized(ledgerLock) {
+            val known = strategies.mapTo(HashSet()) { it.id }
+            ledgerStrategyIds().filterNot { it in known }.forEach { orphan ->
+                Timber.w("Strategy %s no longer exists; cancelling its alarm", orphan)
+                forget(orphan)
+            }
+            if (hasPendingMissedLocked()) _missedQueued.tryEmit(Unit)
+            ScheduleTriggerClaim.prune(context, known)
         }
+        onReconcileJobSync(strategies.any { it.enabled })
+        _rescheduleCount.update { it + 1 }
+    }
+
+    /**
+     * 重复送达的那一发不再起服务，续排补在这里，否则链断在这一环
+     *
+     * 时间往回拨后重存规则就会这样。守护进程先到的那种多半已经续上，挂着重试或更晚的触发点就不动
+     */
+    fun resumeChain(strategy: ScheduleStrategy, deliveredMs: Long) {
+        synchronized(ledgerLock) {
+            if (pendingRetry(strategy.id) != null) return
+            if (ledger.getLong(ARMED_PREFIX + strategy.id, 0L) > deliveredMs) return
+            scheduleNext(strategy, deliveredMs)
+        }
+    }
+
+    /**
+     * 巡检入口
+     *
+     * 被省电压住的闹钟常在这些时刻一起放出来，马上判会抢在广播前把它撤掉、误报成漏触发。
+     * 有过了宽限还没到的就先等 [LATE_DELIVERY_WAIT_MS]；[strategies] 等完再取，期间规则可能改过
+     */
+    suspend fun patrol(strategies: () -> List<ScheduleStrategy>): Int {
+        if (hasLateTrigger(strategies())) delay(LATE_DELIVERY_WAIT_MS)
+        return reconcile(strategies())
+    }
+
+    private fun hasLateTrigger(strategies: List<ScheduleStrategy>): Boolean = synchronized(ledgerLock) {
+        val now = System.currentTimeMillis()
+        val grace = missedGraceMs()
+        strategies.any { it.enabled && isLate(it.id, now, grace) }
+    }
+
+    /** 过了宽限但还可能送达；之后重启过的不算，闹钟已被系统清掉 */
+    private fun isLate(strategyId: String, nowMs: Long, graceMs: Long): Boolean {
+        val armed = ledger.getLong(ARMED_PREFIX + strategyId, 0L)
+        val fired = ledger.getLong(FIRED_PREFIX + strategyId, 0L)
+        return isMissed(armed, fired, nowMs, graceMs) && !rebootedSince(armed, nowMs)
+    }
+
+    /**
+     * 无害增量自愈巡检，生产路径走 [patrol]：只修未挂载、过期未触发、已触发未续排或 PendingIntent 丢失的启用策略
+     * 正常待触发、挂着可续重试且闹钟仍在、以及 [missedGraceMs] 宽限期内的延迟闹钟保持不动，避免误杀在途触发
+     */
+    internal fun reconcile(strategies: List<ScheduleStrategy>): Int {
+        val now = System.currentTimeMillis()
+        val grace = missedGraceMs()
+        var repaired = 0
+        strategies.forEach { strategy ->
+            synchronized(ledgerLock) {
+                if (!strategy.enabled) {
+                    if (ledger.contains(ARMED_PREFIX + strategy.id) ||
+                        ledger.contains(PARKED_PREFIX + strategy.id) ||
+                        ledger.contains(REPLACED_PREFIX + strategy.id) ||
+                        ledger.contains(RETRY_PREFIX + strategy.id)
+                    ) {
+                        cancel(strategy.id)
+                    }
+                    return@forEach
+                }
+                settleParked(strategy.id, now)
+                val delivered = lastDelivered(strategy.id)
+                val retry = pendingRetry(strategy.id)
+                if (retry != null && retry.isResumable(delivered, now)) {
+                    // 外壳重试与正常闹钟共用单槽位：闹钟还在就不动，被系统清了再按原重试恢复
+                    if (!hasPendingTrigger(strategy.id)) {
+                        Timber.i(
+                            "Schedule reconcile restores pending retry #%d for strategy %s",
+                            retry.retryCount,
+                            strategy.id,
+                        )
+                        if (register(strategy.id, retry.scheduledTimeMs, retry.resumeAt(now), retry.retryCount)) {
+                            repaired++
+                        }
+                    }
+                    return@forEach
+                }
+                val armedMs = ledger.getLong(ARMED_PREFIX + strategy.id, 0L)
+                val firedMs = ledger.getLong(FIRED_PREFIX + strategy.id, 0L)
+                val hasPending = armedMs > now && hasPendingTrigger(strategy.id)
+                if (reconcileAction(armedMs, firedMs, now, hasPending, grace) == ReconcileAction.REPAIR) {
+                    Timber.i(
+                        "Schedule reconcile repairs strategy %s (armed=%d, fired=%d, now=%d, hasPending=%s)",
+                        strategy.id,
+                        armedMs,
+                        firedMs,
+                        now,
+                        hasPending,
+                    )
+                    cancelSlot(strategy.id)
+                    val afterMs = resyncAfterEpochMs(maxOf(delivered ?: 0L, firedMs).takeIf { it > 0L }, now)
+                    if (scheduleNext(strategy, afterMs)) {
+                        repaired++
+                    }
+                }
+            }
+        }
+        synchronized(ledgerLock) {
+            val known = strategies.mapTo(HashSet()) { it.id }
+            ledgerStrategyIds().filterNot { it in known }.forEach { orphan ->
+                Timber.w("Strategy %s no longer exists; cancelling its alarm", orphan)
+                forget(orphan)
+            }
+            if (hasPendingMissedLocked()) _missedQueued.tryEmit(Unit)
+            ScheduleTriggerClaim.prune(context, known)
+        }
+        onReconcileJobSync(strategies.any { it.enabled })
+        _rescheduleCount.update { it + 1 }
+        return repaired
+    }
+
+    private fun hasPendingTrigger(strategyId: String): Boolean = pendingTrigger(strategyId) != null
+
+    private fun pendingTrigger(strategyId: String): PendingIntent? {
+        val intent = Intent(ACTION_SCHEDULE_TRIGGER).apply {
+            setClassName(context, ScheduleReceiver::class.java.name)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode(strategyId),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     fun computeNextTrigger(strategy: ScheduleStrategy, afterEpochMs: Long = 0L): ZonedDateTime? =
@@ -307,12 +518,21 @@ class ScheduleAlarmManager(private val context: Context) {
         }
     }
 
+    private fun settleParked(strategyId: String, nowMs: Long) {
+        synchronized(settleLock) {
+            if (!ledger.contains(PARKED_PREFIX + strategyId) && !ledger.contains(REPLACED_PREFIX + strategyId)) return
+            ledger.edit(commit = true) { settleParked(ledger, strategyId, nowMs, missedGraceMs()) }
+        }
+    }
+
     private fun ledgerStrategyIds(): Set<String> =
         ledger.all.keys.mapNotNullTo(HashSet()) { key ->
             when {
                 key.startsWith(DELIVERED_PREFIX) -> key.removePrefix(DELIVERED_PREFIX)
                 key.startsWith(RETRY_PREFIX) -> key.removePrefix(RETRY_PREFIX)
                 key.startsWith(ARMED_PREFIX) -> key.removePrefix(ARMED_PREFIX)
+                key.startsWith(PARKED_PREFIX) -> key.removePrefix(PARKED_PREFIX)
+                key.startsWith(REPLACED_PREFIX) -> key.removePrefix(REPLACED_PREFIX)
                 key.startsWith(FIRED_PREFIX) -> key.removePrefix(FIRED_PREFIX)
                 else -> null
             }
@@ -359,15 +579,150 @@ class ScheduleAlarmManager(private val context: Context) {
         /** 盖过重试（3 × 60 秒）和冷启动的投递延迟 */
         const val MISSED_GRACE_MS = 10 * 60_000L
 
+        /** 压着的闹钟放出来到 [markFired] 落盘的余量 */
+        const val LATE_DELIVERY_WAIT_MS = 10_000L
+
+        /** 守护进程补触发得更晚，等它的窗口过完再判漏；本次开机还没推过计划时它不在，不等 */
+        fun missedGraceMs(daemonEnabled: Boolean): Long =
+            if (daemonEnabled) ScheduleWakePlan.MAX_CATCHUP_MS else MISSED_GRACE_MS
+
+        private fun missedGraceMs(context: Context): Long = missedGraceMs(
+            ScheduleDaemonEntry.isEnabled(context) && ScheduleDaemonEntry.planSyncedThisBoot(context) != false,
+        )
+
         /** 挂上的触发点过了宽限、闹钟还没到过它，就是被漏掉了 */
-        fun isMissed(armedMs: Long, firedMs: Long, nowMs: Long): Boolean =
-            armedMs > 0L && armedMs + MISSED_GRACE_MS < nowMs && firedMs < armedMs
+        fun isMissed(armedMs: Long, firedMs: Long, nowMs: Long, graceMs: Long): Boolean =
+            armedMs > 0L && armedMs + graceMs < nowMs && firedMs < armedMs
+
+        // 独立于 ledgerLock：[ScheduleTriggerClaim] 持自己的锁进来，账本那边持 ledgerLock 时又会回调它，
+        // 共用一把就是互相等；持这把锁时不许再调出去
+        private val settleLock = Any()
+
+        /** 认领时也走这里，可能早于 Application.onCreate，不依赖 Koin */
+        fun markFired(context: Context, strategyId: String, scheduledTimeMs: Long) {
+            if (scheduledTimeMs <= 0L) return
+            val ledger = context.getSharedPreferences(LEDGER_NAME, Context.MODE_PRIVATE)
+            synchronized(settleLock) {
+                ledger.edit(commit = true) {
+                    settleParked(ledger, strategyId, System.currentTimeMillis(), missedGraceMs(context), firingMs = scheduledTimeMs)
+                    remove("$MISSED_PREFIX$strategyId$MISSED_SEP$scheduledTimeMs")
+                    putLong(FIRED_PREFIX + strategyId, scheduledTimeMs)
+                }
+            }
+        }
+
+        fun firedAt(context: Context, strategyId: String): Long =
+            context.getSharedPreferences(LEDGER_NAME, Context.MODE_PRIVATE).getLong(FIRED_PREFIX + strategyId, 0L)
+
+        /** 认领了却没把服务拉起来：退回认领前，迟到的闹钟仍可补上，都没到就照常记漏触发 */
+        fun undoFired(context: Context, strategyId: String, scheduledTimeMs: Long, previousFiredMs: Long) {
+            val ledger = context.getSharedPreferences(LEDGER_NAME, Context.MODE_PRIVATE)
+            synchronized(settleLock) {
+                if (ledger.getLong(FIRED_PREFIX + strategyId, 0L) != scheduledTimeMs) return
+                ledger.edit(commit = true) {
+                    if (previousFiredMs > 0L) putLong(FIRED_PREFIX + strategyId, previousFiredMs)
+                    else remove(FIRED_PREFIX + strategyId)
+                    // 已被下一环换下的，认领时从 parked: 里划掉了，放回去
+                    if (ledger.getLong(ARMED_PREFIX + strategyId, 0L) != scheduledTimeMs) {
+                        val key = PARKED_PREFIX + strategyId
+                        putTriggerTimes(key, ledger.triggerTimes(key) + scheduledTimeMs)
+                    }
+                }
+            }
+        }
+
+        private fun rebootedSince(timeMs: Long, nowMs: Long): Boolean = nowMs - SystemClock.elapsedRealtime() > timeMs
+
+        /** 旧账本每条策略只存一个 Long。多时刻用集合，读取旧数据后随下次变更迁移。 */
+        private fun SharedPreferences.triggerTimes(key: String): Set<Long> {
+            if (!contains(key)) return emptySet()
+            return when (val value = all[key]) {
+                is Long -> setOf(value)
+                is Set<*> -> value.mapNotNullTo(mutableSetOf()) { (it as? String)?.toLongOrNull() }
+                else -> emptySet()
+            }
+        }
+
+        private fun SharedPreferences.Editor.putTriggerTimes(key: String, times: Set<Long>) {
+            if (times.isEmpty()) remove(key) else putStringSet(key, times.mapTo(mutableSetOf()) { it.toString() })
+        }
+
+        /** 只消去确切到达的时刻。与换槽或认领同一笔提交，避免进程退出时丢掉已判漏的记录。 */
+        private fun SharedPreferences.Editor.settleParked(
+            ledger: SharedPreferences,
+            strategyId: String,
+            nowMs: Long,
+            graceMs: Long,
+            firingMs: Long = 0L,
+            displaced: Long? = null,
+        ) {
+            val parked = ledger.triggerTimes(PARKED_PREFIX + strategyId)
+            val replaced = ledger.triggerTimes(REPLACED_PREFIX + strategyId)
+            if (parked.isEmpty() && replaced.isEmpty() && displaced == null) return
+            val fired = ledger.getLong(FIRED_PREFIX + strategyId, 0L)
+            val pending = parked.toMutableSet()
+            if (displaced != null) pending.add(displaced)
+            pending.remove(firingMs)
+            pending.remove(fired)
+            val missed = pending.filterTo(mutableSetOf()) { it + graceMs < nowMs }
+            for (time in missed) {
+                val rebooted = rebootedSince(time, nowMs)
+                Timber.w("Strategy %s missed its trigger at %d, rebooted since: %s", strategyId, time, rebooted)
+                putBoolean("$MISSED_PREFIX$strategyId$MISSED_SEP$time", rebooted)
+            }
+            pending.removeAll(missed)
+            if (pending != parked) putTriggerTimes(PARKED_PREFIX + strategyId, pending)
+
+            // 已报漏的时刻只在守护进程还来得及补跑时保留。
+            val catchup = (replaced + missed).filterTo(mutableSetOf()) {
+                it != firingMs && it != fired && it > nowMs - ScheduleWakePlan.MAX_CATCHUP_MS
+            }
+            if (catchup != replaced) putTriggerTimes(REPLACED_PREFIX + strategyId, catchup)
+        }
+
+        /** 校验该时刻是否仍匹配当前策略排期（过滤守护进程持有的过期旧计划） */
+        fun isTriggerTime(
+            strategy: ScheduleStrategy,
+            timeMs: Long,
+            zone: ZoneId = ZoneId.systemDefault(),
+        ): Boolean = when (strategy.scheduleType) {
+            ScheduleType.FIXED_TIME -> {
+                val date = Instant.ofEpochMilli(timeMs).atZone(zone).toLocalDate()
+                date.dayOfWeek in strategy.daysOfWeek && strategy.executionTimes.any {
+                    ZonedDateTime.of(date, it, zone).toInstant().toEpochMilli() == timeMs
+                }
+            }
+
+            ScheduleType.INTERVAL -> {
+                val start = strategy.startTimeMs
+                val intervalMs = ((strategy.intervalDays ?: 0) * 24L + (strategy.intervalHours ?: 0)) * 3_600_000L
+                start != null && intervalMs > 0L && timeMs >= start && (timeMs - start) % intervalMs == 0L
+            }
+        }
+
+        internal fun reconcileAction(
+            armedMs: Long,
+            firedMs: Long,
+            nowMs: Long,
+            hasPendingIntent: Boolean,
+            graceMs: Long,
+        ): ReconcileAction = when {
+            armedMs <= 0L -> ReconcileAction.REPAIR
+            isMissed(armedMs, firedMs, nowMs, graceMs) -> ReconcileAction.REPAIR
+            armedMs <= nowMs && firedMs >= armedMs -> ReconcileAction.REPAIR
+            armedMs > nowMs && !hasPendingIntent -> ReconcileAction.REPAIR
+            else -> ReconcileAction.KEEP
+        }
 
         private const val LEDGER_NAME = "schedule_alarm_ledger"
         private const val DELIVERED_PREFIX = "delivered:"
         private const val RETRY_PREFIX = "retry:"
         private const val ARMED_PREFIX = "armed:"
+        private const val PARKED_PREFIX = "parked:"
         private const val FIRED_PREFIX = "fired:"
+
+        /** 已记漏触发且还在补跑窗口内的旧触发点，只留给守护进程补触发 */
+        private const val REPLACED_PREFIX = "replaced:"
 
         /** 漏触发队列，"missed:<id>@<原定时刻>" → 是否重启过 */
         private const val MISSED_PREFIX = "missed:"

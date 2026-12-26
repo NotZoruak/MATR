@@ -28,6 +28,7 @@ class ScheduleHealthLogicTest {
         overlayGranted = false,
         overlayNeeded = true,
         wakeCredentialMissing = true,
+        wakeDaemonRecommended = true,
     )
 
     @Test
@@ -104,5 +105,24 @@ class ScheduleHealthLogicTest {
         assertFalse(missing(UnlockCredential.TYPE_PIN, pin = "1234"))
         assertTrue(missing(UnlockCredential.TYPE_GESTURE))
         assertFalse(missing(UnlockCredential.TYPE_GESTURE, gesture = true))
+    }
+
+    @Test
+    fun `wake daemon recommendation only fires on aggressive ROMs with enabled strategies`() {
+        val enabled = listOf(ScheduleStrategy(id = "s1", name = "S1", enabled = true))
+        val disabled = listOf(ScheduleStrategy(id = "s1", name = "S1", enabled = false))
+
+        assertTrue(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.VIVO, false, enabled))
+        assertTrue(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.OPPO, false, enabled))
+        assertTrue(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.HONOR, false, enabled))
+
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.MIUI, false, enabled))
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.HUAWEI, false, enabled))
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.SAMSUNG, false, enabled))
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(null, false, enabled))
+
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.VIVO, true, enabled))
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.VIVO, false, disabled))
+        assertFalse(ScheduleHealthLogic.wakeDaemonRecommended(OemPowerHint.VIVO, false, emptyList()))
     }
 }

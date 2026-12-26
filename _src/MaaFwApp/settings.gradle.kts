@@ -10,6 +10,10 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // CI 上直连 Maven Central 常被限流（429），先走 Google 的镜像；本地不加，国内直连不稳
+        if (System.getenv("CI") != null) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -22,6 +26,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         maven { url = uri("https://jitpack.io") }
+        if (System.getenv("CI") != null) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
     }
 }

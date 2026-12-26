@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
+import io.mockk.clearStaticMockk
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -12,9 +13,10 @@ import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -29,26 +31,19 @@ class SystemApkInstallerTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val context = mockk<Context>(relaxed = true)
     private lateinit var cacheDir: File
-    private var fileProviderMocked = false
 
     @Before
     fun setUp() {
+        clearStaticMockk(FileProvider::class)
         cacheDir = temp.newFolder("cache")
         every { context.packageName } returns "com.example.app"
         every { context.cacheDir } returns cacheDir
-    }
-
-    @After
-    fun tearDown() {
-        if (fileProviderMocked) unmockkStatic(FileProvider::class)
     }
 
     @Test
     fun `starts system installer with provider uri`() = runTest(dispatcher) {
         val apk = apk(File(cacheDir, "updates").apply { mkdirs() })
         val uri = mockk<Uri>()
-        mockkStatic(FileProvider::class)
-        fileProviderMocked = true
         every {
             FileProvider.getUriForFile(context, "com.example.app.fileprovider", apk.canonicalFile)
         } returns uri
@@ -96,8 +91,6 @@ class SystemApkInstallerTest {
     fun `missing installer is a failure`() = runTest(dispatcher) {
         val apk = apk(File(cacheDir, "updates").apply { mkdirs() })
         every { context.startActivity(any()) } throws ActivityNotFoundException("not found")
-        mockkStatic(FileProvider::class)
-        fileProviderMocked = true
         every {
             FileProvider.getUriForFile(any(), any(), any())
         } returns mockk<Uri>()
@@ -112,4 +105,14 @@ class SystemApkInstallerTest {
 
     private fun apk(directory: File): File =
         File(directory, "maafw-1.2.3.apk").apply { writeText("apk") }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockStatics() = mockkStatic(FileProvider::class)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockStatics() = unmockkStatic(FileProvider::class)
+    }
 }

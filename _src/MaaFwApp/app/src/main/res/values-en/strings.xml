@@ -30,6 +30,14 @@
     <string name="virtual_display_idle">Idle</string>
     <string name="virtual_display_ready">Ready</string>
     <string name="tasks_preview_exit_fullscreen">Exit fullscreen</string>
+    <string name="preview_controls_expand_cd">Expand preview controls</string>
+    <string name="preview_controls_collapse_cd">Collapse preview controls</string>
+    <string name="preview_input_toggle_cd">Text input</string>
+    <string name="preview_input_close_cd">Close input bar</string>
+    <string name="preview_input_placeholder">Type text to send</string>
+    <string name="preview_input_backspace_cd">Backspace</string>
+    <string name="preview_input_enter_cd">Enter</string>
+    <string name="preview_input_send_cd">Send</string>
     <string name="tasks_remove">Remove</string>
     <string name="tasks_drag_reorder">Drag to reorder</string>
     <string name="tasks_rename">Rename</string>
@@ -66,6 +74,9 @@
     <string name="config_create_empty_hint">After creating, use “Add tasks” to pick tasks from the catalog</string>
     <string name="config_empty_default_name">Empty config</string>
     <string name="config_rename_title">Rename configuration</string>
+    <string name="config_edit_title">Edit configuration</string>
+    <string name="config_run_duration_limit">Own run duration limit</string>
+    <string name="config_run_duration_limit_hint">When off, follows the global “Stop automatically after timeout” setting. When on, this limit applies regardless of the global switch.</string>
     <plurals name="config_task_count">
         <item quantity="one">%1$d task</item>
         <item quantity="other">%1$d tasks</item>
@@ -123,6 +134,7 @@
     <string name="settings_duration_limit_enabled">Stop automatically after timeout</string>
     <string name="settings_duration_limit_minutes">Maximum run duration (minutes)</string>
     <string name="settings_duration_limit_hint">%1$d–%2$d minutes; changes while a run is in progress apply to the next run</string>
+    <string name="settings_duration_limit_config_override">Current configuration uses its own limit: %1$d min, unaffected by this setting</string>
     <string name="settings_section_other">Other</string>
     <string name="settings_pip_on_home">Auto picture-in-picture while running</string>
     <string name="settings_pip_on_home_desc">While a background-mode task is running and you are on the Tasks page, pressing Home or swiping to the desktop shrinks the app into a picture-in-picture window showing the virtual display. The target app cannot be controlled inside the window</string>
@@ -204,7 +216,11 @@
     <string name="settings_update_no_downloadable_apk">The selected update source has no downloadable APK</string>
     <string name="settings_update_auto_check">Check for updates on launch</string>
     <string name="settings_update_auto_download">Auto-download updates</string>
-    <string name="settings_update_auto_download_desc">When a new version is found on launch, download it and open the installer automatically</string>
+    <string name="settings_update_auto_download_desc">Automatically download detected updates based on network policy; prompts for confirmation otherwise</string>
+    <string name="settings_auto_download_off">Off</string>
+    <string name="settings_auto_download_wifi_only">Wi-Fi only</string>
+    <string name="settings_auto_download_always">Always</string>
+    <string name="search_keywords_auto_download_update">Wi-Fi wifi cellular mobile data metered network</string>
     <string name="dialog_update_found_title">Update available</string>
     <string name="dialog_update_error_title">Update check failed</string>
     <string name="dialog_update_failed_title">Update failed</string>
@@ -216,7 +232,7 @@
     <string name="update_fail_missing_configuration">Update source is not configured</string>
     <string name="update_fail_network">Network error</string>
     <string name="update_fail_http">Server error</string>
-    <string name="update_fail_rate_limited">Rate limited; too many requests</string>
+    <string name="update_fail_rate_limited">GitHub API rate limit reached. Try again later, switch update source, or download manually</string>
     <string name="update_fail_cdk_expired">CDK has expired</string>
     <string name="update_fail_cdk_invalid">Invalid CDK</string>
     <string name="update_fail_cdk_quota_exhausted">CDK daily download limit reached</string>
@@ -262,6 +278,10 @@
     <string name="text_input_no_focused_input">No focused input box was found, so the text was not written. Tap the input box before typing.</string>
     <string name="text_input_foreign_package">The focused input box does not belong to the target app %1$s; the text was not written to avoid typing into another app.</string>
     <string name="text_input_action_failed">The input box rejected the accessibility write; the text was not written.</string>
+    <string name="text_input_no_display">The background virtual display is unavailable or lacks independent focus.</string>
+    <string name="text_input_key_failed">Failed to send key event; make sure the input box is focused.</string>
+    <string name="text_input_too_long">Text is too long to send at once; split it into shorter chunks.</string>
+    <string name="text_input_ipc_failed">Privileged service is not connected; cannot send text.</string>
     <string name="overlay_tab_tasks">Tasks</string>
     <string name="overlay_tab_log">Log</string>
     <string name="overlay_hide">Hide</string>
@@ -316,6 +336,7 @@
     <string name="schedule_exact_alarm_settings">Exact alarm settings</string>
     <string name="schedule_health_title">Scheduling check</string>
     <string name="schedule_health_fix">Fix</string>
+    <string name="schedule_health_view">View</string>
     <string name="schedule_health_backend">%1$s not authorized</string>
     <string name="schedule_health_backend_desc">Waking, unlocking, launching and running a scheduled task all depend on it; grant access first</string>
     <string name="schedule_health_backend_not_running">%1$s is not running</string>
@@ -329,13 +350,21 @@
     <string name="schedule_health_overlay_desc">The screen saver is on in background mode and needs the overlay permission to show</string>
     <string name="schedule_health_wake_credential">Unlock credential not set</string>
     <string name="schedule_health_wake_credential_desc">The device has a secure lock screen that the No password option cannot open, so the run is skipped. Record an unlock gesture or enter a PIN under Wake unlock in the schedule tab\'s top bar</string>
+    <string name="schedule_health_wake_daemon">Schedule wake daemon is off</string>
+    <string name="schedule_health_wake_daemon_desc">This system tends to freeze background apps, so scheduled tasks may be missed. Turning it on is recommended</string>
+    <string name="schedule_wake_daemon_dialog_message">A separate process re-triggers scheduled tasks when the app is frozen or killed.\n\nAfter a reboot or turning off debugging, open the app and reconnect the service to resume it. This feature is still experimental and can be turned off anytime in Settings - Labs.</string>
+    <string name="schedule_wake_daemon_enable">Turn on</string>
     <string name="schedule_go_to_settings">Go to settings</string>
-    <string name="schedule_oem_hint_miui">MIUI/HyperOS: also set the app\'s battery saver policy to \"No restrictions\"</string>
-    <string name="schedule_oem_hint_huawei">EMUI/HarmonyOS: also switch \"App launch management\" to manual and allow auto-launch, secondary launch and background activity</string>
-    <string name="schedule_oem_hint_oppo">ColorOS: also allow background running and disable \"App freezing\" for this app</string>
-    <string name="schedule_oem_hint_vivo">OriginOS/FuntouchOS: also allow high background power consumption for this app</string>
-    <string name="schedule_oem_hint_samsung">One UI: also remove this app from the \"Deep sleeping apps\" list</string>
-    <string name="schedule_oem_hint_meizu">Flyme: also allow background running and background pop-ups for this app</string>
+    <string name="schedule_oem_hint_miui">HyperOS / MIUI:\n1. App info → Battery usage → \"No restrictions\", enable \"Autostart\"\n2. Security → Battery settings → Clear cache when locked → \"Never\"</string>
+    <string name="schedule_oem_hint_huawei">HarmonyOS / EMUI:\n1. App launch → turn off \"Manage automatically\", enable Auto-launch, Secondary launch &amp; Run in background\n2. Plug in a charger or enable Accessibility for long screen-off runs</string>
+    <string name="schedule_oem_hint_honor">MagicOS:\n1. Settings → Apps → App launch → turn off \"Manage automatically\", enable Auto-launch, Secondary launch &amp; Run in background\n2. Plug in a charger or enable Accessibility for long screen-off runs</string>
+    <string name="schedule_oem_hint_oppo">ColorOS:\n1. App info → Battery usage → enable \"Allow background activity\"\n2. Enable \"Auto-launch\" and \"Associated launch\" on the same page</string>
+    <string name="schedule_oem_hint_vivo">OriginOS / FuntouchOS:\n1. Settings → Battery → Background power consumption (or App info → Battery) → allow \"High background power usage\"\n2. iManager → App manager → Permissions → enable \"Autostart\" &amp; \"Associated startup\"</string>
+    <string name="schedule_oem_hint_samsung">One UI:\n1. App info → Battery → \"Unrestricted\", remove from Sleeping / Deep sleeping apps\n2. China ROMs: Smart Manager → Auto-run apps → Allow</string>
+    <string name="schedule_oem_hint_lenovo">Lenovo ZUI / ZUXOS:\n1. App info → enable \"Autostart\" &amp; \"Associated startup\", set Battery to \"Unrestricted\"\n2. Security → disable background freeze &amp; lock-screen cleanup</string>
+    <string name="schedule_oem_hint_zte">MyOS (RedMagic / nubia):\n1. Settings → Battery → App power management → disable \"Background freeze\" &amp; power optimization\n2. Enable \"Autostart\" &amp; \"Associated startup\"</string>
+    <string name="schedule_oem_hint_meizu">Flyme: Background management → allow \"Run in background\" &amp; \"Background pop-ups\"</string>
+    <string name="schedule_oem_hint_generic">Keep-alive tip: App info → set Battery to \"Unrestricted\", enable \"Autostart / Associated launch\", and disable background freeze &amp; lock-screen cleanup</string>
     <string name="schedule_auto_start_title">Auto-start permission</string>
     <string name="schedule_auto_start_message">Without auto-start, the system may not let a schedule bring the app up from the background, and alarms are not restored after a reboot. Allow this app to auto-start in system settings.</string>
     <string name="schedule_auto_start_message_fallback">No vendor auto-start page was found, so the app details page will open instead. Check the auto-start and background settings there and allow this app to auto-start.</string>
@@ -489,7 +518,7 @@
     <string name="common_with_detail">%1$s: %2$s</string>
     <string name="schedule_missed_many">%1$d scheduled runs did not happen; the latest: %2$s</string>
     <string name="notification_shizuku_down_after_boot">Shizuku has to be started again after a reboot, or scheduled tasks cannot run</string>
-    <string name="notification_shizuku_down_stopped">Shizuku has stopped; scheduled tasks cannot run until it is started again</string>
+    <string name="notification_shizuku_down_stopped">Shizuku has stopped. A connected privileged service can keep running. Start Shizuku before reconnecting</string>
     <string name="msg_bind_service_failed">Could not connect to the privileged process: %1$s</string>
     <string name="msg_no_executable_tasks">No tasks available to run</string>
     <string name="msg_template_not_found">Template \"%1$s\" does not exist</string>
@@ -501,9 +530,19 @@
     <string name="precheck_smart_resolution_enabled">System “Smart resolution” is enabled, which breaks recognition in background mode. Please turn it off in the system display settings first. Start anyway?</string>
     <string name="precheck_eye_protection_enabled">Eye comfort / night mode is enabled, which may affect color recognition accuracy. Start anyway?</string>
     <string name="precheck_start_anyway">Start anyway</string>
+    <string name="precheck_enable_adb_input_with_root">Enable with root</string>
+    <string name="precheck_enable_adb_input_failed">Could not enable it with root. Turn on “USB debugging (Security settings)” in Developer options yourself</string>
     <string name="msg_hook_timeout">Run environment setup timed out: %1$s</string>
     <string name="msg_hook_failed">Run environment setup failed: %1$s</string>
     <string name="msg_cannot_stop">Cannot stop: %1$s</string>
+
+    <!-- Web action messages -->
+    <string name="web_action_foreground">Return to the app and run the task again to open the web page.</string>
+    <string name="web_action_update">Enable or update Android System WebView and try again.</string>
+    <string name="web_action_crashed">The web page stopped unexpectedly. Run the task again.</string>
+    <string name="web_action_open_failed">Cannot open the web page. Check the task settings and project resources.</string>
+    <string name="web_action_save_failed">Cannot save the web result. Check available storage and write permissions.</string>
+    <string name="web_action_leave">Leave this page? Unsaved content will be lost</string>
 
     <!-- Runner reject/failure reasons: reason is now UiText, no longer interpolated as %s -->
     <string name="msg_fail_default">Run failed</string>
@@ -512,13 +551,15 @@
     <string name="msg_prepare_capture_not_started">Main display capture not started</string>
     <string name="msg_prepare_display_not_started">Virtual display not started</string>
     <string name="msg_prepare_resource">Failed to load resources</string>
+    <string name="msg_prepare_resource_option">Failed to configure the inference backend</string>
     <string name="msg_prepare_controller">Controller connection failed</string>
     <string name="msg_prepare_tasker">Failed to initialize the task executor</string>
     <string name="msg_prepare_agent_sinks">Failed to register agent events</string>
     <string name="msg_fail_agent_launch">Agent failed to start: %1$s</string>
     <string name="msg_fail_agent_launch_any">Agent failed to start</string>
-    <string name="msg_fail_debug_hint">%1$s. Turn on Debug mode in Settings and try again to record the cause</string>
+    <string name="msg_fail_debug_hint">%1$s. The cause is in the logs, which you can export from Settings; retry with Debug mode on to record more detail</string>
     <string name="msg_fail_privileged_exited">Privileged process exited</string>
+    <string name="service_died_shizuku_stopped">The privileged process exited and Shizuku has also stopped. Start Shizuku before reconnecting</string>
     <string name="msg_fail_privileged_stuck">Privileged process stopped responding and was restarted. Start again</string>
     <string name="msg_fail_privileged_reported_finished">Privileged process reported the run already finished</string>
     <string name="msg_reject_already_running">A run is already in progress</string>
@@ -527,6 +568,8 @@
     <string name="msg_reject_switch_display_mode">Failed to switch display mode: %1$s</string>
     <string name="msg_reject_primary_capture">Failed to start primary screen capture</string>
     <string name="msg_reject_virtual_display">Virtual display failed to start; check service permissions</string>
+    <string name="msg_reject_display_backend_switch_blocked">The virtual display mode changed while the previous virtual display is still active. Close the target app first, then start again</string>
+    <string name="msg_reject_vdm_display_failed">Could not create the independent VDM display, so this run was cancelled. Switch back to Legacy in Settings and try again</string>
     <string name="msg_reject_service_rejected">Privileged process rejected the run</string>
 
     <!-- Server switching & run options -->
@@ -555,6 +598,10 @@
     <string name="permission_notification">Notification</string>
     <string name="permission_battery">Battery whitelist</string>
     <string name="permission_battery_added">Added</string>
+    <string name="home_permission_oem_settings">OEM Settings</string>
+    <string name="home_permission_oem_dialog_title">OEM Background Settings</string>
+    <string name="home_permission_oem_app_details">App info</string>
+    <string name="home_permission_oem_autostart">Autostart</string>
     <string name="permission_overlay">Display over other apps</string>
     <string name="permission_storage">All files access</string>
     <string name="permission_accessibility">Accessibility service</string>
@@ -638,6 +685,27 @@
     <string name="run_log_agent_flood">Agent output is flooding; display paused. Full output goes to logcat.</string>
     <string name="run_log_app_left_display">The target app left the virtual display and could not be moved back (%1$s).</string>
     <string name="run_log_app_process_gone">The target app process is not running or was closed unexpectedly (%1$s).</string>
+    <string name="run_log_target_exit_low_memory">Exit cause (%1$s): the system ran low on memory and reclaimed the target app [%2$s]. Close other memory-heavy apps; turning off RAM expansion / memory extension may also help</string>
+    <string name="run_log_target_exit_background_kill">Exit cause (%1$s): the system\'s background management killed the target app [%2$s], typical of vendor ROM power, memory, or game-mode policies</string>
+    <string name="run_log_target_exit_force_stopped">Exit cause (%1$s): the target app was force-stopped [%2$s]. If you did not close it yourself, the usual cause is lock-screen cleanup, one-tap cleanup, or a cleaner app</string>
+    <string name="run_log_target_exit_crash">Exit cause (%1$s): the target app itself crashed or stopped responding [%2$s]; it was not killed by the system</string>
+    <string name="run_log_target_exit_self">Exit cause (%1$s): the target app exited on its own [%2$s]</string>
+    <string name="run_log_target_exit_package_change">Exit cause (%1$s): the target app was updated, disabled or had its permissions changed [%2$s]</string>
+    <string name="run_log_target_exit_other">Exit cause (%1$s): %2$s</string>
+    <string name="target_exit_oem_hint_miui">HyperOS / MIUI tip:\n1. Open Security → Game Turbo and remove the target app from the list if listed\n2. Set the target app\'s Battery saver policy to \"No restrictions\", allow Autostart, and set \"Clear cache when device is locked\" to \"Never\" in Battery settings\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_vivo">OriginOS / FuntouchOS tip:\n1. Open Settings → Ultra Game Mode (or Game Box → Game Management / My Games at the bottom) and toggle off the target app if listed\n2. In Settings → Battery → Background power consumption management, allow high background power usage for the target app and disable Sleep standby optimization\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_oppo">ColorOS tip:\n1. Remove the target app from Games / Game Space → Game management\n2. In the target app\'s Battery usage settings, allow background activity and Auto-launch\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_honor">MagicOS tip:\n1. Open Settings → Apps → Game Manager → Game Space and remove the target app\n2. In Settings → Apps → App launch, turn off Manage automatically for the target app and allow Auto-launch, Secondary launch, and Run in background\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_huawei">HarmonyOS / EMUI tip: remove the target app from AppAssistant → Game Space, switch App launch management for it to Manual, and allow Auto-launch, Secondary launch, and Run in background. You can also open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_samsung">One UI tip: set the target app\'s battery usage to \"Unrestricted\", make sure it is not in \"Sleeping\" or \"Deep sleeping apps\", and allow it under Smart Manager → Auto-run apps if present. You can also open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_zte">MyOS (RedMagic / nubia) tip:\n1. Remove the target app from Game Space / Competitive Mode\n2. In Settings → Battery → App power management, allow background running, disable background freeze, and enable Auto-start for the target app\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_lenovo">Lenovo ZUI tip:\n1. Remove the target app from Game Assistant (or turn off acceleration for it)\n2. Set the target app\'s battery policy to \"Unrestricted\", allow Autostart, and disable background freezing in App / Battery settings\n3. Open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_meizu">Flyme tip: allow the target app to run in the background under Background management and disable power-saving freeze. You can also open the target app once on the main screen and lock its card in Recents</string>
+    <string name="target_exit_oem_hint_generic">Keep-alive tip: allow the target app to run unrestricted in the background (disable battery optimization, background freezing, and lock-screen cleanup) and remove it from any built-in Game Space / Game Mode. You can also open the target app once on the main screen and lock its card in Recents</string>
+    <string name="notification_target_gone_background_kill">The target app was killed by system background management. Open the run log for device-specific keep-alive tips</string>
+    <string name="notification_target_gone_low_memory">The system reclaimed the target app due to low memory. Close other memory-heavy apps and try again</string>
+    <string name="notification_target_gone_crash">The target app crashed unexpectedly. Open the run log for details</string>
+    <string name="notification_target_gone_aborted">The target app exited. Open the run log for details</string>
     <string name="run_log_app_unknown">unknown app</string>
     <string name="run_log_agent_flood_recovered">Agent output is back to normal</string>
     <string name="run_log_game_fps_low">The target app is running at only %1$d FPS, below 30; recognition and input may fail. Turn on high frame rate in that app if it has one, and turn off power saving</string>
@@ -645,6 +713,9 @@
     <string name="run_log_task_skipped">Skipped task "%1$s": %2$s</string>
     <string name="run_log_adb_input_restricted">“USB debugging (Security settings)” is off, so the system blocks touch input. Turn it on in Developer options (restart the phone if it does not take effect)</string>
     <string name="run_log_virtual_display_compat">This system lacks the permissions a background virtual display needs, so it was created in compatibility mode: tasks pause while the screen is off or locked, and the main screen may lose input focus during the run</string>
+    <string name="run_log_vdm_without_focus">This system does not allow the virtual display to have its own input focus: the main screen may lose input focus during the run. Turning the screen off or locking it does not affect tasks</string>
+    <string name="run_log_vdm_keyguard_bound">This system does not let the virtual display stay unlocked: tasks pause once the device is locked</string>
+    <string name="run_log_virtual_display_group0">The virtual display could not obtain an independent display group (landed in main group 0): tasks will pause while the screen is off or locked. Keep the screen awake or use hardware screen-off during runs</string>
     <string name="run_log_smart_resolution_enabled">System “Smart resolution” is enabled, which breaks recognition in background mode. Please turn it off manually in the system display settings</string>
     <string name="run_log_eye_protection_enabled">Eye comfort / night mode is active (%1$s), which may affect normal image recognition. Please turn it off manually</string>
 
@@ -708,6 +779,7 @@
     <string name="config_import_unreadable">Couldn\'t read the file</string>
     <string name="close_target_confirm_title">Close the target app?</string>
     <string name="tasks_run_from_here">Run from here</string>
+    <string name="tasks_run_only_this">Run only this</string>
     <string name="run_log_screen_power_off">Screen power turned off; press the power button to light it</string>
     <string name="run_log_screen_power_off_failed">Could not turn off screen power; the screen stays on for this run</string>
     <string name="run_log_screen_power_off_skipped_awake">The device was in use at the start; screen power left on</string>
@@ -798,6 +870,10 @@
     <string name="schedule_default_name">Schedule %1$d</string>
     <string name="settings_resolution">Background mode resolution</string>
     <string name="settings_resolution_detail">%1$d×%2$d · %3$d dpi</string>
+    <string name="settings_virtual_display_backend_title">Virtual display mode</string>
+    <string name="settings_virtual_display_backend_desc">Legacy preserves the existing behavior. VDM uses an independent display group and never falls back to Legacy.</string>
+    <string name="settings_virtual_display_backend_legacy">Legacy</string>
+    <string name="settings_virtual_display_backend_vdm">VDM (experimental)</string>
     <string name="settings_debug_mode">Debug mode</string>
     <string name="settings_debug_mode_desc">Records everything in the error log; detailed MaaFramework logs start on the next run</string>
     <string name="settings_save_on_error">Save debug screenshots</string>
@@ -993,6 +1069,7 @@
     <string name="notification_err_rejected">Rejected by the server: %1$s</string>
     <string name="notification_err_serverchan_key_empty">ServerChan Send Key is empty</string>
     <string name="notification_err_serverchan_sctp_fmt">ServerChan sctp Send Key has the wrong format</string>
+    <string name="notification_err_serverchan_scx_fmt">Invalid ServerChan scx- Send Key format</string>
     <string name="notification_err_telegram_token_empty">Telegram Bot Token is empty</string>
     <string name="notification_err_telegram_chat_empty">Telegram Chat ID is empty</string>
     <string name="notification_err_discord_token_empty">Discord Bot Token is empty</string>
@@ -1008,6 +1085,15 @@
     <string name="notification_err_smtp_from_empty">Sender address is empty</string>
     <string name="notification_err_smtp_to_empty">Recipient address is empty</string>
     <string name="notification_err_smtp_auth_empty">Sign-in is on but the username or password is empty</string>
+    <string name="notification_email_page_title">%1$s Notification</string>
+    <string name="notification_email_subtitle">AUTOMATION NOTIFICATION</string>
+    <string name="notification_email_hello">You have a new notification.</string>
+    <string name="notification_email_chip_notification">NOTIFICATION</string>
+    <string name="notification_email_chip_task_complete">COMPLETED</string>
+    <string name="notification_email_chip_task_error">ERROR</string>
+    <string name="notification_email_footer_line_one">You received this email because you configured an SMTP server and enabled email notifications in %1$s.</string>
+    <string name="notification_email_footer_line_two">This email was sent automatically. Please do not reply.</string>
+    <string name="notification_email_external_notification">EXTERNAL NOTIFICATION</string>
     <string name="notification_err_bark_server_empty">Bark server URL is empty</string>
     <string name="notification_err_bark_key_empty">Bark Send Key is empty</string>
     <string name="notification_err_qmsg_server_empty">Qmsg server URL is empty</string>
@@ -1034,6 +1120,10 @@
     <string name="wake_result_wake_failed">Screen would not turn on</string>
     <string name="wake_result_credential_required">A PIN is required for this lock screen</string>
     <string name="wake_result_credential_rejected">Unlock failed; stopped retrying to avoid a lockout. Check that the PIN is correct; when fingerprint unlock is enabled the system may intercept PIN entry and prevent automatic unlocking</string>
+    <string name="wake_result_proximity_blocked">Unlock was blocked by the system anti-mistouch overlay. Make sure the proximity sensor is unobstructed or disable pocket mode</string>
+    <string name="wake_result_screen_slept">The screen turned back off during unlock. Increase the lock screen timeout or record a shorter unlock gesture</string>
+    <string name="wake_result_occluded">An alarm, call or similar screen was covering the lock screen, so unlocking had no effect. Schedule the task away from your alarms</string>
+    <string name="wake_result_gesture_rejected">Recorded gesture did not unlock the device; stopped retrying to avoid a lockout. The trajectory may be stale or blocked by the lock screen; record again or switch to a PIN</string>
     <string name="wake_result_no_keyguard">No lock screen set; unlocking is not needed</string>
     <string name="wake_result_unsupported">Not supported on this system</string>
     <string name="wake_result_lock_failed">Could not enter lock screen</string>
@@ -1091,9 +1181,42 @@
     <string name="search_keywords_notification">notification push alert message telegram email bark webhook</string>
     <string name="search_keywords_backend">startup mode backend shizuku root privilege authorization</string>
     <string name="search_keywords_resolution">resolution size screen dpi</string>
+    <string name="search_keywords_virtual_display_backend">virtual display vdm legacy display group</string>
     <string name="search_keywords_about">about version license repository contact</string>
     <string name="search_keywords_run_mode">run mode foreground background virtual display</string>
     <string name="search_keywords_overlay">overlay floating ball control accessibility</string>
     <string name="search_keywords_permissions">permission authorization overlay battery whitelist notification accessibility storage</string>
     <string name="search_keywords_screen_saver">screen saver blackout display off power saving</string>
+    <string name="search_keywords_lab">lab labs experimental compatibility fix dim proximity shutdown daemon</string>
+
+    <!-- Labs (experimental features) -->
+    <string name="settings_section_lab">Labs</string>
+    <string name="settings_lab_title">Experimental features</string>
+    <string name="settings_lab_desc">Try experimental features and compatibility fixes under evaluation</string>
+    <string name="settings_lab_enabled_count">%1$d enabled</string>
+    <string name="settings_lab_disclaimer">These are new features and device compatibility fixes still under evaluation, and may be unstable. Turn them on as needed, and turn them off first if anything goes wrong.</string>
+    <string name="settings_lab_reset_all">Turn off all</string>
+    <string name="settings_lab_reset_done">All lab features turned off</string>
+    <string name="settings_lab_not_applicable">Not applicable to this device</string>
+    <string name="lab_hyperos_dim_keep_alive_title">HyperOS: Prevent primary screen dimming in background</string>
+    <string name="lab_hyperos_dim_keep_alive_desc">Fixes taps failing after the primary screen dims about 3 minutes into a run with the software screen saver on Xiaomi devices</string>
+    <string name="lab_magicos_skip_proximity_wnd_title">MagicOS / EMUI: Skip accidental-touch overlay on wake</string>
+    <string name="lab_magicos_skip_proximity_wnd_desc">Temporarily turns off Honor / Huawei accidental-touch protection during wake-up and unlock, then restores it</string>
+    <string name="lab_shutdown_on_task_end_title">Enable \"Shut down after tasks\"</string>
+    <string name="lab_shutdown_on_task_end_desc">Once enabled, choose Once or Always in background quick options. When tasks end on their own, the device shuts down after a 60-second countdown. Cancel it from the notification, or set the quick option back to Never. Stopping manually, disconnecting the service or a run that fails to start never shuts down, and neither does a run while notifications are off</string>
+    <string name="lab_schedule_wake_daemon_title">Schedule wake daemon</string>
+    <string name="lab_schedule_wake_daemon_desc">Improves scheduled task reliability when the app is frozen or killed in the background, reducing missed triggers (reconnect the service to resume after a reboot or turning off debugging)</string>
+
+    <!-- Labs: Shut down after tasks -->
+    <string name="quick_setting_shutdown_on_end">Shut down after tasks</string>
+    <string name="quick_setting_shutdown_off">Never</string>
+    <string name="quick_setting_shutdown_once">Once</string>
+    <string name="quick_setting_shutdown_always">Always</string>
+    <string name="shutdown_channel_name">Shutdown countdown</string>
+    <string name="shutdown_channel_desc">Countdown before shutting down after tasks end</string>
+    <string name="shutdown_countdown_title">Shutting down soon</string>
+    <string name="shutdown_countdown_text">Tasks finished. The device shuts down when the countdown ends. Swiping this notification away also cancels it</string>
+    <string name="shutdown_cancel">Cancel shutdown</string>
+    <string name="shutdown_failed_title">Shutdown failed</string>
+    <string name="shutdown_failed_text">The Shizuku / Root service is unavailable, or the system rejected the shutdown request</string>
 </resources>

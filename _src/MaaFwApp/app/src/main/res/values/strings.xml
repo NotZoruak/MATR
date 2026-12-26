@@ -30,6 +30,14 @@
     <string name="virtual_display_idle">待机</string>
     <string name="virtual_display_ready">就绪</string>
     <string name="tasks_preview_exit_fullscreen">退出全屏</string>
+    <string name="preview_controls_expand_cd">展开预览控制栏</string>
+    <string name="preview_controls_collapse_cd">收起预览控制栏</string>
+    <string name="preview_input_toggle_cd">文本输入</string>
+    <string name="preview_input_close_cd">关闭输入栏</string>
+    <string name="preview_input_placeholder">输入要发送的文字</string>
+    <string name="preview_input_backspace_cd">退格</string>
+    <string name="preview_input_enter_cd">回车</string>
+    <string name="preview_input_send_cd">发送</string>
     <string name="tasks_remove">移除</string>
     <string name="tasks_drag_reorder">拖动排序</string>
     <string name="tasks_rename">重命名</string>
@@ -65,6 +73,9 @@
     <string name="config_create_empty_hint">创建后可通过「添加任务」从任务目录挑选任务</string>
     <string name="config_empty_default_name">空配置</string>
     <string name="config_rename_title">重命名配置</string>
+    <string name="config_edit_title">编辑配置</string>
+    <string name="config_run_duration_limit">单独设置运行时长上限</string>
+    <string name="config_run_duration_limit_hint">未开启时跟随全局「单轮超时后自动停止」；开启后不论全局开关，均按此时长计时</string>
     <plurals name="config_task_count">
         <item quantity="other">%1$d 个任务</item>
     </plurals>
@@ -117,6 +128,7 @@
     <string name="settings_duration_limit_enabled">单轮超时后自动停止</string>
     <string name="settings_duration_limit_minutes">最长运行分钟数</string>
     <string name="settings_duration_limit_hint">范围 %1$d–%2$d 分钟；运行中改动下一轮生效</string>
+    <string name="settings_duration_limit_config_override">当前配置单独设置为 %1$d 分钟，不受此处设置影响</string>
     <string name="settings_section_other">其他设置</string>
     <string name="settings_pip_on_home">后台运行时自动画中画</string>
     <string name="settings_pip_on_home_desc">后台模式任务运行中，停在任务页时按 Home 或手势回桌面，自动缩为画中画小窗继续显示画面。小窗内无法操作目标应用</string>
@@ -197,7 +209,11 @@
     <string name="settings_update_no_downloadable_apk">所选更新源没有可下载的安装包</string>
     <string name="settings_update_auto_check">启动时自动检查更新</string>
     <string name="settings_update_auto_download">自动下载更新</string>
-    <string name="settings_update_auto_download_desc">启动检查发现新版本时自动下载并打开安装器</string>
+    <string name="settings_update_auto_download_desc">检测到更新后按网络策略自动下载，不满足条件时改为弹窗确认</string>
+    <string name="settings_auto_download_off">关闭</string>
+    <string name="settings_auto_download_wifi_only">仅 Wi-Fi</string>
+    <string name="settings_auto_download_always">始终</string>
+    <string name="search_keywords_auto_download_update">Wi-Fi wifi 无线 流量 移动网络 计费</string>
     <string name="dialog_update_found_title">发现新版本</string>
     <string name="dialog_update_error_title">检查更新失败</string>
     <string name="dialog_update_failed_title">更新失败</string>
@@ -209,7 +225,7 @@
     <string name="update_fail_missing_configuration">更新源缺少配置</string>
     <string name="update_fail_network">网络错误</string>
     <string name="update_fail_http">服务端错误</string>
-    <string name="update_fail_rate_limited">请求过于频繁，已被限流</string>
+    <string name="update_fail_rate_limited">GitHub API 请求过于频繁已被限流，请稍后重试、切换更新源或手动下载</string>
     <string name="update_fail_cdk_expired">CDK 已过期</string>
     <string name="update_fail_cdk_invalid">CDK 不正确</string>
     <string name="update_fail_cdk_quota_exhausted">CDK 今日下载次数已达上限</string>
@@ -255,6 +271,10 @@
     <string name="text_input_no_focused_input">没有找到获得焦点的输入框，文本没有写入：输入前要先点中输入框</string>
     <string name="text_input_foreign_package">获得焦点的输入框不属于目标应用 %1$s，为防止输进别的应用已放弃写入</string>
     <string name="text_input_action_failed">输入框拒绝了无障碍写入，文本没有写入</string>
+    <string name="text_input_no_display">后台虚拟屏未就绪或不支持独立焦点，无法输入文本</string>
+    <string name="text_input_key_failed">按键发送失败，请确认输入框已获得焦点</string>
+    <string name="text_input_too_long">单次输入文本过长，请分段发送</string>
+    <string name="text_input_ipc_failed">特权服务未连接，无法发送文本</string>
     <string name="overlay_tab_tasks">任务</string>
     <string name="overlay_tab_log">日志</string>
     <string name="overlay_hide">隐藏</string>
@@ -309,6 +329,7 @@
     <string name="schedule_exact_alarm_settings">精确闹钟设置</string>
     <string name="schedule_health_title">调度环境检查</string>
     <string name="schedule_health_fix">去修复</string>
+    <string name="schedule_health_view">查看</string>
     <string name="schedule_health_backend">%1$s 未授权</string>
     <string name="schedule_health_backend_desc">到点后的亮屏解锁、拉起与执行都靠它，请先完成授权</string>
     <string name="schedule_health_backend_not_running">%1$s 未运行</string>
@@ -322,13 +343,21 @@
     <string name="schedule_health_overlay_desc">后台模式开了屏保，没有悬浮窗权限就盖不上</string>
     <string name="schedule_health_wake_credential">解锁凭证未配置</string>
     <string name="schedule_health_wake_credential_desc">设备设有锁屏密码，「无密码」方式解不开，到点会被锁屏挡住、本次执行被跳过。请在定时页右上角「唤醒解锁」里录制解锁手势或填写 PIN</string>
+    <string name="schedule_health_wake_daemon">未开启定时唤醒守护进程</string>
+    <string name="schedule_health_wake_daemon_desc">当前系统容易冻结后台应用，定时任务可能漏触发，建议开启</string>
+    <string name="schedule_wake_daemon_dialog_message">开启后会有一个独立进程在应用被冻结或清理时补触发定时任务。\n\n重启手机或关闭调试后，需打开应用重连服务才会恢复。此功能仍在实验阶段，可随时在「设置 - 实验室」中关闭。</string>
+    <string name="schedule_wake_daemon_enable">开启</string>
     <string name="schedule_go_to_settings">去设置</string>
-    <string name="schedule_oem_hint_miui">MIUI/HyperOS：还需在应用的「省电策略」中选择「无限制」</string>
-    <string name="schedule_oem_hint_huawei">EMUI/HarmonyOS：还需在「应用启动管理」中改为手动管理，并允许自启动、关联启动、后台活动</string>
-    <string name="schedule_oem_hint_oppo">ColorOS：还需允许本应用后台运行，并关闭「应用速冻」</string>
-    <string name="schedule_oem_hint_vivo">OriginOS/FuntouchOS：还需在「后台耗电策略」中允许本应用后台高耗电</string>
-    <string name="schedule_oem_hint_samsung">One UI：还需将本应用从「深度休眠」应用列表中移除</string>
-    <string name="schedule_oem_hint_meizu">Flyme：还需在「后台管理」中允许本应用后台运行与后台弹出</string>
+    <string name="schedule_oem_hint_miui">HyperOS / MIUI：\n1. 应用详情 → 电量消耗设为「无限制」，开启「自启动」\n2. 手机管家 → 电池设置 → 锁屏后清理内存设为「从不」</string>
+    <string name="schedule_oem_hint_huawei">HarmonyOS / EMUI：\n1. 应用启动管理 → 关闭「自动管理」，开启自启动、关联启动、后台活动\n2. 长时间息屏运行建议连接充电器或开启无障碍</string>
+    <string name="schedule_oem_hint_honor">MagicOS：\n1. 设置 → 应用 → 应用启动管理 → 关闭「自动管理」，开启自启动、关联启动、后台活动\n2. 长时间息屏运行建议连接充电器或开启无障碍</string>
+    <string name="schedule_oem_hint_oppo">ColorOS：\n1. 应用详情 → 耗电管理 → 开启「允许完全后台行为」\n2. 同页面开启「允许应用自启动」与「允许关联启动」</string>
+    <string name="schedule_oem_hint_vivo">OriginOS / FuntouchOS：\n1. 设置 → 电池 → 后台耗电管理（或应用详情 → 电池）→ 允许「后台高耗电」\n2. i管家 → 应用管理 → 权限管理 → 开启「自启动」与「关联启动」</string>
+    <string name="schedule_oem_hint_samsung">One UI：\n1. 应用详情 → 电池设为「不受限制」，移出休眠/深度休眠列表\n2. 国行机型：智能管理器 → 自动运行应用程序 → 开启允许</string>
+    <string name="schedule_oem_hint_lenovo">联想 ZUI / ZUXOS：\n1. 应用详情 → 开启「自启动」「关联启动」，电池设为「无限制」\n2. 安全中心 → 关闭后台冻结与锁屏清理</string>
+    <string name="schedule_oem_hint_zte">MyOS（红魔 / 努比亚）：\n1. 设置 → 电池 → 应用耗电管理 → 关闭「后台冻结」与耗电优化\n2. 开启本应用「自启动」与「关联启动」</string>
+    <string name="schedule_oem_hint_meizu">Flyme：后台管理 → 允许「后台运行」与「后台弹出」</string>
+    <string name="schedule_oem_hint_generic">保活建议：应用详情 → 电池设为「无限制」，开启「自启动 / 关联启动」，并关闭后台冻结与锁屏清理</string>
     <string name="schedule_auto_start_title">自启动权限</string>
     <string name="schedule_auto_start_message">不开自启动，系统可能不让定时把应用从后台拉起来，开机后也收不到重排闹钟的广播。请在系统设置中允许本应用自启动</string>
     <string name="schedule_auto_start_message_fallback">没找到厂商的自启动设置页，将打开应用详情页。请在其中检查自启动 / 后台相关设置，并允许本应用自启动</string>
@@ -481,7 +510,7 @@
     <string name="common_with_detail">%1$s：%2$s</string>
     <string name="schedule_missed_many">%1$d 次定时没有执行，最近一次：%2$s</string>
     <string name="notification_shizuku_down_after_boot">手机重启后需要重新启动 Shizuku，否则定时任务无法执行</string>
-    <string name="notification_shizuku_down_stopped">Shizuku 已停止，重新启动前定时任务无法执行</string>
+    <string name="notification_shizuku_down_stopped">Shizuku 已停止。已连接的特权服务可继续运行，重新连接前请先启动 Shizuku</string>
     <string name="msg_bind_service_failed">连接特权进程失败：%1$s</string>
     <string name="msg_no_executable_tasks">没有可用的任务</string>
     <string name="msg_template_not_found">模板“%1$s”不存在</string>
@@ -493,9 +522,19 @@
     <string name="precheck_smart_resolution_enabled">检测到系统已开启「智能分辨率」，后台模式下会导致识别出错，请先在系统显示设置中关闭。是否仍然启动？</string>
     <string name="precheck_eye_protection_enabled">检测到设备已开启护眼/夜光模式，可能会影响图像色彩识别准确度。是否仍然启动？</string>
     <string name="precheck_start_anyway">仍然启动</string>
+    <string name="precheck_enable_adb_input_with_root">用 Root 开启</string>
+    <string name="precheck_enable_adb_input_failed">Root 开启失败，请在开发者选项中手动开启「USB 调试（安全设置）」</string>
     <string name="msg_hook_timeout">运行环境准备超时：%1$s</string>
     <string name="msg_hook_failed">运行环境准备失败：%1$s</string>
     <string name="msg_cannot_stop">无法停止：%1$s</string>
+
+    <!-- 网页动作提示 -->
+    <string name="web_action_foreground">请回到应用前台，重新运行需要打开网页的任务</string>
+    <string name="web_action_update">请启用或更新 Android 系统 WebView 后重试</string>
+    <string name="web_action_crashed">网页意外退出，请重新运行任务</string>
+    <string name="web_action_open_failed">无法打开网页，请检查任务配置和项目资源</string>
+    <string name="web_action_save_failed">无法保存网页结果，请检查存储空间和写入权限</string>
+    <string name="web_action_leave">离开这个网页？未保存的内容会丢失</string>
 
     <!-- Runner 拒绝/失败原因：reason 现为 UiText，不再当 %s 拼接 -->
     <string name="msg_fail_default">执行失败</string>
@@ -504,13 +543,15 @@
     <string name="msg_prepare_capture_not_started">主屏采集未启动</string>
     <string name="msg_prepare_display_not_started">虚拟屏未启动</string>
     <string name="msg_prepare_resource">资源加载失败</string>
+    <string name="msg_prepare_resource_option">推理后端配置失败</string>
     <string name="msg_prepare_controller">控制器连接失败</string>
     <string name="msg_prepare_tasker">任务执行器初始化失败</string>
     <string name="msg_prepare_agent_sinks">Agent 事件登记失败</string>
     <string name="msg_fail_agent_launch">Agent 启动失败: %1$s</string>
     <string name="msg_fail_agent_launch_any">Agent 启动失败</string>
-    <string name="msg_fail_debug_hint">%1$s。在设置里打开调试模式后重试，可记录失败原因</string>
+    <string name="msg_fail_debug_hint">%1$s。具体原因已写进日志，可在设置里导出；打开调试模式后重试能记下更多细节</string>
     <string name="msg_fail_privileged_exited">特权进程已退出</string>
+    <string name="service_died_shizuku_stopped">特权进程已退出，Shizuku 也已停止。请先启动 Shizuku 再重新连接</string>
     <string name="msg_fail_privileged_stuck">特权进程无响应，已自动重启，请重新开始</string>
     <string name="msg_fail_privileged_reported_finished">特权进程报告本轮已结束</string>
     <string name="msg_reject_already_running">已有执行在进行中</string>
@@ -519,6 +560,8 @@
     <string name="msg_reject_switch_display_mode">切换显示模式失败：%1$s</string>
     <string name="msg_reject_primary_capture">主屏采集启动失败</string>
     <string name="msg_reject_virtual_display">虚拟屏幕启动失败，请检查服务权限</string>
+    <string name="msg_reject_display_backend_switch_blocked">虚拟屏模式已更改，但上一轮的虚拟屏仍在运行，请先关闭目标应用后再启动</string>
+    <string name="msg_reject_vdm_display_failed">VDM 独立虚拟屏创建失败，已取消本次启动，请在设置中切回 Legacy 重试</string>
     <string name="msg_reject_service_rejected">特权进程拒绝了本次执行</string>
 
     <!-- 资源切换与运行选项 -->
@@ -547,6 +590,10 @@
     <string name="permission_notification">通知权限</string>
     <string name="permission_battery">电源管理白名单</string>
     <string name="permission_battery_added">已添加</string>
+    <string name="home_permission_oem_settings">厂商设置</string>
+    <string name="home_permission_oem_dialog_title">厂商后台设置</string>
+    <string name="home_permission_oem_app_details">应用详情</string>
+    <string name="home_permission_oem_autostart">自启动页</string>
     <string name="permission_overlay">悬浮窗</string>
     <string name="permission_storage">存储访问</string>
     <string name="permission_accessibility">无障碍服务</string>
@@ -627,6 +674,27 @@
     <string name="run_log_agent_flood">Agent 输出过快，已暂停显示；完整输出见 logcat</string>
     <string name="run_log_app_left_display">目标应用已离开虚拟显示器且自动拉回失败(%1$s)</string>
     <string name="run_log_app_process_gone">目标应用进程未启动或被异常关闭(%1$s)</string>
+    <string name="run_log_target_exit_low_memory">退出原因（%1$s）：系统内存不足，目标应用被回收 [%2$s]。请关闭其他占用内存的应用；若开启了系统「内存扩展 / 内存融合」也可尝试关闭</string>
+    <string name="run_log_target_exit_background_kill">退出原因（%1$s）：目标应用被系统的后台管控结束 [%2$s]，常见于各家 ROM 的省电、内存管理或游戏空间策略</string>
+    <string name="run_log_target_exit_force_stopped">退出原因（%1$s）：目标应用被强行停止 [%2$s]。若不是手动关闭，多为手机管家的锁屏清理、一键清理或清理类应用所致</string>
+    <string name="run_log_target_exit_crash">退出原因（%1$s）：目标应用自身崩溃或无响应 [%2$s]，不是被系统查杀</string>
+    <string name="run_log_target_exit_self">退出原因（%1$s）：目标应用自行退出 [%2$s]</string>
+    <string name="run_log_target_exit_package_change">退出原因（%1$s）：目标应用被更新、停用或改了权限 [%2$s]</string>
+    <string name="run_log_target_exit_other">退出原因（%1$s）：%2$s</string>
+    <string name="target_exit_oem_hint_miui">HyperOS / MIUI 建议：\n1. 打开「安全中心（手机管家）→ 游戏加速」，如目标应用在列表中请将其移出\n2. 将目标应用的「省电策略」设为「无限制」、开启「自启动」，并在「电池 → 右上角设置」中将「锁屏后清理内存」设为「从不」\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_vivo">OriginOS / FuntouchOS 建议：\n1. 打开「设置 → 游戏魔盒」（或游戏魔盒底部「游戏管理 / 我的游戏」），若已收录目标应用请关闭对应开关\n2. 在「设置 → 电池 → 后台耗电管理」中为目标应用允许「后台高耗电」，并关闭睡眠待机优化\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_oppo">ColorOS 建议：\n1. 在「游戏中心 / 游戏空间 → 游戏管理」中将目标应用移出\n2. 在目标应用的「耗电管理」中开启「允许后台运行 / 允许完全后台行为」与「自启动」\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_honor">MagicOS 建议：\n1. 在「设置 → 应用 → 游戏管家 → 游戏空间」中将目标应用移出\n2. 在「设置 → 应用 → 应用启动管理」中关闭目标应用的「自动管理」，开启「允许自启动」「允许关联启动」「允许后台活动」\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_huawei">HarmonyOS / EMUI 建议：在「应用助手 → 游戏空间」中移出目标应用，并在「应用启动管理」中改为手动管理，开启「允许自启动」「允许关联启动」「允许后台活动」；也可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_samsung">One UI 建议：将目标应用的电池用量设为「不受限制」，确认未加入「休眠/深度休眠应用」列表（国行机型同时在「智能管理器 → 自动运行应用程序」中开启允许）；也可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_zte">MyOS（红魔 / 努比亚）建议：\n1. 在「游戏空间 / 竞技模式」中将目标应用移出\n2. 在「设置 → 电池 → 应用耗电管理」中为目标应用允许后台运行、关闭「后台冻结」并开启「自启动」\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_lenovo">联想 ZUI 建议：\n1. 在「游戏助手」列表中移出目标应用（或关闭加速开关）\n2. 在「设置 → 应用管理 / 电池」中将目标应用的省电策略设为「无限制」，开启「自启动」并关闭后台冻结\n3. 可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_meizu">Flyme 建议：在「后台管理」中为目标应用选择「允许后台运行」并关闭省电冻结；也可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="target_exit_oem_hint_generic">保活建议：请在系统设置或手机管家里允许目标应用后台运行（如电池策略设为「无限制」、关闭后台冻结与锁屏清理），并移出系统自带的游戏空间/加速模式；也可先在主屏打开目标应用一次，在最近任务中锁定卡片</string>
+    <string name="notification_target_gone_background_kill">目标应用被系统后台管控关闭，请打开运行日志查看对应机型保活建议</string>
+    <string name="notification_target_gone_low_memory">系统内存不足导致目标应用被回收，请关闭其他占用内存的应用后重试</string>
+    <string name="notification_target_gone_crash">目标应用意外崩溃退出，请查看运行日志了解详情</string>
+    <string name="notification_target_gone_aborted">目标应用已退出，请打开运行日志查看详情</string>
     <string name="run_log_app_unknown">未知应用</string>
     <string name="run_log_agent_flood_recovered">Agent 输出已恢复正常</string>
     <string name="run_log_game_fps_low">目标应用画面帧率仅 %1$d FPS，低于 30，识别与操作可能出错；可在该应用设置里开启高帧率，并关闭系统省电模式</string>
@@ -634,6 +702,9 @@
     <string name="run_log_task_skipped">已跳过任务「%1$s」：%2$s</string>
     <string name="run_log_adb_input_restricted">未开启「USB 调试（安全设置）」，系统会拦截触控输入，请在开发者选项中开启（未生效可重启手机）</string>
     <string name="run_log_virtual_display_compat">当前系统缺少后台虚拟屏所需权限，已改用兼容方式创建：熄屏或锁屏时任务会暂停，运行期间主屏可能失去输入焦点</string>
+    <string name="run_log_vdm_without_focus">当前系统不允许虚拟屏使用独立输入焦点：运行期间主屏可能失去输入焦点，熄屏与锁屏不影响任务</string>
+    <string name="run_log_vdm_keyguard_bound">当前系统不允许虚拟屏在锁屏时保持解锁：锁屏后任务会暂停</string>
+    <string name="run_log_virtual_display_group0">当前虚拟屏未能获得独立显示组（落入主屏组 0）：熄屏或锁屏时任务会暂停，运行期间请保持屏幕常亮或使用硬件熄屏</string>
     <string name="run_log_smart_resolution_enabled">系统已开启「智能分辨率」，后台模式下会导致识别出错，请在系统显示设置中手动关闭</string>
     <string name="run_log_eye_protection_enabled">设备当前处于护眼/夜光模式 (%1$s)，可能影响正常图像识别，请手动关闭</string>
 
@@ -696,6 +767,7 @@
     <string name="config_import_unreadable">无法读取该文件</string>
     <string name="close_target_confirm_title">关闭目标应用？</string>
     <string name="tasks_run_from_here">从此处运行</string>
+    <string name="tasks_run_only_this">仅运行此任务</string>
     <string name="run_log_screen_power_off">已关闭屏幕电源，按电源键可点亮</string>
     <string name="run_log_screen_power_off_failed">关闭屏幕电源失败，本轮屏幕保持亮着</string>
     <string name="run_log_screen_power_off_skipped_awake">开始时设备正在使用，未关闭屏幕电源</string>
@@ -786,6 +858,10 @@
     <string name="schedule_default_name">定时任务 %1$d</string>
     <string name="settings_resolution">后台模式分辨率</string>
     <string name="settings_resolution_detail">%1$d×%2$d · %3$d dpi</string>
+    <string name="settings_virtual_display_backend_title">虚拟屏模式</string>
+    <string name="settings_virtual_display_backend_desc">Legacy 保持原有行为；VDM 使用独立显示组，失败时不会回退到 Legacy</string>
+    <string name="settings_virtual_display_backend_legacy">Legacy</string>
+    <string name="settings_virtual_display_backend_vdm">VDM（实验性）</string>
     <string name="settings_debug_mode">调试模式</string>
     <string name="settings_debug_mode_desc">启用后错误日志记录全部过程，MaaFramework 详细日志从下一轮运行起</string>
     <string name="settings_save_on_error">保存调试图像</string>
@@ -979,6 +1055,7 @@
     <string name="notification_err_rejected">服务端拒绝：%1$s</string>
     <string name="notification_err_serverchan_key_empty">Server 酱 Send Key 未填写</string>
     <string name="notification_err_serverchan_sctp_fmt">Server 酱 sctp 开头的 Send Key 格式不对</string>
+    <string name="notification_err_serverchan_scx_fmt">Server 酱 scx- 开头的 Send Key 格式不对</string>
     <string name="notification_err_telegram_token_empty">Telegram Bot Token 未填写</string>
     <string name="notification_err_telegram_chat_empty">Telegram Chat ID 未填写</string>
     <string name="notification_err_discord_token_empty">Discord Bot Token 未填写</string>
@@ -994,6 +1071,15 @@
     <string name="notification_err_smtp_from_empty">发件人地址未填写</string>
     <string name="notification_err_smtp_to_empty">收件人地址未填写</string>
     <string name="notification_err_smtp_auth_empty">已开启认证但用户名或密码为空</string>
+    <string name="notification_email_page_title">%1$s 通知</string>
+    <string name="notification_email_subtitle">自动化运行通知</string>
+    <string name="notification_email_hello">您有一条新的运行通知。</string>
+    <string name="notification_email_chip_notification">通知</string>
+    <string name="notification_email_chip_task_complete">任务完成</string>
+    <string name="notification_email_chip_task_error">任务出错</string>
+    <string name="notification_email_footer_line_one">您会收到此邮件，是因为您在 %1$s 中配置了 SMTP 服务器并开启了邮件通知。</string>
+    <string name="notification_email_footer_line_two">此邮件由系统自动发送，请勿回复。</string>
+    <string name="notification_email_external_notification">外部通知</string>
     <string name="notification_err_bark_server_empty">Bark 服务器地址未填写</string>
     <string name="notification_err_bark_key_empty">Bark Send Key 未填写</string>
     <string name="notification_err_qmsg_server_empty">Qmsg 服务器地址未填写</string>
@@ -1020,6 +1106,10 @@
     <string name="wake_result_wake_failed">屏幕无法点亮</string>
     <string name="wake_result_credential_required">当前为密码锁屏，请先填写 PIN</string>
     <string name="wake_result_credential_rejected">解锁失败，已停止重试以免锁定。检查 PIN 是否正确；启用指纹解锁时 PIN 输入可能被系统拦截，无法完成自动解锁</string>
+    <string name="wake_result_proximity_blocked">解锁被系统防误触遮罩拦截，请确认手机未被遮挡或关闭防误触模式</string>
+    <string name="wake_result_screen_slept">解锁过程中屏幕重新息屏，请适当延长系统锁屏亮屏时间或缩短录制手势耗时</string>
+    <string name="wake_result_occluded">锁屏被闹钟、来电等界面盖住，解锁没有生效，请把定时时间与闹钟错开</string>
+    <string name="wake_result_gesture_rejected">录制手势未能解锁，已停止重试以免锁定。轨迹可能已失效或被锁屏拦截，请重新录制或改用 PIN</string>
     <string name="wake_result_no_keyguard">未设置锁屏，无需解锁</string>
     <string name="wake_result_unsupported">当前系统不支持该操作</string>
     <string name="wake_result_lock_failed">无法进入锁屏</string>
@@ -1077,9 +1167,42 @@
     <string name="search_keywords_notification">通知 推送 提醒 消息 Server酱 Telegram 邮件 Bark Webhook</string>
     <string name="search_keywords_backend">启动模式 后端 Shizuku Root 提权 授权</string>
     <string name="search_keywords_resolution">分辨率 尺寸 屏幕 dpi 画面大小</string>
+    <string name="search_keywords_virtual_display_backend">虚拟屏 vdm legacy 显示组 独立屏</string>
     <string name="search_keywords_about">关于 版本 许可证 仓库 联系</string>
     <string name="search_keywords_run_mode">运行模式 前台 后台 虚拟屏</string>
     <string name="search_keywords_overlay">悬浮窗 悬浮球 控制层 无障碍</string>
     <string name="search_keywords_permissions">权限 授权 悬浮窗 电池 白名单 通知 无障碍 存储</string>
     <string name="search_keywords_screen_saver">屏保 黑屏 息屏 熄屏 省电</string>
+    <string name="search_keywords_lab">实验室 实验性 兼容 修复 变暗 防误触 关机 守护进程</string>
+
+    <!-- 实验室（实验性功能） -->
+    <string name="settings_section_lab">实验室</string>
+    <string name="settings_lab_title">实验性功能</string>
+    <string name="settings_lab_desc">抢先体验仍在验证中的新特性与兼容性修复</string>
+    <string name="settings_lab_enabled_count">已开启 %1$d 项</string>
+    <string name="settings_lab_disclaimer">尚在验证的新功能与机型兼容修复，可能不稳定。按需开启，出现异常请先关闭。</string>
+    <string name="settings_lab_reset_all">全部关闭</string>
+    <string name="settings_lab_reset_done">已关闭所有实验室功能</string>
+    <string name="settings_lab_not_applicable">当前设备不适用</string>
+    <string name="lab_hyperos_dim_keep_alive_title">HyperOS 后台运行防主屏变暗</string>
+    <string name="lab_hyperos_dim_keep_alive_desc">修复小米机型开启软件屏保运行约 3 分钟后主屏变暗、点击失效</string>
+    <string name="lab_magicos_skip_proximity_wnd_title">MagicOS / EMUI 唤醒时跳过防误触遮罩</string>
+    <string name="lab_magicos_skip_proximity_wnd_desc">唤醒解锁时临时关闭荣耀 / 华为的防误触遮罩，结束后恢复</string>
+    <string name="lab_shutdown_on_task_end_title">启用「任务结束后关机」功能</string>
+    <string name="lab_shutdown_on_task_end_desc">开启后可在后台快捷选项中选择仅本次或每次。任务自动结束后倒计时 60 秒关机，可在通知中取消，或把快捷选项改回从不；手动停止、断开服务或任务没能启动时不关机。通知被关闭时不会关机</string>
+    <string name="lab_schedule_wake_daemon_title">定时唤醒守护进程</string>
+    <string name="lab_schedule_wake_daemon_desc">提高应用被系统冻结或后台清理时的定时任务可用性，减少漏触发（重启或关闭调试后需重连服务恢复）</string>
+
+    <!-- 实验室：任务结束后关机 -->
+    <string name="quick_setting_shutdown_on_end">任务结束后关机</string>
+    <string name="quick_setting_shutdown_off">从不</string>
+    <string name="quick_setting_shutdown_once">仅本次</string>
+    <string name="quick_setting_shutdown_always">每次</string>
+    <string name="shutdown_channel_name">关机倒计时</string>
+    <string name="shutdown_channel_desc">任务结束后关机前的倒计时提醒</string>
+    <string name="shutdown_countdown_title">即将关机</string>
+    <string name="shutdown_countdown_text">任务已结束，倒计时结束后关机。划掉这条通知也会取消</string>
+    <string name="shutdown_cancel">取消关机</string>
+    <string name="shutdown_failed_title">关机失败</string>
+    <string name="shutdown_failed_text">Shizuku / Root 服务不可用，或系统拒绝了关机请求</string>
 </resources>

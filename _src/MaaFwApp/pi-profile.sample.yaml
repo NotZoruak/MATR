@@ -21,6 +21,11 @@ include:
 # 压在 include 之上，用来挖掉大而用不上的资源
 exclude: []
 
+# 推理后端，二选一：onnx（默认，ONNX Runtime CPU）或 ncnn（NCNN CPU），互不回落
+# 资源目录 model/{ocr,classify,detect} 下的模型缺所选后端的文件就出包失败，要求见 INTEGRATION.md
+# 两套都有时都会进包，用不上的那套自己写进 exclude
+inference: onnx
+
 # 整段可省略 = 不带 agent 运行时
 agent:
   # 布局：<abi>/jniLibs/**（单文件可执行体）与 <abi>/bundle/**（要解包的目录树）
@@ -74,7 +79,7 @@ display:
 
 # 整段可省略 = 用本仓库自己的包名与图标
 app:
-  # 包名后缀，拼成 com.aliothmoon.maafw.yourpi；只收小写包段
+  # 包名后缀，拼成 com.aliothmoon.maafw.yourpi（debug 包再加 .dev）；只收小写包段
   id: yourpi
   label: Your PI
   # 只收 png / webp

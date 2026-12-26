@@ -35,7 +35,7 @@ class RootSpawnCommandTest {
         assertTrue(mainUser.contains("d='/data/media/0/Android/data/com.example.app/files'; [ -d \"\$d\" ] || d='/storage/emulated/0/Android/data/com.example.app/files'"))
         // 只动 uid 0 的遗留条目：补组写位（不碰软链）再改属主回 appUid:<目录组>
         assertTrue(mainUser.contains("find \"\$d\" -user 0 ! -type l -exec chmod ug+rwX {} +"))
-        assertTrue(mainUser.contains("find \"\$d\" -user 0 -exec chown -h \"10343:\$g\" {} +"))
+        assertTrue(mainUser.contains("-exec chown -h \"10343:\$g\" {} +"))
 
         val workProfile = externalFilesRepairCommand(
             externalFilesDir = "/storage/emulated/999/Android/data/com.example.app/files",
@@ -44,6 +44,30 @@ class RootSpawnCommandTest {
         )
         assertTrue(workProfile.contains("d='/data/media/999/Android/data/com.example.app/files'"))
         assertTrue(workProfile.contains("chown -h \"99910343:\$g\""))
+    }
+
+    @Test
+    fun externalFilesRepair_failedEntryDoesNotBlockOthers_andKeepsItselfRetryable() {
+        val command = externalFilesRepairCommand("/storage/files", "com.example.app", 10343)
+        // chmod 有一个失败 find 就返回非零，用 && 接会让整批 chown 都不跑
+        assertTrue(command.contains("chmod ug+rwX {} + 2>/dev/null; "))
+        // 权限没补上就 chown，下次重试的 -user 0 再也找不到它
+        assertTrue(
+            command.contains(
+                "find \"\$d\" -user 0 \\( -type l -o -type d -perm -770 -o ! -type d -perm -660 \\) " +
+                    "-exec chown -h \"10343:\$g\" {} + 2>/dev/null; ",
+            ),
+        )
+    }
+
+    @Test
+    fun externalFilesRepair_marksDoneOnlyWhenNoRootOwnedEntryRemains() {
+        val command = externalFilesRepairCommand("/storage/files", "com.example.app", 10343)
+        assertTrue(
+            command.contains(
+                "r=\$(find \"\$d\" -user 0 2>/dev/null) && [ -z \"\$r\" ] && echo $EXTERNAL_FILES_REPAIRED_MARKER",
+            ),
+        )
     }
 
     @Test

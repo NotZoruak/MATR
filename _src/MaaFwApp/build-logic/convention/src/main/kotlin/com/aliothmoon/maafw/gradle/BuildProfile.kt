@@ -45,6 +45,11 @@ internal const val AGENT_LOCATION_BUNDLE = "bundle"
 /** Densities outside this band either blur the game's UI or shrink it past what recognition was tuned for */
 private val PRESET_DPI_RANGE = 120..640
 
+/** Build-time inference backend choice; each APK commits to exactly one so unreachable models stay out */
+internal const val INFERENCE_BACKEND_ONNX = "onnx"
+internal const val INFERENCE_BACKEND_NCNN = "ncnn"
+private val INFERENCE_BACKENDS = setOf(INFERENCE_BACKEND_ONNX, INFERENCE_BACKEND_NCNN)
+
 /** Pretty printed because it ends up in the APK where anyone debugging an agent will read it */
 private val descriptorJson = Json { prettyPrint = true }
 
@@ -105,6 +110,8 @@ internal data class BuildProfile(
     /** Empty means the app's built-in presets; a non-empty list replaces them and its first entry is the default */
     val resolutionPresets: List<ResolutionPresetSpec>,
     val foregroundAllowed: Boolean,
+    /** Build-time MaaFramework inference backend: "onnx" (default) or "ncnn" */
+    val inferenceBackend: String = INFERENCE_BACKEND_ONNX,
 )
 
 /** Nothing configured at all: the package ships without a PI, see the soft failure on syncPiAssets */
@@ -122,6 +129,7 @@ private val NO_PROFILE = BuildProfile(
     piLogInclude = DEFAULT_PI_LOG_INCLUDE,
     resolutionPresets = emptyList(),
     foregroundAllowed = true,
+    inferenceBackend = INFERENCE_BACKEND_ONNX,
 )
 
 /**
@@ -138,11 +146,12 @@ internal fun Project.buildProfile(): BuildProfile {
         .getOrElse { throw IllegalStateException("invalid profile ${file.absolutePath}: ${it.message}", it) }
 }
 
-private fun File.readProfile(): BuildProfile {
-    val loaded = Load(LoadSettings.builder().build()).loadFromString(readText())
+private fun File.readProfile(): BuildProfile = parseBuildProfile(readText(), parentFile)
+
+internal fun parseBuildProfile(yamlText: String, base: File): BuildProfile {
+    val loaded = Load(LoadSettings.builder().build()).loadFromString(yamlText)
     val root = loaded as? Map<*, *>
         ?: throw IllegalStateException("the top level of a profile must be a mapping")
-    val base = parentFile
     val agent = root.child("agent")
     val app = root.child("app")
     val update = root.child("update")
@@ -174,7 +183,17 @@ private fun File.readProfile(): BuildProfile {
         piLogInclude = logs?.textList("include")?.map { it.requireLogPattern() } ?: DEFAULT_PI_LOG_INCLUDE,
         resolutionPresets = display?.resolutionPresets().orEmpty(),
         foregroundAllowed = display?.foregroundAllowed() ?: true,
+        inferenceBackend = root.inferenceBackend(),
     )
+}
+
+private fun Map<*, *>.inferenceBackend(): String {
+    if (keys.none { it == "inference" }) return INFERENCE_BACKEND_ONNX
+    val raw = text("inference")
+    require(raw != null && raw in INFERENCE_BACKENDS) {
+        "inference must be one of $INFERENCE_BACKENDS, got ${raw ?: "nothing"}"
+    }
+    return raw
 }
 
 private fun Map<*, *>.foregroundAllowed(): Boolean? {

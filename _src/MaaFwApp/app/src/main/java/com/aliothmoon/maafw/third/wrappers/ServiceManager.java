@@ -6,15 +6,27 @@ import android.hardware.camera2.CameraManager;
 import android.os.IBinder;
 import android.os.IInterface;
 
+import com.aliothmoon.maafw.constant.AndroidVersions;
 import com.aliothmoon.maafw.third.FakeContext;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 @SuppressLint("PrivateApi,DiscouragedPrivateApi")
 public final class ServiceManager {
 
     private static final Method GET_SERVICE_METHOD;
+    private static WindowManager windowManager;
+    private static DisplayManager displayManager;
+    private static InputManager inputManager;
+    private static PowerManager powerManager;
+    private static AlarmManager alarmManager;
+    private static StatusBarManager statusBarManager;
+    private static ActivityManager activityManager;
+    private static CameraManager cameraManager;
+    private static CompanionDeviceManager companionDeviceManager;
+    private static VirtualDeviceManager virtualDeviceManager;
 
     static {
         try {
@@ -24,29 +36,52 @@ public final class ServiceManager {
         }
     }
 
-    private static WindowManager windowManager;
-    private static DisplayManager displayManager;
-    private static InputManager inputManager;
-    private static PowerManager powerManager;
-    private static StatusBarManager statusBarManager;
-    private static ActivityManager activityManager;
-    private static CameraManager cameraManager;
-
     private ServiceManager() {
         /* not instantiable */
     }
 
+    public static final class ServiceUnavailableException extends IllegalStateException {
+        ServiceUnavailableException(String service) {
+            super(service + " service unavailable");
+        }
+    }
+
+    public static synchronized void reset() {
+        windowManager = null;
+        displayManager = null;
+        inputManager = null;
+        powerManager = null;
+        alarmManager = null;
+        statusBarManager = null;
+        activityManager = null;
+        cameraManager = null;
+        companionDeviceManager = null;
+        virtualDeviceManager = null;
+    }
+
+    /** servicemanager 摘掉死服务稍有延迟，只判非空会把刚死的当成在 */
+    public static boolean hasService(String service) {
+        try {
+            IBinder binder = (IBinder) GET_SERVICE_METHOD.invoke(null, service);
+            return binder != null && binder.isBinderAlive();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** 服务没注册时抛异常，免得缓存空代理 */
     static IInterface getService(String service, String type) {
         try {
             IBinder binder = (IBinder) GET_SERVICE_METHOD.invoke(null, service);
+            if (binder == null) throw new ServiceUnavailableException(service);
             Method asInterfaceMethod = Class.forName(type + "$Stub").getMethod("asInterface", IBinder.class);
             return (IInterface) asInterfaceMethod.invoke(null, binder);
-        } catch (Exception e) {
+        } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
     }
 
-    public static WindowManager getWindowManager() {
+    public static synchronized WindowManager getWindowManager() {
         if (windowManager == null) {
             windowManager = WindowManager.create();
         }
@@ -61,37 +96,75 @@ public final class ServiceManager {
         return displayManager;
     }
 
-    public static InputManager getInputManager() {
+    public static synchronized InputManager getInputManager() {
         if (inputManager == null) {
             inputManager = InputManager.create();
         }
         return inputManager;
     }
 
-    public static PowerManager getPowerManager() {
+    public static synchronized PowerManager getPowerManager() {
         if (powerManager == null) {
             powerManager = PowerManager.create();
         }
         return powerManager;
     }
 
-    public static StatusBarManager getStatusBarManager() {
+    public static synchronized AlarmManager getAlarmManager() {
+        if (alarmManager == null) {
+            alarmManager = AlarmManager.create();
+        }
+        return alarmManager;
+    }
+
+    public static synchronized StatusBarManager getStatusBarManager() {
         if (statusBarManager == null) {
             statusBarManager = StatusBarManager.create();
         }
         return statusBarManager;
     }
 
-
-
-    public static ActivityManager getActivityManager() {
+    public static synchronized ActivityManager getActivityManager() {
         if (activityManager == null) {
             activityManager = ActivityManager.create();
         }
         return activityManager;
     }
 
-    public static CameraManager getCameraManager() {
+    @androidx.annotation.RequiresApi(AndroidVersions.API_33_ANDROID_13)
+    public static synchronized CompanionDeviceManager getCompanionDeviceManager() {
+        if (companionDeviceManager == null) {
+            companionDeviceManager = CompanionDeviceManager.create();
+        }
+        return companionDeviceManager;
+    }
+
+    @androidx.annotation.RequiresApi(AndroidVersions.API_34_ANDROID_14)
+    public static synchronized VirtualDeviceManager getVirtualDeviceManager() {
+        if (virtualDeviceManager == null) {
+            virtualDeviceManager = VirtualDeviceManager.create();
+        }
+        return virtualDeviceManager;
+    }
+
+    @androidx.annotation.RequiresApi(AndroidVersions.API_34_ANDROID_14)
+    public static boolean hasVdmServices() {
+        return hasService("companiondevice") && hasService(Context.VIRTUAL_DEVICE_SERVICE);
+    }
+
+    /** 拆掉反射包的一层，让 SecurityException 这类远端异常原样抛给调用方 */
+    static RuntimeException unwrap(InvocationTargetException e) throws InvocationTargetException {
+        Throwable cause = e.getTargetException();
+        if (cause instanceof RuntimeException) {
+            throw (RuntimeException) cause;
+        }
+        if (cause instanceof Error) {
+            throw (Error) cause;
+        }
+        throw e;
+    }
+
+    public static synchronized CameraManager getCameraManager() {
         if (cameraManager == null) {
             try {
                 Constructor<CameraManager> ctor = CameraManager.class.getDeclaredConstructor(Context.class);

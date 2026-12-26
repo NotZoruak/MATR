@@ -5,12 +5,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import com.aliothmoon.maafw.MaaDispatchers
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,12 +22,7 @@ class DefaultProjectRepositoryTest {
 
     @Before
     fun mockDispatchers() {
-        mockkObject(MaaDispatchers)
-    }
-
-    @After
-    fun unmockDispatchers() {
-        unmockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers)
     }
 
     private class MapSource(private val files: Map<String, String>) : ProjectSource {
@@ -130,5 +127,15 @@ class DefaultProjectRepositoryTest {
         second.await()
         val ready = repo.state.value as ProjectState.Ready
         assertEquals("fast", ready.definition.version)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

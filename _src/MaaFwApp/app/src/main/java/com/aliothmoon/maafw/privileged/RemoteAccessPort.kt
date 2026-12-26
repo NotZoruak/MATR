@@ -2,6 +2,8 @@ package com.aliothmoon.maafw.privileged
 
 import com.aliothmoon.maafw.domain.RemoteBackend
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 两个提权后端的可用性与授权边界
@@ -17,4 +19,14 @@ interface RemoteAccessPort {
 
     /** 向指定后端发起授权；已授权直接返回 true，后端不可用返回 false */
     suspend fun request(backend: RemoteBackend): Boolean
+
+    /** 特权进程已经退出后，限时确认 Shizuku 是否也不可用，供重连提示使用 */
+    suspend fun awaitShizukuGone(timeoutMs: Long = SHIZUKU_GONE_WAIT_MS): Boolean = withTimeoutOrNull(timeoutMs) {
+        refresh()
+        state.first { !it.shizukuAvailable }
+    } != null
+
+    companion object {
+        const val SHIZUKU_GONE_WAIT_MS = 1_000L
+    }
 }

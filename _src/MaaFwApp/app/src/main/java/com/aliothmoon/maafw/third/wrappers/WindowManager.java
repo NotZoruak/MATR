@@ -1,8 +1,9 @@
 package com.aliothmoon.maafw.third.wrappers;
 
-import android.annotation.TargetApi;
 import android.os.Build;
 import android.os.IInterface;
+
+import androidx.annotation.RequiresApi;
 
 import com.aliothmoon.maafw.constant.AndroidVersions;
 import com.aliothmoon.maafw.third.Ln;
@@ -297,7 +298,7 @@ public final class WindowManager {
 //        }
 //    }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
+    @RequiresApi(AndroidVersions.API_29_ANDROID_10)
     private Method getGetDisplayImePolicyMethod() throws NoSuchMethodException {
         if (getDisplayImePolicyMethod == null) {
             if (Build.VERSION.SDK_INT >= AndroidVersions.API_31_ANDROID_12) {
@@ -309,7 +310,7 @@ public final class WindowManager {
         return getDisplayImePolicyMethod;
     }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
+    @RequiresApi(AndroidVersions.API_29_ANDROID_10)
     public int getDisplayImePolicy(int displayId) {
         try {
             Method method = getGetDisplayImePolicyMethod();
@@ -324,7 +325,7 @@ public final class WindowManager {
         }
     }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
+    @RequiresApi(AndroidVersions.API_29_ANDROID_10)
     private Method getSetDisplayImePolicyMethod() throws NoSuchMethodException {
         if (setDisplayImePolicyMethod == null) {
             if (Build.VERSION.SDK_INT >= AndroidVersions.API_31_ANDROID_12) {
@@ -336,7 +337,7 @@ public final class WindowManager {
         return setDisplayImePolicyMethod;
     }
 
-    @TargetApi(AndroidVersions.API_29_ANDROID_10)
+    @RequiresApi(AndroidVersions.API_29_ANDROID_10)
     public void setDisplayImePolicy(int displayId, int displayImePolicy) {
         try {
             Method method = getSetDisplayImePolicyMethod();
@@ -366,7 +367,7 @@ public final class WindowManager {
      * @param captureArgs 截图参数 (可为 null)
      * @param listener    ScreenCaptureListener 实例
      */
-    @TargetApi(AndroidVersions.API_34_ANDROID_14)
+    @RequiresApi(AndroidVersions.API_34_ANDROID_14)
     public void captureDisplay(int displayId, Object captureArgs, Object listener) {
         try {
             if (captureArgsClass == null) {
@@ -431,18 +432,21 @@ public final class WindowManager {
     }
 
     /**
-     * 请求解除锁屏（API 26+）。无凭证锁屏直接解除，有凭证时系统弹出 bouncer。
+     * 请求解除锁屏。无凭证锁屏直接解除，有凭证时系统弹出 bouncer。
      *
      * @return 反射调用是否成功；不代表已解锁，需另行轮询 isKeyguardLocked
      */
-    @TargetApi(AndroidVersions.API_26_ANDROID_8_0)
     public boolean dismissKeyguard() {
+        return dismissKeyguard(null);
+    }
+
+    public boolean dismissKeyguard(Object callback) {
         try {
             if (dismissKeyguardMethod == null) {
                 Class<?> callbackClass = Class.forName("com.android.internal.policy.IKeyguardDismissCallback");
                 dismissKeyguardMethod = manager.getClass().getMethod("dismissKeyguard", callbackClass, CharSequence.class);
             }
-            dismissKeyguardMethod.invoke(manager, null, null);
+            dismissKeyguardMethod.invoke(manager, callback, null);
             return true;
         } catch (ReflectiveOperationException e) {
             Ln.e("Could not invoke dismissKeyguard", e);

@@ -19,6 +19,12 @@ static void nativeSetPreviewSurface(JNIEnv *env, jclass clazz, jobject jSurface)
     SetPreviewSurface(env, jSurface);
 }
 
+static void nativeSetPreviewMinIntervalMs(JNIEnv *env, jclass clazz, jint intervalMs) {
+    (void) env;
+    (void) clazz;
+    SetPreviewMinIntervalMs(static_cast<int>(intervalMs));
+}
+
 static void nativeShutdownPreview(JNIEnv *env, jclass clazz) {
     (void) clazz;
     ShutdownPreview(env);
@@ -48,6 +54,7 @@ static jboolean nativeBlankFrame(JNIEnv *env, jclass clazz, jlong expectedFrameC
     if (!BlankFrame(expected)) {
         return JNI_FALSE;
     }
+    DiscardPendingCaptureFrame(expected);
     BlankPreview(expected);
     return JNI_TRUE;
 }
@@ -61,8 +68,9 @@ static JNINativeMethod gMethods[] = {
         {"ping",                  "()Ljava/lang/String;",        reinterpret_cast<void *>(ping)},
         {"setupNativeCapturer",   "(II)Landroid/view/Surface;",  reinterpret_cast<void *>(nativeSetupNativeCapturer)},
         {"releaseNativeCapturer", "()V",                         reinterpret_cast<void *>(nativeReleaseNativeCapturer)},
-        {"setPreviewSurface",     "(Ljava/lang/Object;)V",       reinterpret_cast<void *>(nativeSetPreviewSurface)},
-        {"shutdownPreview",       "()V",                         reinterpret_cast<void *>(nativeShutdownPreview)},
+        {"setPreviewSurface",       "(Ljava/lang/Object;)V",       reinterpret_cast<void *>(nativeSetPreviewSurface)},
+        {"setPreviewMinIntervalMs", "(I)V",                        reinterpret_cast<void *>(nativeSetPreviewMinIntervalMs)},
+        {"shutdownPreview",         "()V",                         reinterpret_cast<void *>(nativeShutdownPreview)},
         {"getFrameBufferBitmap",  "()Landroid/graphics/Bitmap;", reinterpret_cast<void *>(nativeGetFrameBufferBitmap)},
         {"getFrameCount",         "()J",                         reinterpret_cast<void *>(nativeGetFrameCount)},
         {"blankFrame",            "(J)Z",                        reinterpret_cast<void *>(nativeBlankFrame)},

@@ -51,6 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import com.aliothmoon.maafw.BuildConfig
 import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.constant.AndroidVersions
+import com.aliothmoon.maafw.domain.VirtualDisplayBackend
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.domain.ThemeMode
 import com.aliothmoon.maafw.i18n.AppLocales
@@ -67,6 +69,7 @@ import com.aliothmoon.maafw.ui.components.MaaMarkdownSheet
 import com.aliothmoon.maafw.ui.components.maaClickable
 import com.aliothmoon.maafw.ui.components.MaaSingleChoiceFlow
 import com.aliothmoon.maafw.ui.pip.PipController
+import com.aliothmoon.maafw.update.AutoDownloadPolicy
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
@@ -95,6 +98,7 @@ fun SettingsScreen(
     onOpenAppLog: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenWallpaper: () -> Unit,
+    onOpenLab: () -> Unit = {},
     onExportLogs: () -> Unit,
     onConfigBackup: (ConfigBackupAction) -> Unit,
     /** 点了某条搜索结果：发定位请求、按位置切页由 AppRoot 做，本页只管清掉输入 */
@@ -162,11 +166,16 @@ fun SettingsScreen(
                 LogSection(state, onIntent, onOpenRunLogArchive, onOpenAppLog, onExportLogs)
                 TaskSettingsGroup(state, onIntent)
                 DisplaySection(state, settingsState, onIntent, onSettingsIntent, onOpenWallpaper)
-                RunDurationSection(settingsState, onSettingsIntent)
+                RunDurationSection(
+                    state = settingsState,
+                    onSettingsIntent = onSettingsIntent,
+                    activeConfigLimitMinutes = state.activeConfiguration?.runDurationLimitMinutes,
+                    running = state.configurationLocked,
+                )
                 NotificationSection(onOpenNotificationSettings)
                 BackupSection(onConfigBackup)
                 PiSection(onIntent)
-                OtherSection(state, settingsState, onIntent, onSettingsIntent)
+                OtherSection(state, settingsState, onIntent, onSettingsIntent, onOpenLab)
                 AboutSection(state)
                 PoweredByFooter()
             }
@@ -480,12 +489,19 @@ private fun UpdateSection(
             )
         }
         SettingSearchTarget(SettingAnchors.AUTO_DOWNLOAD_UPDATE) {
-            MaaSettingSwitchRow(
+            MaaSettingRow(
                 title = stringResource(R.string.settings_update_auto_download),
+                description = stringResource(R.string.settings_update_auto_download_desc),
                 icon = MaaIcons.Download,
-                checked = update.autoDownloadUpdate,
                 enabled = update.autoCheckUpdate && settingsEnabled,
-                onCheckedChange = { onSettingsIntent(SettingsIntent.SetAutoDownloadUpdate(it)) },
+                footer = {
+                    MaaSingleChoiceFlow(
+                        options = AutoDownloadPolicy.entries.map { it to stringResource(it.labelRes) },
+                        selected = update.autoDownloadPolicy,
+                        enabled = update.autoCheckUpdate && settingsEnabled,
+                        onSelect = { onSettingsIntent(SettingsIntent.SetAutoDownloadPolicy(it)) },
+                    )
+                },
             )
         }
     }
@@ -503,6 +519,7 @@ private fun OtherSection(
     settingsState: SettingsUiState,
     onIntent: (SessionIntent) -> Unit,
     onSettingsIntent: (SettingsIntent) -> Unit,
+    onOpenLab: () -> Unit,
 ) {
     val locked = state.configurationLocked
     MaaSettingsSection(
@@ -547,6 +564,27 @@ private fun OtherSection(
                 },
             )
         }
+        if (android.os.Build.VERSION.SDK_INT >= AndroidVersions.API_34_ANDROID_14) {
+            SettingSearchTarget(SettingAnchors.VIRTUAL_DISPLAY_BACKEND) {
+                MaaSettingRow(
+                    title = stringResource(R.string.settings_virtual_display_backend_title),
+                    icon = MaaIcons.VirtualDisplay,
+                    info = stringResource(R.string.settings_virtual_display_backend_desc),
+                    enabled = !locked,
+                    footer = {
+                        MaaSingleChoiceFlow(
+                            options = listOf(
+                                VirtualDisplayBackend.LEGACY to stringResource(R.string.settings_virtual_display_backend_legacy),
+                                VirtualDisplayBackend.VDM to stringResource(R.string.settings_virtual_display_backend_vdm),
+                            ),
+                            selected = settingsState.virtualDisplayBackend,
+                            enabled = !locked,
+                            onSelect = { onSettingsIntent(SettingsIntent.SetVirtualDisplayBackend(it)) },
+                        )
+                    },
+                )
+            }
+        }
         if (PipController.isSupported(LocalContext.current)) {
             SettingSearchTarget(SettingAnchors.PIP_ON_HOME) {
                 MaaSettingSwitchRow(
@@ -557,6 +595,18 @@ private fun OtherSection(
                     onCheckedChange = { onSettingsIntent(SettingsIntent.SetPipOnHome(it)) },
                 )
             }
+        }
+        SettingSearchTarget(SettingAnchors.LAB) {
+            MaaSettingNavRow(
+                title = stringResource(R.string.settings_lab_title),
+                icon = MaaIcons.Lab,
+                description = if (settingsState.labEnabledCount > 0) {
+                    stringResource(R.string.settings_lab_enabled_count, settingsState.labEnabledCount)
+                } else {
+                    stringResource(R.string.settings_lab_desc)
+                },
+                onClick = onOpenLab,
+            )
         }
         if (state.telemetryDeclared) {
             SettingSearchTarget(SettingAnchors.TELEMETRY) {
@@ -749,6 +799,8 @@ private fun searchEntries(state: SessionUiState): List<SettingSearchEntry> {
                 SearchCondition.FOREGROUND_ALLOWED -> BuildConfig.MAFW_FOREGROUND_ALLOWED
                 SearchCondition.CONTROLLER_CHOICE ->
                     (state.environment?.controllerCandidates?.size ?: 0) >= 2
+                SearchCondition.VDM_SUPPORTED ->
+                    android.os.Build.VERSION.SDK_INT >= AndroidVersions.API_34_ANDROID_14
             }
         }
         static + SettingSearchIndex.projectEntries(

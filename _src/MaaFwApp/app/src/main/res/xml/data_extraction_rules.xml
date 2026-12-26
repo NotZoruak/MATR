@@ -3,11 +3,33 @@
    See https://developer.android.com/about/versions/12/backup-restore#xml-changes
 -->
 <data-extraction-rules>
-    <!-- 录制的解锁手势等价于锁屏凭证，且按本机屏幕录制，不进备份也不随换机迁移 -->
-    <cloud-backup>
-        <exclude domain="file" path="unlock/" />
+    <!-- 本机 AlarmManager 挂了什么、这台设备开没开自启动，带到新设备会误报漏触发 -->
+    <!-- app_settings 里有解锁 PIN，无端到端加密时不上云；大图与外置产物会撑破 25 MB 配额 -->
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="file" path="unlock" />
+        <exclude domain="file" path="datastore/lab_settings.preferences_pb" />
+        <exclude domain="sharedpref" path="schedule_alarm_ledger.xml" />
+        <exclude domain="sharedpref" path="schedule_started.xml" />
+        <exclude domain="sharedpref" path="schedule_daemon.xml" />
+        <exclude domain="sharedpref" path="schedule_autostart.xml" />
+        <exclude domain="root" path="app_webview" />
+        <exclude domain="file" path="backgrounds" />
+        <exclude domain="file" path="live_icon" />
+        <exclude domain="external" path="pi" />
+        <exclude domain="external" path="log" />
+        <exclude domain="external" path="debug" />
     </cloud-backup>
+    <!-- 手势坐标绑定本机屏幕；壁纸与自定义图标保留给换机，PI/日志/调试产物换机后按需重建 -->
     <device-transfer>
-        <exclude domain="file" path="unlock/" />
+        <exclude domain="file" path="unlock" />
+        <exclude domain="file" path="datastore/lab_settings.preferences_pb" />
+        <exclude domain="sharedpref" path="schedule_alarm_ledger.xml" />
+        <exclude domain="sharedpref" path="schedule_started.xml" />
+        <exclude domain="sharedpref" path="schedule_daemon.xml" />
+        <exclude domain="sharedpref" path="schedule_autostart.xml" />
+        <exclude domain="root" path="app_webview" />
+        <exclude domain="external" path="pi" />
+        <exclude domain="external" path="log" />
+        <exclude domain="external" path="debug" />
     </device-transfer>
 </data-extraction-rules>

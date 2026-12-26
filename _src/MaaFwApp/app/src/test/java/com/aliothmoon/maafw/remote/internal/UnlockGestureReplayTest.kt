@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.remote.internal
 
+import com.aliothmoon.maafw.bridge.TouchDiagnostics
 import com.aliothmoon.maafw.domain.GesturePoint
 import com.aliothmoon.maafw.domain.UnlockGesture
 import com.aliothmoon.maafw.domain.UnlockGestureJson
@@ -132,6 +133,42 @@ class UnlockGestureReplayTest {
         assertEquals("cancel", touch.calls.last())
     }
 
+    @Test
+    fun longSleepChunksAndRenewsKeepAwakeEveryInterval() {
+        val sleeps = mutableListOf<Long>()
+        var renewals = 0
+        val actions = listOf(
+            InjectAction.Down(1, 2),
+            InjectAction.Sleep(4_500L),
+            InjectAction.Up(1, 2),
+        )
+        val stats = checkNotNull(
+            UnlockGestureReplay.play(
+                actions = actions,
+                proceed = { true },
+                touch = FakeTouch(),
+                onKeepAwake = { renewals++ },
+                sleep = { sleeps += it },
+            ),
+        )
+        assertTrue(stats.allAccepted)
+        assertEquals(listOf(2_000L, 2_000L, 500L), sleeps)
+        assertEquals(2, renewals)
+    }
+
+    @Test
+    fun replayStatsCarriesRecoveryAndFailureReasonDiagnostics() {
+        val touch = FakeTouch(
+            acceptDown = false,
+            diagnostics = TouchDiagnostics(recovered = true, lastFailureReason = "returned_false"),
+        )
+        val stats = play(swipe, touch)
+        assertFalse(stats.allAccepted)
+        assertTrue(stats.recovered)
+        assertEquals("returned_false", stats.failureReason)
+        assertEquals("downs none, events none, recovered=true, reason=returned_false", stats.toString())
+    }
+
     private fun play(actions: List<InjectAction>, touch: ReplayTouch): ReplayStats =
         checkNotNull(UnlockGestureReplay.play(actions, proceed = { true }, touch))
 
@@ -145,6 +182,7 @@ class UnlockGestureReplayTest {
     private class FakeTouch(
         private val acceptDown: Boolean = true,
         private val failOnMove: Boolean = false,
+        private val diagnostics: TouchDiagnostics = TouchDiagnostics(),
     ) : ReplayTouch {
         val calls = mutableListOf<String>()
         private var pressed = false
@@ -170,6 +208,8 @@ class UnlockGestureReplayTest {
             calls += "cancel"
             pressed = false
         }
+
+        override fun finishRun(): TouchDiagnostics = diagnostics
     }
 
     @Test

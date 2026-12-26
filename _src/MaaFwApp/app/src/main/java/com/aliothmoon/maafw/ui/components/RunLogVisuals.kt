@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -272,9 +271,11 @@ fun MaaRunLogTaskHeader(
 private fun RunLogTaskStatusIcon(status: RunLogTaskStatus) {
     val modifier = Modifier.size(MaaDesignTokens.IconSize.sm)
     when (status) {
-        RunLogTaskStatus.Running -> CircularProgressIndicator(
+        RunLogTaskStatus.Running -> Icon(
+            imageVector = MaaIcons.Play,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = modifier,
-            strokeWidth = MaaDesignTokens.Border.spinner,
         )
 
         RunLogTaskStatus.Succeeded -> Icon(

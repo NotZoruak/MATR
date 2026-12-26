@@ -8,6 +8,7 @@ import timber.log.Timber
 /**
  * 用 Root 打开小米「USB 调试（安全设置）」，照 enable_miui_adb 来，去掉 USB 安装那两步
  * 这些属性 shell 写不了；运行时就生效，不用重启
+ * 改的是系统安全设置，只在用户点头后调，不随连接自动开
  */
 object MiuiAdbInputEnabler {
 

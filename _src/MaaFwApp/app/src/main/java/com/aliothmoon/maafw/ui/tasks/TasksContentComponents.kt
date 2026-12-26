@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aliothmoon.maafw.theme.MaaDesignTokens
 import com.aliothmoon.maafw.theme.MaaIcons
+import com.aliothmoon.maafw.ui.components.textFieldHeightCap
 import com.aliothmoon.maafw.theme.MaaTheme
 import com.aliothmoon.maafw.theme.OpaqueTheme
 import com.aliothmoon.maafw.ui.components.MaaEmptyState
@@ -172,6 +173,7 @@ internal fun TaskList(
                         onValueChange = { name = it },
                         singleLine = true,
                         label = { Text(stringResource(R.string.tasks_rename_label)) },
+                        modifier = Modifier.textFieldHeightCap(),
                     )
                 },
                 confirmButton = {

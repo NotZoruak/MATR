@@ -36,6 +36,7 @@ import com.aliothmoon.maafw.ui.components.MaaChoiceChip
 import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
+import com.aliothmoon.maafw.ui.components.textFieldHeightCap
 
 private val DAILY_REWARD_OPTIONS = setOf(
     "DT_领取日常奖励",
@@ -478,7 +479,7 @@ private fun InputFields(
                 singleLine = true,
                 visualTransformation = field.visualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = field.keyboardType()),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldHeightCap(),
             )
         }
     }

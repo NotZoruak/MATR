@@ -15,7 +15,7 @@ class ShizukuProcessPathContractTest {
         val command = ShizukuSpawner.wrapCommand(launcher, invocation)
 
         assertTrue(
-            "必须前台 exec，IRemoteProcess 才追踪到服务进程本身: $command",
+            "必须前台 exec，IRemoteProcess 才追踪得到 launcher 的退出: $command",
             command.contains("exec $invocation"),
         )
         assertFalse(
@@ -33,13 +33,19 @@ class ShizukuProcessPathContractTest {
     }
 
     @Test
-    fun launcherExecsDirectlyWhenAlreadyShell() {
+    fun launcherForksWithSigtermGraceAndCrashRecovery() {
         val source = TestSources.resolve("src/main/native/launcher.c").readText()
-        val directExec = source.indexOf("getuid() == kShellUid")
-        val fork = source.indexOf("fork()")
         assertTrue(
-            "已是 shell 身份必须直接 exec 不 fork，否则 Shizuku 探活追踪的是 launcher 而非服务进程",
-            directExec >= 0 && fork >= 0 && directExec < fork,
+            "launcher 必须安装 SIGTERM 处理以承受 Shizuku 信号并给子进程宽限",
+            source.contains("sigaction(SIGTERM") && source.contains("kSigtermGraceSec"),
+        )
+        assertTrue(
+            "launcher 必须 fork 子进程并在子进程退出后按恢复日志拉起一次性回收",
+            source.contains("pid_t child = fork()") && source.contains("run_recovery_if_needed"),
+        )
+        assertTrue(
+            "已是 shell 身份时须在子进程中跳过降权而非跳过 fork",
+            source.contains("demote_to_shell(void)") && source.contains("getuid() == kShellUid"),
         )
     }
 

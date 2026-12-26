@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -72,6 +73,7 @@ import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Update
@@ -288,8 +290,14 @@ object MaaIcons {
     val Resolution: ImageVector
         @Composable get() = themed(SemiIconRes.Mono.monitor_stroked, Icons.Outlined.AspectRatio)
 
+    val VirtualDisplay: ImageVector
+        @Composable get() = themed(SemiIconRes.Mono.window_adaption_stroked, Icons.Outlined.DesktopWindows)
+
     val PictureInPicture: ImageVector
         @Composable get() = themed(SemiIconRes.Mono.mini_player, Icons.Outlined.PictureInPictureAlt)
+
+    val Lab: ImageVector
+        @Composable get() = themed(SemiIconRes.Mono.beaker, Icons.Outlined.Science)
 
     val Telemetry: ImageVector
         @Composable get() = themed(SemiIconRes.Mono.pulse, Icons.Outlined.Insights)

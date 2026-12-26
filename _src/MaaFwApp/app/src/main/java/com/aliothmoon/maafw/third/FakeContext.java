@@ -1,7 +1,6 @@
 package com.aliothmoon.maafw.third;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.AttributionSource;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
@@ -11,6 +10,8 @@ import android.content.IContentProvider;
 import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.Process;
+
+import androidx.annotation.RequiresApi;
 
 import com.aliothmoon.maafw.constant.AndroidVersions;
 import com.aliothmoon.maafw.third.wrappers.ServiceManager;
@@ -79,7 +80,7 @@ public final class FakeContext extends ContextWrapper {
         return PACKAGE_NAME;
     }
 
-    @TargetApi(AndroidVersions.API_31_ANDROID_12)
+    @RequiresApi(AndroidVersions.API_31_ANDROID_12)
     @Override
     public AttributionSource getAttributionSource() {
         AttributionSource.Builder builder = new AttributionSource.Builder(Process.SHELL_UID);

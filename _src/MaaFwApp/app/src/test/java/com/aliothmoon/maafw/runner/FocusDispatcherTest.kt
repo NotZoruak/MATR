@@ -165,6 +165,24 @@ class FocusDispatcherTest {
     }
 
     @Test
+    fun `a slow recording subscriber loses nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val runner = RecordingEventRunnerPort()
+        val dispatcher = dispatcherWith(runner)
+        val recorded = mutableListOf<RunnerEvent>()
+        backgroundScope.launch {
+            dispatcher.recording.collect {
+                delay(1)
+                recorded += it.event
+            }
+        }
+        repeat(600) { runner.emit(RunnerEvent.Log("line $it")) }
+        testScheduler.advanceTimeBy(1_000)
+        testScheduler.runCurrent()
+
+        assertEquals(List(600) { RunnerEvent.Log("line $it") }, recorded)
+    }
+
+    @Test
     fun `recording keeps completed focus in order with the raw events`() = runTest(UnconfinedTestDispatcher()) {
         val runner = RecordingEventRunnerPort()
         val slowResolver = object : FocusContentResolver {

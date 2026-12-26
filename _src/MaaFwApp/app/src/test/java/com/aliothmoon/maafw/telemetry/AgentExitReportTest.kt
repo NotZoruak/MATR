@@ -2,6 +2,7 @@ package com.aliothmoon.maafw.telemetry
 
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.runner.RunnerEvent
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
@@ -10,8 +11,10 @@ import io.sentry.SentryEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -24,13 +27,12 @@ class AgentExitReportTest {
     @Before
     fun setUp() {
         crashDir = createTempDirectory("agent-crash").toFile()
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers)
         every { MaaDispatchers.IO } returns Dispatchers.Unconfined
     }
 
     @After
     fun tearDown() {
-        unmockkObject(MaaDispatchers)
         crashDir.deleteRecursively()
     }
 
@@ -88,5 +90,15 @@ class AgentExitReportTest {
         assertEquals(200, lines.size)
         assertEquals("line 50", lines.first())
         assertEquals("line 249", lines.last())
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

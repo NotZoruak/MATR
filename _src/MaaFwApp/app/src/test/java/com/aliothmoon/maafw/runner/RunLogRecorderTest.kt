@@ -8,6 +8,7 @@ import com.aliothmoon.maafw.project.ProjectState
 import com.aliothmoon.maafw.domain.ProjectDefinition
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.constant.AppPaths
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
@@ -18,11 +19,13 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.AfterClass
 import com.aliothmoon.maafw.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -39,16 +42,13 @@ class RunLogRecorderTest {
         logDir = createTempDirectory("recorder").toFile()
         // 落点与 IO 线程都是进程级固定值，RunSessionLogStore 内部直读；不打桩会写到真 LOG_DIR，
         // 且 runTest 等不到 Dispatchers.IO 上的写盘，读文件的断言会变成偶发失败
-        mockkObject(AppPaths)
+        clearMocks(AppPaths, MaaDispatchers)
         every { AppPaths.LOG_DIR } returns logDir
-        mockkObject(MaaDispatchers)
         every { MaaDispatchers.IO } returns dispatcher
     }
 
     @After
     fun tearDown() {
-        unmockkObject(AppPaths)
-        unmockkObject(MaaDispatchers)
         logDir.deleteRecursively()
     }
 
@@ -642,5 +642,13 @@ class RunLogRecorderTest {
 
         /** 宽出 RunLogRecorder.FLUSH_INTERVAL_MS 一截，那个常量是私有的，不为测试开出来 */
         const val SETTLE_MILLIS = 500L
+
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(AppPaths, MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(AppPaths, MaaDispatchers)
     }
 }

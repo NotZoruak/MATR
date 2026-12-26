@@ -48,6 +48,7 @@ sealed interface PiInstallState {
 class PiInstallCoordinator(
     private val installer: PiInstaller,
     private val configurationStore: UserConfigurationStore? = null,
+    private val diagnostics: PiUnpackDiagnostics? = null,
 ) {
 
     private val _state = MutableStateFlow<PiInstallState>(PiInstallState.NotChecked)
@@ -90,13 +91,26 @@ class PiInstallCoordinator(
                 }
             }
             _state.value = PiInstallState.Ready
+            withContext(MaaDispatchers.IO) { diagnostics?.clear() }
             PiUnpackGeneration.bump()
             true
         } catch (e: CancellationException) {
-            // 作用域被取消不是解包失败，状态留在原处交给下一次
+            // 调用方被取消不是解包失败；不能把 Checking / Unpacking 留在状态流里，否则弹窗会被锁死
+            if (_state.value is PiInstallState.Checking || _state.value is PiInstallState.Unpacking) {
+                _state.value = PiInstallState.NotChecked
+            }
             throw e
         } catch (e: Exception) {
             Timber.e(e, "PI install failed")
+            if (e !is PiArchiveException) {
+                // 存储正出着问题，调用方又多在主线程
+                withContext(MaaDispatchers.IO) {
+                    diagnostics?.recordFailure(
+                        trigger = if (force) "reinstall" else "ensureInstalled",
+                        error = e,
+                    )
+                }
+            }
             _state.value = PiInstallState.Failed(failureMessage(e))
             false
         }

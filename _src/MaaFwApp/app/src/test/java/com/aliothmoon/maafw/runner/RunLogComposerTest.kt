@@ -287,6 +287,31 @@ class RunLogComposerTest {
         assertEquals(UiText.Verbatim("显影罐不足"), entry?.text)
     }
 
+    private fun focus(message: String, content: String) = compose(
+        RunnerEvent.Focus(FocusMessage(message, content, setOf(FocusChannel.Log), trace = false)),
+    )
+
+    @Test
+    fun `the same focus on consecutive node results is kept`() {
+        assertEquals(RunLogKind.Focus, focus("Node.PipelineNode.Succeeded", "买到一份")?.kind)
+        assertEquals(RunLogKind.Focus, focus("Node.PipelineNode.Succeeded", "买到一份")?.kind)
+        assertEquals(RunLogKind.Focus, focus("Node.Action.Succeeded", "买到一份")?.kind)
+    }
+
+    @Test
+    fun `the same focus on every recognition collapses into one`() {
+        assertEquals(RunLogKind.Focus, focus("Node.Recognition.Starting", "正在找按钮")?.kind)
+        assertNull(focus("Node.Recognition.Starting", "正在找按钮"))
+    }
+
+    @Test
+    fun `identical agent lines are kept`() {
+        assertEquals(RunLogKind.Agent, compose(agentLine("retry"))?.kind)
+        assertEquals(RunLogKind.Agent, compose(agentLine("retry"))?.kind)
+        assertEquals(RunLogKind.AgentError, compose(agentLine("retry", fromStderr = true))?.kind)
+        assertEquals(RunLogKind.AgentError, compose(agentLine("retry", fromStderr = true))?.kind)
+    }
+
     @Test
     fun `agent output floods are suppressed and then recover`() {
         repeat(AGENT_THRESHOLD - 1) { index ->

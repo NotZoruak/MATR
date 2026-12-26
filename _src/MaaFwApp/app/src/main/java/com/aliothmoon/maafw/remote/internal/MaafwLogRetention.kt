@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.remote.internal
 
+import com.aliothmoon.maafw.log.LogCatalog
 import com.aliothmoon.maafw.log.LogExportCollector
 import java.io.File
 import java.nio.file.Files
@@ -30,7 +31,7 @@ internal object MaafwLogRetention {
     /** 框架的命名 `maafw.bak.{yyyy.MM.dd-HH.mm.ss.SSS}.log.gz`，比导出时认的更严 */
     private val BACKUP_NAME = Regex("""maafw\.bak\.\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}\.\d{3}\.log\.gz""")
 
-    private const val CURRENT_LOG = "maafw.log"
+    private const val CURRENT_LOG = LogCatalog.MAAFW_LOG
 
     data class Entry(val file: File, val lastModified: Long, val size: Long)
 

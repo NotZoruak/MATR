@@ -16,7 +16,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * 盯虚拟屏上的目标 app：从 [VirtualDisplayManager] 的 displayId 反推顶层包名作为目标，
+ * 盯虚拟屏上的目标 app：从 [BackgroundDisplay] 的 displayId 反推顶层包名作为目标，
  * 离屏则用 [ActivityUtils.repinAppToDisplay] 拉回；状态经 RemoteService.watchdogState() 暴露给 app。
  *
  * 与 MaaMeow 的差异：目标包不是外部告知，而是 [ActivityUtils.probeDisplay] 自取；
@@ -77,7 +77,7 @@ object AppWatchdog {
         driftNotified = false
         diedNotified = false
         deadPolls = 0
-        val displayId = VirtualDisplayManager.getDisplayId()
+        val displayId = BackgroundDisplay.displayId()
         _state.value = if (displayId != DefaultDisplayConfig.DISPLAY_NONE) STATE_WATCHING else STATE_IDLE
         Ln.i("AppWatchdog: start watching display $displayId")
         job = scope.launch {
@@ -130,7 +130,7 @@ object AppWatchdog {
     private fun tick() {
         if (suspendedForManualPlay) return
 
-        val displayId = VirtualDisplayManager.getDisplayId()
+        val displayId = BackgroundDisplay.displayId()
         if (displayId == DefaultDisplayConfig.DISPLAY_NONE) {
             _state.value = STATE_IDLE
             return

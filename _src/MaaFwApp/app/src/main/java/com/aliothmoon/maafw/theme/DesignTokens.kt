@@ -46,6 +46,9 @@ object MaaDesignTokens {
         /** 选中态卡片 */
         val selected: Dp = 1.dp
 
+        /** 浮在画面上的控件，底下颜色不定 */
+        val overlay: Dp = 1.dp
+
         /** 单选标记的圈 */
         val marker: Dp = 2.dp
 

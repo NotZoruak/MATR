@@ -5,6 +5,7 @@ import com.aliothmoon.maafw.notification.ExternalNotificationService
 import com.aliothmoon.maafw.notification.NotificationCenter
 import com.aliothmoon.maafw.notification.NotificationSettingsManager
 import com.aliothmoon.maafw.notification.RunEventNotifier
+import com.aliothmoon.maafw.notification.ShutdownNotice
 import com.aliothmoon.maafw.notification.live.FocusSequenceStore
 import com.aliothmoon.maafw.notification.live.LiveCapabilityProbe
 import com.aliothmoon.maafw.notification.live.RunNotificationFactory
@@ -31,6 +32,7 @@ import org.koin.dsl.module
 val notificationModule = module {
     single { NotificationSettingsManager(androidContext()) }
     single { RunEventNotifier(androidContext(), get()) }
+    single { ShutdownNotice(androidContext(), get<LocalizedTextRenderer>()::render) }
 
     // 运行通知的三种展示方式：前台服务按它们拼进度通知，通知设置页读能力、发测试
     single { LiveCapabilityProbe(androidContext(), get()) }
@@ -52,7 +54,7 @@ val notificationModule = module {
                 DingTalkProvider(http, settings),
                 KookProvider(http, settings),
                 DiscordWebhookProvider(http, settings),
-                SmtpProvider(settings),
+                SmtpProvider(androidContext(), settings, get<LocalizedTextRenderer>()::render),
                 BarkProvider(http, settings),
                 QmsgProvider(http, settings),
                 QmsgV3Provider(http, settings),
