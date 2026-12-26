@@ -43,6 +43,7 @@ public partial class MFATask : ObservableObject
     public TaskQueueViewModel? OwnerViewModel { get; set; }
     public DragItemViewModel? SourceItem { get; set; }
     public long RunId { get; set; }
+    internal volatile string? LastFailedNode;
     public bool ContinueOnError { get; set; }
     public bool IsOrdinaryTask { get; set; }
     public TaskEarlyCompletionRequest EarlyCompletionRequest { get; } = new();
@@ -68,6 +69,8 @@ public partial class MFATask : ObservableObject
         void MarkFailed(string? detail = null)
         {
             var taskName = LanguageHelper.GetLocalizedString(Name);
+            if (Type == MFATaskType.MAAFW && !string.IsNullOrWhiteSpace(detail))
+                OwnerViewModel?.Processor.LogWorkFailure(taskName, detail);
             OwnerViewModel?.AddLogByKey(
                 LangKeys.TaskFailedWithName,
                 Brushes.OrangeRed,
@@ -95,12 +98,15 @@ public partial class MFATask : ObservableObject
                 }
                 if (MaaAction != null)
                 {
+                    LastFailedNode = null;
                     var jobStatus = await MaaAction();
                     token.ThrowIfCancellationRequested();
                     if (jobStatus != MaaJobStatus.Succeeded)
                     {
                         hasFailed = true;
-                        failureMessage = jobStatus.ToString();
+                        failureMessage = LastFailedNode is { Length: > 0 } node
+                            ? $"框架返回 {jobStatus}，最近失败的 node 为 {node}"
+                            : $"框架返回 {jobStatus}，未提供详细原因";
                         if (!ContinueOnError)
                         {
                             MarkFailed(failureMessage);

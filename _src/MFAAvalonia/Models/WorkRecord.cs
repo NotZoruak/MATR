@@ -32,6 +32,8 @@ public sealed class WorkRecord
     /// <summary>保存记录或合并记录的累计时长覆盖值，普通日志记录为空。</summary>
     public TimeSpan? DurationOverride { get; set; }
 
+    public string FailureReason { get; set; } = "";
+
     /// <summary>运行结果：进行中/成功/中断/手动停止/失败/未开始；成功和手动停止在界面统一显示为结束。</summary>
     public string Status { get; set; } = "进行中";
 

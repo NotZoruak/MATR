@@ -510,6 +510,16 @@ public class MaaProcessor
         });
     }
 
+    // 与任务开始和结束日志使用同一调度队列，避免并发实例或连续同名任务串行归属错误。
+    internal void LogWorkFailure(string taskName, string detail)
+    {
+        DispatcherHelper.PostOnMainThread(() =>
+        {
+            using var scope = BeginInstanceLogScope("MonitorLog", "Monitor");
+            LoggerHelper.Info($"[WorkFailure] {System.Text.Json.JsonSerializer.Serialize(new[] { taskName, detail })}");
+        });
+    }
+
     public void AddLogByKey(string key, IBrush? brush = null, bool changeColor = true, bool transformKey = true, params string[] formatArgsKeys)
     {
         brush ??= Brushes.Black;
@@ -2291,6 +2301,8 @@ public class MaaProcessor
                 _recoveryMonitor.FeedAction(callbackName, action, x, y, _recoveryClock.Elapsed);
             }
         }
+        if (args.Message == "Node.PipelineNode.Failed" && Volatile.Read(ref _activeQueueTask) is { } active)
+            active.LastFailedNode = callbackName;
         var shouldTraceNodeEvent = ShouldTraceNodeEvent(jObject, args.Message);
         if (CancellationTokenSource?.IsCancellationRequested != true
             && (shouldTraceNodeEvent || args.Message.Equals("Node.PipelineNode.Starting", StringComparison.Ordinal)))

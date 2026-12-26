@@ -136,6 +136,24 @@ public static class WorkRecordBuilder
                 continue;
             lastTime = entry.Timestamp.Value;
 
+            const string marker = "[WorkFailure] ";
+            var markerIndex = entry.Content.IndexOf(marker, StringComparison.Ordinal);
+            if (markerIndex >= 0)
+            {
+                try
+                {
+                    var payload = entry.Content[(markerIndex + marker.Length)..];
+                    if (current != null && System.Text.Json.JsonSerializer.Deserialize<string[]>(payload)
+                        is [string name, string reason] && name == current.TaskName)
+                        current.FailureReason = reason.ReplaceLineEndings(" ").Trim();
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    // 日志截断时仍按后续结束状态收尾。
+                }
+                continue;
+            }
+
             var finished = FinishedTaskRegex.Match(entry.Content);
             if (finished.Success && current != null && finished.Groups[2].Value == current.TaskName)
             {
@@ -256,7 +274,7 @@ public static class WorkRecordBuilder
         records.RemoveAll(r => r.TaskName == "回本丸"
             || !r.HasStarted
             || r.Status == "未开始"
-            || !r.HasRun);
+            || (!r.HasRun && r.Status is not ("失败" or "进行中")));
 
         foreach (var record in records)
         {

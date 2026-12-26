@@ -27,8 +27,8 @@
     </UserControl.Resources>
     <Grid Margin="0,0,0,8"
           RowDefinitions="*"
-          ColumnDefinitions="320,*"
-          ColumnSpacing="18"
+          ColumnDefinitions="276,*"
+          ColumnSpacing="12"
           RowSpacing="4">
         <Grid.Styles>
             <Style Selector="TextBlock.RecordCardTitle">
@@ -62,48 +62,68 @@
             <Style Selector="ListBoxItem /template/ PathIcon#CheckSelected">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
+            <Style Selector="Button.report">
+                <Setter Property="Foreground" Value="{DynamicResource RecordTextBrush}" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="MinWidth" Value="20" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid Background="Transparent" Margin="1">
+                            <Border Name="Tint" Background="{DynamicResource SukiPrimaryColor}" CornerRadius="6" Opacity="0" />
+                            <ContentPresenter Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="Center" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="Button.report:pointerover /template/ Border#Tint">
+                <Setter Property="Opacity" Value="0.08" />
+            </Style>
+            <Style Selector="Button.report.current /template/ Border#Tint, Button.report:focus-visible /template/ Border#Tint">
+                <Setter Property="Opacity" Value="0.18" />
+            </Style>
+            <Style Selector="Button.report.current">
+                <Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
         </Grid.Styles>
-        <!-- 左侧记录卡片 -->
-        <Grid x:Name="RecordsColumn"
-              RowDefinitions="*,Auto"
-              RowSpacing="10">
-            <cards:GlassCard IsAnimated="False"
-                    BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="10,12">
-                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                        <TextBlock Classes="RecordCardTitle"
-                                   Text="记录列表"
-                                   VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Classes="Basic"
-                                Command="{Binding SaveCommand}"
-                                Content="保存"
-                                Padding="10,4"
-                                IsEnabled="{Binding CanSaveSelectedRecords}" />
-                        <Button Grid.Column="2"
-                                Classes="Basic"
-                                Command="{Binding RefreshCommand}"
-                                Content="刷新数据"
-                                Padding="10,4" />
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+            <cards:GlassCard Padding="10" CornerRadius="14" IsAnimated="False">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="5">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock x:Name="CalendarTitle" Classes="RecordCardTitle" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="report" Padding="6,2" Content="‹" Click="Previous" />
+                        <Button Grid.Column="2" Classes="report" Padding="6,2" Content="›" Click="Next" />
+                        <Button Grid.Column="3" Classes="report" Padding="6,2" Content="今天" Click="Today" />
+                        <Button Grid.Column="4" x:Name="DayMode" Classes="report" Padding="7,2" Content="日" Click="Day" />
+                        <Button Grid.Column="5" x:Name="MonthMode" Classes="report" Padding="7,2" Content="月" Click="Month" />
                     </Grid>
-
-                    <Border Grid.Row="1"
-                            Classes="RecordCardHeaderDivider"
-                            Margin="0,-2,0,0" />
-
-                    <ScrollViewer Grid.Row="2"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Auto">
-                        <ListBox x:Name="LogRecordsList"
-                                 ItemsSource="{Binding Records}"
-                                 SelectionMode="Multiple"
+                    <UniformGrid Grid.Row="1" x:Name="Weekdays" Columns="7" />
+                    <UniformGrid Grid.Row="2" x:Name="CalendarCells" Height="180" />
+                </Grid>
+            </cards:GlassCard>
+            <cards:GlassCard Grid.Row="1" Padding="9" CornerRadius="14" IsAnimated="False">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="5">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                        <Button Classes="report" Padding="6,3" Classes.current="{Binding !ShowSaved}" Content="{Binding RunsLabel}" Click="Runs" />
+                        <Button Grid.Column="1" Classes="report" Padding="6,3" Classes.current="{Binding ShowSaved}" Content="{Binding ArchivesLabel}" Click="Archives" />
+                        <Button Grid.Column="3" Classes="report" Padding="5,3" Content="刷新" Command="{Binding RefreshCommand}" />
+                    </Grid>
+                    <TextBox Grid.Row="1" Watermark="搜索任务、配置或日期" Text="{Binding SearchText, Mode=TwoWay}" />
+                    <ListBox x:Name="LogRecordsList"
+                                 ItemsSource="{Binding VisibleRuns}"
+                                 Grid.Row="2" IsVisible="{Binding !ShowSaved}" SelectionMode="Multiple"
                                  SelectionChanged="LogRecordsSelectionChanged"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  Padding="0">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
                         <ListBox.Styles>
                             <!-- 选中与悬停底色由条目模板自绘，关闭 ListBoxItem 模板自带的底色以避免内外两层；
                                  下方已保存记录列表仍沿用模板底色，两个列表选中表现不同是有意设计 -->
@@ -178,7 +198,7 @@
                                                    Margin="4,2,0,0"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1"
-                                                   Text="{Binding DisplayConfigName}"
+                                                   Text="{Binding DisplayConfigName}" ToolTip.Tip="{Binding DisplayConfigName}" MaxWidth="82"
                                                    FontSize="11"
                                                    Foreground="{DynamicResource SukiLowText}"
                                                    Margin="0,3,0,0"
@@ -198,8 +218,8 @@
                                     </Grid>
                                     <TextBlock Grid.Row="1"
                                                Grid.Column="1"
-                                               Text="{Binding ListTimeText}"
-                                               FontSize="12"
+                                               ToolTip.Tip="{Binding ListTimeText}" Text="{Binding ListTimeText}"
+                                               FontSize="11"
                                                Foreground="{DynamicResource SukiLowText}"
                                                Margin="4,0,4,3"
                                                TextTrimming="CharacterEllipsis" />
@@ -207,63 +227,21 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                         </ListBox>
-                    </ScrollViewer>
-                </Grid>
-            </cards:GlassCard>
-
-            <cards:GlassCard IsAnimated="False" x:Name="SavedRecordsCard"
-                    Grid.Row="1"
-                    IsVisible="{Binding HasSavedRecords}"
-                    MaxHeight="300"
-
-                    BorderBrush="{DynamicResource SukiControlBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="10,12">
-                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
-                        <TextBlock Classes="RecordCardTitle"
-                                   Text="已保存记录"
-                                   VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Classes="Basic"
-                                Command="{Binding RenameSavedCommand}"
-                                Content="重命名"
-                                Padding="8,4"
-                                IsEnabled="{Binding CanRenameSavedRecord}" />
-                        <Button Grid.Column="2"
-                                Classes="Basic"
-                                Command="{Binding MergeSavedCommand}"
-                                Content="合并"
-                                Padding="8,4"
-                                IsEnabled="{Binding CanMergeSavedRecords}" />
-                        <Button Grid.Column="3"
-                                Classes="Basic"
-                                Command="{Binding DeleteSavedCommand}"
-                                Content="删除"
-                                Padding="8,4"
-                                IsEnabled="{Binding CanDeleteSavedRecords}" />
-                        <Button Grid.Column="4"
-                                Classes="Basic"
-                                Command="{Binding ClearSavedCommand}"
-                                Content="清空"
-                                Padding="8,4" />
-                    </Grid>
-
-                    <Border Grid.Row="1"
-                            Classes="RecordCardHeaderDivider"
-                            Margin="0,-2,0,0" />
-
-                    <ScrollViewer Grid.Row="2"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Auto">
-                        <ListBox x:Name="SavedRecordsList"
-                                 ItemsSource="{Binding SavedRecords}"
-                                 SelectionMode="Multiple"
+                    <ListBox x:Name="SavedRecordsList"
+                                 ItemsSource="{Binding VisibleArchives}"
+                                 Grid.Row="2" IsVisible="{Binding ShowSaved}" SelectionMode="Multiple"
                                  SelectionChanged="SavedRecordsSelectionChanged"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  Padding="0">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="重命名" Command="{Binding RenameSavedCommand}" />
+                                    <MenuItem Header="合并" Command="{Binding MergeSavedCommand}" />
+                                    <MenuItem Header="删除" Command="{Binding DeleteSavedCommand}" />
+                                    <MenuItem Header="清空已保存记录" Command="{Binding ClearSavedCommand}" />
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="models:SavedWorkRecord">
                                     <cards:GlassCard IsAnimated="False"
@@ -287,16 +265,92 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                    </ScrollViewer>
                 </Grid>
             </cards:GlassCard>
         </Grid>
-
-        <!-- 右侧详情卡片 -->
-        <ScrollViewer Grid.Column="1"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="14">
+        <ScrollViewer Grid.Column="1" x:Name="ReportScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10">
+                <Button IsVisible="{Binding !ShowReport}" Classes="report" Content="‹ 返回汇总" Click="Back" />
+                <cards:GlassCard MinHeight="{Binding #ReportScroll.Bounds.Height}" IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="14" IsAnimated="False">
+                    <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding ReportTitle}" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="北京时间　05:00 日切" FontSize="12" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,1.3*,*" Margin="0,6">
+                            <StackPanel Grid.Column="0" Spacing="4"><TextBlock FontSize="12" Text="已结束运行" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Runs, StringFormat={}{0} 次}" /></StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4"><TextBlock FontSize="12" Text="运行时长" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Duration}" /></StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4"><TextBlock FontSize="12" Text="完成圈数" /><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Total.Rounds}" /></StackPanel>
+                        </Grid>
+                        <Border Classes="RecordCardHeaderDivider" />
+                        <TextBlock Classes="RecordCardTitle" Text="任务分类" />
+                        <Grid ColumnDefinitions="1.5*,*,1.3*,*" Margin="4,3">
+                            <TextBlock Grid.Column="0" Text="任务" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Grid.Column="1" Text="运行次数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="累计时长" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="完成圈数" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Categories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="pages:WorkReportRow">
+                                    <Button Classes="report" Classes.current="{Binding Active}" Padding="0" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch" Click="CategoryClicked" ToolTip.Tip="{Binding Name}">
+                                        <Grid ColumnDefinitions="1.5*,*,1.3*,*" Margin="4,3">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Grid.Column="1" Text="{Binding Runs}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{Binding Duration}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="{Binding Rounds}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="RecordCardTitle" Text="资源收获" />
+                        <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
+                            <TextBlock Grid.Column="0" Text="来源" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Grid.Column="1" Text="木炭" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="玉钢" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="冷却材" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="4" Text="砥石" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                        </Grid>
+                        <Grid>
+                            <Border Background="{DynamicResource SukiPrimaryColor}" CornerRadius="6" Opacity="0.1" />
+                            <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
+                            <TextBlock Grid.Column="0" Text="{Binding Total.Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Grid.Column="1" Text="{Binding Total.Wood}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{Binding Total.Steel}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="{Binding Total.Coolant}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="4" Text="{Binding Total.Stone}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                        </Grid>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Categories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="pages:WorkReportRow">
+                                    <Grid ColumnDefinitions="1.5*,*,*,*,*" Margin="4,3">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Left" />
+                            <TextBlock Grid.Column="1" Text="{Binding Wood}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{Binding Steel}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="{Binding Coolant}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                            <TextBlock Grid.Column="4" Text="{Binding Stone}" FontSize="13" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                        </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding OtherResources}" TextWrapping="Wrap" IsVisible="{Binding OtherResources, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Classes="RecordCardTitle" Text="后勤记录" />
+                        <TextBlock Text="{Binding Logistics}" TextWrapping="Wrap" IsVisible="{Binding Logistics, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <TextBlock Text="{Binding Dispatch}" />
+                        </ScrollViewer>
+                        <Expander x:Name="DispatchExpander" Header="具体远征派遣记录" IsVisible="{Binding CanExpandDispatch}">
+                            <TextBlock Text="{Binding DispatchDetails}" TextWrapping="Wrap" />
+                        </Expander>
+                        <StackPanel Spacing="6" IsVisible="{Binding Events, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Classes="RecordCardTitle" Text="特殊情况" />
+                            <TextBlock Text="{Binding Events}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </cards:GlassCard>
                 <cards:GlassCard IsAnimated="False" IsVisible="{Binding HasSelectionSummary}"
 
                         BorderBrush="{DynamicResource SukiControlBorderBrush}"
