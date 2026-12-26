@@ -30,6 +30,9 @@
         "HP_TerminateRound": {
           "next": ["MatrAndroidActivityEntry"]
         },
+        "HP_RoundReturned": {
+          "next": ["MatrAndroidActivityEntry"]
+        },
         "U_ContinueNextRoundDone": {
           "next": ["MatrAndroidActivityEntry"]
         },

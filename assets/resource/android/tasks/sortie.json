@@ -33,6 +33,9 @@
         "S_CompleteRound": {
           "next": ["MatrAndroidSortieEntry"]
         },
+        "S_IsIsekaiRegionEnd": {
+          "next": ["MatrAndroidSortieEntry"]
+        },
         "CheckTrainingApplicationWithoutReward": {"repeat": 1}
       }
     }
