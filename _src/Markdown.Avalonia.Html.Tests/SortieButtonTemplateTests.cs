@@ -39,8 +39,12 @@ public class SortieButtonTemplateTests
                 Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
                 var param = recognition["param"]!;
                 Assert.Equal(
-                    "templates/Common/battle/即刻出阵按钮.png",
-                    param["template"]!.GetValue<string>());
+                    new[]
+                    {
+                        "templates/Common/battle/即刻出阵按钮_1.png",
+                        "templates/Common/battle/即刻出阵按钮_2.png",
+                    },
+                    param["template"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());
                 Assert.Equal(new[] { 1151, 577, 104, 101 }, Numbers(param["roi"]!));
                 Assert.False(param["green_mask"]!.GetValue<bool>());
                 Assert.Equal(
@@ -69,7 +73,7 @@ public class SortieButtonTemplateTests
             .ToArray();
         Assert.Empty(remaining);
         var template = Path.Combine(
-            root, "assets", "resource", "base", "image", "templates", "Common", "battle", "即刻出阵按钮.png");
+            root, "assets", "resource", "base", "image", "templates", "Common", "battle", "即刻出阵按钮_1.png");
         Assert.True(File.Exists(template));
     }
 
