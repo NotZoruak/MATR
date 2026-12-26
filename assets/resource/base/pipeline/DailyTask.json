@@ -2170,7 +2170,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [540, 0, 196, 56],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]

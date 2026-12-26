@@ -29,7 +29,7 @@ public sealed class WarehouseReadResourceAction : IMaaCustomAction
             return true;
         }
 
-        var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image);
+        var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image, onlyRec: true);
         LoggerHelper.Info($"[仓库识别] {resource} OCR 原文：{text}");
         if (!WarehouseScanDraftService.TryParseCount(text, out var value))
         {

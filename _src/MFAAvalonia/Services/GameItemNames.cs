@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
@@ -9,6 +11,9 @@ namespace MFAAvalonia.Services;
 public static class GameItemNames
 {
     private static readonly JObject Catalog = Load();
+
+    internal static IReadOnlySet<string> StandardNames { get; } =
+        ((JObject)Catalog["names"]!).Properties().Select(entry => entry.Value.ToString()).ToHashSet(StringComparer.Ordinal);
 
     private static JObject Load()
     {

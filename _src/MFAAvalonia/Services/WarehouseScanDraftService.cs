@@ -166,6 +166,28 @@ public static class WarehouseScanDraftService
         return string.IsNullOrWhiteSpace(closest.Name) ? normalizedItem : closest.Name;
     }
 
+    /// <summary>普通识别命中标准名称时跳过第二路。两路不一致时仅接受唯一的共同近似名称。</summary>
+    public static string ResolveScannedName(string primary, Func<string> readOnlyRec)
+    {
+        var names = GameItemNames.StandardNames;
+        var first = NormalizeOtherItemName(primary);
+        if (names.Contains(first))
+            return first;
+
+        var second = NormalizeOtherItemName(readOnlyRec());
+        if (first.Length == 0 || names.Contains(second))
+            return second;
+        if (first == second || Math.Min(first.Length, second.Length) < 2)
+            return first;
+
+        var matches = names.Where(name => Math.Abs(name.Length - first.Length) <= 1
+                && Math.Abs(name.Length - second.Length) <= 1
+                && CalculateEditDistance(first, name) <= 1
+                && CalculateEditDistance(second, name) <= 1)
+            .Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : first;
+    }
+
     private static int CalculateEditDistance(string left, string right)
     {
         var previous = Enumerable.Range(0, right.Length + 1).ToArray();
