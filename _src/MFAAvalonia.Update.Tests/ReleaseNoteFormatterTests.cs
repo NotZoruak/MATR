@@ -5,6 +5,16 @@ namespace MFAAvalonia.Update.Tests;
 
 public class ReleaseNoteFormatterTests
 {
+    [Theory]
+    [InlineData("## What's Changed\n\n### 新增\n- 内容", "### 新增\n- 内容")]
+    [InlineData("\r\n## What’s Changed\r\n### 修复", "### 修复")]
+    [InlineData("## What's Changed in MATR", "## What's Changed in MATR")]
+    [InlineData("说明\n## What's Changed\n正文", "说明\n## What's Changed\n正文")]
+    public void HideOnlyDefaultHeading(string input, string expected)
+    {
+        Assert.Equal(expected, ReleaseNoteFormatter.Format(input));
+    }
+
     [Fact]
     public void CompactGeneratedLinks()
     {
