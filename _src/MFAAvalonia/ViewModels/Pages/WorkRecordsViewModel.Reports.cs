@@ -21,6 +21,8 @@ public partial class WorkRecordsViewModel
     public string Category { get; private set; } = "";
     public HashSet<DateOnly> ActiveDates { get; private set; } = [];
     private List<WorkRecord> _period = [];
+    private List<WorkRecord> _currentPeriod = [];
+    private List<WorkReportSnapshot> _reportSnapshots = [];
     private ILookup<DateOnly, WorkRecord> _byDay = Array.Empty<WorkRecord>().ToLookup(r => GameDate(r.StartTime));
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private bool _showSaved;
@@ -34,7 +36,7 @@ public partial class WorkRecordsViewModel
     [ObservableProperty] private string _dispatchDetails = "";
     [ObservableProperty] private string _events = "";
     [ObservableProperty] private string _otherResources = "";
-    public string RunsLabel => $"运行记录 {_period.Count}";
+    public string RunsLabel => $"运行记录 {_currentPeriod.Count}";
     public string ArchivesLabel => $"已保存 {SavedRecords.Count}";
     public bool CanExpandDispatch => Monthly && DispatchDetails.Length > 0;
 
@@ -54,21 +56,63 @@ public partial class WorkRecordsViewModel
     partial void OnRecordsChanged(ObservableCollection<WorkRecord> value)
     {
         _byDay = value.ToLookup(r => GameDate(r.StartTime));
-        ActiveDates = _byDay.Select(g => g.Key).ToHashSet();
+        ActiveDates = _byDay.Select(g => g.Key)
+            .Concat(_reportSnapshots.Select(snapshot => snapshot.GameDay))
+            .ToHashSet();
         SelectPeriod(ReportDate, Monthly);
     }
 
     partial void OnSavedRecordsChanged(ObservableCollection<SavedWorkRecord> value) => FilterArchives();
+
+    /// <summary>把今天之前已结束的运行片段自动写入日报快照。</summary>
+    public void RefreshReportSnapshots(IEnumerable<WorkRecord> records, string path)
+    {
+        var today = GameDate(DateTime.UtcNow);
+        var updates = records
+            .Where(record => record.Status is not ("进行中" or "未开始"))
+            .GroupBy(record => GameDate(record.StartTime))
+            .Where(group => group.Key < today)
+            .Select(group => new WorkReportSnapshot
+            {
+                GameDay = group.Key,
+                SavedAt = DateTime.UtcNow,
+                Segments = group.Select(SavedWorkRecordSegment.FromWorkRecord).ToList(),
+            })
+            .ToList();
+        if (updates.Count > 0)
+            WorkReportSnapshotStore.Upsert(path, updates);
+
+        _reportSnapshots = WorkReportSnapshotStore.Load(path);
+        ActiveDates = _byDay.Select(g => g.Key)
+            .Concat(_reportSnapshots.Select(snapshot => snapshot.GameDay))
+            .ToHashSet();
+    }
 
     public void SelectPeriod(DateOnly date, bool monthly)
     {
         ReportDate = date;
         Monthly = monthly;
         ReportTitle = monthly ? $"{date:yyyy-MM}　月报" : $"{date:yyyy-MM-dd}　日报";
-        _period = monthly
+        var today = GameDate(DateTime.UtcNow);
+        _currentPeriod = monthly
             ? _byDay.Where(g => g.Key.Year == date.Year && g.Key.Month == date.Month)
                 .SelectMany(g => g).OrderByDescending(r => r.StartTime).ToList()
             : _byDay[date].ToList();
+        var selectedSnapshots = _reportSnapshots.Where(snapshot => monthly
+            ? snapshot.GameDay.Year == date.Year && snapshot.GameDay.Month == date.Month
+            : snapshot.GameDay == date).ToList();
+        var snapshotDays = selectedSnapshots.Select(snapshot => snapshot.GameDay).ToHashSet();
+        var snapshotRecords = WorkReportSnapshotStore.ToRecords(selectedSnapshots);
+        var currentReportRecords = monthly
+            ? _byDay.Where(g => g.Key.Year == date.Year && g.Key.Month == date.Month
+                    && (g.Key == today || !snapshotDays.Contains(g.Key)))
+                .SelectMany(g => g)
+            : date < today && snapshotDays.Contains(date) ? [] : _byDay[date];
+        _period = snapshotRecords.Concat(currentReportRecords)
+            .GroupBy(record => (record.TaskName, record.Entry, record.ConfigName, record.StartTime, record.EndTime))
+            .Select(group => group.Last())
+            .OrderByDescending(record => record.StartTime)
+            .ToList();
         ClearFilters();
         OnPropertyChanged(nameof(RunsLabel));
         var ended = _period.Where(r => r.Status is not ("进行中" or "未开始")).ToList();
@@ -143,7 +187,7 @@ public partial class WorkRecordsViewModel
     {
         var term = SearchText.Trim();
         bool Match(string text) => text.Contains(term, StringComparison.OrdinalIgnoreCase);
-        VisibleRuns = _period.Where(r => (Category.Length == 0 || Category == r.TaskName)
+        VisibleRuns = _currentPeriod.Where(r => (Category.Length == 0 || Category == r.TaskName)
             && (Match(r.TaskName) || Match(r.DisplayConfigName) || Match(r.StartTime.ToString("yyyy-MM-dd")))).ToList();
         FilterArchives();
     }

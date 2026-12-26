@@ -76,6 +76,7 @@ public sealed class SavedWorkRecordSegment
             StartTime = StartTime,
             EndTime = EndTime,
             DurationOverride = Duration,
+            HasStarted = true,
             Status = Status,
             FailureReason = FailureReason,
             HasInterrupt = HasInterrupt,

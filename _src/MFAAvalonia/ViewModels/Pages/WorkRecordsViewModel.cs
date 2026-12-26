@@ -22,6 +22,7 @@ namespace MFAAvalonia.ViewModels.Pages;
 public partial class WorkRecordsViewModel : ViewModelBase
 {
     private string SavedRecordsPath => Path.Combine(AppPaths.ConfigDirectory, "saved_work_records.json");
+    private string ReportSnapshotsPath => Path.Combine(AppPaths.ConfigDirectory, "work_report_snapshots.json");
 
     /// <summary>运行记录列表（时间倒序）</summary>
     [ObservableProperty] private ObservableCollection<WorkRecord> _records = [];
@@ -195,6 +196,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
             }
 
             var records = WorkRecordBuilder.Build(entries);
+            RefreshReportSnapshots(records, ReportSnapshotsPath);
             // 时间倒序
             var orderedRecords = records.OrderByDescending(r => r.StartTime).ToList();
             ApplyConfigDisplayNames(orderedRecords);
