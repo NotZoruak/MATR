@@ -270,7 +270,6 @@
         </Grid>
         <ScrollViewer Grid.Column="1" x:Name="ReportScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="10">
-                <Button IsVisible="{Binding !ShowReport}" Classes="report" Content="‹ 返回汇总" Click="Back" />
                 <cards:GlassCard MinHeight="{Binding #ReportScroll.Bounds.Height}" IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="14" IsAnimated="False">
                     <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
                         <Grid ColumnDefinitions="*,Auto">

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace MFAAvalonia.Models;
 
-/// <summary>一条运行记录：队列中一个任务从开始到结束</summary>
+/// <summary>一条工作记录：一个任务在一个游戏日统计区间内的运行片段。</summary>
 public sealed class WorkRecord
 {
     /// <summary>任务显示名称（可能来自任务备注或资源 label）。</summary>
@@ -23,7 +23,7 @@ public sealed class WorkRecord
     /// <summary>开始时间（任务定义行时间）</summary>
     public DateTime StartTime { get; set; }
 
-    /// <summary>结束时间（下一任务定义行或队列停止行时间）</summary>
+    /// <summary>结束时间（任务完成、日切分段或队列停止行时间）</summary>
     public DateTime EndTime { get; set; }
 
     /// <summary>总耗时</summary>
@@ -72,6 +72,10 @@ public sealed class WorkRecord
     /// <summary>是否已由队列停止状态明确结束，不再接收后续关联词条。</summary>
     [JsonIgnore]
     public bool IsClosedByStopStatus { get; set; }
+
+    /// <summary>是否已在游戏日切换后的首个完成回合处分段。</summary>
+    [JsonIgnore]
+    public bool IsClosedByDailyBoundary { get; set; }
 
     /// <summary>任务是否产生过任何词条（有实际运行痕迹）</summary>
     public bool HasRun =>

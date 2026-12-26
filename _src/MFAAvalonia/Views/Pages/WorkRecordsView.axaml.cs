@@ -136,7 +136,6 @@ public partial class WorkRecordsView : UserControl
     private void Today(object? sender, RoutedEventArgs e) => Choose(WorkRecordsViewModel.GameDate(DateTime.UtcNow), false);
     private void Day(object? sender, RoutedEventArgs e) => Choose(ViewModel.ReportDate, false);
     private void Month(object? sender, RoutedEventArgs e) => Choose(ViewModel.ReportDate, true);
-    private void Back(object? sender, RoutedEventArgs e) => ClearSelection();
     private void Runs(object? sender, RoutedEventArgs e)
     {
         ClearSelection();

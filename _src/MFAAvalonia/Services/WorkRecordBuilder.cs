@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using MFAAvalonia.Models;
@@ -261,7 +262,8 @@ public static class WorkRecordBuilder
                     ? FindRecordForPrefix(word.Groups["prefix"].Value, records, current)
                     : current;
                 if (target != null)
-                    Accumulate(target, entry.Timestamp.Value, entry.Content, entry.Level, lastSeen, lastAcceptedKey, lastReturnHomeTime);
+                    current = Accumulate(records, target, entry.Timestamp.Value, entry.Content, entry.Level,
+                        lastSeen, lastAcceptedKey, lastReturnHomeTime);
             }
         }
 
@@ -311,7 +313,8 @@ public static class WorkRecordBuilder
             var matchingByEntry = records.LastOrDefault(record =>
                 record.HasStarted
                 && taskEntries.Contains(record.Entry, StringComparer.Ordinal)
-                && !record.IsClosedByStopStatus);
+                && !record.IsClosedByStopStatus
+                && !record.IsClosedByDailyBoundary);
             if (matchingByEntry != null)
                 return matchingByEntry;
         }
@@ -331,7 +334,49 @@ public static class WorkRecordBuilder
     // 行军误命中过滤窗口（秒）：撤退确认后回本丸的加载过渡期内行军按钮残留会误命中，窗口内的行军词条不计。
     private const double MarchMisclickFilterSeconds = 10;
 
-    private static void Accumulate(WorkRecord record, DateTime time, string content, string level,
+    private static DateOnly GetGameDay(DateTime time) =>
+        DateOnly.ParseExact(
+            DailyTaskCompletionService.GetGameDay(time),
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture);
+
+    private static DateTime GetNextGameDayBoundary(DateTime startTime)
+    {
+        var nextGameDay = GetGameDay(startTime).AddDays(1);
+        var beijingBoundaryUtc = DateTime.SpecifyKind(
+            nextGameDay.ToDateTime(new TimeOnly(5)) - TimeSpan.FromHours(8),
+            DateTimeKind.Utc);
+        return startTime.Kind == DateTimeKind.Utc
+            ? beijingBoundaryUtc
+            : beijingBoundaryUtc.ToLocalTime();
+    }
+
+    /// <summary>
+    /// 跨过游戏日切换后，在首个完成回合处分成下一条记录。
+    /// 切换前的完成回合归入上一个游戏日，新的记录从该回合完成时开始。
+    /// </summary>
+    private static WorkRecord SplitAtDailyBoundary(List<WorkRecord> records, WorkRecord record, DateTime time)
+    {
+        if (record.IsClosedByDailyBoundary || time < GetNextGameDayBoundary(record.StartTime))
+            return record;
+
+        record.EndTime = time;
+        record.Status = record.HasInterrupt ? "中断" : "成功";
+        record.IsClosedByDailyBoundary = true;
+
+        var next = new WorkRecord
+        {
+            TaskName = record.TaskName,
+            ConfigName = record.ConfigName,
+            Entry = record.Entry,
+            StartTime = time,
+            HasStarted = true,
+        };
+        records.Add(next);
+        return next;
+    }
+
+    private static WorkRecord Accumulate(List<WorkRecord> records, WorkRecord record, DateTime time, string content, string level,
         Dictionary<(WorkRecord Record, string Key), DateTime> lastSeen,
         Dictionary<WorkRecord, string> lastAcceptedKey,
         Dictionary<WorkRecord, DateTime> lastReturnHomeTime)
@@ -352,17 +397,17 @@ public static class WorkRecordBuilder
             && action == "小判箱掉落"
             && lastAcceptedKey.TryGetValue(record, out var lastKey)
             && lastKey == filterKey)
-            return;
+            return record;
 
         // 按内容独立过滤：普通词条使用3秒，撤退词条使用30秒；交错的其他内容不会重置窗口
         if (lastSeen.TryGetValue((record, filterKey), out var lastTime)
             && (time - lastTime).TotalSeconds <= filterWindow)
-            return;
+            return record;
         lastSeen[(record, filterKey)] = time;
         lastAcceptedKey[record] = filterKey;
 
         if (!match.Success)
-            return;
+            return record;
         var prefix = match.Groups["prefix"].Value;
         var detail = match.Groups["detail"].Value;
         var isSpecial = match.Groups["special"].Success;
@@ -370,26 +415,26 @@ public static class WorkRecordBuilder
         if (skippedSilhouette.Success)
         {
             record.SkippedSilhouettes.Add(skippedSilhouette.Groups["name"].Value.Trim());
-            return;
+            return record;
         }
 
         // 换队长拖拽的 OCR 保护日志仅用于排查，不作为用户可见的特殊情况。
         if (prefix == "DragCaptain" && action.StartsWith("无可用位置", StringComparison.Ordinal))
-            return;
+            return record;
 
         // 列表扫描的抖动兜底提示（见 ListOcrScan.ScanAndClick）一次扫描可能连刷多条，只用于排查，不作为用户可见的特殊情况。
         if (action.StartsWith("列表持续抖动", StringComparison.Ordinal))
-            return;
+            return record;
 
         // 系统计划任务同步告警只说明调度器跳过或更新任务，不属于当前工作记录的特殊情况。
         if (prefix == "计划任务")
-            return;
+            return record;
 
         if (prefix == "中断")
         {
             record.HasInterrupt = true;
             record.SpecialEvents.Add(new SpecialEvent(time, action));
-            return;
+            return record;
         }
 
         switch (action)
@@ -401,7 +446,7 @@ public static class WorkRecordBuilder
                 // 撤退确认后回本丸的加载过渡期内，行军按钮残留会误命中；此窗口内的行军不计。
                 if (lastReturnHomeTime.TryGetValue(record, out var lastHome)
                     && (time - lastHome).TotalSeconds <= MarchMisclickFilterSeconds)
-                    return;
+                    return record;
                 record.MarchCount++;
                 break;
             case "返回本丸":
@@ -410,6 +455,7 @@ public static class WorkRecordBuilder
                 break;
             case "完成一圈":
                 record.RoundCount++;
+                record = SplitAtDailyBoundary(records, record, time);
                 break;
             case "刷花":
                 if (prefix == "后勤")
@@ -505,7 +551,7 @@ public static class WorkRecordBuilder
         else if (level == "WRN" && !isSpecial)
         {
             if (prefix == "RestartGameAction" && action == "ADB")
-                return;
+                return record;
 
             // 未标记的特殊情况只收 Warning 档词条；普通 Info 词条如命中王点/刷花不展示。
             var warningDescription = string.IsNullOrWhiteSpace(detail) ? action : $"{action} {detail}";
@@ -519,6 +565,8 @@ public static class WorkRecordBuilder
             var specialDescription = string.IsNullOrWhiteSpace(detail) ? action : $"{action} {detail}";
             record.SpecialEvents.Add(new SpecialEvent(time, specialDescription));
         }
+
+        return record;
     }
 
     private static bool IsRetreatAction(string action) => action is
