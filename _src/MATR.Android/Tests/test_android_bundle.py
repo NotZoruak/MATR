@@ -432,7 +432,15 @@ def verify(apk, expected_version=None):
         assert times["pipeline_override"][name] == {"max_hit": "{" + field["name"] + "}"}
     routes = activity_task["pipeline_override"]
     assert "RB_HalfRoundDone" not in routes
-    assert len([n for n in routes.values() if n.get("next") == [activity_task["entry"]]]) == 10
+    assert {
+        name for name, node in routes.items()
+        if node.get("next") == [activity_task["entry"]]
+    } == {
+        "HK_TerminateRound", "HE_TerminateRound", "RB_TerminateRound",
+        "HP_TerminateRound", "HP_RoundReturned", "U_ContinueNextRoundDone",
+        "U_EndAfterReturnHome", "EC_TerminateRound", "EC_RoundComplete",
+        "TT_CheckRoundComplete", "TT_VerifyNonTargetSilhouettePopup",
+    }
     assert len(options["安卓选择活动"]["cases"]) == 7
     activity_sync = yes("A_同步后勤")["pipeline_override"]
     assert activity_sync["AC_SyncLogistics"]["next"] == ["MatrAndroidBattleExpeditionStart"]
