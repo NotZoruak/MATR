@@ -7,9 +7,13 @@ internal static unsafe partial class Program
 {
     private const string LogisticsStateNode = "MatrAndroidLogisticsRuntime";
     private const int LogisticsDefaultInterval = 600;
-    private const int LogisticsStopPollMs = 200;
+    // 低耗等待只需及时响应停止请求，不需要高频唤醒线程。
+    private const int LogisticsStopPollMs = 1000;
     private const int LogisticsImageWidth = 1280;
     private const int LogisticsImageHeight = 720;
+    private const int LogisticsFreshFrameTimeoutMs = 15000;
+    private const int LogisticsNotificationLeadSeconds = 30;
+    private const string LogisticsCountdownFinishedMessage = "[后勤计时] 倒计时结束";
     private static readonly string[] LogisticsExpeditionRois =
         ["[166,38,159,31]", "[166,152,159,31]", "[166,268,159,31]", "[166,383,159,31]", "[166,498,159,31]"];
     private const string LogisticsNaibanRoi = "[1050,310,88,24]";
@@ -19,10 +23,52 @@ internal static unsafe partial class Program
 
     internal static bool RegisterLogisticsCallbacks() =>
         LogisticsRegisterAction("MatrApplyExpeditionPlan", &ApplyExpeditionPlan, 0) != 0 &&
+        LogisticsRegisterAction("MatrStartLogisticsClient", &LogisticsStartClientAction, 0) != 0 &&
         LogisticsRegisterAction("ExpeditionTimeTracker", &LogisticsTrackExpedition, 0) != 0 &&
         LogisticsRegisterAction("ExpeditionTimerAction", &LogisticsStartTimer, 0) != 0 &&
         LogisticsRegisterAction("SmartWaitAction", &LogisticsSmartWait, 0) != 0 &&
         LogisticsRegisterRecognition("ExpeditionTimerRecognition", &LogisticsTimerExpired, 0) != 0;
+
+    internal static bool LogisticsTaskIsStopping(nint tasker) => LogisticsIsStopping(tasker);
+
+    [UnmanagedCallersOnly]
+    private static byte LogisticsStartClientAction(nint context, long taskId, nint node, nint name,
+        nint parameters, long recognitionId, TargetBox* box, nint data)
+    {
+        try
+        {
+            var settingsBuffer = LogisticsCreateString();
+            if (settingsBuffer == 0)
+                return 0;
+
+            try
+            {
+                if (!TryGetClientPackage(context, settingsBuffer, out var packageName))
+                    return 0;
+
+                var tasker = LogisticsGetTasker(context);
+                if (tasker == 0 || LogisticsIsStopping(tasker))
+                    return 0;
+                var controller = LogisticsGetController(tasker);
+                if (controller == 0)
+                    return 0;
+
+                if (!WakeUnlockBridge.TryWakeUnlock(tasker))
+                    return 0;
+
+                return StartClient(controller, packageName, tasker) ? (byte)1 : (byte)0;
+            }
+            finally
+            {
+                LogisticsDestroyString(settingsBuffer);
+            }
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"[安卓后勤] 到点启动游戏失败：{error.Message}");
+            return 0;
+        }
+    }
 
     [UnmanagedCallersOnly]
     private static byte LogisticsTrackExpedition(nint context, long taskId, nint node, nint name,
@@ -56,15 +102,18 @@ internal static unsafe partial class Program
             {
                 ["MatrAndroidBattleCloseExpedition"] = new System.Text.Json.Nodes.JsonObject
                 {
-                    ["focus"] = new System.Text.Json.Nodes.JsonObject { ["Node.Action.Succeeded"] = message }
+                    ["focus"] = new System.Text.Json.Nodes.JsonObject
+                    {
+                        ["Node.Action.Succeeded"] = MatrCreateJsonStringNode(message)
+                    }
                 }
             };
-            return LogisticsOverridePipeline(context, patch.ToJsonString());
+            return LogisticsOverridePipeline(context, MatrSerializeJsonNode(patch));
         }
         LogisticsGuiLog(context, message);
         var result = LogisticsWaitUntil(tasker, deadline);
         if (result != 0)
-            LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+            LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
         return result;
     }
 
@@ -77,7 +126,7 @@ internal static unsafe partial class Program
                 return 0;
 
             // 计时保存在本次任务的上下文中，扫描失败后也不会沿用上一轮的结果。
-            if (!LogisticsWriteState(context, 0, 0))
+            if (!LogisticsWriteState(context, 0, 0, hasCountdown: false))
                 return 0;
 
             using var options = LogisticsReadOptions(parameters);
@@ -114,12 +163,12 @@ internal static unsafe partial class Program
                 {
                     Console.Error.WriteLine("[安卓后勤] 未读到有效倒计时，10 秒后复查。");
                     var check = capturedAt + Math.Min(interval, 10) * 1000L;
-                    return LogisticsWriteState(context, check, armTimer ? check : 0) ? (byte)1 : (byte)0;
+                    return LogisticsWriteState(context, check, armTimer ? check : 0, hasCountdown: false) ? (byte)1 : (byte)0;
                 }
 
                 var completion = capturedAt + seconds * 1000L;
                 var nextCheck = armTimer ? LogisticsWaitDeadline(completion, capturedAt, interval) : 0;
-                return LogisticsWriteState(context, completion, nextCheck) ? (byte)1 : (byte)0;
+                return LogisticsWriteState(context, completion, nextCheck, hasCountdown: true) ? (byte)1 : (byte)0;
             }
             finally
             {
@@ -148,12 +197,48 @@ internal static unsafe partial class Program
             using var options = LogisticsReadOptions(parameters);
             var interval = LogisticsReadInterval(options.RootElement);
             var state = LogisticsReadState(context);
-            var deadline = LogisticsWaitDeadline(state.Completion, Environment.TickCount64, interval);
+            var lowPower = options.RootElement.TryGetProperty("low_power", out var lowPowerValue) &&
+                lowPowerValue.ValueKind == JsonValueKind.True;
+            var screenOffAfterWait = lowPower &&
+                (!options.RootElement.TryGetProperty("screen_off_after_wait", out var screenOffValue) ||
+                 screenOffValue.ValueKind == JsonValueKind.True);
+            var hasCountdown = state.HasCountdown && state.Completion > 0;
+            var deadline = lowPower && hasCountdown
+                ? state.Completion
+                : LogisticsWaitDeadline(state.Completion, Environment.TickCount64, interval);
             var seconds = Math.Max(0, (int)Math.Ceiling((deadline - Environment.TickCount64) / 1000d));
             LogisticsGuiLog(context, $"[后勤计时] 倒计时开始：{LogisticsFormatDuration(seconds)}");
-            var result = LogisticsWaitUntil(tasker, deadline);
-            if (result != 0)
-                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+
+            if (lowPower && hasCountdown)
+            {
+                if (LogisticsStopClient(context))
+                    LogisticsGuiLog(context, "[后勤计时] 已关闭游戏，等待归队时间");
+                else
+                    Console.Error.WriteLine("[安卓后勤] 关闭游戏失败，继续等待并在归队时间重新启动。");
+
+                if (screenOffAfterWait && WakeUnlockBridge.TryLockAndSleep(tasker))
+                    LogisticsGuiLog(context, "[后勤计时] 已锁屏并熄灭屏幕，等待归队时间");
+                else if (screenOffAfterWait)
+                    Console.Error.WriteLine("[安卓后勤] 锁屏熄屏失败，保持当前屏幕状态继续等待。");
+            }
+
+            var result = LogisticsWaitUntil(
+                tasker,
+                deadline,
+                lowPower && hasCountdown
+                    ? () => LogisticsGuiLog(context, "[后勤计时] 30 秒后结束等待并启动游戏", notify: true)
+                    : null);
+            if (result == 0)
+                return 0;
+
+            // 等待结束立即输出统一结果，不受后续 next 改写或启动游戏失败影响。
+            LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
+            if (lowPower && hasCountdown)
+            {
+                if (!LogisticsSetSmartWaitNext(context, "MatrAndroidLogisticsStartClient"))
+                    return 0;
+                LogisticsGuiLog(context, "[后勤计时] 已到归队时间，准备启动游戏");
+            }
             return result;
         }
         catch (Exception error)
@@ -177,9 +262,9 @@ internal static unsafe partial class Program
             var state = LogisticsReadState(context);
             if (state.NextCheck > 0)
             {
-                if (!LogisticsWriteState(context, state.Completion, 0))
+                if (!LogisticsWriteState(context, state.Completion, 0, state.HasCountdown))
                     return 0;
-                LogisticsGuiLog(context, "[后勤计时] 倒计时结束");
+                LogisticsGuiLog(context, LogisticsCountdownFinishedMessage);
             }
             *outBox = *roi;
             return LogisticsSetString(outDetail, "{}");
@@ -288,10 +373,20 @@ internal static unsafe partial class Program
             : Math.Min(completion, now + interval * 1000L);
 
     private static byte LogisticsWaitUntil(nint tasker, long deadline)
+        => LogisticsWaitUntil(tasker, deadline, null);
+
+    private static byte LogisticsWaitUntil(nint tasker, long deadline, Action? onNotification)
     {
+        var notificationSent = false;
         while (!LogisticsIsStopping(tasker))
         {
             var remaining = deadline - Environment.TickCount64;
+            if (!notificationSent && onNotification is not null &&
+                remaining <= LogisticsNotificationLeadSeconds * 1000L)
+            {
+                onNotification();
+                notificationSent = true;
+            }
             if (remaining <= 0)
             {
                 Console.Error.WriteLine("[后勤计时] 倒计时结束，继续检查远征。");
@@ -302,6 +397,58 @@ internal static unsafe partial class Program
         return 0;
     }
 
+    private static bool LogisticsWaitForFreshFrame(nint tasker, nint controller)
+    {
+        var image = LogisticsCreateImage();
+        if (image == 0)
+            return false;
+
+        try
+        {
+            var deadline = Environment.TickCount64 + LogisticsFreshFrameTimeoutMs;
+            while (!LogisticsIsStopping(tasker) && Environment.TickCount64 < deadline)
+            {
+                if (LogisticsCapture(tasker, controller, image) && LogisticsImageHasVisiblePixels(image))
+                    return true;
+
+                Thread.Sleep(LogisticsStopPollMs);
+            }
+
+            Console.Error.WriteLine("[安卓后勤] 启动后截图仍为空白，放弃进入本丸识别。");
+            return false;
+        }
+        finally
+        {
+            LogisticsDestroyImage(image);
+        }
+    }
+
+    private static bool LogisticsImageHasVisiblePixels(nint image)
+    {
+        var channels = LogisticsImageGetType(image) switch
+        {
+            16 => 3,
+            24 => 4,
+            _ => 0,
+        };
+        var pixels = (byte*)LogisticsImageGetRawData(image);
+        if (channels == 0 || pixels == null)
+            return false;
+
+        // 采样整张截图的网格，排除 StaleFrameGuard 留下的全黑帧，同时避免逐像素扫描的开销。
+        for (var y = 0; y < LogisticsImageHeight; y += 24)
+        {
+            for (var x = 0; x < LogisticsImageWidth; x += 24)
+            {
+                var offset = (y * LogisticsImageWidth + x) * channels;
+                if (pixels[offset] > 8 || pixels[offset + 1] > 8 || pixels[offset + 2] > 8)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     private static string LogisticsFormatDuration(int seconds)
     {
         var duration = TimeSpan.FromSeconds(seconds);
@@ -310,14 +457,59 @@ internal static unsafe partial class Program
             : duration.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
     }
 
-    private static bool LogisticsWriteState(nint context, long completion, long nextCheck)
+    private static bool LogisticsStopClient(nint context)
+    {
+        var settingsBuffer = LogisticsCreateString();
+        if (settingsBuffer == 0)
+            return false;
+
+        try
+        {
+            if (!TryGetClientPackage(context, settingsBuffer, out var packageName))
+                return false;
+
+            var tasker = LogisticsGetTasker(context);
+            if (tasker == 0 || LogisticsIsStopping(tasker))
+                return false;
+            var controller = LogisticsGetController(tasker);
+            if (controller == 0)
+                return false;
+
+            var stop = MaaControllerPostStopApp(controller, packageName);
+            if (stop <= 0 || MaaControllerWait(controller, stop) != MaaStatusSucceeded)
+            {
+                Console.Error.WriteLine($"[安卓后勤] 停止游戏失败：{packageName}");
+                return false;
+            }
+
+            Console.Error.WriteLine($"[安卓后勤] 已停止游戏：{packageName}");
+            return true;
+        }
+        finally
+        {
+            LogisticsDestroyString(settingsBuffer);
+        }
+    }
+
+    private static bool LogisticsSetSmartWaitNext(nint context, string entry)
+    {
+        var next = new System.Text.Json.Nodes.JsonArray();
+        next.Add(MatrCreateJsonStringNode(entry));
+        var patch = new System.Text.Json.Nodes.JsonObject
+        {
+            ["E_SmartWait"] = new System.Text.Json.Nodes.JsonObject { ["next"] = next },
+        };
+        return LogisticsOverridePipeline(context, MatrSerializeJsonNode(patch)) != 0;
+    }
+
+    private static bool LogisticsWriteState(nint context, long completion, long nextCheck, bool hasCountdown)
     {
         var json = FormattableString.Invariant(
-            $"{{\"{LogisticsStateNode}\":{{\"attach\":{{\"completion\":{completion},\"next_check\":{nextCheck}}}}}}}");
+            $"{{\"{LogisticsStateNode}\":{{\"attach\":{{\"completion\":{completion},\"next_check\":{nextCheck},\"has_countdown\":{hasCountdown.ToString().ToLowerInvariant()}}}}}}}");
         return LogisticsOverridePipeline(context, json) != 0;
     }
 
-    private static (long Completion, long NextCheck) LogisticsReadState(nint context)
+    private static (long Completion, long NextCheck, bool HasCountdown) LogisticsReadState(nint context)
     {
         var buffer = LogisticsCreateString();
         if (buffer == 0)
@@ -329,25 +521,55 @@ internal static unsafe partial class Program
 
             using var document = JsonDocument.Parse(Marshal.PtrToStringUTF8(LogisticsGetString(buffer)) ?? "{}");
             var attach = document.RootElement.GetProperty("attach");
-            return (attach.GetProperty("completion").GetInt64(), attach.GetProperty("next_check").GetInt64());
+            var hasCountdown = attach.TryGetProperty("has_countdown", out var value) &&
+                value.ValueKind == JsonValueKind.True;
+            return (attach.GetProperty("completion").GetInt64(), attach.GetProperty("next_check").GetInt64(), hasCountdown);
         }
         finally
         {
             LogisticsDestroyString(buffer);
         }
     }
-    private static void LogisticsGuiLog(nint context, string message)
+    private static void LogisticsGuiLog(
+        nint context,
+        string message,
+        bool notify = false,
+        string? fileContent = null)
     {
         // 使用框架日志事件送到界面，不依赖 Agent 的控制台输出。
+        System.Text.Json.Nodes.JsonNode focus;
+        if (notify)
+        {
+            var entry = new System.Text.Json.Nodes.JsonObject
+            {
+                ["content"] = MatrCreateJsonStringNode(message),
+                ["display"] = new System.Text.Json.Nodes.JsonArray
+                {
+                    MatrCreateJsonStringNode("log"),
+                    MatrCreateJsonStringNode("notification"),
+                },
+            };
+            // 安卓会话记录器会保存实时日志；附带文件正文后，同一事件可用业务格式落盘而不重复记录。
+            if (!string.IsNullOrWhiteSpace(fileContent))
+                entry["file_content"] = MatrCreateJsonStringNode(fileContent);
+            focus = entry;
+        }
+        else
+        {
+            focus = MatrCreateJsonStringNode(message);
+        }
         var node = new System.Text.Json.Nodes.JsonObject
         {
             ["pre_delay"] = 0,
             ["post_delay"] = 0,
-            ["focus"] = new System.Text.Json.Nodes.JsonObject { ["Node.Action.Succeeded"] = message },
+            ["focus"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["Node.Action.Succeeded"] = focus,
+            },
             ["next"] = new System.Text.Json.Nodes.JsonArray()
         };
         var patch = new System.Text.Json.Nodes.JsonObject { ["MatrAndroidLogisticsMessage"] = node };
-        if (LogisticsRunTask(context, "MatrAndroidLogisticsMessage", patch.ToJsonString()) <= 0)
+        if (LogisticsRunTask(context, "MatrAndroidLogisticsMessage", MatrSerializeJsonNode(patch)) <= 0)
             Console.Error.WriteLine($"[安卓后勤] 界面日志提交失败：{message}");
     }
 }

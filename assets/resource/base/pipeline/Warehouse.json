@@ -2,8 +2,9 @@
   "Warehouse_Start": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
       "IsTeamStatusPanel",
@@ -27,7 +28,9 @@
       "Warehouse_ClickForge",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["Warehouse_RestartGame"]
+    "on_error": [
+      "Warehouse_RestartGame"
+    ]
   },
   "Warehouse_RestartGame": {
     "max_hit": 3,
@@ -35,14 +38,18 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_Start"
+    ]
   },
   "Warehouse_ClickMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1190, 11, 73, 53],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -53,7 +60,10 @@
       "time": 200,
       "target": [1190, 11, 73, 53]
     },
-    "next": ["Warehouse_ClickForge", "Warehouse_Start"]
+    "next": [
+      "Warehouse_ClickForge",
+      "Warehouse_Start"
+    ]
   },
   "Warehouse_ReadCharcoal": {
     "recognition": {
@@ -70,7 +80,9 @@
         "roi": [395, 14, 90, 27]
       }
     },
-    "next": ["Warehouse_ReadSteel"]
+    "next": [
+      "Warehouse_ReadSteel"
+    ]
   },
   "Warehouse_ReadSteel": {
     "recognition": {
@@ -87,7 +99,9 @@
         "roi": [532, 13, 91, 28]
       }
     },
-    "next": ["Warehouse_ReadCoolingMaterial"]
+    "next": [
+      "Warehouse_ReadCoolingMaterial"
+    ]
   },
   "Warehouse_ReadCoolingMaterial": {
     "recognition": {
@@ -104,7 +118,9 @@
         "roi": [672, 13, 92, 28]
       }
     },
-    "next": ["Warehouse_ReadStone"]
+    "next": [
+      "Warehouse_ReadStone"
+    ]
   },
   "Warehouse_ReadStone": {
     "recognition": {
@@ -121,7 +137,9 @@
         "roi": [811, 13, 93, 28]
       }
     },
-    "next": ["Warehouse_ReadExpeditionPermit"]
+    "next": [
+      "Warehouse_ReadExpeditionPermit"
+    ]
   },
   "Warehouse_ReadExpeditionPermit": {
     "recognition": {
@@ -138,7 +156,9 @@
         "roi": [1145, 354, 106, 29]
       }
     },
-    "next": ["Warehouse_ReadSpeedup"]
+    "next": [
+      "Warehouse_ReadSpeedup"
+    ]
   },
   "Warehouse_ReadSpeedup": {
     "recognition": {
@@ -155,14 +175,18 @@
         "roi": [1142, 517, 107, 30]
       }
     },
-    "next": ["Warehouse_ClickMenuAfterForge"]
+    "next": [
+      "Warehouse_ClickMenuAfterForge"
+    ]
   },
   "Warehouse_ClickMenuAfterForge": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1190, 11, 73, 53],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -173,8 +197,12 @@
       "time": 200,
       "target": [1190, 11, 73, 53]
     },
-    "next": ["Warehouse_ClickPossessions"],
-    "on_error": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_ClickPossessions"
+    ],
+    "on_error": [
+      "Warehouse_Start"
+    ]
   },
   "Warehouse_ClickPossessions": {
     "recognition": {
@@ -192,8 +220,13 @@
       "time": 200,
       "target": [976, 632, 90, 28]
     },
-    "next": ["Warehouse_IsItemList", "Warehouse_ClickPossessions"],
-    "on_error": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_IsItemList",
+      "Warehouse_ClickPossessions"
+    ],
+    "on_error": [
+      "Warehouse_Start"
+    ]
   },
   "Warehouse_IsItemList": {
     "recognition": {
@@ -210,7 +243,9 @@
         "koban_roi": [977, 32, 189, 48]
       }
     },
-    "on_error": ["Warehouse_ClickPossessions"]
+    "on_error": [
+      "Warehouse_ClickPossessions"
+    ]
   },
   "Warehouse_ClickForge": {
     "recognition": {
@@ -228,8 +263,12 @@
       "time": 200,
       "target": [743, 274, 83, 36]
     },
-    "next": ["Warehouse_IsForgeStatus"],
-    "on_error": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_IsForgeStatus"
+    ],
+    "on_error": [
+      "Warehouse_Start"
+    ]
   },
   "Warehouse_IsForgeStatus": {
     "recognition": {
@@ -239,7 +278,11 @@
         "expected": "锻刀状况"
       }
     },
-    "next": ["Warehouse_ReadCharcoal"],
-    "on_error": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_ReadCharcoal"
+    ],
+    "on_error": [
+      "Warehouse_Start"
+    ]
   }
 }

@@ -68,6 +68,7 @@ namespace MaaFramework.Binding
     {
         public string Name { get; init; } = "";
         public string Recognition { get; init; } = "OCR";
+        public bool GreenMask { get; init; }
         public string? Template { get; init; }
         public double Threshold { get; init; }
         public List<int>? Upper { get; init; }
@@ -77,10 +78,13 @@ namespace MaaFramework.Binding
         public List<int> Roi { get; init; } = [];
         public List<string> Expected { get; init; } = [];
     }
-    public sealed record MaaRecognitionDetail(string Detail);
+    public sealed record MaaRecognitionDetail(string Detail) { public bool IsHit() => true; }
     public interface IMaaContext
     {
         object Tasker => this;
+        nint TaskerId => throw new NotSupportedException();
+        bool OverridePipeline(string patch) => throw new NotSupportedException();
+        IReadOnlyCollection<string> AllowedSwords() => throw new NotSupportedException();
         MaaImageBuffer? GetImage();
         string GetText(int x, int y, int width, int height, MaaImageBuffer image);
         MaaRecognitionDetail? RunRecognition(MaaNode node, MaaImageBuffer image);
@@ -142,7 +146,7 @@ namespace MFAAvalonia.Extensions
 {
     public static class MaaExtensions
     {
-        public sealed record RecognitionResult(string Text, List<int> Box);
+        public sealed record RecognitionResult(string Text, List<int> Box, double Score = 0);
         public sealed class RecognitionQuery
         {
             public List<RecognitionResult> All { get; } = [];
@@ -171,62 +175,23 @@ namespace Newtonsoft.Json
             using var document = JsonDocument.Parse(json);
             var text = document.RootElement.TryGetProperty("best", out var best) && best.ValueKind == JsonValueKind.Object &&
                 best.TryGetProperty("text", out var value) ? value.GetString() ?? "" : "";
-            return (T)(object)new MFAAvalonia.Extensions.MaaExtensions.RecognitionQuery
+            var query = new MFAAvalonia.Extensions.MaaExtensions.RecognitionQuery
             {
                 Best = new() { Text = text },
                 Filtered = document.RootElement.TryGetProperty("filtered", out var filtered) && filtered.ValueKind == JsonValueKind.Array
                     ? filtered.EnumerateArray().Select(item => new MFAAvalonia.Extensions.MaaExtensions.RecognitionText
                     { Text = item.TryGetProperty("text", out var value) ? value.GetString() ?? "" : "" }).ToList() : null
             };
+            if (document.RootElement.TryGetProperty("all", out var all) && all.ValueKind == JsonValueKind.Array)
+                foreach (var item in all.EnumerateArray())
+                    if (item.TryGetProperty("text", out var label) && item.TryGetProperty("box", out var box) &&
+                        box.ValueKind == JsonValueKind.Array && box.GetArrayLength() == 4)
+                        query.All.Add(new(label.GetString() ?? "", box.EnumerateArray().Select(x => x.GetInt32()).ToList(),
+                            item.TryGetProperty("score", out var score) ? score.GetDouble() : 0));
+            return (T)(object)query;
         }
         public static string SerializeObject(IEnumerable<string> values)
             => "[" + string.Join(",", values.Select(value => "\"" + JsonEncodedText.Encode(value) + "\"")) + "]";
     }
     public class JsonException(string message) : Exception(message);
-}
-
-namespace MFAAvalonia.Extensions.MaaFW.Custom
-{
-    public static class ListOcrScan
-    {
-        public static MaaExtensions.RecognitionQuery? OcrAll<T>(T context, MaaFramework.Binding.MaaImageBuffer image,
-            int[] roi) where T : MaaFramework.Binding.IMaaContext
-        {
-            var result = context.RunRecognition(new() { Roi = [.. roi] }, image);
-            if (result == null) return null;
-            using var json = JsonDocument.Parse(result.Detail);
-            if (!json.RootElement.TryGetProperty("all", out var all) || all.ValueKind != JsonValueKind.Array)
-                return null;
-            var query = new MaaExtensions.RecognitionQuery();
-            foreach (var item in all.EnumerateArray())
-            {
-                if (item.TryGetProperty("text", out var text) && item.TryGetProperty("box", out var box) &&
-                    box.ValueKind == JsonValueKind.Array && box.GetArrayLength() == 4)
-                    query.All.Add(new(text.GetString() ?? "", box.EnumerateArray().Select(x => x.GetInt32()).ToList()));
-            }
-            return query;
-        }
-
-        public const int ScrollSettleMilliseconds = 150;
-        // 沿用桌面列表的竖直上滑和横向消除惯性轨迹。
-        public static void ScrollUp<T>(T context, int[] scroll) where T : MaaFramework.Binding.IMaaContext
-        {
-            context.TouchDownWithProgress(0, scroll[0], scroll[1], 1);
-            try
-            {
-                MFAAvalonia.Helper.ActionParamHelper.SleepWithStopCheck(context, 20);
-                for (var i = 1; i <= 14; i++)
-                {
-                    context.TouchMoveWithProgress(0, scroll[0], scroll[1] - (scroll[1] - scroll[3]) * i / 14, 1);
-                    MFAAvalonia.Helper.ActionParamHelper.SleepWithStopCheck(context, 40);
-                }
-                for (var i = 1; i <= 10; i++)
-                {
-                    context.TouchMoveWithProgress(0, scroll[0] + 200 * i / 10, scroll[3], 1);
-                    MFAAvalonia.Helper.ActionParamHelper.SleepWithStopCheck(context, 40);
-                }
-            }
-            finally { context.TouchUpWithProgress(0); }
-        }
-    }
 }

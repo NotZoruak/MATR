@@ -114,4 +114,23 @@
         <Delete Files="@(PdbFilesToDelete);@(XmlFilesToDelete);@(RuntimeConfigFilesToDelete)" ContinueOnError="true"/>
     </Target>
     <Import Project="CoreLibraryLayout.targets" />
+    <!-- 仅在本机已构建本版本补丁时用于 Windows 调试。正式发布由打包脚本校验并注入。 -->
+    <Target Name="ApplyLocalOcrPatch" AfterTargets="ApplyCoreLibraryBuildLayout"
+            Condition="'$(Configuration)' == 'Debug' and $([MSBuild]::IsOSPlatform('Windows'))">
+        <PropertyGroup>
+            <_OcrCache>$(MSBuildProjectDirectory)/../../runtimes/patches/win-x64/native</_OcrCache>
+            <_OcrRuntime>$(TargetDir)runtimes/win-x64/native/MaaFramework.dll</_OcrRuntime>
+            <_OcrReceipt Condition="Exists('$(_OcrCache)/cpu-nospin.json')">$([System.IO.File]::ReadAllText('$(_OcrCache)/cpu-nospin.json').ToUpperInvariant())</_OcrReceipt>
+            <_OcrPatch>$(MSBuildProjectDirectory)/../../tools/patches/MaaFramework-6.1.0-rc.1-cpu-ocr-no-spin.patch</_OcrPatch>
+        </PropertyGroup>
+        <GetFileHash Files="$(_OcrCache)/MaaFramework.dll" Algorithm="SHA256"
+                     Condition="Exists('$(_OcrCache)/MaaFramework.dll') and Exists('$(_OcrRuntime)')">
+            <Output TaskParameter="Hash" PropertyName="_OcrHash" />
+        </GetFileHash>
+        <GetFileHash Files="$(_OcrPatch)" Algorithm="SHA256" Condition="Exists('$(_OcrPatch)')">
+            <Output TaskParameter="Hash" PropertyName="_OcrPatchHash" />
+        </GetFileHash>
+        <Copy SourceFiles="$(_OcrCache)/MaaFramework.dll" DestinationFiles="$(_OcrRuntime)"
+              Condition="'$(_OcrHash)' != '' and '$(_OcrPatchHash)' != '' and $(_OcrReceipt.Contains('$(_OcrPatchHash)')) and $(_OcrReceipt.Contains('$(_OcrHash)'))" />
+    </Target>
 </Project>

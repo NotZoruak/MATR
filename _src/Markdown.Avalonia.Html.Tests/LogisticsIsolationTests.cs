@@ -15,6 +15,18 @@ namespace Markdown.Avalonia.Html.Tests;
 public class LogisticsIsolationTests
 {
     [Fact]
+    public void 两个实例的连续未识别计数互不影响()
+    {
+        var first = new LogisticsRuntimeState();
+        var second = new LogisticsRuntimeState();
+
+        first.ConsecutiveUnrecognized = 2;
+
+        Assert.Equal(2, first.ConsecutiveUnrecognized);
+        Assert.Equal(0, second.ConsecutiveUnrecognized);
+    }
+
+    [Fact]
     public void 两个实例的后勤倒计时互不影响()
     {
         var first = new LogisticsRuntimeState();

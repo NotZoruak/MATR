@@ -269,7 +269,7 @@
                     FontSize="12"
                     Foreground="{DynamicResource SukiLowText}"
                     TextWrapping="Wrap"
-                    Text="中转是第三方公共服务，能看到经它转发的下载链接与文件内容，仅用于公开仓库；GitHub Token 不会经中转发送。只使用此处明确配置的中转，不会自动切换到其他中转；中转失效时会报错，请手动换一个地址，或留空恢复直连。" />
+                    Text="仅用于公开仓库，不发送 GitHub Token。第三方中转可同时修改更新包和校验值，请只使用可信的 HTTPS 服务。中转失效时请手动更换地址或留空直连。" />
             </StackPanel>
         </suki:GlassCard>
         <suki:GlassCard Padding="25,15,25,15">

@@ -4,9 +4,12 @@
       "Hub": "HP_DetectWhereAmI",
       "PublicFlowDone": "HP_DetectWhereAmI",
       "SupplyDone": "HP_DetectWhereAmI",
-      "GrindDone": "HP_DetectWhereAmI"
+      "GrindDone": "HP_DetectWhereAmI",
+      "RoundInProgress": ""
     },
-    "next": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_DetectWhereAmI": {
     "pre_delay": 0,
@@ -19,17 +22,18 @@
     "timeout": 120000,
     "next": [
       "HP_IsMarching",
+      "[Anchor]RoundInProgress",
       "HP_IsEventPage",
       "HP_CheckHomeBrightness",
       "[JumpBack]IsFatigueRecoveryPage",
       "HP_IsTeamSelect",
       "HP_IsSwordDropColor",
       "HP_IsSpecialDrop1",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInSortie",
       "[JumpBack]IsInMenu",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -52,7 +56,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HP_RestartGame"]
+    "on_error": [
+      "HP_RestartGame"
+    ]
   },
   "HP_CheckHomeBrightness": {
     "recognition": {
@@ -64,26 +70,32 @@
         "count": 143
       }
     },
-    "next": ["HP_IsHome", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsHome",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HP_NavigateToActivity", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_NavigateToActivity",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsMarching": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -94,7 +106,10 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HP_DetectWhereAmI"],
+    "anchor": {"RoundInProgress": "HP_RoundReturned"},
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 点击行军",
@@ -122,15 +137,21 @@
         "timeout": 120000
       }
     },
-    "next": ["HP_DetectWhereAmI"],
-    "on_error": ["HP_RestartGame"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HP_RestartGame"
+    ]
   },
   "HP_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -144,26 +165,32 @@
       "SP_FatigueCheck",
       "HP_IsPreSortieConfirm"
     ],
-    "on_error": ["HP_DetectWhereAmI"]
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsEventPage": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["AC_CheckGoalPt", "HP_SelectDifficulty", "HP_DetectWhereAmI"]
+    "next": [
+      "AC_CheckGoalPt",
+      "HP_SelectDifficulty",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SelectDifficulty": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -176,39 +203,50 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["HP_IsTeamSelect", "HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsTeamSelect",
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsSpecialDrop1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [349, 265, 579, 158],
-        "template": "Activity/秘宝之里_达成报酬1.png",
+        "template": "templates/Hanapai/settlement/秘宝之里_达成报酬1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HP_IsSpecialDrop2"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_IsSpecialDrop2"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_IsSpecialDrop2": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [169, 154, 117, 120],
-        "template": "Activity/秘宝之里_达成报酬2.png",
+        "template": "templates/Hanapai/settlement/秘宝之里_达成报酬2.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HP_TerminateRound"]
+    "next": [
+      "HP_TerminateRound"
+    ]
   },
   "HP_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,
@@ -222,9 +260,30 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HP_PostSortieHub"]
+    "next": [
+      "HP_PostSortieHub"
+    ]
   },
   "HP_TerminateRound": {
+    "anchor": {"RoundInProgress": ""},
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "[秘宝之里] 完成一圈",
+        "display": "file"
+      }
+    }
+  },
+  "HP_RoundReturned": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [427, 69, 388, 52],
+        "template": "templates/Common/activity/entry/秘宝之里.png",
+        "green_mask": true,
+        "threshold": [0.97]
+      }
+    },
+    "anchor": {"RoundInProgress": ""},
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 完成一圈",
@@ -242,33 +301,42 @@
       "HP_SortieSuccess",
       "HP_IsPreSortieConfirm"
     ],
-    "on_error": ["HP_DetectWhereAmI"]
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SortieSuccess": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HP_SortieSuccessDone"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_SortieSuccessDone"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_SortieSuccessDone": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "inverse": true,
-    "next": ["HP_DetectWhereAmI"],
+    "anchor": {"RoundInProgress": "HP_RoundReturned"},
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[秘宝之里] 出阵",
@@ -282,7 +350,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_WaitRefresh": {
     "enabled": false,
@@ -290,17 +360,24 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HP_DetectWhereAmI"],
-    "on_error": ["HP_DetectWhereAmI"]
+    "next": [
+      "HP_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HP_DetectWhereAmI"
+    ]
   },
   "HP_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HP_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HP_DetectWhereAmI"
+    ]
   }
 }

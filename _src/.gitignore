@@ -18,6 +18,7 @@ artifacts/
 .tmp_*
 build_output.txt
 **/logs/
+!/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/ui/logs/
 *.csproj.SdkResolver.*.proj.Backup.tmp
 
 # Local development scratch data

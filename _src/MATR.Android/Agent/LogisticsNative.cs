@@ -43,6 +43,12 @@ internal static unsafe partial class Program
     [LibraryImport(AgentLibrary, EntryPoint = "MaaImageBufferHeight")]
     private static partial int LogisticsImageGetHeight(nint image);
 
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaImageBufferType")]
+    private static partial int LogisticsImageGetType(nint image);
+
+    [LibraryImport(AgentLibrary, EntryPoint = "MaaImageBufferGetRawData")]
+    private static partial nint LogisticsImageGetRawData(nint image);
+
     [LibraryImport(AgentLibrary, EntryPoint = "MaaStringBufferCreate")]
     private static partial nint LogisticsCreateString();
 

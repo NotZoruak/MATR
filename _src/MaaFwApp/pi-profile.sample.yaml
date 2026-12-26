@@ -1,0 +1,81 @@
+# PI 打包配方样例
+# 拷一份改成自己的放仓库外，再在 local.properties 里写 pi.profile=<绝对路径>（或设 PI_PROFILE）
+# 相对路径相对本文件；字符串支持 ${VAR} / ${VAR:-回落}（含 ${} 的值在 YAML 里要加引号）
+# 字段语义见 build-logic 的 BuildProfile.kt
+
+# 含 interface.json 那一层
+assets: D:/path/to/your-pi
+
+# 进包白名单，省略则用内置默认值；写了就是整体替换
+# PI 各级声明的 icon 也要落在这份白名单里，否则图标文件不进包，运行时静默不显示
+include:
+  - interface.json
+  - tasks/**
+  - resource/**
+  - resource_*/**
+  - data/**
+  - locales/**
+  - CONTACT
+  - LICENSE
+
+# 压在 include 之上，用来挖掉大而用不上的资源
+exclude: []
+
+# 整段可省略 = 不带 agent 运行时
+agent:
+  # 布局：<abi>/jniLibs/**（单文件可执行体）与 <abi>/bundle/**（要解包的目录树）
+  sourceDir: D:/path/to/agent-dist
+  abi: [arm64-v8a]
+
+  # 按序对上 PI 的 agent[]，条数必须相同
+  # 实际命令 = executable + args + identifier，PI 的 child_exec / child_args 不参与
+  runtimes:
+    # 单 ELF，随 APK 装进 nativeLibraryDir；文件名须是 lib*.so
+    - location: nativeLibs
+      executable: libyouragent.so
+      # 可选：运行日志里显示的名字，缺省用可执行体文件名
+      name: your-agent
+      # 值里可用 {nativeLibs} 与 {bundle}
+      env:
+        LD_LIBRARY_PATH: "{nativeLibs}"
+
+    # 目录树，首启解包到可执行目录
+    - location: bundle
+      executable: bin/python3
+      args: [-u, agent/main.py]
+      env:
+        PYTHONHOME: "{bundle}/prefix"
+        LD_LIBRARY_PATH: "{bundle}/prefix/lib:{nativeLibs}"
+
+# 导出日志时额外带上 agent 写在资源解包根下的日志；缺省 [debug/**/*.log]，写 [] 不收
+# 匹配到的文件就地压成的 .gz（MaaFramework v6 的轮转备份）随原名一起收
+logs:
+  include:
+    - debug/**/*.log
+
+# Mirror酱 的项目 id；写了就压过 PI 的 mirrorchyan_rid，不写仍取 PI 声明的那个
+update:
+  mirrorchyanRid: YourPI
+
+# 运行在哪块屏上；整段可省略 = 前台、后台两种模式都有，后台用内置 720P@240dpi、1080P@280dpi
+display:
+  # 是否提供前台模式；缺省 true，写 false 只留后台模式（Android 10 以下用不了）
+  foreground: true
+  # 后台模式虚拟屏的分辨率预设；写了就整体替换内置两档，第一项是默认；只收横屏（width > height），dpi 在 120～640
+  presets:
+    # label 可选，缺省为「短边P」
+    - label: 720P
+      width: 1280
+      height: 720
+      dpi: 240
+    - width: 1920
+      height: 1080
+      dpi: 280
+
+# 整段可省略 = 用本仓库自己的包名与图标
+app:
+  # 包名后缀，拼成 com.aliothmoon.maafw.yourpi；只收小写包段
+  id: yourpi
+  label: Your PI
+  # 只收 png / webp
+  icon: D:/path/to/your-pi/logo.png

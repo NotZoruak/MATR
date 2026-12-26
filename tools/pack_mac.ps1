@@ -23,31 +23,7 @@ function Get-BundleVersion([string]$SourceVersion) {
     return '0.0.0'
 }
 
-function New-UnixZip([string]$SourceDir, [string]$Destination) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $stream = [System.IO.File]::Open($Destination, [System.IO.FileMode]::Create)
-    try {
-        $archive = [System.IO.Compression.ZipArchive]::new($stream, [System.IO.Compression.ZipArchiveMode]::Create)
-        try {
-            Get-ChildItem -LiteralPath $SourceDir -Recurse -Force | ForEach-Object {
-                $relative = $_.FullName.Substring($SourceDir.Length + 1).Replace('\', '/')
-                if ($_.PSIsContainer) {
-                    $entry = $archive.CreateEntry("$relative/")
-                    $entry.ExternalAttributes = 0x41ED0000
-                } else {
-                    $entry = $archive.CreateEntry($relative, [System.IO.Compression.CompressionLevel]::Optimal)
-                    $entry.ExternalAttributes = 0x81ED0000
-                    $input = [System.IO.File]::OpenRead($_.FullName)
-                    $output = $entry.Open()
-                    try { $input.CopyTo($output) } finally { $output.Dispose(); $input.Dispose() }
-                }
-            }
-        } finally { $archive.Dispose() }
-    } finally { $stream.Dispose() }
-}
-
 if (Test-Path $StagingDir) { Remove-Item -LiteralPath $StagingDir -Recurse -Force }
-if (Test-Path $ZipFile) { Remove-Item -LiteralPath $ZipFile -Force }
 
 New-Item -ItemType Directory -Force -Path $MacOsDir, $ResourcesDir, (Join-Path $MacOsDir 'assets') | Out-Null
 Copy-Item (Join-Path $PublishDir '*') -Destination $MacOsDir -Recurse -Force
@@ -63,18 +39,15 @@ $BundleExecutable = Join-Path $MacOsDir 'MATR'
 if (-not (Test-Path -LiteralPath $BundleExecutable)) {
     throw "macOS 发布产物缺少入口程序: $BundleExecutable"
 }
-$SourceInterface = Join-Path $Root 'assets\interface.json'
 $SourceResource = Join-Path $Root 'assets\resource'
 $TargetInterface = Join-Path $MacOsDir 'assets\interface.json'
 $TargetResource = Join-Path $MacOsDir 'assets\resource'
-Copy-Item -LiteralPath $SourceInterface -Destination $TargetInterface -Force
+python (Join-Path $PSScriptRoot 'release_version.py') $Version $TargetInterface
+if ($LASTEXITCODE -ne 0) { throw 'macOS 资源接口生成失败。' }
 New-Item -ItemType Directory -Force -Path $TargetResource | Out-Null
 $desktopResources = Get-ChildItem -LiteralPath $SourceResource -Force | Where-Object Name -ne 'android'
 $desktopResources | Copy-Item -Destination $TargetResource -Recurse -Force
 # 白山修刀随完整资源原样发布，不再替换为普通修刀流程。
-if (-not (Test-Path -LiteralPath $TargetInterface)) {
-    throw "macOS 打包未复制资源接口文件: $TargetInterface"
-}
 
 $SourceResourceFileCount = @(Get-ChildItem -LiteralPath $SourceResource -Recurse -File | Where-Object {
     ![IO.Path]::GetRelativePath($SourceResource, $_.FullName).StartsWith('android' + [IO.Path]::DirectorySeparatorChar)
@@ -127,6 +100,9 @@ $bundleVersion = Get-BundleVersion $Version
 </dict></plist>
 "@ | Set-Content -LiteralPath (Join-Path $AppDir 'Contents\Info.plist') -Encoding utf8NoBOM
 
-New-UnixZip $StagingDir $ZipFile
+python (Join-Path $PSScriptRoot 'pack_macos_zip.py') $StagingDir $ZipFile
+if ($LASTEXITCODE -ne 0) { throw 'macOS 压缩包生成失败。' }
+python (Join-Path $PSScriptRoot 'verify_release.py') $Version --platform $Platform
+if ($LASTEXITCODE -ne 0) { throw 'macOS 成品校验失败。' }
 Remove-Item -LiteralPath $StagingDir -Recurse -Force
 Write-Host "macOS 打包完成: $ZipFile"

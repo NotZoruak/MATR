@@ -7,4 +7,5 @@ public sealed class LogisticsRuntimeState
     public ExpeditionReturnTracker Returns { get; } = new();
     public SmartWaitTracker Wait { get; } = new();
     public ExpeditionBatchState Batch { get; } = new();
+    public int ConsecutiveUnrecognized { get; set; }
 }

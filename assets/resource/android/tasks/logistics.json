@@ -6,7 +6,7 @@
       "controller": ["Android"],
       "description": "按「设置 → 任务设置 → 后勤配置」执行远征、修刀和内番，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。",
       "default_check": false,
-      "option": [],
+      "option": ["进入后勤倒计时等待后熄屏"],
       "pipeline_override": {
         "Expedition": {
           "anchor": {"Hub": "E_GoHome"}
@@ -31,19 +31,49 @@
         "E_MarkTeam5": {
           "action": {"type": "DoNothing"}
         },
-        "IsInternalReport": {
-          "action": {
-            "type": "Click",
-            "param": {
-              "target": [569, 322, 138, 31]
-            }
-          }
-        },
         "IsServerMaintenance": {
           "action": {"type": "StopTask"},
           "focus": {"Node.Recognition.Succeeded": "服务器维护中，停止当前任务"}
+        },
+        "WH_RestartGame": {
+          "action": {
+            "type": "Custom",
+            "custom_action": "MatrRestartGame"
+          }
         }
       }
     }
-  ]
+  ],
+  "option": {
+    "进入后勤倒计时等待后熄屏": {
+      "type": "switch",
+      "label": "进入后勤倒计时等待后熄屏",
+      "description": "进入后勤倒计时等待后关闭游戏并锁屏熄灭屏幕；到点后自动唤醒、解锁并启动游戏。关闭后只关闭游戏并保持当前屏幕状态。",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启",
+          "pipeline_override": {
+            "MatrAndroidExpeditionPlan": {
+              "attach": {
+                "screen_off_after_wait": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭",
+          "pipeline_override": {
+            "MatrAndroidExpeditionPlan": {
+              "attach": {
+                "screen_off_after_wait": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
 }

@@ -247,9 +247,15 @@ public class FormationEquipStateMachine : IMaaCustomAction
         {
             Name = "FormationEquipEmptyCheck",
             Recognition = "TemplateMatch",
-            Template = ["Common/装备为空.png"],
+#if MATR_ANDROID_AGENT
+            Template = "templates/Common/equipment/装备为空.png",
+            Threshold = 0.9,
+            Roi = new List<int>(roi),
+#else
+            Template = ["templates/Common/equipment/装备为空.png"],
             Roi = new List<int>(roi),
             Threshold = new List<double> { 0.9 },
+#endif
             GreenMask = true,
         };
         var detail = context.RunRecognition(taskModel, image);
@@ -491,7 +497,9 @@ public class FormationEquipStateMachine : IMaaCustomAction
         int cx = coords[0] + coords[2] / 2;
         int cy = coords[1] + coords[3] / 2;
         context.ClickWithProgress(cx, cy);
+#if !MATR_ANDROID_AGENT
         if (loopDetectionName != null)
             ActionParamHelper.ResolveOwnerProcessor(context)?.RecordCustomActionClick(loopDetectionName, cx, cy);
+#endif
     }
 }

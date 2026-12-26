@@ -1,7 +1,11 @@
 {
   "WakeHome": {
-    "next": ["WH_RestartGame"],
-    "on_error": ["WH_RestartGame"]
+    "next": [
+      "WH_RestartGame"
+    ],
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_RestartGame": {
     "action": {
@@ -12,15 +16,20 @@
         "skip_if_running": false
       }
     },
-    "next": ["WH_MainHub"],
-    "on_error": ["WH_RestartGame"]
+    "next": [
+      "WH_MainHub"
+    ],
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_MainHub": {
     "timeout": 120000,
     "next": [
       "WH_LeaveTeamSwitch",
       "WH_ClickRetreat",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]WH_IsSwordDrop",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -45,15 +54,19 @@
       "[JumpBack]WH_OpenMenu",
       "WH_IsInMenu"
     ],
-    "on_error": ["WH_RestartGame"]
+    "on_error": [
+      "WH_RestartGame"
+    ]
   },
   "WH_ClickRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1164, 407, 88, 40],
-        "expected": "返回"
+        "roi": [1170, 409, 81, 78],
+        "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -63,28 +76,36 @@
       }
     },
     "post_delay": 200,
-    "next": ["WH_ConfirmRetreat", "WH_ClickRetreat", "WH_MainHub"]
+    "next": [
+      "WH_ConfirmRetreat",
+      "WH_ClickRetreat",
+      "WH_MainHub"
+    ]
   },
   "WH_LeaveTeamSwitch": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [19, 3, 31, 35],
-        "template": "Activity/离开部队交替.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
-    "next": ["WH_MainHub"]
+    "next": [
+      "WH_MainHub"
+    ]
   },
   "WH_ConfirmRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -97,8 +118,13 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["WH_CheckHomeBrightness", "WH_ConfirmRetreat"],
-    "on_error": ["WH_MainHub"]
+    "next": [
+      "WH_CheckHomeBrightness",
+      "WH_ConfirmRetreat"
+    ],
+    "on_error": [
+      "WH_MainHub"
+    ]
   },
   "WH_IsSwordDrop": {
     "recognition": {
@@ -118,10 +144,12 @@
   },
   "WH_OpenMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1186, 19, 38, 36],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -132,10 +160,12 @@
   },
   "WH_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -148,8 +178,13 @@
       "time": 200,
       "target": [1037, 169, 110, 44]
     },
-    "next": ["WH_CheckHomeBrightness", "WH_IsInMenu"],
-    "on_error": ["WH_MainHub"]
+    "next": [
+      "WH_CheckHomeBrightness",
+      "WH_IsInMenu"
+    ],
+    "on_error": [
+      "WH_MainHub"
+    ]
   },
   "WH_CheckHomeBrightness": {
     "recognition": {
@@ -161,18 +196,23 @@
         "count": 143
       }
     },
-    "next": ["WH_CheckIsHome", "WH_MainHub"]
+    "next": [
+      "WH_CheckIsHome",
+      "WH_MainHub"
+    ]
   },
   "WH_CheckIsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "on_error": ["WH_MainHub"]
+    "on_error": [
+      "WH_MainHub"
+    ]
   }
 }

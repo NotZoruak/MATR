@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/NotZoruak/MATR/blob/develop/README.md#反馈与建议
     about: 提交 Bug 前请先了解日志导出方法和反馈所需信息
   - name: 贡献指南
-    url: https://github.com/NotZoruak/MATR/blob/develop/CONTRIBUTING.md
+    url: https://github.com/NotZoruak/MATR/blob/develop/docs/CONTRIBUTING.md
     about: 想提交代码或资源改动时，请先阅读贡献指南

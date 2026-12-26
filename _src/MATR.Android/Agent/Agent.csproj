@@ -8,12 +8,27 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <AssemblyName>libmatr-android.so</AssemblyName>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/obj/**;**/bin/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
     <LinkerArg Include="--target=aarch64-linux-android28" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ListOcrScan.cs" Link="Shared/ListOcrScan.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationContext.cs" Link="Shared/FormationContext.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationFindSwordAction.cs" Link="Shared/FormationFindSwordAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationFilterClickAction.cs" Link="Shared/FormationFilterClickAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipSelectAction.cs" Link="Shared/FormationEquipSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationHorseSelectAction.cs" Link="Shared/FormationHorseSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipStateMachine.cs" Link="Shared/FormationEquipStateMachine.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/DrillDangerCheckAction.cs" Link="Shared/DrillDangerCheckAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ForgeCapacityCheckAction.cs" Link="Shared/ForgeCapacityCheckAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs" Link="Shared/ForgeDisassembleSelectAction.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/MixFindAllowedMaterialAction.cs" Link="Shared/MixFindAllowedMaterialAction.cs" />
+    <Compile Include="../../MFAAvalonia/Services/DailyTaskCompletionService.cs" Link="Shared/DailyTaskCompletionService.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/DrillDangerDecision.cs" Link="Shared/DrillDangerDecision.cs" />
     <InternalsVisibleTo Include="ActivityRegression" />
+    <InternalsVisibleTo Include="NaibanReportRegression" />
     <Compile Include="../../MFAAvalonia/Helper/ActivityGoalPtPlanner.cs" Link="Shared/ActivityGoalPtPlanner.cs" />
     <Compile Include="../../MFAAvalonia/Helper/ActivityGoalPtSettings.cs" Link="Shared/ActivityGoalPtSettings.cs" />
     <Compile Include="../../MFAAvalonia/Helper/TacticalTargetSwordSettings.cs" Link="Shared/TacticalTargetSwordSettings.cs" />
@@ -40,5 +55,12 @@
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairListOcrDecision.cs" Link="Shared/RepairListOcrDecision.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownState.cs" Link="Shared/RepairCooldownState.cs" />
     <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/RepairCooldownCheckAction.cs" Link="Shared/RepairCooldownCheckAction.cs" />
+    <Compile Include="../../../assets/resource/base/custom/EquipCraftRecognition.cs" Link="Shared/EquipCraftRecognition.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/NaibanReportResultParser.cs" Link="Shared/NaibanReportResultParser.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/NaibanReportColorDetector.cs" Link="Shared/NaibanReportColorDetector.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/NaibanOutfitSelectionContext.cs" Link="Shared/NaibanOutfitSelectionContext.cs" />
+    <Compile Include="../../MFAAvalonia/Extensions/MaaFW/Custom/NaibanOutfitRecognitionState.cs" Link="Shared/NaibanOutfitRecognitionState.cs" />
+    <Compile Include="../../../assets/resource/base/custom/NaibanFilterClickAction.cs" Link="Shared/NaibanFilterClickAction.cs" />
+    <Compile Include="../../../assets/resource/base/custom/NaibanFindSwordAction.cs" Link="Shared/NaibanFindSwordAction.cs" />
   </ItemGroup>
 </Project>

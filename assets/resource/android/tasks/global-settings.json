@@ -15,8 +15,13 @@
       "option": ["客户端类型"]
     },
     {
+      "name": "matr_runtime",
+      "label": "运行设置",
+      "option": ["运行设置"]
+    },
+    {
       "name": "matr_allow",
-      "label": "刀解/合成许可名单",
+      "label": "刀解/合成/习合许可名单",
       "option": []
     },
     {
@@ -36,14 +41,12 @@
     },
     {
       "name": "matr_expedition_settings",
-      "label": "后勤配置",
-      "option": ["远征", "修刀", "内番"]
+      "label": "后勤配置"
     }
   ],
   "option": {
     "客户端类型": {
       "type": "select",
-      "default_case": "官方服",
       "cases": [
         {
           "name": "官方服",
@@ -60,13 +63,43 @@
         }
       ]
     },
+    "运行设置": {
+      "type": "input",
+      "label": "运行设置",
+      "description": "保存后需重启应用生效，启动时会写入 default_pipeline.json；设为 0 可取消默认延迟。",
+      "inputs": [
+        {
+          "name": "pre_delay",
+          "label": "pre_delay（毫秒）",
+          "default": "100",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        },
+        {
+          "name": "post_delay",
+          "label": "post_delay（毫秒）",
+          "default": "100",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        },
+        {
+          "name": "rate_limit",
+          "label": "rate_limit（毫秒）",
+          "default": "500",
+          "verify": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|60000)$",
+          "pattern_msg": "请输入 0 至 60000 的整数。",
+          "pipeline_type": "int"
+        }
+      ]
+    },
     "其它客户端包名": {
       "type": "input",
       "inputs": [
         {
           "name": "package_name",
           "label": "包名",
-          "default": "",
           "verify": "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+",
           "pattern_msg": "请输入完整的安卓应用包名。",
           "pipeline_type": "string"
@@ -104,7 +137,6 @@
     },
     "检测到顶号后结束任务": {
       "type": "switch",
-      "default_case": "No",
       "cases": [
         {
           "name": "Yes",

@@ -4,7 +4,6 @@ using MaaFramework.Binding.Custom;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Extensions.MaaFW.Custom;
 using MFAAvalonia.Helper;
-using MFAAvalonia.Helper.ValueType;
 using System;
 using System.Collections.Generic;
 using System.Linq;

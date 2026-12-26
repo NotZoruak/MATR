@@ -25,6 +25,8 @@
 >
 > 本项目目前处于快速迭代更新阶段，欢迎提交 PR 和 Issue。无论是使用中遇到的问题、功能建议，还是其他想法，都欢迎提出。也感谢每一位愿意使用、测试 MATR 并提出问题和建议的用户，项目的持续完善和发展离不开你们的支持与反馈。
 
+> 📘 **详细使用说明请查看[用户手册](./docs/用户手册.md)。** 手册包含首次连接、任务选择、常用设置、数据工具、更新方式和问题排查。
+
 ## ⚠️ 免责声明与风险提示
 
 > [!NOTE]
@@ -74,43 +76,44 @@ Windows 用户双击 `MATR.exe` 即可启动；macOS 用户打开 `MATR.app`。�
 
 ## 功能介绍
 
-日课一键完成，本丸后勤自动调度；无缝远征、远征队伍自动刷花、定时启动、多实例切换，长草期 24 小时运行——MATR 全都能做到！
+MATR 以任务队列的方式组织日课、后勤、常驻作战和活动任务，并提供本丸数据页面与辅助工具。长期运行前，请先确认任务设置和游戏状态符合预期。
 
-- **一键日课**：自动处理登录奖励、暖心礼包、习合、刀解与锻刀、演练，领取任务奖励和邮箱中的物资。
+- **启动与数据**：唤醒本丸，更新仓库和刀帐数据，并支持自定编队预设。
+- **一键日课**：自动处理登录奖励、暖心礼包、合成、刀解与锻刀、演练，领取任务奖励和邮箱中的物资。
 - **本丸后勤**：集中安排远征、修刀与内番；也可通过出阵任务中的「同步后勤」，在出阵间隙执行后勤安排。
-- **常驻作战与活动**：支持常驻作战（合战场或异去）、大阪挖地、海陆联队、秘宝之里、江户潜入、战术强化训练与刷花回气，并提供重伤、疲劳、刀装相关的自定义设置。
+- **常驻作战与活动**：支持常驻作战、刷收获物、活动综合、大阪挖地、海陆联队、秘宝之里、百鬼强化、百鬼迎击、江户潜入和战术强化，并提供重伤、疲劳、刀装、门票与目标进度等设置。
+- **刀剑处理**：支持刷花回气、刀解清仓和习合搓糖；涉及刀剑消耗的任务请先阅读用户手册中的安全提示。
 - **自定编队**：使用预设自动配置部队、刀装、马匹与宝物。
 - **异常恢复**：可处理常见弹窗、游戏异常与模拟器无响应；启用相关设置后，自动恢复并继续任务。
 - **本丸**：包含仓库、刀帐和工作记录，可管理仓库资源与道具、查看刀剑收集情况，并按任务回顾出阵和掉落记录。
-- **工具**：提供限锻计算和剪影识别小工具。
-- **资料库**：提供极化经验表和远征收益查询。
+- **工具**：提供限锻计算和剪影识别等小工具。
 
 <details>
 <summary>界面展示</summary>
 
 <br>
 
-<img alt="MATR 主页" src="./screenshots/主页.png" width="960" />
+<img alt="MATR 主页" src="./docs/images/主页.png" width="960" />
 
-<img alt="MATR 仓库" src="./screenshots/仓库.png" width="960" />
+<img alt="MATR 仓库" src="./docs/images/仓库.png" width="960" />
 
-<img alt="MATR 刀帐" src="./screenshots/刀帐.png" width="960" />
+<img alt="MATR 刀帐" src="./docs/images/刀帐.png" width="960" />
 
-<img alt="MATR 工作记录" src="./screenshots/工作记录.png" width="960" />
+<img alt="MATR 工作记录" src="./docs/images/工作记录.png" width="960" />
 
-<img alt="MATR 限锻计算" src="./screenshots/限锻计算.png" width="960" />
+<img alt="MATR 限锻计算" src="./docs/images/限锻计算.png" width="960" />
 
-<img alt="MATR 剪影识别" src="./screenshots/剪影识别.png" width="960" />
+<img alt="MATR 剪影识别" src="./docs/images/剪影识别.png" width="960" />
 
-<img alt="MATR 资料库" src="./screenshots/数据库.png" width="960" />
+<img alt="MATR 定时执行设置" src="./docs/images/设置1.png" width="960" />
 
-<img alt="MATR 定时执行设置" src="./screenshots/设置1.png" width="960" />
-
-<img alt="MATR 定时任务配置" src="./screenshots/设置2.png" width="960" />
+<img alt="MATR 定时任务配置" src="./docs/images/设置2.png" width="960" />
 
 </details>
 
 ## 使用说明
+
+完整的使用流程、任务参考、设置说明和故障排查请参阅[用户手册](./docs/用户手册.md)。下面保留最短的运行提示。
 
 ### 任务执行
 
@@ -128,6 +131,7 @@ Windows 用户双击 `MATR.exe` 即可启动；macOS 用户打开 `MATR.app`。�
 
 遇到问题时，请在任务页面“日志”卡片右上角点击文件夹图标，选择需要的日志和截图后点击“导出日志”。随后在 [GitHub Issues](https://github.com/NotZoruak/MATR/issues) 提交反馈，并尽量提供：
 
+- 发生问题的时间。
 - 问题出现前的操作与任务设置。
 - 预期结果和实际结果。
 - 相关截图与导出的日志压缩包。
@@ -136,7 +140,18 @@ Windows 用户双击 `MATR.exe` 即可启动；macOS 用户打开 `MATR.app`。�
 
 ## 参与开发
 
-欢迎通过 Issue 讨论功能建议与问题，也欢迎直接提交 PR。需要从源码运行时，请先安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)，然后执行：
+欢迎通过 Issue 讨论功能建议与问题，也欢迎提交文档、资源配置、Pipeline、C# 功能和测试修复。
+
+如果你是第一次参与开发，或使用 AI 协助开发，请按以下顺序阅读：
+
+1. [协作者与 AI 上手指南](./docs/AGENTS.md)：了解项目结构、改动类型、证据要求和常见边界。
+2. [贡献指南](./docs/CONTRIBUTING.md)与[分支流程](./docs/分支流程.md#版本发布)：了解开发环境、构建命令、分支、提交、跨平台和发布规范。
+3. [复用节点清单](./docs/复用节点清单.md)：修改任务流程前确认是否已有可复用的公共能力。
+4. 相关的 `assets/interface.json`、Pipeline、自定义 action 或 `_src/` 源码，先从现有实现理解上下文再修改。
+
+MATR 的任务流程基于 MaaFramework Pipeline。需要了解通用 Pipeline 概念和编写思路时，可以参考 [M9A Pipeline 编写指南](https://1999.fan/zh_cn/develop/pipeline.html)。该页面只作为 Pipeline 参考，其中的项目命令、目录结构和业务规则不适用于 MATR。
+
+需要从源码运行时，请先安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)，然后执行：
 
 ```powershell
 git clone https://github.com/NotZoruak/MATR.git
@@ -144,7 +159,7 @@ Set-Location MATR
 dotnet run --project _src/MFAAvalonia.Desktop
 ```
 
-开发与贡献请参阅 [贡献指南](./CONTRIBUTING.md)：其中包含[开发环境与构建命令](./CONTRIBUTING.md#开发环境)、[Pipeline 与资源 JSON 规范](./CONTRIBUTING.md#pipeline-与资源-json)和[跨平台要求](./CONTRIBUTING.md#跨平台要求)；发布流程请参阅[分支流程](./docs/分支流程.md#版本发布)。
+考虑到新手不熟悉 pipeline 编写流程以及 vibe coding 可能带来的问题，再加上刀剑乱舞的低操作性，直接向开发者许愿或许比向 AI 许愿的效果更好？
 
 ## 致谢
 
@@ -161,8 +176,14 @@ dotnet run --project _src/MFAAvalonia.Desktop
 
 ## Star History
 
-如果 MATR 对你有帮助，欢迎点亮仓库右上角的 Star，这会是对项目最直接的支持。
+如果 MATR 对你有帮助，欢迎点亮仓库右上角的 Star，这会是对项目最直接的支持！
 
-<a href="https://star-history.com/#NotZoruak/MATR&Date">
-  <img alt="MATR Star History" src="./screenshots/star-history.png" />
+## Star History
+
+<a href="https://www.star-history.com/?repos=NotZoruak%2FMATR&type=date&legend=bottom-right">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=NotZoruak/MATR&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=NotZoruak/MATR&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=NotZoruak/MATR&type=date&legend=top-left" />
+ </picture>
 </a>

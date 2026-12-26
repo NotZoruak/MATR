@@ -56,7 +56,13 @@ public class ExpeditionTimerRoutingTests
         var pipeline = ReadPipeline(entry);
         var pageName = prefix + "_IsTeamSelect";
         var page = pipeline[pageName]!;
-        Assert.Equal("部队选择", page["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", page["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/troops/部队选择.png",
+            page["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 561, 1, 160, 49 },
+            page["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Null(page["action"]);
         var candidates = ReadStringArray(page["next"]);
         Assert.Equal("E_CheckTimerExpired", candidates[0]);

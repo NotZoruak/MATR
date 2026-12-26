@@ -7,8 +7,12 @@
       "PublicFlowDone": "EC_DetectWhereAmI",
       "SupplyDone": "EC_DetectWhereAmI"
     },
-    "next": ["EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_DetectWhereAmI": {
     "pre_delay": 0,
@@ -33,11 +37,11 @@
       "EC_IsSwordDropColor",
       "EC_IsSpecialDrop",
       "EC_IsResourcePoint",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInSortie",
       "[JumpBack]IsInMenu",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -60,7 +64,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["EC_RestartGame"]
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_DeclineUmeboshiUse": {
     "recognition": {
@@ -76,7 +82,9 @@
         "target": [462, 457, 75, 44]
       }
     },
-    "next": ["EC_TerminateRound"]
+    "next": [
+      "EC_TerminateRound"
+    ]
   },
   "EC_IsResourcePoint": {
     "recognition": {
@@ -88,7 +96,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [1125, 577, 33, 26],
-                "template": "Common/资源点.png",
+                "template": "templates/Common/drop/资源点.png",
                 "green_mask": true,
                 "threshold": [0.8]
               }
@@ -113,8 +121,13 @@
       "custom_action_param": "{\"rois\":[[112,594,235,27],[112,621,235,27]],\"expected\":\"获得\",\"detect_timeout\":2500,\"timeout\":120000,\"poll_interval\":200,\"task\":\"江户潜入\"}"
     },
     "post_delay": 0,
-    "next": ["[JumpBack]IsTrainingApplication", "EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "[JumpBack]IsTrainingApplication",
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_CheckHomeBrightness": {
     "recognition": {
@@ -126,19 +139,24 @@
         "count": 143
       }
     },
-    "next": ["EC_IsHome", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsHome",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["EC_NavigateToActivity"]
+    "next": [
+      "EC_NavigateToActivity"
+    ]
   },
   "EC_IsSwordDropColor": {
     "recognition": {
@@ -160,15 +178,21 @@
         "timeout": 120000
       }
     },
-    "next": ["EC_DetectWhereAmI"],
-    "on_error": ["EC_RestartGame"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
+    "on_error": [
+      "EC_RestartGame"
+    ]
   },
   "EC_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -182,26 +206,31 @@
       "SP_FatigueCheck",
       "EC_IsPreSortieConfirm"
     ],
-    "on_error": ["EC_DetectWhereAmI"]
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsEventPage": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/江户城.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["EC_SelectDifficulty", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_SelectDifficulty",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_SelectDifficulty": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/江户城.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -212,14 +241,17 @@
         "target": [984, 307, 48, 3]
       }
     },
-    "next": ["EC_IsTeamSelect", "EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsTeamSelect",
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSpecialDrop": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [468, 188, 313, 41],
-        "template": "Activity/江户城_特殊掉落.png",
+        "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -230,14 +262,18 @@
         "target": [993, 634, 32, 34]
       }
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -246,7 +282,9 @@
         "target": [1204, 629, 1, 1]
       }
     },
-    "next": ["EC_PostSortieHub"]
+    "next": [
+      "EC_PostSortieHub"
+    ]
   },
   "EC_TerminateRound": {
     "recognition": {
@@ -287,8 +325,13 @@
         "expected": "继续"
       }
     },
-    "next": ["E_CheckTimerExpired", "EC_ClickContinueNextRound"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "E_CheckTimerExpired",
+      "EC_ClickContinueNextRound"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_ClickContinueNextRound": {
     "action": {
@@ -297,7 +340,9 @@
         "target": [1087, 548, 80, 38]
       }
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_BeginRetreat": {
     "action": {
@@ -307,7 +352,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["EC_ConfirmRetreat", "EC_BeginRetreat"]
+    "next": [
+      "EC_ConfirmRetreat",
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ConfirmRetreat": {
     "recognition": {
@@ -319,14 +367,19 @@
     },
     "action": {"type": "Click"},
     "post_delay": 500,
-    "next": ["EC_ConfirmReturnHome", "EC_BeginRetreat"]
+    "next": [
+      "EC_ConfirmReturnHome",
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ConfirmReturnHome": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [552, 293, 187, 59],
-        "expected": "确认返回本丸"
+        "roi": [548, 295, 182, 56],
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -336,37 +389,49 @@
       }
     },
     "post_delay": 500,
-    "next": ["EC_RetreatTerminate"]
+    "next": [
+      "EC_RetreatTerminate"
+    ]
   },
   "EC_RetreatTerminate": {
     "timeout": 10000,
-    "next": ["EC_IsSpecialDropRetreat", "EC_WaitForEventPageRetreat", "EC_ConfirmReturnHome"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_IsSpecialDropRetreat",
+      "EC_WaitForEventPageRetreat",
+      "EC_ConfirmReturnHome"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSpecialDropRetreat": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [468, 188, 313, 41],
-        "template": "Activity/江户城_特殊掉落.png",
+        "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
-    "next": ["EC_RetreatTerminate"]
+    "next": [
+      "EC_RetreatTerminate"
+    ]
   },
   "EC_WaitForEventPageRetreat": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/江户城.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["EC_TerminateRetreat"]
+    "next": [
+      "EC_TerminateRetreat"
+    ]
   },
   "EC_IsActionSelect": {
     "enabled": false,
@@ -374,7 +439,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [59, 647, 141, 26],
-        "template": "Activity/江户潜入_行动选择页面.png",
+        "template": "templates/EdoCastle/action_select/江户潜入_行动选择页面.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -382,8 +447,13 @@
     "pre_delay": 100,
     "anchor": {"EC_RoundComplete": "EC_RoundComplete"},
     "post_delay": 100,
-    "next": ["EC_ShouldRetreatOnLastAction", "EC_ActionSelect"],
-    "on_error": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_ShouldRetreatOnLastAction",
+      "EC_ActionSelect"
+    ],
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_ShouldRetreatOnLastAction": {
     "enabled": false,
@@ -394,7 +464,9 @@
         "custom_recognition_param": {"strategy": "balanced"}
       }
     },
-    "next": ["EC_BeginRetreat"]
+    "next": [
+      "EC_BeginRetreat"
+    ]
   },
   "EC_ActionSelect": {
     "enabled": false,
@@ -403,10 +475,14 @@
       "custom_action": "EdoActionSelectAction",
       "custom_action_param": {"strategy": "balanced"}
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_TerminateRetreat": {
-    "next": ["EC_TerminateRound"],
+    "next": [
+      "EC_TerminateRound"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[江户潜入] 剩余一步且王点不可达，撤退",
@@ -423,7 +499,9 @@
       "EC_ClickEnterBattleDone",
       "EC_IsPreSortieConfirm"
     ],
-    "on_error": ["EC_DetectWhereAmI"]
+    "on_error": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_IsSortiePopup": {
     "recognition": {
@@ -433,7 +511,9 @@
         "expected": "出阵"
       }
     },
-    "next": ["EC_PostSortieHub"]
+    "next": [
+      "EC_PostSortieHub"
+    ]
   },
   "EC_ClickEnterBattleDone": {
     "recognition": {
@@ -448,7 +528,9 @@
       "time": 200,
       "target": [590, 593, 84, 17]
     },
-    "next": ["EC_DetectWhereAmI"],
+    "next": [
+      "EC_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[江户潜入] 出阵",
@@ -462,7 +544,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_WaitRefresh": {
     "enabled": false,
@@ -470,20 +554,25 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["EC_DetectWhereAmI"]
+    "next": [
+      "EC_DetectWhereAmI"
+    ]
   },
   "EC_NavigateToActivity": {
     "pre_wait_freezes": {
       "time": 200,
       "target": [1182, 10, 91, 518]
     },
-    "next": ["AC_ClickMenu", "EC_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "EC_DetectWhereAmI"
+    ]
   }
 }

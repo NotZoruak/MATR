@@ -33,14 +33,6 @@ __pycache__/
 # 本地运行时库（pack.ps1 打包时从本地读取，不随仓库分发）
 /runtimes/
 
-# 根目录发布产物（dotnet publish 后手动拷贝，仅用于 pack.ps1 打包）
-/matr.exe
-/MATR.dll
-/MFAAvalonia.Core.dll
-/MATR.deps.json
-/MATR.runtimeconfig.json
-/libloader.dll
-
 # 构建产物（clean_build.ps1 清理对象）
 **/bin/
 **/obj/
@@ -63,6 +55,11 @@ desktop.ini
 # 文档目录整体忽略
 /docs/*
 !/docs/复用节点清单.md
+!/docs/用户手册.md
+!/docs/images/
+!/docs/images/*.png
+!/docs/CONTRIBUTING.md
+!/docs/分支流程.md
 
 # 本地参考仓库（仅供开发时查阅）
 /_reference/
@@ -78,9 +75,11 @@ desktop.ini
 # Codex 工作文件(不随仓库分发)
 .agents/
 AGENTS.md
+!/docs/AGENTS.md
 findings.md
 progress.md
 task_plan.md
+/.review-pr108/
 
 # Claude Code 本地配置与指令(不随仓库分发)
 /.claude/

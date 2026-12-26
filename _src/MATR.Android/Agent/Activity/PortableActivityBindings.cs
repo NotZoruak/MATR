@@ -77,6 +77,8 @@ namespace MFAAvalonia.Helper
     public static class AppPaths
     {
         // MaaFwApp 以当前 PI 根目录作为 Agent 工作目录。
+        public static string LogsDirectory => Environment.GetEnvironmentVariable("PI_MATR_PROGRESS_DIR")
+            ?? throw new InvalidOperationException("缺少安卓日课进度目录");
         public static string ResourceDirectory => Path.Combine(Environment.CurrentDirectory, "resource");
     }
 }

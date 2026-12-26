@@ -205,6 +205,7 @@ public class NaibanReportLogAction : IMaaCustomAction
         {
             Name = "NaibanReportOCR",
             Recognition = "OCR",
+            OnlyRec = true,
             Roi = roi,
         };
         var detail = context.RunRecognition(node, image);

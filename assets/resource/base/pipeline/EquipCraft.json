@@ -1,0 +1,422 @@
+{
+  "EQC_Hub": {
+    "pre_delay": 0,
+    "timeout": 120000,
+    "next": [
+      "EQC_EnterCraftPage",
+      "EQC_IsCraftResourcePage",
+      "EQC_IsHistoryOpen",
+      "[JumpBack]IsFatigueRecoveryPage",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsBattleResult_Title",
+      "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
+      "[JumpBack]IsAnnouncementPopup",
+      "[JumpBack]IsConfirmPopup",
+      "IsTeamStatusPanel",
+      "[JumpBack]IsTrainingLetter",
+      "[JumpBack]IsLoginReward",
+      "[JumpBack]IsAdvertisementPopup",
+      "[JumpBack]IsGameIcon",
+      "[JumpBack]IsServerSelection",
+      "[JumpBack]IsLoginButton",
+      "[JumpBack]IsOtherDeviceLogin",
+      "[JumpBack]IsSystemErrorFeedback",
+      "[JumpBack]IsGameUpdatePopup",
+      "[JumpBack]IsInGameUpdatePopup",
+      "[JumpBack]IsInternalReport",
+      "[JumpBack]IsTrainingApplication",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "[JumpBack]IsSettlementPrompt",
+      "EQC_EnterMenu",
+      "[JumpBack]FallbackWait"
+    ],
+    "on_error": [
+      "EQC_RestartGame"
+    ]
+  },
+  "EquipCraft": {
+    "enabled": false,
+    "next": [
+      "EQC_CheckCraftLimit",
+      "EQC_EnterMenu"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[刀装补充] 刀装不足，开始制作刀装",
+        "display": "log"
+      }
+    }
+  },
+  "EQC_CheckCraftLimit": {
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "EquipCraftRecognition",
+        "custom_recognition_param": {"mode": "count"}
+      }
+    },
+    "next": [
+      "EQC_StopOnCraftLimit"
+    ]
+  },
+  "EQC_EnterMenu": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
+      }
+    },
+    "action": {"type": "Click"},
+    "next": [
+      "EQC_EnterMenu",
+      "EQC_EnterCraftPage"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_EnterCraftPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [747, 381, 80, 34]
+      }
+    },
+    "next": [
+      "EQC_EnterCraftPage",
+      "EQC_IsCraftResourcePage",
+      "EQC_Hub"
+    ]
+  },
+  "EQC_IsCraftResourcePage": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [511, 65, 260, 29],
+        "expected": "刀装制作资源投入",
+        "only_rec": true
+      }
+    },
+    "next": [
+      "EQC_CheckCraftResources",
+      "EQC_CheckCraftInventoryLimit",
+      "EQC_OpenHistory"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_CheckCraftResources": {
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "EquipCraftRecognition",
+        "custom_recognition_param": {"mode": "resource"}
+      }
+    },
+    "next": [
+      "EQC_StopOnResourceShortage"
+    ]
+  },
+  "EQC_CheckCraftInventoryLimit": {
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "EquipCraftRecognition",
+        "custom_recognition_param": {"mode": "inventory"}
+      }
+    },
+    "next": [
+      "EQC_StopOnCraftInventoryLimit"
+    ]
+  },
+  "EQC_StopOnCraftInventoryLimit": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "持有刀装数量已达上限"}
+    }
+  },
+  "EQC_OpenHistory": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [958, 139, 104, 27],
+        "lower": [0, 93, 105],
+        "upper": [12, 113, 125],
+        "count": 170
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1004, 142, 20, 19]
+      }
+    },
+    "next": [
+      "EQC_OpenHistory",
+      "EQC_IsHistoryOpen"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_IsHistoryOpen": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [469, 93, 110, 29],
+        "expected": "我的收藏",
+        "only_rec": true
+      }
+    },
+    "next": [
+      "[JumpBack]EQC_ClickMyFavorites",
+      "[JumpBack]EQC_SelectRecipe",
+      "EQC_IsRecipeSelected"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_ClickMyFavorites": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [459, 91, 132, 34],
+        "lower": [179, 179, 179],
+        "upper": [199, 199, 199],
+        "count": 100
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 500,
+      "target": [459, 91, 132, 34]
+    }
+  },
+  "EQC_SelectRecipe": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1040, 151, 46, 49],
+        "lower": [33, 33, 33],
+        "upper": [53, 53, 53],
+        "count": 200
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 500,
+      "target": [1040, 151, 46, 49]
+    }
+  },
+  "EQC_IsRecipeSelected": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [964, 583, 22, 95],
+        "lower": [0, 93, 105],
+        "upper": [12, 113, 125],
+        "count": 2090
+      }
+    },
+    "next": [
+      "EQC_CraftTen",
+      "EQC_CraftOne"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_CraftTen": {
+    "enabled": false,
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1132, 585, 101, 89],
+        "lower": [0, 93, 105],
+        "upper": [12, 113, 125],
+        "count": 1000
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 500,
+      "target": [1132, 585, 101, 89]
+    },
+    "next": [
+      "EQC_CheckTenCraftSlotShortageTen",
+      "EQC_CheckCraftSuccess",
+      "EQC_CraftTen"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_CheckTenCraftSlotShortageTen": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [596, 478, 82, 52],
+        "lower": [221, 68, 96],
+        "upper": [241, 88, 116],
+        "count": 1000
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1004, 174, 41, 20]
+      }
+    },
+    "next": [
+      "EQC_CheckTenCraftSlotShortageTen",
+      "EQC_CraftOne"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_CheckCraftSuccess": {
+    "recognition": {
+      "type": "Custom",
+      "param": {
+        "custom_recognition": "EquipCraftRecognition",
+        "custom_recognition_param": {"mode": "success"}
+      }
+    },
+    "next": [
+      "[JumpBack]EQC_LeaveCraftPage",
+      "[JumpBack]EQC_LeaveCraftPageSuccess"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
+    ],
+    "focus": {
+      "Node.Action.Succeeded": {
+        "content": "special:[刀装补充] 刀装制作成功",
+        "display": "log"
+      }
+    }
+  },
+  "EQC_LeaveCraftPage": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
+      }
+    },
+    "action": {"type": "Click"}
+  },
+  "EQC_LeaveCraftPageSuccess": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
+      }
+    },
+    "next": [
+      "[Anchor]Hub"
+    ]
+  },
+  "EQC_CraftOne": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [973, 586, 101, 90],
+        "lower": [0, 93, 105],
+        "upper": [12, 113, 125],
+        "count": 1000
+      }
+    },
+    "action": {"type": "Click"},
+    "post_wait_freezes": {
+      "time": 500,
+      "target": [973, 586, 101, 90]
+    },
+    "next": [
+      "EQC_CheckTenCraftSlotShortageOne",
+      "EQC_CheckCraftSuccess",
+      "EQC_CraftOne"
+    ],
+    "on_error": [
+      "EQC_Hub"
+    ]
+  },
+  "EQC_CheckTenCraftSlotShortageOne": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [596, 478, 82, 52],
+        "lower": [221, 68, 96],
+        "upper": [241, 88, 116],
+        "count": 1000
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1004, 174, 41, 20]
+      }
+    },
+    "next": [
+      "EQC_CheckTenCraftSlotShortageOne",
+      "EQC_StopOnCraftSlotShortage"
+    ]
+  },
+  "EQC_StopOnCraftSlotShortage": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装位不足"}
+    }
+  },
+  "EQC_StopOnResourceShortage": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "剩余资源低于资源下限"}
+    }
+  },
+  "EQC_StopOnCraftLimit": {
+    "action": {
+      "type": "Custom",
+      "custom_action": "CompleteCurrentTaskAction",
+      "custom_action_param": {"reason": "刀装制作次数已达上限"}
+    }
+  },
+  "EQC_RestartGame": {
+    "max_hit": 3,
+    "action": {
+      "type": "Custom",
+      "custom_action": "RestartGameAction"
+    },
+    "next": [
+      "EQC_Hub"
+    ]
+  }
+}

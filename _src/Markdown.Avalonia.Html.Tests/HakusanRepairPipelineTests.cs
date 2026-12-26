@@ -22,9 +22,13 @@ public class HakusanRepairPipelineTests
             ReadNext(pipeline["THR_NavigateClickMenu"]!));
         Assert.Equal("[Anchor]Hub", pipeline["THR_NavigateClickMenu"]!["on_error"]![0]!.GetValue<string>());
         Assert.Equal(
-            [600, 34, 83, 49],
+            [599, 36, 80, 43],
             pipeline["THR_NavigateIsInMenu"]!["recognition"]!["param"]!["roi"]!
                 .AsArray().Select(item => item!.GetValue<int>()).ToArray());
+        Assert.Equal("TemplateMatch", pipeline["THR_NavigateIsInMenu"]!["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal(
+            "templates/Common/navigation/目录页面.png",
+            pipeline["THR_NavigateIsInMenu"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("THR_Hub", pipeline["THR_NavigateIsInMenu"]!["next"]![0]!.GetValue<string>());
 
         Assert.DoesNotContain("THR_IsTeamSelect", ReadNext(pipeline["THR_Hub"]!));
@@ -32,7 +36,13 @@ public class HakusanRepairPipelineTests
         Assert.Equal("RestartGameAction", pipeline["THR_RestartGame"]!["action"]!["custom_action"]!.GetValue<string>());
         Assert.Equal("THR_Hub", pipeline["THR_RestartGame"]!["next"]![0]!.GetValue<string>());
         var teamSelect = pipeline["THR_IsTeamSelect"]!;
-        Assert.Equal("部队选择", teamSelect["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", teamSelect["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/troops/部队选择.png", teamSelect["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            [561, 1, 160, 49],
+            teamSelect["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
+        Assert.False(teamSelect["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal(0.95, teamSelect["recognition"]!["param"]!["threshold"]![0]!.GetValue<double>());
         Assert.Equal(["THR_ConfirmTeam", "THR_IsDamagedSword", "THR_LogNoDamagedSword"], ReadNext(teamSelect));
         Assert.Equal(["THR_IsDamagedSwordInSlot1", "THR_TouchDownDamagedSword"], ReadNext(pipeline["THR_IsDamagedSword"]!));
         Assert.Equal(["THR_DissolveExtraMembersHub"], ReadNext(pipeline["THR_IsDamagedSwordInSlot1"]!));

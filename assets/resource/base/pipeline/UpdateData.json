@@ -1,7 +1,12 @@
 {
   "UpdateData": {
-    "next": ["UD_IsIntervalDue", "UD_IntervalSkipped"],
-    "on_error": ["UD_DetectWhereAmI"]
+    "next": [
+      "UD_IsIntervalDue",
+      "UD_IntervalSkipped"
+    ],
+    "on_error": [
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_IsIntervalDue": {
     "recognition": {
@@ -16,14 +21,17 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["UD_DetectWhereAmI"]
+    "next": [
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_IntervalSkipped": {},
   "UD_DetectWhereAmI": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
       "IsTeamStatusPanel",
@@ -46,7 +54,9 @@
       "UD_CheckHomeBrightness1",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["UD_RestartGame"]
+    "on_error": [
+      "UD_RestartGame"
+    ]
   },
   "UD_CheckHomeBrightness1": {
     "recognition": {
@@ -58,14 +68,17 @@
         "count": 143
       }
     },
-    "next": ["UD_IsHome1", "UD_DetectWhereAmI"]
+    "next": [
+      "UD_IsHome1",
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_IsHome1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -75,7 +88,10 @@
       "custom_action": "UpdateDataWaitAction",
       "custom_action_param": {"milliseconds": 1000}
     },
-    "next": ["UD_CheckHomeBrightness2", "UD_DetectWhereAmI"]
+    "next": [
+      "UD_CheckHomeBrightness2",
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_CheckHomeBrightness2": {
     "recognition": {
@@ -87,14 +103,17 @@
         "count": 143
       }
     },
-    "next": ["UD_IsHome2", "UD_DetectWhereAmI"]
+    "next": [
+      "UD_IsHome2",
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_IsHome2": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -104,7 +123,10 @@
       "custom_action": "UpdateDataWaitAction",
       "custom_action_param": {"milliseconds": 1000}
     },
-    "next": ["UD_RunWarehouse", "UD_RunSwordBook"]
+    "next": [
+      "UD_RunWarehouse",
+      "UD_RunSwordBook"
+    ]
   },
   "UD_RunWarehouse": {
     "action": {
@@ -112,7 +134,9 @@
       "custom_action": "UpdateDataPrepareAction",
       "custom_action_param": {"stage": "warehouse"}
     },
-    "next": ["Warehouse_Start"]
+    "next": [
+      "Warehouse_Start"
+    ]
   },
   "UD_SaveWarehouse": {
     "action": {
@@ -120,7 +144,9 @@
       "custom_action": "UpdateDataSaveAction",
       "custom_action_param": {"stage": "warehouse"}
     },
-    "next": ["UD_ReturnHome"]
+    "next": [
+      "UD_ReturnHome"
+    ]
   },
   "UD_ReturnHome": {
     "recognition": {
@@ -135,18 +161,29 @@
       "time": 300,
       "target": [1234, 9, 37, 38]
     },
-    "next": ["UD_ReturnHomeDone"]
+    "next": [
+      "UD_ReturnHomeDone"
+    ]
   },
   "UD_ReturnHomeDone": {
-    "next": ["UD_IsHomeAfterDirectory", "UD_ClickDirectoryTop", "UD_VerifyMenuDirectory", "UD_ReturnHome"],
-    "on_error": ["UD_DetectWhereAmI"]
+    "next": [
+      "UD_IsHomeAfterDirectory",
+      "UD_ClickDirectoryTop",
+      "UD_VerifyMenuDirectory",
+      "UD_ReturnHome"
+    ],
+    "on_error": [
+      "UD_DetectWhereAmI"
+    ]
   },
   "UD_ClickDirectoryTop": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -157,14 +194,19 @@
       "time": 500,
       "target": [1183, 18, 87, 40]
     },
-    "next": ["UD_VerifyMenuDirectory", "UD_ReturnHomeDone"]
+    "next": [
+      "UD_VerifyMenuDirectory",
+      "UD_ReturnHomeDone"
+    ]
   },
   "UD_VerifyMenuDirectory": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -177,20 +219,27 @@
       "time": 500,
       "target": [1037, 169, 110, 44]
     },
-    "next": ["UD_IsHomeAfterDirectory", "UD_ReturnHomeDone"]
+    "next": [
+      "UD_IsHomeAfterDirectory",
+      "UD_ReturnHomeDone"
+    ]
   },
   "UD_IsHomeAfterDirectory": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["UD_RunSwordBook"],
-    "on_error": ["UD_ReturnHomeDone"]
+    "next": [
+      "UD_RunSwordBook"
+    ],
+    "on_error": [
+      "UD_ReturnHomeDone"
+    ]
   },
   "UD_RunSwordBook": {
     "action": {
@@ -198,7 +247,9 @@
       "custom_action": "UpdateDataPrepareAction",
       "custom_action_param": {"stage": "swordbook"}
     },
-    "next": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SwordBookDetectWhereAmI": {
     "timeout": 120000,
@@ -208,8 +259,9 @@
       "UD_SB_IsSwordBook",
       "UD_SB_IsSerial",
       "UD_SB_LeaveTroopRecord",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
       "IsTeamStatusPanel",
@@ -232,7 +284,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["UD_SB_RestartGame"]
+    "on_error": [
+      "UD_SB_RestartGame"
+    ]
   },
   "UD_SB_CheckHomeBrightness": {
     "recognition": {
@@ -244,20 +298,27 @@
         "count": 143
       }
     },
-    "next": ["UD_SB_IsHome", "UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SB_IsHome",
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["UD_SB_ClickSwordPeople"],
-    "on_error": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SB_ClickSwordPeople"
+    ],
+    "on_error": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_ClickSwordPeople": {
     "recognition": {
@@ -271,7 +332,9 @@
       "type": "Click",
       "param": {"target": true}
     },
-    "next": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_IsSwordBookList": {
     "recognition": {
@@ -287,7 +350,9 @@
         "target": [10, 571, 26, 80]
       }
     },
-    "next": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_IsSwordBook": {
     "recognition": {
@@ -297,7 +362,10 @@
         "expected": "刀帐"
       }
     },
-    "next": ["UD_SB_SwordBookColor", "UD_SB_ClickBookArrow"]
+    "next": [
+      "UD_SB_SwordBookColor",
+      "UD_SB_ClickBookArrow"
+    ]
   },
   "UD_SB_SwordBookColor": {
     "recognition": {
@@ -308,7 +376,9 @@
         "upper": [178, 33, 32]
       }
     },
-    "next": ["UD_SB_ClickSwordBook"]
+    "next": [
+      "UD_SB_ClickSwordBook"
+    ]
   },
   "UD_SB_ClickSwordBook": {
     "action": {
@@ -317,7 +387,9 @@
         "target": [154, 161, 106, 206]
       }
     },
-    "next": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_ClickBookArrow": {
     "action": {
@@ -330,7 +402,9 @@
       "time": 300,
       "target": [140, 98, 4, 5]
     },
-    "next": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_SB_IsSerial": {
     "recognition": {
@@ -344,7 +418,9 @@
       "type": "Custom",
       "custom_action": "SwordBookScanAction"
     },
-    "next": ["UD_SaveSwordBook"]
+    "next": [
+      "UD_SaveSwordBook"
+    ]
   },
   "UD_SaveSwordBook": {
     "action": {
@@ -352,7 +428,9 @@
       "custom_action": "UpdateDataSaveAction",
       "custom_action_param": {"stage": "swordbook"}
     },
-    "next": ["UD_CloseSwordBook"]
+    "next": [
+      "UD_CloseSwordBook"
+    ]
   },
   "UD_CloseSwordBook": {
     "action": {
@@ -365,15 +443,20 @@
       "time": 300,
       "target": [134, 5, 36, 38]
     },
-    "next": ["UD_MarkSuccess", "UD_CloseSwordBook"],
-    "on_error": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_MarkSuccess",
+      "UD_CloseSwordBook"
+    ],
+    "on_error": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_MarkSuccess": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -388,7 +471,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "Common/部队记录页面.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -399,8 +482,12 @@
         "target": [63, 28, 17, 17]
       }
     },
-    "next": ["UD_SwordBookDetectWhereAmI"],
-    "on_error": ["UD_SwordBookDetectWhereAmI"]
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ],
+    "on_error": [
+      "UD_SwordBookDetectWhereAmI"
+    ]
   },
   "UD_RestartGame": {
     "max_hit": 3,
@@ -408,7 +495,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["UD_DetectWhereAmI"],
+    "next": [
+      "UD_DetectWhereAmI"
+    ],
     "on_error": []
   },
   "UD_SB_RestartGame": {
@@ -417,7 +506,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["UD_SwordBookDetectWhereAmI"],
+    "next": [
+      "UD_SwordBookDetectWhereAmI"
+    ],
     "on_error": []
   }
 }

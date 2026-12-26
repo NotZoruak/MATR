@@ -1,0 +1,15 @@
+{
+  "task": [
+    {
+      "name": "自定编队",
+      "entry": "FormationConfig",
+      "controller": ["Android"],
+      "description": "按列表顺序执行勾选的预设。调用或保存部队记录前，请核对目标部队和记录位。",
+      "default_check": false,
+      "option": ["FC_选择预设"],
+      "pipeline_override": {
+      }
+    }
+  ],
+  "option": {}
+}

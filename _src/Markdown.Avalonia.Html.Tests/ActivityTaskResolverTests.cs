@@ -148,5 +148,6 @@ public class ActivityTaskResolverTests
         captain.SelectedCases = [];
         Assert.Empty(CaptainSettingsHelper.GetSelectedSkipPositions(task));
         Assert.Equal("SP_DragCaptain", CaptainSettingsDecision.GetDragNodeName("Sortie"));
+        Assert.Equal("SP_DragCaptain", CaptainSettingsDecision.GetDragNodeName("Harvest"));
     }
 }

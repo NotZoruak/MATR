@@ -1,6 +1,7 @@
 """MATR pipeline JSON 排版工具。
 
-默认行为：把四元素数组和单键值对压缩到单行，并删除空的 param。
+next 和 on_error 数组每个元素独占一行，空数组保留 []。
+其他纯数字数组和最多五项的字符串数组保持单行，删除空的 param。
 --sort-keys：在排版前按键位顺序重排字段，顺序对齐 @nekosu/prettier-plugin-maafw-sort。
 --interface：把 assets/interface.json 一并纳入处理，其 pipeline_override 内的 node 同样重排。
 
@@ -149,7 +150,7 @@ def parse_args(argv):
     return paths, sort_keys, with_interface
 
 
-def fmt(obj, indent=0):
+def fmt(obj, indent=0, *, field=None):
     sp = "  " * indent
     sp1 = "  " * (indent + 1)
 
@@ -163,23 +164,17 @@ def fmt(obj, indent=0):
                 return f'{{"{k}": {fmt(v, 0)}}}'
         items = []
         for k, v in obj.items():
-            items.append(f'{sp1}"{k}": {fmt(v, indent + 1)}')
+            items.append(f'{sp1}"{k}": {fmt(v, indent + 1, field=k)}')
         return "{\n" + ",\n".join(items) + f"\n{sp}}}"
 
     elif isinstance(obj, list):
-        # 纯数字数组 → 单行
-        if all(isinstance(x, (int, float)) for x in obj):
-            inner = ", ".join(str(x) for x in obj)
-            return f"[{inner}]"
         if not obj:
             return "[]"
-        # 全字符串数组 → 超过 5 个保持多行，否则单行
-        if all(isinstance(x, str) for x in obj):
-            if len(obj) <= 5:
-                inner = ", ".join(f'"{x}"' for x in obj)
-                return f"[{inner}]"
-            items = [f"{sp1}\"{x}\"" for x in obj]
-            return "[\n" + ",\n".join(items) + f"\n{sp}]"
+        if field not in ("next", "on_error") and (
+            all(isinstance(x, (int, float)) for x in obj)
+            or (len(obj) <= 5 and all(isinstance(x, str) for x in obj))
+        ):
+            return json.dumps(obj, ensure_ascii=False)
         items = [f"{sp1}{fmt(x, indent + 1)}" for x in obj]
         return "[\n" + ",\n".join(items) + f"\n{sp}]"
 

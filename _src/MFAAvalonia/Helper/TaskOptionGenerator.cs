@@ -1365,7 +1365,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         var isSingleDateInput = isSingleInput && interfaceOption.Inputs![0].IsDate;
 
         // 单输入且有 option description 时，需要显示 header，所以使用与多输入相同的 margin
-        var needsHeader = ShouldShowInputOptionHeader(
+        var needsHeader = !inlineSubOption && ShouldShowInputOptionHeader(
             interfaceOption.Inputs?.Count ?? 0,
             hasOptionDescription,
             isSingleDateInput);
@@ -1585,7 +1585,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         
         // Adjust margin based on whether header is shown
         var hasOptionDescription = !string.IsNullOrWhiteSpace(GetTooltipText(interfaceOption.Description, interfaceOption.Document));
-        var needsHeader = interfaceOption.Inputs.Count > 1 || hasOptionDescription;
+        var needsHeader = !inlineSubOption && (interfaceOption.Inputs.Count > 1 || hasOptionDescription);
         
         if (needsHeader)
         {
@@ -1638,7 +1638,10 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
 
         // Label Panel
         var label = hasInputLabel ? input.DisplayName : interfaceOption.DisplayName;
-        var labelPanel = CreateLabelPanel(label, input.Name, input.Description);
+        var labelDescription = inlineSubOption && string.IsNullOrWhiteSpace(input.Description)
+            ? interfaceOption.Description
+            : input.Description;
+        var labelPanel = CreateLabelPanel(label, input.Name, labelDescription);
 
         var isExpeditionInlineSetting = IsExpeditionInlineSetting(interfaceOption);
         var useInlineLabel = input.InlineLabel || isExpeditionInlineSetting;
@@ -1904,7 +1907,8 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         int yesValue,
         int noValue,
         MaaInterface.MaaInterfaceOption interfaceOption,
-        DragItemViewModel source)
+        DragItemViewModel source,
+        bool inlineSubOption = false)
     {
         var wrapper = new StackPanel();
 
@@ -1918,6 +1922,15 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             },
             Margin = OptionRowMargin
         };
+
+        if (inlineSubOption)
+        {
+            // 内嵌开关与内嵌下拉使用相同比例列，避免固定标签宽度挤出容器。
+            grid.ColumnDefinitions.Clear();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6, GridUnitType.Star) });
+            grid.HorizontalAlignment = HorizontalAlignment.Stretch;
+        }
         
         interfaceOption.InitializeIcon();
 
@@ -1980,11 +1993,17 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
         var icon = CreateIcon(interfaceOption);
         icon.Margin = new Thickness(0, 0, 6, 0);
         labelPanel.Children.Insert(0, icon);
+        if (inlineSubOption)
+        {
+            labelPanel.MinWidth = 0;
+            labelPanel.Margin = new Thickness(0, 0, 12, 0);
+            labelPanel.HorizontalAlignment = HorizontalAlignment.Stretch;
+        }
         if (HasSubOptions(interfaceOption) && !interfaceOption.InlineSubOptions)
             AppendGearIcon(labelPanel, option, interfaceOption, source);
 
         Grid.SetColumn(labelPanel, 0);
-        Grid.SetColumn(toggleSwitch, 2);
+        Grid.SetColumn(toggleSwitch, inlineSubOption ? 1 : 2);
         
         grid.Children.Add(labelPanel);
         grid.Children.Add(toggleSwitch);
@@ -2261,7 +2280,7 @@ public class TaskOptionGenerator(TaskQueueViewModel viewModel, Action saveConfig
             control = CreateCheckboxControl(subOption, subInterfaceOption, source);
          else if ((subInterfaceOption.IsSwitch && subInterfaceOption.Cases.ShouldSwitchButton(out var yes, out var no)) ||
                   subInterfaceOption.Cases.ShouldSwitchButton(out yes, out no))
-            control = CreateToggleControl(subOption, yes, no, subInterfaceOption, source);
+            control = CreateToggleControl(subOption, yes, no, subInterfaceOption, source, inlineSubOption);
          else
             control = CreateComboBoxControl(subOption, subInterfaceOption, source, inlineSubOption);
 

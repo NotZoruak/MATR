@@ -11,9 +11,25 @@ using System.Linq;
 
 namespace MFAAvalonia.ViewModels.UsersControls;
 
-/// <summary>编辑编队预设：目标部队、1-6 号位（刀剑 / 刀装 / 马匹）。名称在任务设置页行内修改，不在此编辑</summary>
+/// <summary>编辑页中的编队方式；仅用于界面分流，保存时仍写回原有预设字段。</summary>
+public enum FormationEditorMode
+{
+    /// <summary>按六个号位调整成员与装备。</summary>
+    CustomMembers,
+
+    /// <summary>不调整成员，直接调用游戏内保存的部队记录。</summary>
+    UseRecord,
+
+    /// <summary>不调整成员，仅保存目标部队当前编成。</summary>
+    SaveRecord,
+}
+
+/// <summary>编辑编队预设：目标部队、编队方式、条件选项与 1-6 号位。名称在任务设置页行内修改，不在此编辑</summary>
 public partial class FormationEditorViewModel : ViewModelBase
 {
+    /// <summary>当前编队方式</summary>
+    [ObservableProperty] private FormationEditorMode _mode;
+
     /// <summary>目标部队下拉选中索引（0-4 对应部队一至五）</summary>
     [ObservableProperty] private int _teamIndex;
 
@@ -26,14 +42,31 @@ public partial class FormationEditorViewModel : ViewModelBase
     /// <summary>编成后保存游戏部队记录开关</summary>
     [ObservableProperty] private bool _saveGameFormationRecordAfterFormation;
 
-    /// <summary>是否仅使用部队记录</summary>
-    [ObservableProperty] private bool _useGameFormationRecordOnly;
-
     /// <summary>是否在编成前强制召回远征队伍</summary>
     [ObservableProperty] private bool _forceRecallExpeditionBeforeUsingRecord;
 
-    /// <summary>是否仅记录编队</summary>
-    [ObservableProperty] private bool _saveGameFormationRecordOnly;
+    /// <summary>编队方式下拉框选项。</summary>
+    public string[] ModeOptions { get; } = ["自定成员", "调用游戏记录", "仅保存当前编队"];
+
+    /// <summary>编队方式下拉框选中索引。</summary>
+    public int ModeIndex
+    {
+        get => (int)Mode;
+        set
+        {
+            if (value is >= 0 and <= 2)
+                Mode = (FormationEditorMode)value;
+        }
+    }
+
+    /// <summary>是否显示成员号位列表</summary>
+    public bool AreSlotsVisible => Mode == FormationEditorMode.CustomMembers;
+
+    /// <summary>是否显示召回与卸下装备选项</summary>
+    public bool ShowPreparationOptions => Mode != FormationEditorMode.SaveRecord;
+
+    /// <summary>是否显示编队后保存游戏记录选项</summary>
+    public bool ShowSaveAfterFormation => Mode == FormationEditorMode.CustomMembers;
 
     /// <summary>部队下拉选项（1-5）</summary>
     public string[] TeamOptions { get; } = ["部队一", "部队二", "部队三", "部队四", "部队五"];
@@ -60,14 +93,20 @@ public partial class FormationEditorViewModel : ViewModelBase
         _recordSlotIndex = preset.ResolveRecordSlot() - 1;
         _clearEquipmentBeforeFormation = preset.ClearEquipmentBeforeFormation;
         _saveGameFormationRecordAfterFormation = preset.SaveGameFormationRecordAfterFormation;
-        _useGameFormationRecordOnly = preset.UseGameFormationRecordOnly;
         _forceRecallExpeditionBeforeUsingRecord = preset.ForceRecallExpeditionBeforeUsingRecord;
-        _saveGameFormationRecordOnly = preset.SaveGameFormationRecordOnly && !_useGameFormationRecordOnly;
+        _mode = preset.UseGameFormationRecordOnly
+            ? FormationEditorMode.UseRecord
+            : preset.SaveGameFormationRecordOnly
+                ? FormationEditorMode.SaveRecord
+                : FormationEditorMode.CustomMembers;
         preset.EnsureSlots();
         for (var i = 0; i < 6; i++)
         {
-            Slots.Add(new FormationSlotEdit(i + 1, preset.Slots[i]));
+            Slots.Add(new FormationSlotEdit(i + 1, preset.Slots[i], CollapseOtherSlots));
         }
+
+        var initialSlot = Slots.FirstOrDefault(slotOptions => !slotOptions.IsSwordSelected) ?? Slots[0];
+        initialSlot.IsExpanded = true;
     }
 
     [RelayCommand]
@@ -77,9 +116,13 @@ public partial class FormationEditorViewModel : ViewModelBase
         _preset.Team = TeamIndex + 1;
         _preset.RecordSlot = Math.Clamp(RecordSlotIndex + 1, 1, 5);
         _preset.ClearEquipmentBeforeFormation = ClearEquipmentBeforeFormation;
-        _preset.SaveGameFormationRecordAfterFormation = SaveGameFormationRecordAfterFormation;
+        _preset.SaveGameFormationRecordAfterFormation = Mode == FormationEditorMode.CustomMembers
+            && SaveGameFormationRecordAfterFormation;
         _preset.ForceRecallExpeditionBeforeUsingRecord = ForceRecallExpeditionBeforeUsingRecord;
-        FormationPreset.SetRecordMode(_preset, UseGameFormationRecordOnly, SaveGameFormationRecordOnly);
+        FormationPreset.SetRecordMode(
+            _preset,
+            Mode == FormationEditorMode.UseRecord,
+            Mode == FormationEditorMode.SaveRecord);
         _preset.EnsureSlots();
         for (var i = 0; i < Slots.Count && i < 6; i++)
         {
@@ -97,24 +140,36 @@ public partial class FormationEditorViewModel : ViewModelBase
         _onDone?.Invoke(null);
     }
 
-    partial void OnUseGameFormationRecordOnlyChanged(bool value)
+    /// <summary>切换编队方式后刷新下拉选中项与条件显示。</summary>
+    partial void OnModeChanged(FormationEditorMode value)
     {
-        if (value)
-            SaveGameFormationRecordOnly = false;
+        OnPropertyChanged(nameof(ModeIndex));
+        OnPropertyChanged(nameof(AreSlotsVisible));
+        OnPropertyChanged(nameof(ShowPreparationOptions));
+        OnPropertyChanged(nameof(ShowSaveAfterFormation));
     }
 
-    partial void OnSaveGameFormationRecordOnlyChanged(bool value)
+    /// <summary>同一时刻只展开一个号位。</summary>
+    private void CollapseOtherSlots(FormationSlotEdit expandedSlot)
     {
-        if (value)
-            UseGameFormationRecordOnly = false;
+        foreach (var slot in Slots)
+        {
+            if (!ReferenceEquals(slot, expandedSlot))
+                slot.IsExpanded = false;
+        }
     }
 }
 
 /// <summary>预设编辑界面中的单个位置行（可绑定）</summary>
 public partial class FormationSlotEdit : ObservableObject
 {
+    private readonly Action<FormationSlotEdit>? _onExpanding;
+
     /// <summary>位置编号 1-6</summary>
     public int Position { get; }
+
+    /// <summary>该号位卡片是否展开</summary>
+    [ObservableProperty] private bool _isExpanded;
 
     [ObservableProperty] private string _sword;
     [ObservableProperty] private string _treasure;
@@ -122,6 +177,32 @@ public partial class FormationSlotEdit : ObservableObject
     [ObservableProperty] private string _equip1;
     [ObservableProperty] private string _equip2;
     [ObservableProperty] private string _equip3;
+
+    /// <summary>号位标题；一号位同时标为队长</summary>
+    public string PositionTitle => Position == 1 ? "1号位 · 队长" : $"{Position}号位";
+
+    /// <summary>折叠行展示的刀剑名称</summary>
+    public string SwordDisplay => string.IsNullOrWhiteSpace(Sword) ? "未选择刀剑" : Sword.Trim();
+
+    /// <summary>是否已经选择刀剑</summary>
+    public bool IsSwordSelected => !string.IsNullOrWhiteSpace(Sword);
+
+    /// <summary>折叠行展示的装备摘要</summary>
+    public string DetailText
+    {
+        get
+        {
+            if (!IsSwordSelected)
+                return "选择刀剑后配置装备";
+
+            var horse = string.IsNullOrWhiteSpace(Horse) ? "无" : Horse.Trim();
+            var treasure = string.IsNullOrWhiteSpace(Treasure) ? "无" : Treasure.Trim();
+            var equips = new[] { Equip1, Equip2, Equip3 }
+                .Where(item => !string.IsNullOrWhiteSpace(item) && item != "无")
+                .ToArray();
+            return string.Join(" · ", new[] { horse, treasure }.Concat(equips));
+        }
+    }
 
     /// <summary>马匹下拉选项（含「无」）</summary>
     public string[] HorseOptions => FormationOptions.HorseOptions;
@@ -138,9 +219,10 @@ public partial class FormationSlotEdit : ObservableObject
         FormationOptions.ToInternalEquipName(Equip2),
         FormationOptions.ToInternalEquipName(Equip3));
 
-    public FormationSlotEdit(int position, FormationSlot slot)
+    public FormationSlotEdit(int position, FormationSlot slot, Action<FormationSlotEdit>? onExpanding = null)
     {
         Position = position;
+        _onExpanding = onExpanding;
         _sword = slot.Sword;
         _treasure = string.IsNullOrEmpty(slot.Treasure) ? "无" : slot.Treasure;
         _horse = slot.Horse;
@@ -148,6 +230,33 @@ public partial class FormationSlotEdit : ObservableObject
         _equip1 = equips[0];
         _equip2 = equips[1];
         _equip3 = equips[2];
+    }
+
+    /// <summary>展开当前卡片时通知上级收起其它号位。</summary>
+    partial void OnIsExpandedChanged(bool value)
+    {
+        if (value)
+            _onExpanding?.Invoke(this);
+    }
+
+    partial void OnSwordChanged(string value) => NotifySummaryChanged();
+
+    partial void OnTreasureChanged(string value) => NotifySummaryChanged();
+
+    partial void OnHorseChanged(string value) => NotifySummaryChanged();
+
+    partial void OnEquip1Changed(string value) => NotifySummaryChanged();
+
+    partial void OnEquip2Changed(string value) => NotifySummaryChanged();
+
+    partial void OnEquip3Changed(string value) => NotifySummaryChanged();
+
+    /// <summary>刷新折叠行与选刀后的条件显示。</summary>
+    private void NotifySummaryChanged()
+    {
+        OnPropertyChanged(nameof(SwordDisplay));
+        OnPropertyChanged(nameof(IsSwordSelected));
+        OnPropertyChanged(nameof(DetailText));
     }
 }
 

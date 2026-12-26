@@ -7,7 +7,9 @@
       "SupplyDone": "HE_DetectWhereAmI",
       "GrindDone": "HE_DetectWhereAmI"
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_DetectWhereAmI": {
     "pre_delay": 0,
@@ -26,11 +28,11 @@
       "[JumpBack]IsFatigueRecoveryPage",
       "HE_IsTeamSelect",
       "HE_IsSwordDropColor",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInSortie",
       "[JumpBack]IsInMenu",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -53,7 +55,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HE_RestartGame"]
+    "on_error": [
+      "HE_RestartGame"
+    ]
   },
   "HE_CheckHomeBrightness": {
     "recognition": {
@@ -65,26 +69,32 @@
         "count": 143
       }
     },
-    "next": ["HE_IsHome", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_IsHome",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HE_NavigateToActivity", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_NavigateToActivity",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsMarching": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -95,7 +105,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HE_DetectWhereAmI"],
+    "next": [
+      "HE_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼强化] 点击行军",
@@ -123,14 +135,18 @@
         "timeout": 120000
       }
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -144,26 +160,33 @@
       "SP_FatigueCheck",
       "HE_IsPreSortieConfirm"
     ],
-    "on_error": ["HE_DetectWhereAmI"]
+    "on_error": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsEventPage": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["[Anchor]HE_RoundDone", "AC_CheckGoalPt", "HE_SelectDifficulty", "HE_DetectWhereAmI"]
+    "next": [
+      "[Anchor]HE_RoundDone",
+      "AC_CheckGoalPt",
+      "HE_SelectDifficulty",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_SelectDifficulty": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -176,14 +199,19 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["HE_IsTeamSelect", "HE_DetectWhereAmI"]
+    "next": [
+      "HE_IsTeamSelect",
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,
@@ -197,14 +225,16 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HE_PostSortieHub"]
+    "next": [
+      "HE_PostSortieHub"
+    ]
   },
   "HE_TerminateRound": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -227,7 +257,9 @@
       "HE_SortieSuccess",
       "HE_IsPreSortieConfirm"
     ],
-    "on_error": ["HE_DetectWhereAmI"]
+    "on_error": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_IsSortiePopup": {
     "recognition": {
@@ -237,33 +269,39 @@
         "expected": "出阵"
       }
     },
-    "next": ["HE_PostSortieHub"]
+    "next": [
+      "HE_PostSortieHub"
+    ]
   },
   "HE_SortieSuccess": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HE_SortieSuccessDone"]
+    "next": [
+      "HE_SortieSuccessDone"
+    ]
   },
   "HE_SortieSuccessDone": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "inverse": true,
     "anchor": {"HE_RoundDone": "HE_TerminateRound"},
-    "next": ["HE_DetectWhereAmI"],
+    "next": [
+      "HE_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼强化] 出阵",
@@ -277,7 +315,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_WaitRefresh": {
     "enabled": false,
@@ -285,16 +325,21 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HE_DetectWhereAmI"]
+    "next": [
+      "HE_DetectWhereAmI"
+    ]
   },
   "HE_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HE_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HE_DetectWhereAmI"
+    ]
   }
 }

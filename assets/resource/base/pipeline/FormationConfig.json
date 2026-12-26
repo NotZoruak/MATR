@@ -4,7 +4,9 @@
       "type": "Custom",
       "custom_action": "FormationConfigAction"
     },
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_DetectWhereAmI": {
     "pre_delay": 0,
@@ -29,8 +31,9 @@
       "[JumpBack]IsConnectionInterrupted",
       "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "FC_ForceRecallReturnToFormation",
       "FC_ResumeSortie",
       "FC_IsInMenu",
@@ -47,7 +50,9 @@
       "FC_IsRegionSelect",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["FC_RestartGame"]
+    "on_error": [
+      "FC_RestartGame"
+    ]
   },
   "FC_ResumeSortie": {
     "enabled": false,
@@ -58,14 +63,20 @@
       "custom_action_param": {"stage": "interrupted"}
     },
     "post_delay": 0,
-    "next": ["FC_LeaveTroopRecord", "FC_LeaveSwordSelect", "FC_IsSwordDropColor", "FC_RecoverFromEquip", "[Anchor]Hub"]
+    "next": [
+      "FC_LeaveTroopRecord",
+      "FC_LeaveSwordSelect",
+      "FC_IsSwordDropColor",
+      "FC_RecoverFromEquip",
+      "[Anchor]Hub"
+    ]
   },
   "FC_IsEraSelect": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "Common/时代选择.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -76,14 +87,16 @@
         "target": [123, 74, 30, 36]
       }
     },
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsRegionSelect": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -94,24 +107,30 @@
         "target": [123, 74, 30, 36]
       }
     },
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickTeam"]
+    "next": [
+      "FC_ClickTeam"
+    ]
   },
   "FC_LeaveTroopRecord": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "Common/部队记录页面.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -123,14 +142,18 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_LeaveSwordSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -143,7 +166,9 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordDropColor": {
     "recognition": {
@@ -161,7 +186,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_RestartGame": {
     "max_hit": 3,
@@ -169,7 +196,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_CheckHomeBrightness": {
     "recognition": {
@@ -181,20 +210,27 @@
         "count": 143
       }
     },
-    "next": ["FC_IsHome", "FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsHome",
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["FC_OpenFormation"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_OpenFormation"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_OpenFormation": {
     "recognition": {
@@ -206,14 +242,18 @@
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200},
-    "next": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -223,7 +263,10 @@
       }
     },
     "post_wait_freezes": {"time": 200},
-    "next": ["FC_IsFormationOverview", "FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFormationOverview",
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFormationOverview": {
     "recognition": {
@@ -233,8 +276,12 @@
         "expected": "部队编成"
       }
     },
-    "next": ["FC_ClickTeam"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickTeam"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickTeam": {
     "action": {
@@ -268,25 +315,34 @@
         ]
       }
     },
-    "next": ["FC_ClickTeam"]
+    "next": [
+      "FC_ClickTeam"
+    ]
   },
   "FC_SaveOnly": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ClickTroopRecord"]
+    "next": [
+      "FC_ClickTroopRecord"
+    ]
   },
   "FC_UseOnly": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_UseRecord_Step1"]
+    "next": [
+      "FC_UseRecord_Step1"
+    ]
   },
   "FC_ClearFirst": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_IsTeamEmpty", "FC_RemoveEquip"]
+    "next": [
+      "FC_IsTeamEmpty",
+      "FC_RemoveEquip"
+    ]
   },
   "FC_IsTeamOnExpedition": {
     "recognition": {
@@ -300,13 +356,18 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_StartRecall", "FC_ExpeditionBlocked"]
+    "next": [
+      "FC_StartRecall",
+      "FC_ExpeditionBlocked"
+    ]
   },
   "FC_StartRecall": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ForceRecallOpenMenu"],
+    "next": [
+      "FC_ForceRecallOpenMenu"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[自定编队] 目标部队正在远征，开始强制召回",
@@ -326,16 +387,22 @@
   },
   "FC_ForceRecallOpenMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1193, 23, 26, 32],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
-    "next": ["FC_ForceRecallOpenMenu", "FC_ForceRecallOpenExpedition"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallOpenMenu",
+      "FC_ForceRecallOpenExpedition"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallOpenExpedition": {
     "recognition": {
@@ -346,26 +413,39 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["FC_ForceRecallOpenExpedition", "FC_ForceRecallIsExpeditionPage"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallOpenExpedition",
+      "FC_ForceRecallIsExpeditionPage"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallIsExpeditionPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ForceRecallClickEra1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickEra1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickEra1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -376,8 +456,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyEra1", "FC_ForceRecallClickEra1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyEra1",
+      "FC_ForceRecallClickEra1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyEra1": {
     "recognition": {
@@ -388,15 +473,25 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallFindTeamRegion1", "FC_ForceRecallFindTeamRegion2", "FC_ForceRecallFindTeamRegion3", "FC_ForceRecallFindTeamRegion4", "FC_ForceRecallClickEra2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallFindTeamRegion1",
+      "FC_ForceRecallFindTeamRegion2",
+      "FC_ForceRecallFindTeamRegion3",
+      "FC_ForceRecallFindTeamRegion4",
+      "FC_ForceRecallClickEra2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickEra2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -407,8 +502,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyEra2", "FC_ForceRecallClickEra2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyEra2",
+      "FC_ForceRecallClickEra2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyEra2": {
     "recognition": {
@@ -419,15 +519,25 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallFindTeamRegion1", "FC_ForceRecallFindTeamRegion2", "FC_ForceRecallFindTeamRegion3", "FC_ForceRecallFindTeamRegion4", "FC_ForceRecallClickEra3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallFindTeamRegion1",
+      "FC_ForceRecallFindTeamRegion2",
+      "FC_ForceRecallFindTeamRegion3",
+      "FC_ForceRecallFindTeamRegion4",
+      "FC_ForceRecallClickEra3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickEra3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -438,8 +548,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyEra3", "FC_ForceRecallClickEra3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyEra3",
+      "FC_ForceRecallClickEra3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyEra3": {
     "recognition": {
@@ -450,15 +565,25 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallFindTeamRegion1", "FC_ForceRecallFindTeamRegion2", "FC_ForceRecallFindTeamRegion3", "FC_ForceRecallFindTeamRegion4", "FC_ForceRecallClickEra4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallFindTeamRegion1",
+      "FC_ForceRecallFindTeamRegion2",
+      "FC_ForceRecallFindTeamRegion3",
+      "FC_ForceRecallFindTeamRegion4",
+      "FC_ForceRecallClickEra4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickEra4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -469,8 +594,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyEra4", "FC_ForceRecallClickEra4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyEra4",
+      "FC_ForceRecallClickEra4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyEra4": {
     "recognition": {
@@ -481,15 +611,25 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallFindTeamRegion1", "FC_ForceRecallFindTeamRegion2", "FC_ForceRecallFindTeamRegion3", "FC_ForceRecallFindTeamRegion4", "FC_ForceRecallClickEra5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallFindTeamRegion1",
+      "FC_ForceRecallFindTeamRegion2",
+      "FC_ForceRecallFindTeamRegion3",
+      "FC_ForceRecallFindTeamRegion4",
+      "FC_ForceRecallClickEra5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickEra5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -500,8 +640,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyEra5", "FC_ForceRecallClickEra5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyEra5",
+      "FC_ForceRecallClickEra5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyEra5": {
     "recognition": {
@@ -512,8 +657,16 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallFindTeamRegion1", "FC_ForceRecallFindTeamRegion2", "FC_ForceRecallFindTeamRegion3", "FC_ForceRecallFindTeamRegion4", "FC_ForceRecallNotFound"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallFindTeamRegion1",
+      "FC_ForceRecallFindTeamRegion2",
+      "FC_ForceRecallFindTeamRegion3",
+      "FC_ForceRecallFindTeamRegion4",
+      "FC_ForceRecallNotFound"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallFindTeamRegion1": {
     "recognition": {
@@ -529,8 +682,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyRegion1", "FC_ForceRecallFindTeamRegion1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyRegion1",
+      "FC_ForceRecallFindTeamRegion1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallFindTeamRegion2": {
     "recognition": {
@@ -546,8 +704,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyRegion2", "FC_ForceRecallFindTeamRegion2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyRegion2",
+      "FC_ForceRecallFindTeamRegion2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallFindTeamRegion3": {
     "recognition": {
@@ -563,8 +726,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyRegion3", "FC_ForceRecallFindTeamRegion3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyRegion3",
+      "FC_ForceRecallFindTeamRegion3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallFindTeamRegion4": {
     "recognition": {
@@ -580,8 +748,13 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["FC_ForceRecallVerifyRegion4", "FC_ForceRecallFindTeamRegion4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallVerifyRegion4",
+      "FC_ForceRecallFindTeamRegion4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyRegion1": {
     "recognition": {
@@ -592,8 +765,12 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallClickRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyRegion2": {
     "recognition": {
@@ -604,8 +781,12 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallClickRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyRegion3": {
     "recognition": {
@@ -616,8 +797,12 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallClickRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallVerifyRegion4": {
     "recognition": {
@@ -628,8 +813,12 @@
         "only_rec": true
       }
     },
-    "next": ["FC_ForceRecallClickRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickRecall": {
     "recognition": {
@@ -643,8 +832,13 @@
       "type": "Click",
       "param": {"target": true}
     },
-    "next": ["FC_ForceRecallConfirmRecall", "FC_ForceRecallClickRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallConfirmRecall",
+      "FC_ForceRecallClickRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallConfirmRecall": {
     "recognition": {
@@ -658,8 +852,13 @@
       "type": "Click",
       "param": {"target": true}
     },
-    "next": ["FC_ForceRecallClickExpeditionResult", "FC_ForceRecallConfirmRecall"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickExpeditionResult",
+      "FC_ForceRecallConfirmRecall"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallClickExpeditionResult": {
     "recognition": {
@@ -673,18 +872,28 @@
       "type": "Click",
       "param": {"target": true}
     },
-    "next": ["FC_ForceRecallClickExpeditionResult", "FC_ForceRecallReturnToFormation"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ForceRecallClickExpeditionResult",
+      "FC_ForceRecallReturnToFormation"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ForceRecallNotFound": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_RecallBlocked", "FC_ForceRecallReturnToFormation"],
+    "next": [
+      "FC_RecallBlocked",
+      "FC_ForceRecallReturnToFormation"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "未找到远征部队，返回编队流程",
@@ -703,10 +912,12 @@
   },
   "FC_ForceRecallReturnToFormation": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -716,13 +927,18 @@
       }
     },
     "post_delay": 800,
-    "next": ["FC_ResumeAfterRecall", "FC_DetectWhereAmI"]
+    "next": [
+      "FC_ResumeAfterRecall",
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ResumeAfterRecall": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "FC_IsTeamEmpty": {
     "recognition": {
@@ -734,8 +950,14 @@
         "count": 1
       }
     },
-    "next": ["FC_UseAfterClear", "FC_ConfigureSwordSlot1", "FC_IsSwordSelect1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseAfterClear",
+      "FC_ConfigureSwordSlot1",
+      "FC_IsSwordSelect1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_RemoveEquip": {
     "recognition": {
@@ -750,8 +972,13 @@
       "time": 200,
       "target": [1132, 255, 137, 84]
     },
-    "next": ["FC_IsEquipRemovePanel", "FC_RemoveEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsEquipRemovePanel",
+      "FC_RemoveEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsEquipRemovePanel": {
     "recognition": {
@@ -761,7 +988,9 @@
         "expected": "装备解除"
       }
     },
-    "next": ["FC_ClickEquipCond1"]
+    "next": [
+      "FC_ClickEquipCond1"
+    ]
   },
   "FC_ClickEquipCond1": {
     "action": {
@@ -771,7 +1000,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickEquipCond2"]
+    "next": [
+      "FC_ClickEquipCond2"
+    ]
   },
   "FC_ClickEquipCond2": {
     "action": {
@@ -781,7 +1012,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickEquipCond3"]
+    "next": [
+      "FC_ClickEquipCond3"
+    ]
   },
   "FC_ClickEquipCond3": {
     "action": {
@@ -791,7 +1024,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickEquipCond4"]
+    "next": [
+      "FC_ClickEquipCond4"
+    ]
   },
   "FC_ClickEquipCond4": {
     "action": {
@@ -801,15 +1036,21 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmEquipRemove"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmEquipRemove"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmEquipRemove": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [602, 582, 77, 43],
-        "expected": "确定"
+        "roi": [600, 584, 80, 42],
+        "template": ["templates/Common/filter/绿色确定按钮_3.png", "templates/Common/filter/灰色确定按钮_3.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -817,14 +1058,21 @@
       "time": 200,
       "target": [602, 582, 77, 43]
     },
-    "next": ["FC_UseAfterClear", "FC_DissolveTeam"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseAfterClear",
+      "FC_DissolveTeam"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseAfterClear": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_UseRecord_Step1"]
+    "next": [
+      "FC_UseRecord_Step1"
+    ]
   },
   "FC_DissolveTeam": {
     "recognition": {
@@ -839,8 +1087,13 @@
       "time": 200,
       "target": [331, 147, 616, 426]
     },
-    "next": ["FC_ConfirmDissolveTeam", "FC_DissolveTeam"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmDissolveTeam",
+      "FC_DissolveTeam"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmDissolveTeam": {
     "recognition": {
@@ -860,15 +1113,21 @@
       "time": 200,
       "target": [331, 147, 616, 426]
     },
-    "next": ["FC_ConfigureSwordSlot1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfigureSwordSlot1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -881,19 +1140,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect1", "FC_IsTeamEmpty"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect1",
+      "FC_IsTeamEmpty"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending1", "FC_IsDescending1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending1",
+      "FC_IsDescending1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending1": {
     "recognition": {
@@ -908,8 +1179,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending1": {
     "recognition": {
@@ -919,15 +1194,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -935,19 +1216,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter1", "FC_IsFilter1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter1",
+      "FC_IsFilter1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond1_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond1_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond1_1": {
     "action": {
@@ -957,8 +1249,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond1_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond1_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond1_2": {
     "action": {
@@ -968,8 +1264,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond1_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond1_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond1_3": {
     "action": {
@@ -978,8 +1278,12 @@
       "custom_action_param": {"slot": 1}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply1": {
     "recognition": {
@@ -994,15 +1298,22 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword1", "FC_ConfirmFilter1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword1",
+      "FC_ConfirmFilter1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1015,19 +1326,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect2", "FC_ConfigureSwordSlot2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect2",
+      "FC_ConfigureSwordSlot2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending2", "FC_IsDescending2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending2",
+      "FC_IsDescending2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending2": {
     "recognition": {
@@ -1042,8 +1365,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending2": {
     "recognition": {
@@ -1053,15 +1380,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1069,19 +1402,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter2", "FC_IsFilter2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter2",
+      "FC_IsFilter2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond2_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond2_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond2_1": {
     "action": {
@@ -1091,8 +1435,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond2_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond2_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond2_2": {
     "action": {
@@ -1102,8 +1450,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond2_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond2_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond2_3": {
     "action": {
@@ -1112,8 +1464,12 @@
       "custom_action_param": {"slot": 2}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply2": {
     "recognition": {
@@ -1128,15 +1484,22 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword2", "FC_ConfirmFilter2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword2",
+      "FC_ConfirmFilter2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1149,19 +1512,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect3", "FC_ConfigureSwordSlot3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect3",
+      "FC_ConfigureSwordSlot3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending3", "FC_IsDescending3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending3",
+      "FC_IsDescending3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending3": {
     "recognition": {
@@ -1176,8 +1551,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending3": {
     "recognition": {
@@ -1187,15 +1566,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1203,19 +1588,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter3", "FC_IsFilter3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter3",
+      "FC_IsFilter3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond3_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond3_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond3_1": {
     "action": {
@@ -1225,8 +1621,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond3_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond3_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond3_2": {
     "action": {
@@ -1236,8 +1636,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond3_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond3_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond3_3": {
     "action": {
@@ -1246,8 +1650,12 @@
       "custom_action_param": {"slot": 3}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply3": {
     "recognition": {
@@ -1262,15 +1670,22 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword3", "FC_ConfirmFilter3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword3",
+      "FC_ConfirmFilter3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1283,19 +1698,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect4", "FC_ConfigureSwordSlot4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect4",
+      "FC_ConfigureSwordSlot4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending4", "FC_IsDescending4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending4",
+      "FC_IsDescending4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending4": {
     "recognition": {
@@ -1310,8 +1737,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending4": {
     "recognition": {
@@ -1321,15 +1752,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1337,19 +1774,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter4", "FC_IsFilter4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter4",
+      "FC_IsFilter4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond4_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond4_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond4_1": {
     "action": {
@@ -1359,8 +1807,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond4_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond4_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond4_2": {
     "action": {
@@ -1370,8 +1822,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond4_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond4_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond4_3": {
     "action": {
@@ -1380,8 +1836,12 @@
       "custom_action_param": {"slot": 4}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply4": {
     "recognition": {
@@ -1396,15 +1856,22 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword4", "FC_ConfirmFilter4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword4",
+      "FC_ConfirmFilter4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1417,19 +1884,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect5", "FC_ConfigureSwordSlot5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect5",
+      "FC_ConfigureSwordSlot5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending5", "FC_IsDescending5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending5",
+      "FC_IsDescending5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending5": {
     "recognition": {
@@ -1444,8 +1923,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending5": {
     "recognition": {
@@ -1455,15 +1938,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1471,19 +1960,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter5", "FC_IsFilter5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter5",
+      "FC_IsFilter5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond5_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond5_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond5_1": {
     "action": {
@@ -1493,8 +1993,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond5_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond5_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond5_2": {
     "action": {
@@ -1504,8 +2008,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond5_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond5_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond5_3": {
     "action": {
@@ -1514,8 +2022,12 @@
       "custom_action_param": {"slot": 5}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply5": {
     "recognition": {
@@ -1530,15 +2042,22 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword5", "FC_ConfirmFilter5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword5",
+      "FC_ConfirmFilter5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfigureSwordSlot6": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1551,19 +2070,31 @@
       "time": 200,
       "target": [496, 8, 288, 108]
     },
-    "next": ["FC_IsSwordSelect6", "FC_ConfigureSwordSlot6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect6",
+      "FC_ConfigureSwordSlot6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsSwordSelect6": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [538, 9, 213, 38],
-        "expected": "刀剑男士选择"
+        "roi": [530, 6, 224, 45],
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_IsAscending6", "FC_IsDescending6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsAscending6",
+      "FC_IsDescending6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsAscending6": {
     "recognition": {
@@ -1578,8 +2109,12 @@
       "time": 200,
       "target": [939, 82, 51, 27]
     },
-    "next": ["FC_IsSwordSelect6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsSwordSelect6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsDescending6": {
     "recognition": {
@@ -1589,15 +2124,21 @@
         "expected": "降"
       }
     },
-    "next": ["FC_IsFilter6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsFilter6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsFilter6": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [808, 82, 106, 27],
-        "expected": "筛选"
+        "template": ["templates/Common/filter/筛选排序按钮_1.png", "templates/Common/filter/筛选排序按钮_筛选中.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1605,19 +2146,30 @@
       "time": 200,
       "target": [808, 82, 106, 27]
     },
-    "next": ["FC_ConfirmFilter6", "FC_IsFilter6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilter6",
+      "FC_IsFilter6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilter6": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickFilterCond6_1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond6_1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond6_1": {
     "action": {
@@ -1627,8 +2179,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond6_2"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond6_2"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond6_2": {
     "action": {
@@ -1638,8 +2194,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickFilterCond6_3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickFilterCond6_3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickFilterCond6_3": {
     "action": {
@@ -1648,8 +2208,12 @@
       "custom_action_param": {"slot": 6}
     },
     "post_delay": 500,
-    "next": ["FC_ConfirmFilterApply6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ConfirmFilterApply6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ConfirmFilterApply6": {
     "recognition": {
@@ -1664,8 +2228,13 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["FC_FindSword6", "FC_ConfirmFilter6"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_FindSword6",
+      "FC_ConfirmFilter6"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword1": {
     "max_hit": 3,
@@ -1691,7 +2260,9 @@
       "FC_NextSlot6",
       "FC_OpenEquip"
     ],
-    "on_error": ["FC_DetectWhereAmI"]
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword2": {
     "max_hit": 3,
@@ -1716,7 +2287,9 @@
       "FC_NextSlot6",
       "FC_OpenEquip"
     ],
-    "on_error": ["FC_DetectWhereAmI"]
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword3": {
     "max_hit": 3,
@@ -1733,8 +2306,16 @@
       "custom_action_param": {"slot": 3}
     },
     "post_delay": 800,
-    "next": ["FC_SwordUnavailable", "FC_NextSlot4", "FC_NextSlot5", "FC_NextSlot6", "FC_OpenEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_NextSlot4",
+      "FC_NextSlot5",
+      "FC_NextSlot6",
+      "FC_OpenEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword4": {
     "max_hit": 3,
@@ -1751,8 +2332,15 @@
       "custom_action_param": {"slot": 4}
     },
     "post_delay": 800,
-    "next": ["FC_SwordUnavailable", "FC_NextSlot5", "FC_NextSlot6", "FC_OpenEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_NextSlot5",
+      "FC_NextSlot6",
+      "FC_OpenEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword5": {
     "max_hit": 3,
@@ -1769,8 +2357,14 @@
       "custom_action_param": {"slot": 5}
     },
     "post_delay": 800,
-    "next": ["FC_SwordUnavailable", "FC_NextSlot6", "FC_OpenEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_NextSlot6",
+      "FC_OpenEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_FindSword6": {
     "max_hit": 3,
@@ -1787,8 +2381,13 @@
       "custom_action_param": {"slot": 6}
     },
     "post_delay": 800,
-    "next": ["FC_SwordUnavailable", "FC_OpenEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_SwordUnavailable",
+      "FC_OpenEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_SwordUnavailable": {
     "enabled": false,
@@ -1798,34 +2397,46 @@
   "FC_NextSlot2": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ConfigureSwordSlot2"]
+    "next": [
+      "FC_ConfigureSwordSlot2"
+    ]
   },
   "FC_NextSlot3": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ConfigureSwordSlot3"]
+    "next": [
+      "FC_ConfigureSwordSlot3"
+    ]
   },
   "FC_NextSlot4": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ConfigureSwordSlot4"]
+    "next": [
+      "FC_ConfigureSwordSlot4"
+    ]
   },
   "FC_NextSlot5": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ConfigureSwordSlot5"]
+    "next": [
+      "FC_ConfigureSwordSlot5"
+    ]
   },
   "FC_NextSlot6": {
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_ConfigureSwordSlot6"]
+    "next": [
+      "FC_ConfigureSwordSlot6"
+    ]
   },
   "FC_OpenEquip": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [567, 7, 146, 41],
-        "expected": ["部队编成", "部队选择"]
+        "roi": [561, 1, 160, 49],
+        "template": ["templates/Common/troops/部队编成.png", "templates/Common/troops/部队选择.png"],
+        "green_mask": false,
+        "threshold": [0.95, 0.95]
       }
     },
     "action": {
@@ -1838,8 +2449,12 @@
       "time": 200,
       "target": [946, 132, 34, 65]
     },
-    "next": ["FC_IsEquipEditPage"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsEquipEditPage"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsEquipEditPage": {
     "recognition": {
@@ -1849,8 +2464,12 @@
         "expected": "更换装备"
       }
     },
-    "next": ["FC_DetectCurrentSlot"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_DetectCurrentSlot"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_RecoverFromEquip": {
     "recognition": {
@@ -1860,8 +2479,12 @@
         "expected": "更换装备"
       }
     },
-    "next": ["FC_BackFromEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_BackFromEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_DetectCurrentSlot": {
     "action": {
@@ -1869,8 +2492,12 @@
       "custom_action": "FormationEquipStateMachine"
     },
     "post_delay": 500,
-    "next": ["FC_BackFromEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_BackFromEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_BackFromEquip": {
     "action": {
@@ -1880,8 +2507,13 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_IsBackToFormation", "FC_BackFromEquip"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsBackToFormation",
+      "FC_BackFromEquip"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsBackToFormation": {
     "recognition": {
@@ -1891,48 +2523,69 @@
         "expected": ["部队编成", "部队选择"]
       }
     },
-    "next": ["FC_InterruptedAfterEquip", "FC_FinishWithoutSaving", "FC_ClickTroopRecord"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_InterruptedAfterEquip",
+      "FC_FinishWithoutSaving",
+      "FC_ClickTroopRecord"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_InterruptedAfterEquip": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "FC_FinishWithoutSaving": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome"]
+    "next": [
+      "FC_InitialPresetDone",
+      "FC_FinishAtTeamSelect",
+      "FC_BackToHome"
+    ]
   },
   "FC_UseRecord_Step1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "Common/部队记录.png",
+        "template": "templates/Common/troops/部队记录按钮.png",
         "green_mask": true,
         "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 100},
-    "next": ["FC_PreCheckUseRecord", "FC_UseRecord_Step1"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_PreCheckUseRecord",
+      "FC_UseRecord_Step1"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_PreCheckUseRecord": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
     },
-    "next": ["FC_UseRecord_Step2_SelectRecord"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step2_SelectRecord"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_SelectRecord": {
     "action": {
@@ -1945,15 +2598,19 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_Rec1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1968,15 +2625,19 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_Rec2": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1991,15 +2652,19 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_Rec3": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -2014,15 +2679,19 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_Rec4": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -2037,15 +2706,19 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step2_Rec5": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -2060,8 +2733,12 @@
       "time": 200,
       "target": [655, 121, 540, 562]
     },
-    "next": ["FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step3": {
     "action": {
@@ -2074,36 +2751,48 @@
       "time": 200,
       "target": [442, 253, 395, 125]
     },
-    "next": ["FC_UseRecord_Step4", "FC_UseRecord_Step3"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step4",
+      "FC_UseRecord_Step3"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [576, 151, 126, 34],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [789, 512, 1, 4]
-      }
-    },
+    "action": {"type": "Click"},
     "post_wait_freezes": {
       "time": 200,
       "target": [789, 512, 1, 4]
     },
-    "next": ["FC_UseRecord_Step5", "FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step4"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_UseRecord_Step5",
+      "FC_InitialPresetDone",
+      "FC_FinishAtTeamSelect",
+      "FC_BackToHome",
+      "FC_UseRecord_Step4"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_UseRecord_Step5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [568, 34, 142, 35],
-        "expected": "记录确认"
+        "roi": [577, 35, 127, 39],
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2116,8 +2805,15 @@
       "time": 200,
       "target": [1045, 524, 64, 43]
     },
-    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome", "FC_UseRecord_Step5"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_InitialPresetDone",
+      "FC_FinishAtTeamSelect",
+      "FC_BackToHome",
+      "FC_UseRecord_Step5"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_InitialPresetDone": {
     "enabled": false,
@@ -2133,14 +2829,18 @@
       "custom_action": "FormationConfigAction",
       "custom_action_param": {"stage": "complete"}
     },
-    "next": ["[Anchor]Hub"]
+    "next": [
+      "[Anchor]Hub"
+    ]
   },
   "FC_FinishAtTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     }
   },
@@ -2159,14 +2859,18 @@
       }
     },
     "post_delay": 500,
-    "on_error": ["FC_DetectWhereAmI"]
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickTroopRecord": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1143, 138, 114, 32],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2174,19 +2878,30 @@
       "time": 200,
       "target": [1143, 138, 114, 32]
     },
-    "next": ["FC_IsTroopRecordPage", "FC_ClickTroopRecord"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsTroopRecordPage",
+      "FC_ClickTroopRecord"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsTroopRecordPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [565, 6, 155, 42],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
-    "next": ["FC_ClickRecordSlot"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickRecordSlot"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickRecordSlot": {
     "action": {
@@ -2196,8 +2911,12 @@
       }
     },
     "post_delay": 500,
-    "next": ["FC_ClickProceed"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_ClickProceed"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_ClickProceed": {
     "recognition": {
@@ -2212,28 +2931,36 @@
       "time": 200,
       "target": [452, 56, 63, 29]
     },
-    "next": ["FC_IsRecordSaveConfirm", "FC_ClickProceed"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_IsRecordSaveConfirm",
+      "FC_ClickProceed"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   },
   "FC_IsRecordSaveConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [570, 142, 140, 44],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [739, 486, 93, 50]
-      }
-    },
+    "action": {"type": "Click"},
     "post_wait_freezes": {
       "time": 200,
       "target": [739, 486, 93, 50]
     },
-    "next": ["FC_InitialPresetDone", "FC_FinishAtTeamSelect", "FC_BackToHome"],
-    "on_error": ["FC_DetectWhereAmI"]
+    "next": [
+      "FC_InitialPresetDone",
+      "FC_FinishAtTeamSelect",
+      "FC_BackToHome"
+    ],
+    "on_error": [
+      "FC_DetectWhereAmI"
+    ]
   }
 }

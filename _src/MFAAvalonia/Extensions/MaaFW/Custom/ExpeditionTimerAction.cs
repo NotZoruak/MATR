@@ -30,6 +30,11 @@ public class ExpeditionTimerAction : IMaaCustomAction
             try
             {
                 var scan = ExpeditionTimeTracker.ScanAndStoreResult(context, state);
+                if (scan.EarliestSeconds.HasValue || scan.IsRecognized)
+                {
+                    if (state != null)
+                        state.ConsecutiveUnrecognized = 0;
+                }
                 var earliest = scan.EarliestSeconds;
                 if (earliest.HasValue)
                 {
@@ -48,6 +53,13 @@ public class ExpeditionTimerAction : IMaaCustomAction
                 {
                     intervalSeconds = configuredInterval;
                     LoggerHelper.Info($"[后勤计时] 已识别全部后勤状态且无进行中目标，按刷新间隔等待 {intervalSeconds}s");
+                }
+                else if (state == null || ++state.ConsecutiveUnrecognized >= 3)
+                {
+                    // 连续复查仍识别不到时回退刷新间隔，
+                    // 避免 10 秒复查死循环卡住任务。
+                    intervalSeconds = configuredInterval;
+                    LoggerHelper.Info($"[后勤计时] 连续 {state?.ConsecutiveUnrecognized ?? 0} 次未识别到有效完成时间，按刷新间隔等待 {intervalSeconds}s");
                 }
                 else
                 {

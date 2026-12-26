@@ -7,6 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../MATR.GameLogReaderSdk/MATR.GameLogReaderSdk.csproj" />
-    <EmbeddedResource Include="Assets/GameItemCatalog.json" LogicalName="MATR.GameLogReader.GameItemCatalog.json" />
+    <EmbeddedResource Include="../MFAAvalonia/Assets/GameItemCatalog.json" Link="Assets/GameItemCatalog.json" LogicalName="MATR.GameLogReader.GameItemCatalog.json" />
   </ItemGroup>
 </Project>

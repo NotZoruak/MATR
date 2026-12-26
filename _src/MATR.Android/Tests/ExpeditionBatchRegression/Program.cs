@@ -9,6 +9,7 @@ internal static unsafe partial class Program
     private struct TargetBox { }
     private static bool RecognitionHit;
     private static string LastPipelinePatch = "";
+    private static string LogisticsSettingsJson = """{"attach":{"prefix":"EC_"}}""";
     private static readonly List<(int, int)> Clicks = [];
     private static readonly List<string> Requests = [];
 
@@ -19,12 +20,35 @@ internal static unsafe partial class Program
         Check(!naibanOnly["E_BatchScan"]["enabled"].GetValue<bool>(), "关闭远征应跳过批次扫描");
         Check(naibanOnly["E_TrackerOCR"]["action"]["custom_action_param"]["naiban_enabled"].GetValue<bool>(),
             "关闭远征后仍须读取内番计时");
-        var syncPlan = CreateExpeditionPlanPatch(default, true);
+        var syncPlan = CreateExpeditionPlanPatch(disabled.RootElement, true);
+        AddActivityExpeditionReturnPatch(1, syncPlan);
+        Check(syncPlan["MatrAndroidBattleCloseExpedition"]["next"][0].GetValue<string>() == "EC_NavigateToActivity",
+            "关闭面板后应回到所选活动");
+        Check(syncPlan["E_TimerStart"]["next"][0].GetValue<string>() == "MatrAndroidBattleCloseExpedition",
+            "活动计时后应关闭面板");
+        Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["naiban_enabled"].GetValue<bool>(),
+            "设置活动返回路径后应保留内番计时配置");
         Check(syncPlan["E_TimerStart"]["action"]["custom_action_param"]["wait"].GetValue<bool>() == false,
             "同步远征只设置检查时间，不能等待倒计时后才关闭面板");
-        var standalonePlan = CreateExpeditionPlanPatch(default, false);
+        using var activitySettings = JsonDocument.Parse(File.ReadAllText(
+            Path.Combine(AppContext.BaseDirectory, "MatrAndroidActivitySettings.json")));
+        LogisticsSettingsJson = activitySettings.RootElement
+            .GetProperty("MatrAndroidActivitySettings").GetRawText();
+        var sortieSyncPlan = CreateExpeditionPlanPatch(default, true);
+        AddActivityExpeditionReturnPatch(1, sortieSyncPlan);
+        Check(!sortieSyncPlan.ContainsKey("MatrAndroidBattleCloseExpedition"),
+            "常驻作战开启同步后勤后不能套用活动返回路径");
+        var standalonePlan = CreateExpeditionPlanPatch(default, false, true);
         Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["wait"].GetValue<bool>(),
             "独立后勤保留等待行为");
+        Check(standalonePlan["E_SmartWait"]["action"]["custom_action_param"]["screen_off_after_wait"].GetValue<bool>(),
+            "独立后勤默认在进入后勤倒计时等待后熄屏");
+        Check(MatrSerializeJsonNode(standalonePlan).Contains("low_power", StringComparison.Ordinal),
+            "独立后勤覆盖配置必须支持 NativeAOT 序列化");
+        using var keepScreenOn = JsonDocument.Parse("""{"screen_off_after_wait":false}""");
+        var keepScreenOnPlan = CreateExpeditionPlanPatch(keepScreenOn.RootElement, false, true);
+        Check(!keepScreenOnPlan["E_SmartWait"]["action"]["custom_action_param"]["screen_off_after_wait"].GetValue<bool>(),
+            "关闭进入后勤倒计时等待后熄屏选项后应保持屏幕状态");
         Check(RunRecognitionCallback("scan") == 0, "没有配置远征地图时应跳过派遣");
         // 重现日志中的配置：只派部队二去二之一。
         ExpeditionBatchCandidates = [2];
@@ -112,12 +136,14 @@ internal static unsafe partial class Program
     private static nint LogisticsGetController(nint tasker) => 1;
     private static int LogisticsImageGetWidth(nint image) => 1280;
     private static int LogisticsImageGetHeight(nint image) => 720;
-    private static nint LogisticsCreateString() => 1;
+    private static nint LogisticsCreateString() =>
+        Marshal.StringToCoTaskMemUTF8(LogisticsSettingsJson);
     private static void LogisticsDestroyImage(nint image) => throw new Exception("不能释放框架传入的截图");
-    private static void LogisticsDestroyString(nint text) { }
+    private static void LogisticsDestroyString(nint text) => Marshal.FreeCoTaskMem(text);
     private static bool LogisticsCapture(nint tasker, nint controller, nint image) => throw new Exception("识别回调必须使用框架传入的画面，不能再次截图");
-    private static nint LogisticsGetString(nint text) => 0;
-    private static byte LogisticsGetNodeData(nint context, string name, nint buffer) => 0;
+    private static nint LogisticsGetString(nint text) => text;
+    private static byte LogisticsGetNodeData(nint context, string name, nint buffer) =>
+        name == "MatrAndroidActivitySettings" ? (byte)1 : (byte)0;
     private static long LogisticsRunRecognition(nint context, string type, string parameters, nint image)
     {
         Check(image == 1, "识别必须使用框架传入的画面");

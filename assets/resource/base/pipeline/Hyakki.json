@@ -7,7 +7,9 @@
       "SupplyDone": "HK_DetectWhereAmI",
       "GrindDone": "HK_DetectWhereAmI"
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_DetectWhereAmI": {
     "pre_delay": 0,
@@ -26,11 +28,11 @@
       "[JumpBack]IsFatigueRecoveryPage",
       "HK_IsTeamSelect",
       "HK_IsSwordDropColor",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]IsInSortie",
       "[JumpBack]IsInMenu",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAnnouncementPopup",
       "[JumpBack]IsConfirmPopup",
@@ -53,7 +55,9 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["HK_RestartGame"]
+    "on_error": [
+      "HK_RestartGame"
+    ]
   },
   "HK_CheckHomeBrightness": {
     "recognition": {
@@ -65,26 +69,32 @@
         "count": 143
       }
     },
-    "next": ["HK_IsHome", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_IsHome",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["HK_NavigateToActivity", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_NavigateToActivity",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsMarching": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -95,7 +105,9 @@
         "target": [1072, 563, 110, 69]
       }
     },
-    "next": ["HK_DetectWhereAmI"],
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼迎击] 点击行军",
@@ -123,15 +135,21 @@
         "timeout": 120000
       }
     },
-    "next": ["HK_DetectWhereAmI"],
-    "on_error": ["HK_RestartGame"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
+    "on_error": [
+      "HK_RestartGame"
+    ]
   },
   "HK_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -145,7 +163,9 @@
       "SP_FatigueCheck",
       "HK_IsPreSortieConfirm"
     ],
-    "on_error": ["HK_DetectWhereAmI"]
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsEventPage2": {
     "recognition": {
@@ -181,7 +201,11 @@
         "target": [1145, 528, 23, 20]
       }
     },
-    "next": ["HK_StrongEnemy", "HK_IsTeamSelect", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_StrongEnemy",
+      "HK_IsTeamSelect",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SelectDefenseLineDifficulty": {
     "recognition": {
@@ -198,8 +222,13 @@
       }
     },
     "timeout": 3000,
-    "next": ["HK_SelectEnemyTeamDifficulty", "HK_ExitWrongDefenseLineDifficulty"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_SelectEnemyTeamDifficulty",
+      "HK_ExitWrongDefenseLineDifficulty"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SelectEnemyTeamDifficulty": {
     "recognition": {
@@ -216,8 +245,13 @@
         "target": [1106, 642, 10, 15]
       }
     },
-    "next": ["HK_SelectEnemyTeamDifficulty", "HK_IsTeamSelect"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_SelectEnemyTeamDifficulty",
+      "HK_IsTeamSelect"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_ExitWrongDefenseLineDifficulty": {
     "recognition": {
@@ -234,14 +268,19 @@
         "target": [588, 459, 105, 79]
       }
     },
-    "next": ["HK_ExitWrongDefenseLineDifficulty", "HK_DetectWhereAmI"]
+    "next": [
+      "HK_ExitWrongDefenseLineDifficulty",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,
@@ -255,8 +294,12 @@
       "time": 100,
       "target": [1204, 629, 10, 10]
     },
-    "next": ["HK_PostSortieHub"],
-    "on_error": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_PostSortieHub"
+    ],
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_TerminateRound": {
     "anchor": {"HK_RoundDone": ""},
@@ -277,7 +320,9 @@
       "HK_SortieSuccess",
       "HK_IsPreSortieConfirm"
     ],
-    "on_error": ["HK_DetectWhereAmI"]
+    "on_error": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_SortieSuccess": {
     "recognition": {
@@ -289,7 +334,9 @@
       }
     },
     "anchor": {"HK_RoundDone": "HK_TerminateRound"},
-    "next": ["HK_DetectWhereAmI"],
+    "next": [
+      "HK_DetectWhereAmI"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[百鬼迎击] 出阵",
@@ -303,7 +350,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_WaitRefresh": {
     "enabled": false,
@@ -311,24 +360,29 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 500,
     "post_delay": 500,
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_NavigateToActivity": {
-    "next": ["AC_ClickMenu", "HK_DetectWhereAmI"]
+    "next": [
+      "AC_ClickMenu",
+      "HK_DetectWhereAmI"
+    ]
   },
   "HK_IsEventPage1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼迎击.png",
+        "template": "templates/Common/activity/entry/百鬼迎击.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -339,6 +393,8 @@
         "target": [1150, 612, 110, 58]
       }
     },
-    "next": ["HK_DetectWhereAmI"]
+    "next": [
+      "HK_DetectWhereAmI"
+    ]
   }
 }

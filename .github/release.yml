@@ -1,0 +1,26 @@
+changelog:
+  # 分类只引用 .github/labels.json 中的唯一标签，不再维护未创建的别名。
+  exclude:
+    labels:
+      - skip-changelog
+      - internal
+      - release
+  categories:
+    - title: 新增
+      labels:
+        - enhancement
+    - title: 修复
+      labels:
+        - bug
+    - title: 优化
+      labels:
+        - performance
+    - title: 依赖更新
+      labels:
+        - dependencies
+    - title: 文档
+      labels:
+        - documentation
+    - title: 其他变更
+      labels:
+        - '*'

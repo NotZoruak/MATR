@@ -11,8 +11,58 @@ using Real = desktop::SkiaSharp;
 
 internal static class ActivityRegression
 {
+    private static void CheckDailyAndFormation()
+    {
+        var old = Environment.GetEnvironmentVariable("PI_MATR_PROGRESS_DIR");
+        var folder = Directory.CreateTempSubdirectory("matr-daily-");
+        try
+        {
+            Environment.SetEnvironmentVariable("PI_MATR_PROGRESS_DIR", folder.FullName);
+            var now = new DateTime(2026, 12, 22, 20, 59, 0, DateTimeKind.Utc);
+            Check(MFAAvalonia.Services.DailyTaskCompletionService.ShouldRun("A", "Forge", 2, now), "首次日课应执行");
+            for (var count = 1; count <= 3; count++)
+                Check(MFAAvalonia.Services.DailyTaskCompletionService.RecordProgress("A", "Forge", 2, now)
+                      == Math.Min(count, 2), "日课次数未正确封顶");
+            Check(!MFAAvalonia.Services.DailyTaskCompletionService.ShouldRun("A", "Forge", 2, now), "已完成日课不应重复执行");
+            Check(MFAAvalonia.Services.DailyTaskCompletionService.ShouldRun("B", "Forge", 2, now), "不同运行配置应隔离");
+            Check(MFAAvalonia.Services.DailyTaskCompletionService.ShouldRun("A", "Forge", 2, now.AddMinutes(1)), "北京时间五点应刷新");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("PI_MATR_PROGRESS_DIR", old);
+            File.Delete(Path.Combine(folder.FullName, "daily-task-completion.log"));
+            folder.Delete();
+        }
+        var names = FormationContext.LoadSwordTypeMap().Keys.Take(2).ToArray();
+        var first = $$"""{"sword":"{{names[0]}}","equip":"轻步重骑盾","horse":"王庭","treasure":"月下"}""";
+        var last = $$"""{"sword":"{{names[1]}}","equip":"","horse":"无","treasure":""}""";
+        const string empty = """{"sword":""}""";
+        using var preset = JsonDocument.Parse($$"""{"team":5,"mode":"edit","slots":[{{first}},{{empty}},{{empty}},{{empty}},{{empty}},{{last}}]}""");
+        var result = Program.ParseFormation(preset.RootElement);
+        var plan = """{"title":"编队","preset":""" + preset.RootElement.GetRawText() + ""","patch":{"FC_ClickTeam":{"enabled":true}}}""";
+        using var start = JsonDocument.Parse($$"""{"index":0,"plans":[{{plan}},{{plan}}]}""");
+        var begin = Program.InitialFormationPatch(start.RootElement, "begin", out var active, out _);
+        Check(active is { IsInitial: true, Team: 5 } && begin["FC_InitialPresetDone"]!["enabled"]!.GetValue<bool>()
+              && !begin["FC_BackToHome"]!["enabled"]!.GetValue<bool>(), "首次编队必须回到选队页");
+        var advance = Program.InitialFormationPatch(start.RootElement, "complete", out _, out _);
+        using var next = JsonDocument.Parse(Program.MatrSerializeJsonNode(advance["SP_InitialFormation"]!["attach"]!));
+        Check(next.RootElement.GetProperty("index").GetInt32() == 1, "应继续第二份预设");
+        var reset = Program.InitialFormationPatch(next.RootElement, "interrupted", out _, out _);
+        Check(reset["SP_InitialFormation"]!["attach"]!["index"]!.GetValue<int>() == 0
+              && reset["FC_InterruptedAfterEquip"]!["enabled"]!.GetValue<bool>(), "中断须重置整组且不保存半成品");
+        var end = Program.InitialFormationPatch(next.RootElement, "complete", out _, out _);
+        Check(!end["SP_InitialFormation"]!["enabled"]!.GetValue<bool>(), "末份预设完成后须关闭入口");
+        Check(result.Team == 5 && result.MemberSlots.SequenceEqual([1, 6]), "编队位置错误");
+        Check(result.Horses[0] == "王庭" && result.Treasures[0] == "月下"
+              && FormationContext.SplitEquip(result.Equips[0]).Count == 3, "预设装备错误");
+        using var invalid = JsonDocument.Parse(preset.RootElement.GetRawText().Replace(last, first));
+        try { Program.ParseFormation(invalid.RootElement); throw new Exception("重复刀剑未拒绝"); }
+        catch (ArgumentException) { }
+    }
+
     private static void Main()
     {
+        CheckDailyAndFormation();
         const string message = "[百鬼迎击] 完成一圈";
         Check(Program.FormatRoundProgress(message, 1, 99) == message + "（1/99）", "首圈进度不正确。");
         Check(Program.FormatRoundProgress(message, 99, 99) == message + "（99/99）", "末圈进度不正确。");
@@ -177,7 +227,7 @@ internal static class ActivityRegression
         public string GetText(int x, int y, int width, int height, MaaImageBuffer image) => Pt;
         public MaaRecognitionDetail? RunRecognition(MaaNode node, MaaImageBuffer image)
             => node.Recognition == "TemplateMatch"
-                ? node.Template == "Activity/江户潜入_旗帜.png" && node.Roi.SequenceEqual([766, 511, 18, 13])
+                ? node.Template == "templates/EdoCastle/action_select/江户潜入_旗帜.png" && node.Roi.SequenceEqual([766, 511, 18, 13])
                     ? new MaaRecognitionDetail("{}") : null
                 : new("{\"filtered\":[{\"text\":\"" + JsonEncodedText.Encode(EndTime ?? "") + "\"}]}");
         public void DrawTarget()

@@ -4,8 +4,9 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]E_IsInSorties",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "E_DetectExpeditionScreen",
       "E_IsMenuDirectory",
       "E_IsTeamStatusPanel",
@@ -32,16 +33,19 @@
       "[JumpBack]IsConnectionInterrupted",
       "IsServerMaintenance",
       "[JumpBack]IsSettlementPrompt",
+      "E_ClickDirectoryTop",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["E_RestartGame"]
+    "on_error": [
+      "E_RestartGame"
+    ]
   },
   "E_IsInSorties": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [15, 2, 54, 104],
-        "template": "Common/出阵界面标志.png",
+        "template": "templates/Expedition/sortie/出阵界面标志.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -58,7 +62,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "Common/部队记录页面.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -69,19 +73,25 @@
         "target": [63, 28, 17, 17]
       }
     },
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   },
   "E_DetectHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["E_CheckTeamStatus", "E_DetectHome", "Expedition"]
+    "next": [
+      "E_CheckTeamStatus",
+      "E_DetectHome",
+      "Expedition"
+    ]
   },
   "E_CheckTeamStatus": {
     "recognition": {
@@ -92,7 +102,10 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_IsTeamStatusPanel", "Expedition"]
+    "next": [
+      "E_IsTeamStatusPanel",
+      "Expedition"
+    ]
   },
   "E_BatchScan": {
     "recognition": {
@@ -104,14 +117,17 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchOpenExpedition", "Expedition"]
+    "next": [
+      "E_BatchOpenExpedition",
+      "Expedition"
+    ]
   },
   "E_BatchOpenExpedition": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -121,19 +137,31 @@
       "time": 100,
       "target": [374, 42, 39, 108]
     },
-    "next": ["E_BatchVerifyScreen", "E_BatchOpenExpedition"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_BatchVerifyScreen",
+      "E_BatchOpenExpedition"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_BatchVerifyScreen": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_BatchSelectMap", "E_BatchOpenExpedition"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_BatchSelectMap",
+      "E_BatchOpenExpedition"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_BatchSelectMap": {
     "pre_delay": 0,
@@ -143,7 +171,10 @@
       "custom_action_param": {"stage": "map"}
     },
     "post_delay": 0,
-    "next": ["E_BatchVerifyMap", "E_BatchSelectMap"]
+    "next": [
+      "E_BatchVerifyMap",
+      "E_BatchSelectMap"
+    ]
   },
   "E_BatchVerifyMap": {
     "recognition": {
@@ -155,15 +186,21 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchConfirmDispatch"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_BatchConfirmDispatch"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_BatchConfirmDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -172,8 +209,13 @@
         "target": [1199, 636, 1, 1]
       }
     },
-    "next": ["E_BatchSelectTeam", "E_BatchConfirmDispatch"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_BatchSelectTeam",
+      "E_BatchConfirmDispatch"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_BatchSelectTeam": {
     "recognition": {
@@ -189,8 +231,14 @@
       "custom_action": "ExpeditionBatchAction",
       "custom_action_param": {"stage": "team"}
     },
-    "next": ["[JumpBack]E_CloseTeamSelectPopup", "E_BatchVerifyTeam", "E_BatchSelectTeam"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "[JumpBack]E_CloseTeamSelectPopup",
+      "E_BatchVerifyTeam",
+      "E_BatchSelectTeam"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_BatchVerifyTeam": {
     "recognition": {
@@ -202,7 +250,9 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchMarkTeam"]
+    "next": [
+      "E_BatchMarkTeam"
+    ]
   },
   "E_BatchMarkTeam": {
     "action": {
@@ -210,8 +260,14 @@
       "custom_action": "DispatchLogAction",
       "custom_action_param": {"mode": "mark"}
     },
-    "next": ["E_BatchCheckConfiguredMembers", "E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_BatchCheckConfiguredMembers",
+      "E_CheckDispatchFatigue",
+      "E_StartExpedition"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_BatchCheckConfiguredMembers": {
     "enabled": false,
@@ -224,8 +280,13 @@
       "type": "Custom",
       "custom_action": "ExpeditionConfiguredMembersAction"
     },
-    "next": ["E_CheckDispatchFatigue", "E_StartExpedition"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_CheckDispatchFatigue",
+      "E_StartExpedition"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_BatchHasPending": {
     "recognition": {
@@ -237,7 +298,9 @@
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchSelectMap"]
+    "next": [
+      "E_BatchSelectMap"
+    ]
   },
   "E_AllTeamsBusy": {
     "action": {
@@ -250,7 +313,10 @@
       "time": 200,
       "target": [0, 610, 148, 110]
     },
-    "next": ["E_StandaloneFinishHub", "E_GoHome"]
+    "next": [
+      "E_StandaloneFinishHub",
+      "E_GoHome"
+    ]
   },
   "E_TrackerOCR": {
     "enabled": false,
@@ -260,7 +326,10 @@
       "custom_action": "ExpeditionTimeTracker"
     },
     "post_delay": 0,
-    "next": ["E_StandaloneFinishHub", "E_GoHome"]
+    "next": [
+      "E_StandaloneFinishHub",
+      "E_GoHome"
+    ]
   },
   "E_StartExpedition": {
     "recognition": {
@@ -273,8 +342,13 @@
     "pre_delay": 100,
     "action": {"type": "Click"},
     "post_delay": 200,
-    "next": ["E_VerifyConfirmPopup", "E_StartExpedition"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyConfirmPopup",
+      "E_StartExpedition"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_VerifyConfirmPopup": {
     "recognition": {
@@ -284,7 +358,9 @@
         "expected": "远征确认"
       }
     },
-    "next": ["E_ConfirmExpedition"]
+    "next": [
+      "E_ConfirmExpedition"
+    ]
   },
   "E_ConfirmExpedition": {
     "pre_delay": 100,
@@ -294,7 +370,9 @@
         "target": [783, 570, 1, 1]
       }
     },
-    "next": ["E_LogDispatch"]
+    "next": [
+      "E_LogDispatch"
+    ]
   },
   "E_GoHome": {
     "next": [
@@ -305,10 +383,13 @@
       "E_CloseBlackButton",
       "E_ClickRetreat",
       "E_CheckHomeBrightness",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]E_IsSwordDropColor"
     ],
-    "on_error": ["Expedition"]
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_UseItem": {
     "recognition": {
@@ -324,28 +405,39 @@
         "target": [467, 494, 59, 38]
       }
     },
-    "next": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ]
   },
   "E_ClickDirectoryTop": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ]
   },
   "E_VerifyMenuDir": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_StandaloneReturnHome", "E_ClickBackToHome"]
+    "next": [
+      "E_StandaloneReturnHome",
+      "E_ClickBackToHome"
+    ]
   },
   "E_ClickBackToHome": {
     "pre_delay": 1000,
@@ -355,7 +447,9 @@
         "target": [1037, 169, 110, 44]
       }
     },
-    "next": ["E_SmartWait"]
+    "next": [
+      "E_SmartWait"
+    ]
   },
   "E_ClickRetreat": {
     "enabled": true,
@@ -374,15 +468,21 @@
       }
     },
     "post_delay": 200,
-    "next": ["E_ConfirmRetreat", "E_ClickRetreat", "E_GoHome"]
+    "next": [
+      "E_ConfirmRetreat",
+      "E_ClickRetreat",
+      "E_GoHome"
+    ]
   },
   "E_ConfirmRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -395,16 +495,23 @@
       "time": 200,
       "target": [480, 459, 20, 20]
     },
-    "next": ["E_CheckHomeBrightness", "E_ConfirmRetreat"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_CheckHomeBrightness",
+      "E_ConfirmRetreat"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_StandaloneReturnHome": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -413,15 +520,25 @@
         "target": [1037, 169, 110, 44]
       }
     },
-    "next": ["E_DetectHome", "E_StandaloneReturnHome"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_DetectHome",
+      "E_StandaloneReturnHome"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_StandaloneFinishHub": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_StandaloneOpenDirectory", "E_StandaloneClosePanel"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_StandaloneOpenDirectory",
+      "E_StandaloneClosePanel"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_StandaloneClosePanel": {
     "enabled": false,
@@ -429,7 +546,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -444,31 +561,43 @@
       "time": 200,
       "target": [0, 610, 148, 110]
     },
-    "next": ["E_StandaloneFinishHub"]
+    "next": [
+      "E_StandaloneFinishHub"
+    ]
   },
   "E_StandaloneOpenDirectory": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_StandaloneWaitMenu"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_StandaloneWaitMenu"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_StandaloneWaitMenu": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_SmartWait"]
+    "next": [
+      "E_SmartWait"
+    ]
   },
   "E_SmartWait": {
     "enabled": true,
@@ -476,27 +605,35 @@
       "type": "Custom",
       "custom_action": "SmartWaitAction"
     },
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   },
   "E_DetectExpeditionScreen": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [516, 57, 250, 47],
-        "template": "Common/远征目的地选择.png",
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "post_wait_freezes": {"time": 200},
-    "next": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanAnchorInit": {
     "max_hit": 1,
     "pre_delay": 0,
     "anchor": {"E_NaibanHub": "E_NaibanHub"},
     "post_delay": 0,
-    "next": ["E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"]
+    "next": [
+      "E_WorkshopHub",
+      "[Anchor]E_NaibanHub",
+      "E_AllTeamsBusy"
+    ]
   },
   "E_IsSwordDropColor": {
     "recognition": {
@@ -524,21 +661,30 @@
         "count": 143
       }
     },
-    "next": ["E_DetectHome", "Expedition"]
+    "next": [
+      "E_DetectHome",
+      "Expedition"
+    ]
   },
   "E_IsTeamStatusPanel": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_BatchScan", "E_NaibanAnchorInit", "E_WorkshopHub", "[Anchor]E_NaibanHub", "E_AllTeamsBusy"],
+    "next": [
+      "E_BatchScan",
+      "E_NaibanAnchorInit",
+      "E_WorkshopHub",
+      "[Anchor]E_NaibanHub",
+      "E_AllTeamsBusy"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[后勤] 检查队伍状况",
@@ -548,20 +694,27 @@
   },
   "E_IsMenuDirectory": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_StandaloneReturnHome", "E_ClickBackToHome"]
+    "next": [
+      "E_StandaloneReturnHome",
+      "E_ClickBackToHome"
+    ]
   },
   "E_LogDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -570,7 +723,10 @@
       "custom_action_param": {"mode": "log"}
     },
     "post_delay": 2000,
-    "next": ["E_BatchHasPending", "E_GoHome"]
+    "next": [
+      "E_BatchHasPending",
+      "E_GoHome"
+    ]
   },
   "E_CheckDispatchFatigue": {
     "enabled": false,
@@ -578,8 +734,12 @@
       "type": "Custom",
       "param": {"custom_recognition": "FatigueCheckRecognition"}
     },
-    "next": ["E_OpenTeamRecord"],
-    "on_error": ["E_GoHome"],
+    "next": [
+      "E_OpenTeamRecord"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[远征疲劳检测]有刀剑疲劳低于阈值，开始刷花",
@@ -589,22 +749,31 @@
   },
   "E_OpenTeamRecord": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_IsInTeamRecordPage", "E_OpenTeamRecord"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_IsInTeamRecordPage",
+      "E_OpenTeamRecord"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_IsInTeamRecordPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -615,8 +784,12 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["E_ClickSaveTeamRecord"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_ClickSaveTeamRecord"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_ClickSaveTeamRecord": {
     "recognition": {
@@ -631,8 +804,13 @@
       "time": 200,
       "target": [457, 84, 55, 29]
     },
-    "next": ["E_ConfirmTeamRecordPopup", "E_IsInTeamRecordPage"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_ConfirmTeamRecordPopup",
+      "E_IsInTeamRecordPage"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_ConfirmTeamRecordPopup": {
     "recognition": {
@@ -649,27 +827,41 @@
         "target": [766, 494, 37, 31]
       }
     },
-    "next": ["E_ConfirmTeamRecordPopup", "E_FlowerNavigate"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_ConfirmTeamRecordPopup",
+      "E_FlowerNavigate"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_OpenTeamRecordForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_IsInTeamRecordPageForUse", "E_OpenTeamRecordForUse"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_IsInTeamRecordPageForUse",
+      "E_OpenTeamRecordForUse"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_IsInTeamRecordPageForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -680,8 +872,12 @@
     },
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["E_ClickUseTeamRecord"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_ClickUseTeamRecord"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_ClickUseTeamRecord": {
     "recognition": {
@@ -702,8 +898,13 @@
       "time": 200,
       "target": [714, 58, 57, 28]
     },
-    "next": ["E_ConfirmUseTeamRecordPopup", "E_IsInTeamRecordPageForUse"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_ConfirmUseTeamRecordPopup",
+      "E_IsInTeamRecordPageForUse"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_ConfirmUseTeamRecordPopup": {
     "recognition": {
@@ -720,8 +921,13 @@
         "target": [766, 494, 37, 31]
       }
     },
-    "next": ["E_FlowerIsTeamSelectAfterRecord", "E_ConfirmUseTeamRecordPopup"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerIsTeamSelectAfterRecord",
+      "E_ConfirmUseTeamRecordPopup"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerIsTeamSelectAfterRecord": {
     "recognition": {
@@ -739,7 +945,10 @@
       "time": 200,
       "target": [301, 169, 115, 50]
     },
-    "next": ["E_FlowerCheckCaptain", "E_FlowerDissolve"]
+    "next": [
+      "E_FlowerCheckCaptain",
+      "E_FlowerDissolve"
+    ]
   },
   "E_TimerStart": {
     "pre_delay": 0,
@@ -747,9 +956,14 @@
       "type": "Custom",
       "custom_action": "ExpeditionTimerAction"
     },
-    "post_delay": 0,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [230, 12, 71, 19]
+    },
     "next": [],
-    "on_error": ["Expedition"]
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_CheckTimerExpired": {
     "enabled": false,
@@ -757,7 +971,9 @@
       "type": "Custom",
       "param": {"custom_recognition": "ExpeditionTimerRecognition"}
     },
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   },
   "E_RestartGame": {
     "max_hit": 3,
@@ -765,7 +981,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["Expedition"]
+    "next": [
+      "Expedition"
+    ]
   },
   "E_FlowerNavigate": {
     "recognition": {
@@ -782,7 +1000,9 @@
         "target": [1183, 18, 87, 40]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerClickSortieInMenu": {
     "recognition": {
@@ -793,10 +1013,14 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerSortieLog": {
-    "next": ["E_FlowerBattleHub"],
+    "next": [
+      "E_FlowerBattleHub"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[后勤] 刷花",
@@ -809,7 +1033,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "Common/时代选择.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -821,7 +1045,10 @@
       }
     },
     "post_delay": 500,
-    "next": ["E_FlowerConfirmEra", "E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerConfirmEra",
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmEra": {
     "recognition": {
@@ -837,20 +1064,25 @@
         "target": [1163, 622, 86, 43]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerIsRegionSelect": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "pre_delay": 300,
-    "next": ["E_FlowerVerifyEra", "E_FlowerClickBackToEra"]
+    "next": [
+      "E_FlowerVerifyEra",
+      "E_FlowerClickBackToEra"
+    ]
   },
   "E_FlowerVerifyEra": {
     "recognition": {
@@ -860,7 +1092,10 @@
         "expected": ["一", "l", "1"]
       }
     },
-    "next": ["E_FlowerClickRegion1_1", "E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerClickRegion1_1",
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerClickBackToEra": {
     "action": {
@@ -869,14 +1104,16 @@
         "target": [127, 77, 26, 28]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerClickRegion1_1": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -887,7 +1124,9 @@
         "target": [191, 308, 62, 3]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerCheckCaptain": {
     "recognition": {
@@ -898,7 +1137,9 @@
         "only_rec": true
       }
     },
-    "next": ["E_GoHome"],
+    "next": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Recognition.Succeeded": {
         "content": "[远征疲劳检测] 刀剑疲劳值恢复完毕，结束刷花",
@@ -907,20 +1148,27 @@
     }
   },
   "E_FlowerDissolve": {
-    "next": ["E_FlowerDissolveCheck", "E_FlowerClickEquipmentSlot"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerDissolveCheck",
+      "E_FlowerClickEquipmentSlot"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerDissolveCheck": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1074, 211, 37, 421],
-        "template": "Common/移除队员.png",
+        "template": "templates/Common/troops/移除队员.png",
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_FlowerDissolve"]
+    "next": [
+      "E_FlowerDissolve"
+    ]
   },
   "E_FlowerClickEquipmentSlot": {
     "recognition": {
@@ -931,8 +1179,13 @@
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_FlowerConfirmAutoEquip", "E_FlowerClickEquipmentSlot"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerConfirmAutoEquip",
+      "E_FlowerClickEquipmentSlot"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmAutoEquip": {
     "recognition": {
@@ -945,7 +1198,10 @@
     "action": {"type": "Click"},
     "repeat": 2,
     "repeat_delay": 500,
-    "next": ["E_FlowerLeaveEquipmentPage", "E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerLeaveEquipmentPage",
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerLeaveEquipmentPage": {
     "recognition": {
@@ -965,15 +1221,23 @@
       "time": 200,
       "target": [134, 8, 32, 33]
     },
-    "next": ["E_FlowerSortie", "E_FlowerLeaveEquipmentPage", "E_FlowerIsRegionSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerSortie",
+      "E_FlowerLeaveEquipmentPage",
+      "E_FlowerIsRegionSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerSortie": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -982,7 +1246,9 @@
         "target": [1204, 629, 1, 1]
       }
     },
-    "next": ["E_FlowerSortieLog"]
+    "next": [
+      "E_FlowerSortieLog"
+    ]
   },
   "E_FlowerHomeBrightness": {
     "recognition": {
@@ -993,30 +1259,36 @@
         "upper": [40, 155, 30]
       }
     },
-    "next": ["E_FlowerIsHome", "E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerIsHome",
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerIsHome": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
-    "next": ["E_FlowerNavigate", "E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerNavigate",
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerBattleHub": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
+      "[JumpBack]IsFormationSelect",
       "E_FlowerNavigate",
       "E_FlowerIsSwordDropColor",
       "E_FlowerMarching",
       "E_FlowerFormation",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "E_FlowerClickSortieInMenu",
       "E_FlowerClickFirstEra",
@@ -1045,27 +1317,31 @@
       "[JumpBack]IsSettlementPrompt",
       "[JumpBack]FallbackWait"
     ],
-    "on_error": ["E_FlowerRestartGame"]
+    "on_error": [
+      "E_FlowerRestartGame"
+    ]
   },
   "E_FlowerMarching": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerFormation": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1076,7 +1352,9 @@
         "target": [588, 404, 74, 46]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerTeamSelect": {
     "recognition": {
@@ -1095,8 +1373,13 @@
       "time": 200,
       "target": [112, 79, 580, 30]
     },
-    "next": ["E_FlowerConfirmTeam1", "E_OpenTeamRecordForUse"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerConfirmTeam1",
+      "E_OpenTeamRecordForUse"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmTeam1": {
     "recognition": {
@@ -1107,8 +1390,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["E_FlowerTeamSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerTeamSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmTeam2": {
     "recognition": {
@@ -1119,8 +1406,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["E_FlowerTeamSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerTeamSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmTeam3": {
     "recognition": {
@@ -1131,8 +1422,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["E_FlowerTeamSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerTeamSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmTeam4": {
     "recognition": {
@@ -1143,8 +1438,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["E_FlowerTeamSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerTeamSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerConfirmTeam5": {
     "recognition": {
@@ -1155,8 +1454,12 @@
         "upper": [185, 34, 34]
       }
     },
-    "next": ["E_FlowerTeamSelect"],
-    "on_error": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerTeamSelect"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerIsSwordDropColor": {
     "recognition": {
@@ -1173,7 +1476,9 @@
         "target": [947, 533, 67, 75]
       }
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_FlowerRestartGame": {
     "max_hit": 3,
@@ -1181,7 +1486,9 @@
       "type": "Custom",
       "custom_action": "RestartGameAction"
     },
-    "next": ["E_FlowerBattleHub"]
+    "next": [
+      "E_FlowerBattleHub"
+    ]
   },
   "E_WorkshopHub": {
     "enabled": false,
@@ -1189,24 +1496,49 @@
       "type": "Custom",
       "custom_action": "RepairCooldownCheckAction"
     },
-    "next": ["E_CheckWorkshop1", "E_WorkshopHub2"],
-    "on_error": ["E_RepairCooldownSkip"]
+    "next": [
+      "E_CheckWorkshop1",
+      "E_WorkshopHub2"
+    ],
+    "on_error": [
+      "E_RepairCooldownSkip"
+    ]
   },
   "E_RepairCooldownSkip": {
-    "next": ["[Anchor]E_NaibanHub", "E_AllTeamsBusy"],
-    "on_error": ["Expedition"]
+    "next": [
+      "[Anchor]E_NaibanHub",
+      "E_AllTeamsBusy"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_WorkshopHub2": {
-    "next": ["E_CheckWorkshop2", "E_WorkshopHub3"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_CheckWorkshop2",
+      "E_WorkshopHub3"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_WorkshopHub3": {
-    "next": ["E_CheckWorkshop3", "E_WorkshopHub4"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_CheckWorkshop3",
+      "E_WorkshopHub4"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_WorkshopHub4": {
-    "next": ["E_CheckWorkshop4", "[Anchor]E_NaibanHub"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_CheckWorkshop4",
+      "[Anchor]E_NaibanHub"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_CheckWorkshop1": {
     "enabled": false,
@@ -1217,8 +1549,13 @@
         "expected": "未使用"
       }
     },
-    "next": ["E_ClickRepairButton", "E_WorkshopHub2"],
-    "on_error": ["E_WorkshopHub2"]
+    "next": [
+      "E_ClickRepairButton",
+      "E_WorkshopHub2"
+    ],
+    "on_error": [
+      "E_WorkshopHub2"
+    ]
   },
   "E_CheckWorkshop2": {
     "enabled": false,
@@ -1229,8 +1566,13 @@
         "expected": "未使用"
       }
     },
-    "next": ["E_ClickRepairButton", "E_WorkshopHub3"],
-    "on_error": ["E_WorkshopHub3"]
+    "next": [
+      "E_ClickRepairButton",
+      "E_WorkshopHub3"
+    ],
+    "on_error": [
+      "E_WorkshopHub3"
+    ]
   },
   "E_CheckWorkshop3": {
     "enabled": false,
@@ -1241,8 +1583,13 @@
         "expected": "未使用"
       }
     },
-    "next": ["E_ClickRepairButton", "E_WorkshopHub4"],
-    "on_error": ["E_WorkshopHub4"]
+    "next": [
+      "E_ClickRepairButton",
+      "E_WorkshopHub4"
+    ],
+    "on_error": [
+      "E_WorkshopHub4"
+    ]
   },
   "E_CheckWorkshop4": {
     "enabled": false,
@@ -1253,22 +1600,32 @@
         "expected": "未使用"
       }
     },
-    "next": ["E_ClickRepairButton", "[Anchor]E_NaibanHub"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_ClickRepairButton",
+      "[Anchor]E_NaibanHub"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_ClickRepairButton": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1221, 47, 36, 100],
-        "template": "Common/本丸修复.png",
+        "template": "templates/Expedition/repair/本丸修复.png",
         "threshold": [0.9]
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200},
-    "next": ["E_VerifyRepairScreen", "E_ClickRepairButton"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyRepairScreen",
+      "E_ClickRepairButton"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_VerifyRepairScreen": {
     "recognition": {
@@ -1278,8 +1635,16 @@
         "expected": "修复状况"
       }
     },
-    "next": ["E_SelectRepairSlot1", "E_SelectRepairSlot2", "E_SelectRepairSlot3", "E_SelectRepairSlot4", "E_GoHome"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_SelectRepairSlot1",
+      "E_SelectRepairSlot2",
+      "E_SelectRepairSlot3",
+      "E_SelectRepairSlot4",
+      "E_GoHome"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_SelectRepairSlot1": {
     "enabled": false,
@@ -1287,7 +1652,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [307, 163, 255, 89],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1296,8 +1661,13 @@
       "time": 200,
       "target": [114, 123, 316, 240]
     },
-    "next": ["E_VerifyRepairSelect", "E_SelectRepairSlot1"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyRepairSelect",
+      "E_SelectRepairSlot1"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_SelectRepairSlot2": {
     "enabled": false,
@@ -1305,7 +1675,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [303, 300, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1314,8 +1684,13 @@
       "time": 200,
       "target": [114, 123, 316, 240]
     },
-    "next": ["E_VerifyRepairSelect", "E_SelectRepairSlot2"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyRepairSelect",
+      "E_SelectRepairSlot2"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_SelectRepairSlot3": {
     "enabled": false,
@@ -1323,7 +1698,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [304, 432, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1332,8 +1707,13 @@
       "time": 200,
       "target": [114, 123, 316, 240]
     },
-    "next": ["E_VerifyRepairSelect", "E_SelectRepairSlot3"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyRepairSelect",
+      "E_SelectRepairSlot3"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_SelectRepairSlot4": {
     "enabled": false,
@@ -1341,7 +1721,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [304, 565, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1350,8 +1730,13 @@
       "time": 200,
       "target": [114, 123, 316, 240]
     },
-    "next": ["E_VerifyRepairSelect", "E_SelectRepairSlot4"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_VerifyRepairSelect",
+      "E_SelectRepairSlot4"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_VerifyRepairSelect": {
     "recognition": {
@@ -1365,8 +1750,13 @@
       "time": 200,
       "target": [459, 127, 16, 554]
     },
-    "next": ["E_FindRepairableSword", "E_SelectRepairSlot1"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_FindRepairableSword",
+      "E_SelectRepairSlot1"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_ConfirmRepair": {
     "recognition": {
@@ -1391,8 +1781,12 @@
         "click": [1156, 587, 85, 44]
       }
     },
-    "next": ["E_RepairGuiLog"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_RepairGuiLog"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_RepairGuiLog": {
     "action": {
@@ -1400,69 +1794,105 @@
       "custom_action": "RepairStartLogAction",
       "custom_action_param": {"mode": "gui"}
     },
-    "next": ["E_GoHome"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_FindRepairableSword": {
     "action": {
       "type": "Custom",
       "custom_action": "ClickTopRepairableSwordAction"
     },
-    "next": ["E_ConfirmRepair"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_ConfirmRepair"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanHub": {
     "enabled": false,
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_NaibanCheck", "E_AllTeamsBusy"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_NaibanCheck",
+      "E_AllTeamsBusy"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_NaibanCheck": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [915, 297, 296, 43],
-        "expected": "机"
+        "expected": "机",
+        "only_rec": true
       }
     },
     "pre_delay": 0,
     "post_delay": 0,
-    "next": ["E_NaibanClickEntry", "E_AllTeamsBusy"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_NaibanClickEntry",
+      "E_AllTeamsBusy"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_NaibanClickEntry": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1220, 315, 40, 106],
-        "template": "Common/本丸内番.png",
+        "template": "templates/Expedition/internal_work/本丸内番.png",
         "threshold": [0.9]
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200},
-    "next": ["E_NaibanCheckFullHub", "E_NaibanVerifyTodayTable", "E_NaibanClickCompost", "E_NaibanVerifyTable", "E_NaibanClickEntry"],
-    "on_error": ["E_AllTeamsBusy"]
+    "next": [
+      "E_NaibanCheckFullHub",
+      "E_NaibanVerifyTodayTable",
+      "E_NaibanClickCompost",
+      "E_NaibanVerifyTable",
+      "E_NaibanClickEntry"
+    ],
+    "on_error": [
+      "E_AllTeamsBusy"
+    ]
   },
   "E_NaibanVerifyTodayTable": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_NaibanRemoveAssignedHub", "E_NaibanVerifyTodayTable"],
-    "on_error": ["E_NaibanClickEntry"]
+    "next": [
+      "E_NaibanRemoveAssignedHub",
+      "E_NaibanVerifyTodayTable"
+    ],
+    "on_error": [
+      "E_NaibanClickEntry"
+    ]
   },
   "E_NaibanCheckFullHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -1474,7 +1904,9 @@
       "E_NaibanClickCompost",
       "E_NaibanVerifyTable"
     ],
-    "on_error": ["E_NaibanClickEntry"]
+    "on_error": [
+      "E_NaibanClickEntry"
+    ]
   },
   "E_NaibanSkipSurvivalFull": {
     "enabled": false,
@@ -1508,7 +1940,9 @@
       }
     },
     "anchor": {"E_NaibanHub": ""},
-    "next": ["E_GoHome"],
+    "next": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[本丸后勤] 耕作生存加成已满，跳过本次内番",
@@ -1548,7 +1982,9 @@
       }
     },
     "anchor": {"E_NaibanHub": ""},
-    "next": ["E_GoHome"],
+    "next": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[本丸后勤] 耕作侦察加成已满，跳过本次内番",
@@ -1628,7 +2064,9 @@
       }
     },
     "anchor": {"E_NaibanHub": ""},
-    "next": ["E_GoHome"],
+    "next": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[本丸后勤] 耕作生存或侦察加成已满，跳过本次内番",
@@ -1708,7 +2146,9 @@
       }
     },
     "anchor": {"E_NaibanHub": ""},
-    "next": ["E_GoHome"],
+    "next": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "special:[本丸后勤] 耕作生存与侦察加成都已满，跳过本次内番",
@@ -1718,53 +2158,70 @@
   },
   "E_NaibanRemoveAssignedHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_NaibanRemoveAssignedComplete", "E_NaibanRemoveAssigned", "E_NaibanRemoveAssignedHub"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_NaibanRemoveAssignedComplete",
+      "E_NaibanRemoveAssigned",
+      "E_NaibanRemoveAssignedHub"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanRemoveAssignedComplete": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [94, 363, 231, 157],
-        "template": "Common/内番移除完成.png",
+        "template": "templates/Expedition/internal_work/内番移除完成.png",
         "threshold": [0.9]
       }
     },
-    "next": ["E_NaibanPrepareSwordSelection"]
+    "next": [
+      "E_NaibanPrepareSwordSelection"
+    ]
   },
   "E_NaibanRemoveAssigned": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [300, 357, 45, 155],
-        "template": "Common/移除内番安排.png",
+        "template": "templates/Expedition/internal_work/移除内番安排.png",
         "threshold": [0.9]
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200},
-    "next": ["E_NaibanRemoveAssignedHub"]
+    "next": [
+      "E_NaibanRemoveAssignedHub"
+    ]
   },
   "E_NaibanPrepareSwordSelection": {
     "action": {
       "type": "Custom",
       "custom_action": "NaibanOutfitSelectionAction"
     },
-    "next": ["E_NaibanOpenSwordSelector1"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_NaibanOpenSwordSelector1"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanOpenSwordSelector1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [182, 380, 55, 27],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -1772,8 +2229,14 @@
       "time": 200,
       "target": [182, 380, 55, 27]
     },
-    "next": ["E_NaibanVerifySwordSelector1", "E_NaibanDetectAccidentalAssignment1", "E_NaibanOpenSwordSelector1"],
-    "on_error": ["E_NaibanPrepareSwordSelection"]
+    "next": [
+      "E_NaibanVerifySwordSelector1",
+      "E_NaibanDetectAccidentalAssignment1",
+      "E_NaibanOpenSwordSelector1"
+    ],
+    "on_error": [
+      "E_NaibanPrepareSwordSelection"
+    ]
   },
   "E_NaibanDetectAccidentalAssignment1": {
     "recognition": {
@@ -1794,7 +2257,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [300, 365, 45, 40],
-                "template": "Common/移除内番安排.png",
+                "template": "templates/Expedition/internal_work/移除内番安排.png",
                 "green_mask": false,
                 "threshold": [0.9]
               }
@@ -1803,36 +2266,50 @@
         ]
       }
     },
-    "next": ["E_NaibanRemoveAssignedHub"]
+    "next": [
+      "E_NaibanRemoveAssignedHub"
+    ]
   },
   "E_NaibanVerifySwordSelector1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
-    "next": ["E_NaibanSortAscending1", "E_NaibanSortDescending1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanSortAscending1",
+      "E_NaibanSortDescending1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanSortAscending1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
-    "next": ["E_NaibanOpenFilter1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanOpenFilter1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanSortDescending1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -1840,15 +2317,20 @@
       "time": 200,
       "target": [1013, 83, 26, 25]
     },
-    "next": ["E_NaibanVerifySwordSelector1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanVerifySwordSelector1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanOpenFilter1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -1856,18 +2338,27 @@
       "time": 200,
       "target": [881, 81, 107, 28]
     },
-    "next": ["E_NaibanVerifyFilter1", "E_NaibanOpenFilter1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanVerifyFilter1",
+      "E_NaibanOpenFilter1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanVerifyFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_NaibanClickFilterCondition1_1"]
+    "next": [
+      "E_NaibanClickFilterCondition1_1"
+    ]
   },
   "E_NaibanClickFilterCondition1_1": {
     "action": {
@@ -1877,7 +2368,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickFilterCondition1_2"]
+    "next": [
+      "E_NaibanClickFilterCondition1_2"
+    ]
   },
   "E_NaibanClickFilterCondition1_2": {
     "action": {
@@ -1887,7 +2380,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickFilterCondition1_3"]
+    "next": [
+      "E_NaibanClickFilterCondition1_3"
+    ]
   },
   "E_NaibanClickFilterCondition1_3": {
     "action": {
@@ -1896,15 +2391,21 @@
       "custom_action_param": {"slot": 1}
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickAcquisitionOrder1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanClickAcquisitionOrder1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanClickAcquisitionOrder1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1913,14 +2414,17 @@
         "target": [960, 291, 102, 27]
       }
     },
-    "next": ["E_NaibanConfirmFilter1"]
+    "next": [
+      "E_NaibanConfirmFilter1"
+    ]
   },
   "E_NaibanConfirmFilter1": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -1928,8 +2432,12 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["E_NaibanFindSword1"],
-    "on_error": ["E_NaibanOpenSwordSelector1"]
+    "next": [
+      "E_NaibanFindSword1"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector1"
+    ]
   },
   "E_NaibanFindSword1": {
     "action": {
@@ -1937,15 +2445,21 @@
       "custom_action": "NaibanFindSwordAction",
       "custom_action_param": {"slot": 1}
     },
-    "next": ["E_NaibanOpenSwordSelector2", "E_NaibanFindSword1"],
-    "on_error": ["E_NaibanFindSword1"]
+    "next": [
+      "E_NaibanOpenSwordSelector2",
+      "E_NaibanFindSword1"
+    ],
+    "on_error": [
+      "E_NaibanFindSword1"
+    ]
   },
   "E_NaibanOpenSwordSelector2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [178, 473, 66, 30],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -1953,8 +2467,14 @@
       "time": 200,
       "target": [178, 473, 66, 30]
     },
-    "next": ["E_NaibanVerifySwordSelector2", "E_NaibanDetectAccidentalAssignment2", "E_NaibanOpenSwordSelector2"],
-    "on_error": ["E_NaibanFindSword1"]
+    "next": [
+      "E_NaibanVerifySwordSelector2",
+      "E_NaibanDetectAccidentalAssignment2",
+      "E_NaibanOpenSwordSelector2"
+    ],
+    "on_error": [
+      "E_NaibanFindSword1"
+    ]
   },
   "E_NaibanDetectAccidentalAssignment2": {
     "recognition": {
@@ -1975,7 +2495,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [300, 457, 45, 40],
-                "template": "Common/移除内番安排.png",
+                "template": "templates/Expedition/internal_work/移除内番安排.png",
                 "green_mask": false,
                 "threshold": [0.9]
               }
@@ -1984,36 +2504,50 @@
         ]
       }
     },
-    "next": ["E_NaibanRemoveAssignedHub"]
+    "next": [
+      "E_NaibanRemoveAssignedHub"
+    ]
   },
   "E_NaibanVerifySwordSelector2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
-    "next": ["E_NaibanSortAscending2", "E_NaibanSortDescending2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanSortAscending2",
+      "E_NaibanSortDescending2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanSortAscending2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
-    "next": ["E_NaibanOpenFilter2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanOpenFilter2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanSortDescending2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2021,15 +2555,20 @@
       "time": 200,
       "target": [1013, 83, 26, 25]
     },
-    "next": ["E_NaibanVerifySwordSelector2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanVerifySwordSelector2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanOpenFilter2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2037,18 +2576,27 @@
       "time": 200,
       "target": [881, 81, 107, 28]
     },
-    "next": ["E_NaibanVerifyFilter2", "E_NaibanOpenFilter2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanVerifyFilter2",
+      "E_NaibanOpenFilter2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanVerifyFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "next": ["E_NaibanClickFilterCondition2_1"]
+    "next": [
+      "E_NaibanClickFilterCondition2_1"
+    ]
   },
   "E_NaibanClickFilterCondition2_1": {
     "action": {
@@ -2058,7 +2606,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickFilterCondition2_2"]
+    "next": [
+      "E_NaibanClickFilterCondition2_2"
+    ]
   },
   "E_NaibanClickFilterCondition2_2": {
     "action": {
@@ -2068,7 +2618,9 @@
       }
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickFilterCondition2_3"]
+    "next": [
+      "E_NaibanClickFilterCondition2_3"
+    ]
   },
   "E_NaibanClickFilterCondition2_3": {
     "action": {
@@ -2077,15 +2629,21 @@
       "custom_action_param": {"slot": 2}
     },
     "post_delay": 500,
-    "next": ["E_NaibanClickAcquisitionOrder2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanClickAcquisitionOrder2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanClickAcquisitionOrder2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2094,14 +2652,17 @@
         "target": [960, 291, 102, 27]
       }
     },
-    "next": ["E_NaibanConfirmFilter2"]
+    "next": [
+      "E_NaibanConfirmFilter2"
+    ]
   },
   "E_NaibanConfirmFilter2": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2109,8 +2670,12 @@
       "time": 200,
       "target": [593, 133, 500, 557]
     },
-    "next": ["E_NaibanFindSword2"],
-    "on_error": ["E_NaibanOpenSwordSelector2"]
+    "next": [
+      "E_NaibanFindSword2"
+    ],
+    "on_error": [
+      "E_NaibanOpenSwordSelector2"
+    ]
   },
   "E_NaibanFindSword2": {
     "action": {
@@ -2118,8 +2683,14 @@
       "custom_action": "NaibanFindSwordAction",
       "custom_action_param": {"slot": 2}
     },
-    "next": ["E_NaibanClickCompost", "E_NaibanVerifyTable", "E_NaibanFindSword2"],
-    "on_error": ["E_NaibanFindSword2"]
+    "next": [
+      "E_NaibanClickCompost",
+      "E_NaibanVerifyTable",
+      "E_NaibanFindSword2"
+    ],
+    "on_error": [
+      "E_NaibanFindSword2"
+    ]
   },
   "E_NaibanClickCompost": {
     "enabled": false,
@@ -2138,15 +2709,21 @@
         "target": [629, 308, 98, 25]
       }
     },
-    "next": ["E_NaibanVerifyCompostSelect", "E_NaibanClickCompost"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_NaibanVerifyCompostSelect",
+      "E_NaibanClickCompost"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_NaibanVerifyCompostSelect": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [575, 55, 130, 32],
-        "expected": "肥料选择"
+        "expected": "肥料选择",
+        "only_rec": true
       }
     },
     "action": {
@@ -2155,27 +2732,40 @@
         "target": [317, 241, 23, 22]
       }
     },
-    "next": ["E_NaibanConfirmCompost", "E_NaibanVerifyCompostSelect"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_NaibanConfirmCompost",
+      "E_NaibanVerifyCompostSelect"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_NaibanConfirmCompost": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [598, 573, 82, 49],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_NaibanConfirmCompost", "E_NaibanVerifyTable"],
-    "on_error": ["Expedition"]
+    "next": [
+      "E_NaibanConfirmCompost",
+      "E_NaibanVerifyTable"
+    ],
+    "on_error": [
+      "Expedition"
+    ]
   },
   "E_NaibanVerifyTable": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2185,15 +2775,21 @@
       }
     },
     "post_wait_freezes": {"time": 200},
-    "next": ["E_NaibanVerifyConfirm", "E_NaibanVerifyTable"],
-    "on_error": ["E_NaibanClickEntry"]
+    "next": [
+      "E_NaibanVerifyConfirm",
+      "E_NaibanVerifyTable"
+    ],
+    "on_error": [
+      "E_NaibanClickEntry"
+    ]
   },
   "E_NaibanVerifyConfirm": {
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [541, 55, 196, 41],
-        "expected": "内番设置确认"
+        "expected": "内番设置确认",
+        "only_rec": true
       }
     },
     "action": {
@@ -2203,12 +2799,21 @@
       }
     },
     "post_wait_freezes": {"time": 200},
-    "next": ["E_NaibanVerifyConfirmLog"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_NaibanVerifyConfirmLog"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanVerifyConfirmLog": {
-    "next": ["E_NaibanOutfitBegin", "E_NaibanVerifyConfirm"],
-    "on_error": ["E_GoHome"],
+    "next": [
+      "E_NaibanOutfitBegin",
+      "E_NaibanVerifyConfirm"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ],
     "focus": {
       "Node.Action.Succeeded": {
         "content": "[后勤] 安排内番",
@@ -2222,8 +2827,12 @@
       "custom_action": "NaibanOutfitLogAction",
       "custom_action_param": {"mode": "begin"}
     },
-    "next": ["E_NaibanDialogue"],
-    "on_error": ["E_GoHome"]
+    "next": [
+      "E_NaibanDialogue"
+    ],
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_NaibanDialogue": {
     "recognition": {
@@ -2245,8 +2854,13 @@
       }
     },
     "post_wait_freezes": {"time": 200},
-    "next": ["E_NaibanDialogue", "E_NaibanOutfitFinish"],
-    "on_error": ["E_NaibanOutfitFinish"]
+    "next": [
+      "E_NaibanDialogue",
+      "E_NaibanOutfitFinish"
+    ],
+    "on_error": [
+      "E_NaibanOutfitFinish"
+    ]
   },
   "E_NaibanOutfitFinish": {
     "action": {
@@ -2257,33 +2871,39 @@
         "sync_swordbook": true
       }
     },
-    "next": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ]
   },
   "E_CloseTeamSelectPopup": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1023, 50, 43, 42],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
     "post_wait_freezes": {"time": 200},
-    "on_error": ["E_GoHome"]
+    "on_error": [
+      "E_GoHome"
+    ]
   },
   "E_CloseBlackButton": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [1125, 24, 44, 41],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
-    "next": ["E_GoHome"]
+    "next": [
+      "E_GoHome"
+    ]
   }
 }

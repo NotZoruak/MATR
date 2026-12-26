@@ -598,6 +598,13 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         MigrateSortieRepeatCount(oldItem.InterfaceItem);
         ActivityTaskResolver.MigrateSelection(oldItem.InterfaceItem);
         UpdateOptions(oldItem, newItem);
+        // 未选中的活动配置不会经过 UpdateOptions，也要在再次保存队列前迁移。
+        if (oldItem.InterfaceItem.InactiveActivityOptions is { } profiles)
+        {
+            foreach (var profile in profiles.Values)
+                if (profile.FirstOrDefault(o => o.Name == "A_补充刀装") is { } supply)
+                    SetDefaultOptionValue(maaInterface, supply);
+        }
         ActivityTaskResolver.InitializeProfiles(oldItem.InterfaceItem);
 
         // 更新 IsVisible 属性，确保设置图标的可见性正确
@@ -787,6 +794,7 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
         try
         {
             ActivityGoalPtSettings.MigrateDateOptions(option);
+            MigrateEquipmentSupply(@interface, option, optionPath);
             CheckboxOptionMigration.Apply(option, io);
             var defaultIndex = io.Cases?.FindIndex(c => c.Name == io.DefaultCase) ?? -1;
             if (defaultIndex != -1 && option.Index == null && !io.IsCheckbox)
@@ -829,6 +837,34 @@ public class TaskLoader(MaaInterface? maaInterface, TaskQueueViewModel taskQueue
                 optionPath.Remove(option.Name!);
             }
         }
+    }
+
+    private static void MigrateEquipmentSupply(
+        MaaInterface definition,
+        MaaInterface.MaaInterfaceSelectOption supply,
+        HashSet<string> optionPath)
+    {
+        const string suffix = "补充刀装";
+        if (supply.Name?.EndsWith("_" + suffix, StringComparison.Ordinal) != true
+            || supply.SubOptions is not { Count: > 0 } children) return;
+
+        var prefix = supply.Name[..^suffix.Length];
+        var methodName = prefix + "刀装补充方式";
+        var fallback = children.FirstOrDefault(o => o.Name == prefix + "记录不足时自动装备刀装");
+        if (fallback == null || definition.Option?.ContainsKey(methodName) != true) return;
+
+        // 整体移动原开关及其远程刀装设置。即使补充刀装未勾选，也保留齿轮中的选择。
+        var method = children.FirstOrDefault(o => o.Name == methodName);
+        if (method == null)
+        {
+            method = new() { Name = methodName };
+            children.Add(method);
+        }
+        method.SubOptions ??= [];
+        if (!method.SubOptions.Any(o => o.Name == fallback.Name))
+            method.SubOptions.Add(fallback);
+        children.Remove(fallback);
+        SetDefaultOptionValue(definition, method, optionPath);
     }
 
     private static void EnsureDefaultSubOptions(
