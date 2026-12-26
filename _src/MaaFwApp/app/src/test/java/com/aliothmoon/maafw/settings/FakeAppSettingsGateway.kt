@@ -2,12 +2,15 @@ package com.aliothmoon.maafw.settings
 
 import com.aliothmoon.maafw.domain.OverlayControlMode
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.ShutdownOnTaskEnd
 import com.aliothmoon.maafw.domain.UnlockCredential
+import com.aliothmoon.maafw.domain.VirtualDisplayBackend
 import com.aliothmoon.maafw.runner.ResolutionPreset
 import com.aliothmoon.maafw.runner.ResolutionPresets
 import com.aliothmoon.maafw.runner.RunDurationLimit
 import com.aliothmoon.maafw.theme.ThemeStyle
 import com.aliothmoon.maafw.theme.UiScale
+import com.aliothmoon.maafw.update.AutoDownloadPolicy
 import com.aliothmoon.maafw.update.UpdateChannel
 import com.aliothmoon.maafw.update.UpdateSource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,10 +27,10 @@ class FakeAppSettingsGateway : AppSettingsGateway {
         autoCheckUpdate.value = enabled
     }
 
-    override val autoDownloadUpdate = MutableStateFlow(false)
+    override val autoDownloadPolicy = MutableStateFlow(AutoDownloadPolicy.OFF)
 
-    override suspend fun setAutoDownloadUpdate(enabled: Boolean) {
-        autoDownloadUpdate.value = enabled
+    override suspend fun setAutoDownloadPolicy(policy: AutoDownloadPolicy) {
+        autoDownloadPolicy.value = policy
     }
 
     override val runMode = MutableStateFlow(RunMode.BACKGROUND)
@@ -54,6 +57,12 @@ class FakeAppSettingsGateway : AppSettingsGateway {
         closeAppAfterTask.value = enabled
     }
 
+    override val shutdownOnTaskEnd = MutableStateFlow(ShutdownOnTaskEnd.OFF)
+
+    override suspend fun setShutdownOnTaskEnd(mode: ShutdownOnTaskEnd) {
+        shutdownOnTaskEnd.value = mode
+    }
+
     override val touchPreviewEnabled = MutableStateFlow(true)
 
     override suspend fun setTouchPreviewEnabled(enabled: Boolean) {
@@ -64,6 +73,12 @@ class FakeAppSettingsGateway : AppSettingsGateway {
 
     override suspend fun setResolutionPreset(preset: ResolutionPreset) {
         resolutionPreset.value = preset
+    }
+
+    override val virtualDisplayBackend = MutableStateFlow(VirtualDisplayBackend.LEGACY)
+
+    override suspend fun setVirtualDisplayBackend(backend: VirtualDisplayBackend) {
+        virtualDisplayBackend.value = backend
     }
 
     override val debugMode = MutableStateFlow(false)

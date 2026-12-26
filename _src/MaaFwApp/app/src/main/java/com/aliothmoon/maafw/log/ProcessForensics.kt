@@ -4,6 +4,7 @@ import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.RemoteService
 import com.aliothmoon.maafw.privileged.PrivilegedServicePort
 import com.aliothmoon.maafw.privileged.PrivilegedServiceState
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,13 +26,19 @@ internal class ProcessForensics(
     private val recorder: ProcessExitRecorder,
     private val forensics: PrivilegedDeathForensics,
     private val dir: () -> File,
+    private val crashDir: () -> File,
     /** 特权进程名都以它开头（`包名:`），系统日志按它认死者 */
     private val processPrefix: String,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
 
+    private val selfCrashes = ConcurrentLinkedQueue<ProcessExitRecord>()
+
     fun start(scope: CoroutineScope) {
-        scope.launch { recorder.recordSelf() }
+        scope.launch {
+            selfCrashes += recorder.recordSelf()
+            servicePort.serviceOrNull()?.let { dumpSelfCrashes(it) }
+        }
         scope.launch {
             // 死讯到的时候服务面已经清掉了，pid 只能在连上时先记着
             var connectedPid: Int? = null
@@ -43,6 +50,7 @@ internal class ProcessForensics(
                         connectedPid = pid
                         // 翻日志最长十来秒，在 collect 里等的话这期间再死一次，Died 会被合并掉
                         forensics.take(pid)?.let { pending -> scope.launch { dump(service, pending) } }
+                        scope.launch { dumpSelfCrashes(service) }
                     }
 
                     PrivilegedServiceState.Died -> connectedPid?.let {
@@ -65,11 +73,25 @@ internal class ProcessForensics(
             Timber.w(it, "dump system log for dead privileged process %d failed", pending.pid)
             return
         }
+        val crashLog = withContext(MaaDispatchers.IO) {
+            runCatching { service.dumpCrashLog(pending.pid, processPrefix, pending.sinceMs).orEmpty() }
+                .onFailure { Timber.w(it, "dump crash log for dead privileged process %d failed", pending.pid) }
+                .getOrDefault("")
+        }
         withContext(MaaDispatchers.IO) {
             runCatching {
                 val target = dir().apply { mkdirs() }
                 val file = File(target, "death_${STAMP.format(Date(pending.diedAtMs))}_${pending.pid}.txt")
-                file.writeText("# privileged process pid=${pending.pid} died, fetched ${delaySec}s later\n$text")
+                val body = buildString {
+                    append("# privileged process pid=").append(pending.pid)
+                        .append(" died, fetched ").append(delaySec).append("s later\n")
+                    append(text)
+                    if (crashLog.isNotBlank()) {
+                        append("\n=== Native Crash / Tombstone ===\n")
+                        append(crashLog).append('\n')
+                    }
+                }
+                file.writeText(body)
                 prune(target)
                 file
             }
@@ -79,6 +101,28 @@ internal class ProcessForensics(
                 pending.pid, delaySec, file.name, text.lineSequence().firstOrNull().orEmpty(),
             )
         }.onFailure { Timber.w(it, "write privileged death forensics failed") }
+    }
+
+    private suspend fun dumpSelfCrashes(service: RemoteService) = withContext(MaaDispatchers.IO) {
+        while (true) {
+            val crash = selfCrashes.poll() ?: break
+            val text = runCatching { service.dumpCrashLog(crash.pid, crash.processName, crash.timestamp - CRASH_LOOKBACK_MS).orEmpty() }
+                .getOrElse {
+                    Timber.w(it, "dump native crash of pid %d failed", crash.pid)
+                    // 多半是特权进程刚断，留给下次连上
+                    selfCrashes += crash
+                    return@withContext
+                }
+            if (text.isBlank()) {
+                Timber.i("no native crash log left for pid %d", crash.pid)
+                continue
+            }
+            runCatching {
+                val file = File(crashDir().apply { mkdirs() }, "native_${STAMP.format(Date(crash.timestamp))}_${crash.pid}.txt")
+                file.writeText(text)
+                Timber.w("recovered native crash log of pid %d into %s", crash.pid, file.name)
+            }.onFailure { Timber.w(it, "write native crash log failed") }
+        }
     }
 
     private fun prune(target: File) {
@@ -91,6 +135,9 @@ internal class ProcessForensics(
     private companion object {
         const val PREFIX = "death_"
         const val KEEP = 10
+
+        /** tombstone 写在退出记录的时间之前 */
+        const val CRASH_LOOKBACK_MS = 10_000L
         val PID_TIMEOUT = 3.seconds
         val STAMP = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
     }

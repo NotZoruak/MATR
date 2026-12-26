@@ -258,7 +258,7 @@ private fun ProviderConfig(
         "ServerChan" -> Field(
             value = settings.serverChanSendKey,
             label = stringResource(R.string.notification_label_send_key),
-            placeholder = "SCT…",
+            placeholder = "SCT… / sctp… / scx-…",
             onValueChange = { v -> onIntent(NotificationIntent.UpdateSettings { copy(serverChanSendKey = v) }) },
         )
 

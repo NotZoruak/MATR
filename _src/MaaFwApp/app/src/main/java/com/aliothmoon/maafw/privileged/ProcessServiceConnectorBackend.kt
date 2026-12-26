@@ -8,6 +8,9 @@ import com.aliothmoon.maafw.BuildConfig
 import com.aliothmoon.maafw.RemoteService
 import com.aliothmoon.maafw.constant.AppPaths
 import com.aliothmoon.maafw.constant.ShellDirs
+import com.aliothmoon.maafw.remote.RemoteRuntimePaths
+import com.aliothmoon.maafw.remote.recovery.RecoveryPaths
+import com.aliothmoon.maafw.remote.recovery.RecoveryRunner
 import com.aliothmoon.maafw.root.BootstrapRegistry
 import com.aliothmoon.maafw.root.ProcessExit
 import com.aliothmoon.maafw.root.RootServiceBootstrapRegistry
@@ -42,6 +45,7 @@ abstract class ProcessServiceConnectorBackend(
 ) : RemoteServiceConnectorBackend {
 
     protected open val spawnTimeoutMs: Long = 15_000L
+    protected open val enableCrashRecovery: Boolean = false
 
     /** 同名残留的退出宽限：比服务退出期限长，正在收尾的旧进程不误杀 */
     protected open val residualGraceMs: Long = ProcessExit.DEADLINE_MS + 1_000L
@@ -90,8 +94,7 @@ abstract class ProcessServiceConnectorBackend(
             // 整段包住：check(launcherFile) 等异常逃逸会让协程未捕获致崩溃
             val result = runCatching {
                 reapResidual()
-                // 先清旧日志，确保 dump 到的一定是本次启动的产物
-                logFile.delete()
+                repairExternalFilesIfNeeded()
                 val command = buildStartCommand(token, logFile)
                 ServiceBootLogger.event("${eventPrefix}_SPAWN_CALL", "token=$token")
                 val handle = spawner.spawn(command)
@@ -149,15 +152,60 @@ abstract class ProcessServiceConnectorBackend(
             append(" --class=").append(shellQuote(serviceClass.name))
             append(" --uid=").append(appUid)
             append(" --log-file=").append(shellQuote(logFile.absolutePath))
+            if (enableCrashRecovery) {
+                val userId = userIdOf(appUid)
+                val journalFile = RecoveryPaths.journalFile(userId, appContext.packageName)
+                val socketName = RecoveryPaths.leaseSocketName(userId, appContext.packageName)
+                append(" --recovery-file=").append(shellQuote(journalFile.absolutePath))
+                append(" --recovery-class=").append(shellQuote(RecoveryRunner::class.java.name))
+                append(" --recovery-socket=").append(shellQuote(socketName))
+            }
             if (BuildConfig.DEBUG) {
                 append(" --debug-name=").append(shellQuote(processName))
             }
         }
-        // 两个后端都降到 shell；以前留 root 时在 /data/local/tmp 与外部私有目录写下的 uid 0 条目，每次拉起前修回
-        return "${shellOwnershipRepairCommand(ShellDirs.AGENT_ROOT.absolutePath)}; " +
-            "${externalFilesRepairCommand(AppPaths.ROOT.absolutePath, appContext.packageName, appUid)}; " +
+        // 特权运行暂存目录在 /data/local/tmp/maafw_runtime*，由 shell 创建、清理旧启动日志并修复属主
+        val runtimeDir = RemoteRuntimePaths.runtimeDirFor(appContext.packageName, userIdOf(appUid))
+        val mkdir = "mkdir -p ${shellQuote(logFile.parentFile!!.absolutePath)} 2>/dev/null; "
+        val clearOldLog = "rm -f ${shellQuote(logFile.absolutePath)} 2>/dev/null; "
+        val recoveryRepair = if (enableCrashRecovery) {
+            val recoveryDir = RecoveryPaths.recoveryDir(appContext.packageName).absolutePath
+            "${shellOwnershipRepairCommand(recoveryDir)}; "
+        } else {
+            ""
+        }
+        // 两个后端都降到 shell；ShellDirs.AGENT_ROOT 由多个包共用，旧版包随时可能以 root 重建它，仍每次检查
+        return mkdir + clearOldLog + "${shellOwnershipRepairCommand(runtimeDir)}; " +
+            "${shellOwnershipRepairCommand(ShellDirs.AGENT_ROOT.absolutePath)}; $recoveryRepair" +
             spawner.wrapCommand(launcher.absolutePath, invocation)
     }
+
+    /**
+     * 外部私有目录遗留 uid 0 属主的一次性修复：只在确认命令以 uid 0 跑完并回显标记后才落盘，
+     * 避免 Shizuku adb 先拉起一次就误标、之后切 root 漏修
+     */
+    private fun repairExternalFilesIfNeeded() {
+        val marker = externalFilesRepairMarkerFile()
+        if (marker.isFile || !spawner.mayRunAsRoot()) return
+        val extRoot = externalFilesRootPath()?.takeIf { it.isNotBlank() } ?: return
+        val command = externalFilesRepairCommand(extRoot, appContext.packageName, Process.myUid())
+        val output = runCatching { spawner.run(command) }
+            .onFailure { Timber.w(it, "external files uid 0 repair failed") }
+            .getOrNull() ?: return
+        if (output.any { it.trim() == EXTERNAL_FILES_REPAIRED_MARKER }) {
+            runCatching {
+                marker.parentFile?.mkdirs()
+                marker.writeText("1\n")
+            }.onFailure { Timber.w(it, "write external files repair marker failed") }
+            Timber.i("Repaired legacy uid 0 entries under external files dir")
+        }
+    }
+
+    protected open fun externalFilesRepairMarkerFile(): File =
+        File(appContext.noBackupFilesDir, EXTERNAL_FILES_REPAIR_MARKER_FILE)
+
+    protected open fun externalFilesRootPath(): String? =
+        runCatching { AppPaths.ROOT.absolutePath }.getOrNull()
 
     /** 取消会盖掉 await 的结果，回投是否已到还得看 deferred */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -188,11 +236,8 @@ abstract class ProcessServiceConnectorBackend(
         spawner.forceKill(pids)
     }
 
-    protected open fun debugLogFile(): File {
-        val dir = AppPaths.DEBUG_DIR
-        dir.mkdirs()
-        return File(dir, logFileName)
-    }
+    protected open fun debugLogFile(): File =
+        RemoteRuntimePaths.bootLogFile(logFileName, appContext.packageName, userIdOf(Process.myUid()))
 
     private fun dropActiveLaunch() {
         val previous = activeLaunch ?: return
@@ -271,23 +316,20 @@ abstract class ProcessServiceConnectorBackend(
     }
 
     private fun dumpSpawnDebugLog(log: File): String? {
-        if (!log.exists()) {
-            Timber.e("%s launch debug log not found: %s", processName, log.absolutePath)
-            return null
+        val rawText = spawner.readFileTail(log.path, LAUNCH_LOG_TAIL_BYTES)
+            ?: runCatching { log.takeIf { it.isFile && it.canRead() }?.readText() }.getOrNull()
+        val lines = rawText?.lineSequence()?.filter { it.isNotBlank() }?.toList().orEmpty()
+        if (!rawText.isNullOrBlank()) {
+            ServiceBootLogger.mirrorRuntimeLog(log.name, rawText)
         }
-        val lines =
-            runCatching { log.readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList())
         if (lines.isEmpty()) {
-            Timber.e(
-                "%s launch debug log is empty (launcher may have crashed before opening it)",
-                processName
-            )
+            Timber.e("%s launch debug log unavailable or empty: %s", processName, log.path)
             return null
         }
         Timber.e(
             "%s launch debug log (%s):\n%s",
             processName,
-            log.absolutePath,
+            log.path,
             lines.joinToString("\n")
         )
         return lines.takeLast(LOG_TAIL_LINES).joinToString(" | ")
@@ -303,6 +345,9 @@ abstract class ProcessServiceConnectorBackend(
         const val ALIVE_POLL_INTERVAL_MS = 400L
         const val RESIDUAL_POLL_MS = 300L
         const val LOG_TAIL_LINES = 5
+        const val LAUNCH_LOG_TAIL_BYTES = 65_536
+        // v1 即便 chmod/chown 失败也会打标，升级后再确认一次。
+        const val EXTERNAL_FILES_REPAIR_MARKER_FILE = ".external_uid0_repaired_v2"
     }
 }
 

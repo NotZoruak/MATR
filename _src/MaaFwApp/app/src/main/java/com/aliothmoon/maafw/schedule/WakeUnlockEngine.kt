@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.schedule
 
+import android.os.SystemClock
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.RemoteService
@@ -82,10 +83,20 @@ class WakeUnlockEngine(private val servicePort: PrivilegedServicePort) {
     }
 
     /** 先上锁息屏，再按凭证解一次；整段在特权进程里跑，app 息屏后被挂起也不影响 */
-    suspend fun testUnlock(credential: UnlockCredential): WakeResult = when (credential) {
-        UnlockCredential.Swipe -> call("testUnlock") { it.testUnlock("") }
-        is UnlockCredential.Pin -> call("testUnlock") { it.testUnlock(credential.digits) }
-        is UnlockCredential.Gesture -> call("testUnlockGesture") { it.testUnlockGesture(credential.json) }
+    suspend fun testUnlock(credential: UnlockCredential): WakeResult {
+        val startMs = SystemClock.elapsedRealtime()
+        return call("testUnlock") { svc ->
+            val code = when (credential) {
+                UnlockCredential.Swipe -> svc.testUnlock("")
+                is UnlockCredential.Pin -> svc.testUnlock(credential.digits)
+                is UnlockCredential.Gesture -> svc.testUnlockGesture(credential.json)
+            }
+            runCatching { svc.getLastWakeTrace(startMs) }
+                .getOrNull()
+                ?.takeIf { it.isNotBlank() }
+                ?.let { Timber.i("testUnlock trace:\n%s", it) }
+            code
+        }
     }
 
     /** 立即返回；特权进程先锁屏，随后等用户手动解锁一次 */

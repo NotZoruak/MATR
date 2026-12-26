@@ -405,7 +405,15 @@ public static class MaaExtensions
     }
 
 
-    public static string GetText(this IMaaContext maaContext, int x, int y, int w, int h, IMaaImageBuffer imageBuffer)
+    /// <summary>读取指定区域的 OCR 文本；onlyRec 为 true 时跳过文本检测，直接把区域交给识别模型。</summary>
+    public static string GetText(
+        this IMaaContext maaContext,
+        int x,
+        int y,
+        int w,
+        int h,
+        IMaaImageBuffer imageBuffer,
+        bool onlyRec = false)
     {
         if (maaContext.Tasker.IsStopping)
         {
@@ -416,6 +424,7 @@ public static class MaaExtensions
         {
             Name = "AppendOCR",
             Recognition = "OCR",
+            OnlyRec = onlyRec ? true : null,
             Roi = new List<int>
             {
                 x,

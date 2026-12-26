@@ -56,6 +56,7 @@ data class ResolvedRunConfiguration(
     val name: String,
     val isActive: Boolean,
     val tasks: List<ResolvedConfiguredTask>,
+    val runDurationLimitMinutes: Int? = null,
 )
 
 /**

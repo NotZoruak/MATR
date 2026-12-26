@@ -68,7 +68,20 @@ sealed interface ExecutionResult {
     data class Completed(override val taskResults: List<TaskResult>) : ExecutionResult
     data class CompletedWithFailures(override val taskResults: List<TaskResult>) : ExecutionResult
     data class Cancelled(override val taskResults: List<TaskResult>) : ExecutionResult
-    data class Failed(val reason: UiText, override val taskResults: List<TaskResult> = emptyList()) : ExecutionResult
+    data class Failed(
+        val reason: UiText,
+        override val taskResults: List<TaskResult> = emptyList(),
+        val stage: FailureStage = FailureStage.RUNNING,
+    ) : ExecutionResult
+}
+
+enum class FailureStage {
+    /** 第一个任务开始之前 */
+    PREPARING,
+    RUNNING,
+
+    /** 远端被主动断开或重建，不是自己死的 */
+    DISCONNECTED,
 }
 
 /** 旁路观测（日志/进度）；不参与状态机判定 */

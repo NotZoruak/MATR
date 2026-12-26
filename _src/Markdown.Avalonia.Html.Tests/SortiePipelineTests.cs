@@ -19,14 +19,22 @@ public class SortiePipelineTests
 
         var recovery = common["BackFromSwordSelect"]!;
         var recognition = recovery["recognition"]!;
-        Assert.Equal("OCR", recognition["type"]!.GetValue<string>());
-        Assert.Equal("刀剑男士选择", recognition["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/interruption/刀剑男士选择.png", recognition["param"]!["template"]!.GetValue<string>());
         Assert.Equal("[530,6,224,45]", recognition["param"]!["roi"]!.ToJsonString());
+        Assert.False(recognition["param"]!["green_mask"]!.GetValue<bool>());
+        Assert.Equal("[0.95]", recognition["param"]!["threshold"]!.ToJsonString());
         Assert.Equal("Click", recovery["action"]!["type"]!.GetValue<string>());
         Assert.Equal("[137,11,31,30]", recovery["action"]!["param"]!["target"]!.ToJsonString());
         Assert.Null(recovery["repeat"]);
-        var verify = common[Assert.Single(recovery["next"]!.AsArray())!.GetValue<string>()]!;
-        Assert.Equal("部队选择", verify["recognition"]!["param"]!["expected"]!.GetValue<string>());
+        Assert.Equal(["VerifyTeamSelectAfterSwordBack", "BackFromSwordSelect"],
+            recovery["next"]!.AsArray().Select(item => item!.GetValue<string>()));
+        var verify = common["VerifyTeamSelectAfterSwordBack"]!;
+        Assert.Equal("TemplateMatch", verify["recognition"]!["type"]!.GetValue<string>());
+        Assert.Equal("templates/Common/troops/部队选择.png", verify["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { 561, 1, 160, 49 },
+            verify["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Null(verify["action"]);
         Assert.Null(verify["next"]);
     }
@@ -83,7 +91,7 @@ public class SortiePipelineTests
 
         Assert.Equal(["TF_ClickMenu", "TF_Hub"], next);
         var hub = flower["TF_Hub"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
-        Assert.Contains("[JumpBack]IsExpeditionReturn_Exp", hub);
+        Assert.Contains("[JumpBack]IsBattleOrExpeditionExp", hub);
         Assert.Contains("[JumpBack]IsExpeditionReturn_Title", hub);
         Assert.Equal("TF_Hub", flower["TF_ClickMenu"]!["next"]![0]!.GetValue<string>());
     }
@@ -97,7 +105,7 @@ public class SortiePipelineTests
 
         Assert.Equal("TemplateMatch", anyOf[0]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("OCR", anyOf[1]!["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal("Common/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/drop/资源点.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("获得", anyOf[1]!["recognition"]!["param"]!["expected"]!.GetValue<string>());
         Assert.Equal(0.8, anyOf[0]!["recognition"]!["param"]!["threshold"]![0]!.GetValue<double>());
         Assert.Equal(
@@ -125,8 +133,8 @@ public class SortiePipelineTests
 
         Assert.Equal("Or", kebiishi["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(2, anyOf.Count);
-        Assert.Equal("Common/检非.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal("Common/检非2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/检非.png", anyOf[0]!["recognition"]!["param"]!["template"]!.GetValue<string>());
+        Assert.Equal("templates/Common/battle/检非2.png", anyOf[1]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("Click", kebiishi["action"]!["type"]!.GetValue<string>());
         Assert.Equal(3, kebiishi["repeat"]!.GetValue<int>());
         Assert.Equal(500, kebiishi["repeat_delay"]!.GetValue<int>());
@@ -137,6 +145,7 @@ public class SortiePipelineTests
             var next = pipeline[hubName]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
             Assert.Contains("[JumpBack]S_IsKebiishi", next);
         }
+        Assert.Equal(200, pipeline["S_IsMarchingGone"]!["rate_limit"]!.GetValue<int>());
 
         Assert.False(pipeline.ContainsKey("S_IsKebiishi1"));
         Assert.False(pipeline.ContainsKey("S_IsKebiishi2"));
@@ -165,9 +174,8 @@ public class SortiePipelineTests
 
         var expectedInterruptions = new[]
         {
-            "[JumpBack]IsBattleResult_Exp",
+            "[JumpBack]IsBattleOrExpeditionExp",
             "[JumpBack]IsBattleResult_Title",
-            "[JumpBack]IsExpeditionReturn_Exp",
             "[JumpBack]IsExpeditionReturn_Title",
             "[JumpBack]IsInMenu",
             "[JumpBack]IsAnnouncementPopup",
@@ -280,7 +288,7 @@ public class SortiePipelineTests
         var templates = battleEnd["recognition"]!["param"]!["template"]!.AsArray();
 
         Assert.Equal("TemplateMatch", battleEnd["recognition"]!["type"]!.GetValue<string>());
-        Assert.Equal(["Common/异去结算_1.png", "Common/异去结算_5.png"], templates.Select(item => item!.GetValue<string>()));
+        Assert.Equal(["templates/Sortie/expedition_variant/异去结算_1.png", "templates/Sortie/expedition_variant/异去结算_5.png"], templates.Select(item => item!.GetValue<string>()));
         Assert.Equal("S_IsIsekaiRegionEnd", battleEnd["next"]![0]!.GetValue<string>());
         Assert.Equal("S_DetectWhereAmI", battleEnd["on_error"]![0]!.GetValue<string>());
         Assert.Equal("[常驻作战] 完成一圈", battleEnd["focus"]!["Node.Action.Succeeded"]!["content"]!.GetValue<string>());

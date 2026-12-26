@@ -20,6 +20,7 @@ public sealed class SavedWorkRecord
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public TimeSpan Duration { get; set; }
+    public string FailureReason { get; set; } = "";
     public string Status { get; set; } = "成功";
     public int SortieCount { get; set; }
     public int MarchCount { get; set; }
@@ -63,6 +64,7 @@ public sealed class SavedWorkRecord
             EndDate = source.EndTime.Date,
             Duration = source.Duration,
             Status = source.Status,
+            FailureReason = source.FailureReason,
             SortieCount = source.SortieCount,
             MarchCount = source.MarchCount,
             RoundCount = source.RoundCount,
@@ -96,6 +98,7 @@ public sealed class SavedWorkRecord
             EndTime = Segments.Count > 0 ? Segments.Max(segment => segment.EndTime) : EndDate,
             DurationOverride = Duration,
             Status = Status,
+            FailureReason = FailureReason,
             HasInterrupt = HasInterrupt,
             SortieCount = SortieCount,
             MarchCount = MarchCount,

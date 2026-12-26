@@ -11,6 +11,7 @@ import com.aliothmoon.maafw.privileged.PermissionGateway
 import com.aliothmoon.maafw.project.ProjectRepository
 import com.aliothmoon.maafw.project.ProjectState
 import com.aliothmoon.maafw.update.AndroidAbi
+import com.aliothmoon.maafw.update.AutoDownloadPolicy
 import com.aliothmoon.maafw.update.OkHttpUpdateDownloader
 import com.aliothmoon.maafw.update.TransferRateMeter
 import com.aliothmoon.maafw.update.UpdateCheckFailure
@@ -62,10 +63,12 @@ class SettingsViewModel(
     private val updateService: UpdateService,
     private val updateDownloader: OkHttpUpdateDownloader,
     private val apkInstaller: SystemApkInstaller,
+    private val isWifiNetwork: () -> Boolean,
     private val currentVersion: String = BuildConfig.VERSION_NAME,
     /** 按安装包自己的 ABI 更新，不按设备：装 universal 的不会被换成单 ABI 包 */
     private val abi: AndroidAbi = AndroidAbi.fromPackageAbi(BuildConfig.MAFW_PACKAGE_ABI),
     private val clockMillis: () -> Long = { System.nanoTime() / 1_000_000 },
+    labEnabledIds: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
 ) : ViewModel() {
 
     private val updateOperation = MutableStateFlow(UpdatePanelState())
@@ -105,8 +108,8 @@ class SettingsViewModel(
             mirrorchyanCdk = cdk,
             autoCheckUpdate = autoCheck,
         )
-    }.combine(appSettings.autoDownloadUpdate) { base, autoDownload ->
-        base.copy(autoDownloadUpdate = autoDownload)
+    }.combine(appSettings.autoDownloadPolicy) { base, policy ->
+        base.copy(autoDownloadPolicy = policy)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -125,6 +128,10 @@ class SettingsViewModel(
         )
     }.combine(appSettings.uiScale) { base, uiScale ->
         base.copy(uiScale = uiScale)
+    }.combine(appSettings.virtualDisplayBackend) { base, virtualDisplayBackend ->
+        base.copy(virtualDisplayBackend = virtualDisplayBackend)
+    }.combine(labEnabledIds) { base, ids ->
+        base.copy(labEnabledCount = ids.size)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -172,13 +179,17 @@ class SettingsViewModel(
                 appSettings.setAutoCheckUpdate(intent.enabled)
             }
 
-            is SettingsIntent.SetAutoDownloadUpdate -> viewModelScope.launch {
+            is SettingsIntent.SetAutoDownloadPolicy -> viewModelScope.launch {
                 if (updateSettingsLocked()) return@launch
-                appSettings.setAutoDownloadUpdate(intent.enabled)
+                appSettings.setAutoDownloadPolicy(intent.policy)
             }
 
             is SettingsIntent.SetPipOnHome -> viewModelScope.launch {
                 appSettings.setPipOnHome(intent.enabled)
+            }
+
+            is SettingsIntent.SetVirtualDisplayBackend -> viewModelScope.launch {
+                appSettings.setVirtualDisplayBackend(intent.backend)
             }
 
             is SettingsIntent.SetRunDurationLimitEnabled -> viewModelScope.launch {
@@ -242,7 +253,8 @@ class SettingsViewModel(
             return
         }
         updateOperation.update { it.copy(checking = false, checkResult = result) }
-        if (appSettings.autoDownloadUpdate.value) {
+        val policy = appSettings.autoDownloadPolicy.value
+        if (policy.allowsAutoDownload(isWifiNetwork)) {
             downloadUpdate()
         } else {
             updateOperation.update { it.copy(updatePrompt = available) }

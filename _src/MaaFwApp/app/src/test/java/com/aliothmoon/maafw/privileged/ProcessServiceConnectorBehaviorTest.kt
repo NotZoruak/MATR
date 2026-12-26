@@ -2,6 +2,8 @@ package com.aliothmoon.maafw.privileged
 
 import android.content.Context
 import android.os.IBinder
+import com.aliothmoon.maafw.BuildConfig
+import com.aliothmoon.maafw.constant.ShellDirs
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.root.BootstrapRegistry
 import io.mockk.CapturingSlot
@@ -15,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -61,12 +64,20 @@ class ProcessServiceConnectorBehaviorTest {
         var handle: SpawnHandle? = null
         var spawnError: Throwable? = null
         var onSpawn: () -> Unit = {}
+        var rootCapable: Boolean = true
+        var onRun: (String) -> List<String> = { emptyList() }
+        val runCommands = CopyOnWriteArrayList<String>()
         val spawnCalls = AtomicInteger()
         private val kills = LinkedBlockingQueue<String>()
 
+        override fun mayRunAsRoot(): Boolean = rootCapable
+
         override fun wrapCommand(launcherPath: String, invocation: String): String = invocation
 
-        override fun run(command: String): List<String> = emptyList()
+        override fun run(command: String): List<String> {
+            runCommands += command
+            return onRun(command)
+        }
 
         override fun spawn(command: String): SpawnHandle? {
             spawnCalls.incrementAndGet()
@@ -99,6 +110,8 @@ class ProcessServiceConnectorBehaviorTest {
         registry: BootstrapRegistry,
         private val logFile: File,
         timeoutMs: Long,
+        private val markerFile: File = File(logFile.parentFile, "${logFile.name}.repaired"),
+        private val extRoot: String? = null,
     ) : ProcessServiceConnectorBackend(spawner, registry) {
         override val backend = RemoteBackend.ROOT
         override val eventPrefix = "FAKE"
@@ -115,6 +128,10 @@ class ProcessServiceConnectorBehaviorTest {
             tokens.add(token)
             return "fake-cmd"
         }
+
+        override fun externalFilesRepairMarkerFile(): File = markerFile
+
+        override fun externalFilesRootPath(): String? = extRoot
 
         override fun debugLogFile(): File = logFile
 
@@ -337,5 +354,83 @@ class ProcessServiceConnectorBehaviorTest {
         h.connectAndAttach()
 
         assertEquals("超期残留必须在拉起前硬杀", listOf(42), killedBeforeSpawn)
+    }
+
+    @Test
+    fun externalFilesRepair_marksDoneOnlyAfterUid0Confirms_andSkipsSubsequentRuns() {
+        val marker = File.createTempFile("uid0-repair-marker", ".flag").apply { delete() }
+        try {
+            val spawner = FakeSpawner()
+            val registry = FakeRegistry()
+            val connector = FakeConnector(
+                spawner = spawner,
+                registry = registry,
+                logFile = logFile,
+                timeoutMs = 5_000L,
+                markerFile = marker,
+                extRoot = "/storage/emulated/0/Android/data/com.example/files",
+            ).apply {
+                initialize(mockk<Context>(relaxed = true))
+            }
+
+            fun connectOnce() {
+                val callbacks = RecordingCallbacks()
+                val binder = mockk<IBinder>(relaxed = true)
+                connector.connect(callbacks)
+                assertTrue(registry.attach(connector.awaitToken(), binder))
+                assertTrue(callbacks.awaitConnected())
+            }
+
+            // 1. Shizuku adb 模式（mayRunAsRoot=false）：不跑修复也不写标记
+            spawner.rootCapable = false
+            connectOnce()
+            assertFalse(marker.isFile)
+            assertTrue(spawner.runCommands.isEmpty())
+
+            // 2. 通道未知/非 uid 0 跑了命令但无回显：仍不写标记
+            spawner.rootCapable = true
+            spawner.onRun = { emptyList() }
+            connectOnce()
+            assertFalse(marker.isFile)
+            assertEquals(1, spawner.runCommands.size)
+            assertTrue(spawner.runCommands.single().contains("echo $EXTERNAL_FILES_REPAIRED_MARKER"))
+
+            // 3. 切回 root 实跑并回显确认：落盘一次性标记
+            spawner.onRun = { listOf(EXTERNAL_FILES_REPAIRED_MARKER) }
+            connectOnce()
+            assertTrue(marker.isFile)
+            assertEquals(2, spawner.runCommands.size)
+
+            // 4. 第二次 root 拉起不再扫描外部目录
+            connectOnce()
+            assertEquals(2, spawner.runCommands.size)
+        } finally {
+            marker.delete()
+        }
+    }
+
+    @Test
+    fun shellOwnershipRepair_alwaysCoversSharedAgentRoot() {
+        val cmd = shellOwnershipRepairCommand(ShellDirs.AGENT_ROOT.absolutePath)
+        assertTrue(cmd.contains(ShellDirs.AGENT_ROOT.absolutePath))
+        assertTrue(cmd.contains("chown -h 2000:2000"))
+    }
+
+    /** 到期提醒：1736e50d 一次性属主修复到 [EXTERNAL_FILES_REPAIR_REMOVABLE_SINCE] 后整块删除 */
+    @Test
+    fun externalFilesRepairMigration_hasNotReachedRemovableSince() {
+        fun parseVersion(v: String): List<Int>? =
+            Regex("""^v?(\d+)\.(\d+)\.(\d+)""").find(v)?.groupValues?.drop(1)?.map(String::toInt)
+
+        // 浅克隆或没拉 tag 时版本名退化成短哈希，判不了到没到期
+        val current = parseVersion(BuildConfig.MAFW_APP_VERSION)
+        assumeTrue("版本名 ${BuildConfig.MAFW_APP_VERSION} 不是 x.y.z", current != null)
+        val removable = parseVersion(EXTERNAL_FILES_REPAIR_REMOVABLE_SINCE)!!
+        val cmp = current!!.zip(removable).map { (a, b) -> a.compareTo(b) }.firstOrNull { it != 0 } ?: 0
+        assertTrue(
+            "external files uid 0 repair 已到可删除版本 $EXTERNAL_FILES_REPAIR_REMOVABLE_SINCE" +
+                "（当前 ${BuildConfig.MAFW_APP_VERSION}），整块删除修复逻辑与本测试",
+            cmp < 0,
+        )
     }
 }

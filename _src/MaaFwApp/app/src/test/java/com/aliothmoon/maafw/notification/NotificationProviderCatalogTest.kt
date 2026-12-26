@@ -1,5 +1,7 @@
 package com.aliothmoon.maafw.notification
 
+import android.content.Context
+import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.notification.provider.BarkProvider
 import com.aliothmoon.maafw.notification.provider.CustomWebhookProvider
 import com.aliothmoon.maafw.notification.provider.DingTalkProvider
@@ -26,6 +28,7 @@ import org.junit.Test
  */
 class NotificationProviderCatalogTest {
 
+    private val context = mockk<Context>(relaxed = true)
     private val http = mockk<HttpClientHelper>()
     private val settings = mockk<NotificationSettingsManager>()
 
@@ -36,7 +39,7 @@ class NotificationProviderCatalogTest {
         DingTalkProvider(http, settings),
         KookProvider(http, settings),
         DiscordWebhookProvider(http, settings),
-        SmtpProvider(settings),
+        SmtpProvider(context, settings, UiText::toString),
         BarkProvider(http, settings),
         QmsgProvider(http, settings),
         QmsgV3Provider(http, settings),

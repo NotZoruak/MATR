@@ -3,10 +3,17 @@ package com.aliothmoon.maafw.runner
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.Surface
+import com.aliothmoon.maafw.ITextInputSink
 import com.aliothmoon.maafw.ITouchEventCallback
+import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.RemoteService
+import com.aliothmoon.maafw.constant.DefaultDisplayConfig
+import com.aliothmoon.maafw.constant.TextInputResult
+import com.aliothmoon.maafw.constant.VirtualDisplayStatus
+import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.privileged.PrivilegedServicePort
 import com.aliothmoon.maafw.privileged.PrivilegedServiceState
+import com.aliothmoon.maafw.service.textInputFailureMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -15,6 +22,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -54,8 +64,27 @@ interface PreviewPort {
     /** 变了就得换一块 Surface 再 [attachSurface]：手上这块交给过别的特权进程，不能再用 */
     val surfaceEpoch: StateFlow<Int>
 
+    /** 当前后台虚拟屏是否具备独立焦点，决定全屏预览是否展示文本输入入口 */
+    val canInjectInput: StateFlow<Boolean>
+
     fun attachSurface(surface: Surface)
     fun detachSurface()
+    fun setMinIntervalMs(intervalMs: Int)
+
+    /** 界面在前台时置 true：停投期间空闲的虚拟屏照样续命 */
+    fun setHeld(held: Boolean)
+
+    /** 进入全屏或预览状态变化时刷新独立焦点能力 */
+    suspend fun refreshInputCapability(): Boolean
+
+    /** 打开全屏输入栏时补注册无障碍文本输入回调，覆盖无执行中任务的空闲预览 */
+    suspend fun prepareTextInput()
+
+    /** 手动发送文本到后台虚拟屏：成功返回 null，失败返回可直接提示用户的 UiText */
+    suspend fun injectText(text: String): UiText?
+
+    /** 手动发送功能键（退格 / 回车 / 返回等），返回是否送达 */
+    suspend fun sendKey(keyCode: Int): Boolean
 
     /**
      * 用户在预览上的手动操作，坐标已换算到虚拟屏坐标系
@@ -66,6 +95,11 @@ interface PreviewPort {
     fun touchDown(x: Int, y: Int, contact: Int)
     fun touchMove(x: Int, y: Int, contact: Int)
     fun touchUp(x: Int, y: Int, contact: Int)
+
+    companion object {
+        const val DEFAULT_MIN_INTERVAL_MS = 16
+        const val PIP_MIN_INTERVAL_MS = 50
+    }
 }
 
 /**
@@ -84,15 +118,25 @@ class RemotePreviewPort(
     private val scope: CoroutineScope,
     private val servicePort: PrivilegedServicePort,
     private val touchPreviewEnabled: StateFlow<Boolean>,
+    private val textInputSink: () -> ITextInputSink? = { null },
 ) : PreviewPort {
 
     private val current = AtomicReference<Surface?>(null)
 
     /** [current] 交给过的特权进程；按代理对象认，每次连上都是新的 */
     private var handedTo: RemoteService? = null
+    @Volatile
+    private var held = false
+    private var minIntervalMs: Int = PreviewPort.DEFAULT_MIN_INTERVAL_MS
+    private var intervalSyncedTo: RemoteService? = null
+    private var intervalSyncedValue: Int = -1
+    private val inputMutex = Mutex()
 
     private val _surfaceEpoch = MutableStateFlow(0)
     override val surfaceEpoch: StateFlow<Int> = _surfaceEpoch.asStateFlow()
+
+    private val _canInjectInput = MutableStateFlow(false)
+    override val canInjectInput: StateFlow<Boolean> = _canInjectInput.asStateFlow()
 
     private val markerId = AtomicLong(0L)
     private var cleanupJob: Job? = null
@@ -125,7 +169,11 @@ class RemotePreviewPort(
         scope.launch {
             servicePort.serviceState.collect { state ->
                 if (state == PrivilegedServiceState.Connected) {
+                    pushMinInterval()
+                    pushHeld()
                     push(current.get())
+                } else {
+                    _canInjectInput.value = false
                 }
             }
         }
@@ -155,11 +203,99 @@ class RemotePreviewPort(
         clearMarkers()
     }
 
+    override fun setMinIntervalMs(intervalMs: Int) {
+        val clamped = intervalMs.coerceAtLeast(PreviewPort.DEFAULT_MIN_INTERVAL_MS)
+        synchronized(this) {
+            minIntervalMs = clamped
+        }
+        pushMinInterval()
+    }
+
+    override fun setHeld(held: Boolean) {
+        this.held = held
+        pushHeld()
+    }
+
+    private fun pushHeld() {
+        val service = servicePort.serviceOrNull() ?: return
+        runCatching { service.setPreviewHeld(held) }.onFailure { Timber.w(it, "setPreviewHeld failed") }
+    }
+
+    private fun pushMinInterval() {
+        val service = servicePort.serviceOrNull() ?: return
+        val interval = synchronized(this) {
+            if (intervalSyncedTo === service && intervalSyncedValue == minIntervalMs) return
+            intervalSyncedTo = service
+            intervalSyncedValue = minIntervalMs
+            minIntervalMs
+        }
+        runCatching { service.setPreviewMinIntervalMs(interval) }
+            .onFailure {
+                synchronized(this) {
+                    if (intervalSyncedTo === service) intervalSyncedValue = -1
+                }
+                Timber.w(it, "setPreviewMinIntervalMs failed")
+            }
+    }
+
     override fun touchDown(x: Int, y: Int, contact: Int) = withService { it.touchDown(x, y, contact) }
 
     override fun touchMove(x: Int, y: Int, contact: Int) = withService { it.touchMove(x, y, contact) }
 
     override fun touchUp(x: Int, y: Int, contact: Int) = withService { it.touchUp(x, y, contact) }
+
+    override suspend fun refreshInputCapability(): Boolean = withContext(MaaDispatchers.IO) {
+        val service = servicePort.serviceOrNull()
+        val capable = if (service == null) {
+            false
+        } else {
+            runCatching { VirtualDisplayStatus.fromWireJson(service.virtualDisplayStatusJson) }
+                .onFailure { Timber.w(it, "query virtualDisplayStatusJson failed") }
+                .getOrNull()
+                ?.let { it.displayId != DefaultDisplayConfig.DISPLAY_NONE && it.hasOwnFocus }
+                ?: false
+        }
+        _canInjectInput.value = capable
+        capable
+    }
+
+    override suspend fun prepareTextInput() {
+        withContext(MaaDispatchers.IO) {
+            val service = servicePort.serviceOrNull() ?: return@withContext
+            val sink = textInputSink() ?: return@withContext
+            runCatching { service.setTextInputSink(sink) }
+                .onFailure { Timber.w(it, "setTextInputSink for preview failed") }
+        }
+    }
+
+    override suspend fun injectText(text: String): UiText? = inputMutex.withLock {
+        if (text.isEmpty()) return@withLock null
+        val result = withContext(MaaDispatchers.IO) {
+            val service = servicePort.serviceOrNull() ?: return@withContext TextInputResult.IPC_FAILED
+            textInputSink()?.let { sink ->
+                runCatching { service.setTextInputSink(sink) }
+                    .onFailure { Timber.w(it, "register text input sink before injectText failed") }
+            }
+            runCatching { service.injectText(text) }
+                .onFailure { Timber.w(it, "injectText failed") }
+                .getOrDefault(TextInputResult.IPC_FAILED)
+        }
+        if (result == TextInputResult.NO_DISPLAY || result == TextInputResult.IPC_FAILED) {
+            refreshInputCapability()
+        }
+        textInputFailureMessage(result, targetPackage = "")
+    }
+
+    override suspend fun sendKey(keyCode: Int): Boolean = inputMutex.withLock {
+        val ok = withContext(MaaDispatchers.IO) {
+            val service = servicePort.serviceOrNull() ?: return@withContext false
+            runCatching { service.sendKey(keyCode) }
+                .onFailure { Timber.w(it, "sendKey(%d) failed", keyCode) }
+                .getOrDefault(false)
+        }
+        if (!ok) refreshInputCapability()
+        ok
+    }
 
     /** 手动触摸是 oneway，发不出去就算了；预览本来就是尽力而为 */
     private inline fun withService(action: (RemoteService) -> Unit) {

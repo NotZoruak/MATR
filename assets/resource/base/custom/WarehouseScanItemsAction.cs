@@ -1,4 +1,5 @@
 using MaaFramework.Binding;
+using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Helper;
@@ -15,12 +16,13 @@ namespace MFAAvalonia.Extensions.MaaFW.Custom;
 /// <summary>扫描所持道具页面，并通过上滑遍历所有物品卡片。</summary>
 public sealed class WarehouseScanItemsAction : IMaaCustomAction
 {
+    private const int VerticalPadding = 4;
     private const int MaxPages = 100;
     private const int SamePageLimit = 3;
     /// <summary>到列表底部后复读最后一页前的等待：只在整轮扫描结束时执行一次，保留较大余量确保最后一页完整</summary>
     private const int BottomRefillWaitMilliseconds = 1000;
-    /// <summary>所持道具列表上滑坐标：x, 起点 y, x, 终点 y</summary>
-    private static readonly int[] ScrollCoordinates = [656, 567, 656, 177];
+    private const int ScrollX = 656;
+    private const int ScrollStartY = 567;
     private static readonly int[] ScrollbarEndRoi = [1239, 672, 3, 2];
 
     private static readonly int[][] DefaultNameRois =
@@ -62,7 +64,6 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
             var countRois = ParseRois(json["count_rois"] as JArray, DefaultCountRois);
             var kobanRoi = ParseRoi(json["koban_roi"] as JArray, DefaultKobanRoi);
             var draftPath = HonmaruProfileService.GetDraftPath("warehouse_scan.json", ActionParamHelper.ResolveOwnerProcessor(context)?.InstanceId ?? "default");
-            var savedItemNames = WarehouseScanDraftService.LoadSavedOtherItemNames();
             WarehouseScanDraftService.ClearOtherItems(draftPath);
             ReadKoban(context, kobanRoi, draftPath);
             var previousSignature = string.Empty;
@@ -74,7 +75,11 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
             for (var page = 0; page < MaxPages; page++)
             {
                 ActionParamHelper.ThrowIfStopping(context);
-                var visibleItems = ReadVisibleItems(context, nameRois, countRois, savedItemNames);
+                if (reachedBottom)
+                    ActionParamHelper.SleepWithStopCheck(context, BottomRefillWaitMilliseconds);
+                var visibleItems = ReadVisibleItems(context,
+                    reachedBottom ? FinalPageNameRois : nameRois,
+                    reachedBottom ? FinalPageCountRois : countRois, out var offset);
                 foreach (var item in visibleItems)
                 {
                     WarehouseScanDraftService.UpdateOtherItem(draftPath, item.Name, item.Count);
@@ -85,16 +90,6 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
 
                 if (reachedBottom)
                 {
-                    // 到底后的首帧可能仍处于滚动动画的最后阶段，再等待一次并复读，确保最后一页完整进入识别区域。
-                    ActionParamHelper.SleepWithStopCheck(context, BottomRefillWaitMilliseconds);
-                    var finalItems = ReadVisibleItems(context, FinalPageNameRois, FinalPageCountRois, savedItemNames);
-                    foreach (var item in finalItems)
-                    {
-                        WarehouseScanDraftService.UpdateOtherItem(draftPath, item.Name, item.Count);
-                        if (recognizedNames.Add(item.Name))
-                            recognizedOrder.Add(item.Name);
-                        LoggerHelper.Info($"[仓库识别] 所持道具最后一页 {item.Name}：{item.Count}");
-                    }
                     CompleteScan(draftPath, recognizedOrder);
                     return true;
                 }
@@ -115,7 +110,9 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
                 }
 
                 previousSignature = signature;
-                ListOcrScan.ScrollUp(context, ScrollCoordinates);
+                // 按两行间距翻页，向下偏时多滑，向上偏时少滑。
+                var endY = ScrollStartY - (countRois[4][1] - countRois[0][1]) - offset;
+                ListOcrScan.ScrollUp(context, [ScrollX, ScrollStartY, ScrollX, endY]);
                 ActionParamHelper.SleepWithStopCheck(context, ListOcrScan.ScrollSettleMilliseconds);
                 if (IsAtBottom(context))
                     reachedBottom = true;
@@ -137,27 +134,38 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
         }
     }
 
-    private static List<VisibleItem> ReadVisibleItems<T>(T context, int[][] nameRois, int[][] countRois, IReadOnlyCollection<string> savedItemNames)
+    private static List<VisibleItem> ReadVisibleItems<T>(T context, int[][] nameRois, int[][] countRois, out int offset)
         where T : IMaaContext
     {
         using var image = context.GetImage();
         if (image == null)
             throw new InvalidOperationException("无法获取所持道具页面截图");
 
+        // 末页使用独立布局。
+        offset = countRois.Length == 6 ? MeasureOffset(context, image, countRois) : 0;
+        LoggerHelper.Info($"[仓库识别] 本页纵向校正 {offset} 像素");
+        var offsetForPage = offset;
         var items = new List<VisibleItem>();
         for (var i = 0; i < Math.Min(4, nameRois.Length); i++)
         {
-            var rawName = context.GetText(nameRois[i][0], nameRois[i][1], nameRois[i][2], nameRois[i][3], image)
-                .Replace(" ", string.Empty, StringComparison.Ordinal)
-                .Trim();
-            if (string.IsNullOrWhiteSpace(rawName))
+            var roi = nameRois[i];
+            string ReadName(bool onlyRec) => context.GetText(roi[0], roi[1] + offsetForPage - VerticalPadding,
+                roi[2], roi[3] + 2 * VerticalPadding, image, onlyRec: onlyRec)
+                .Replace(" ", string.Empty, StringComparison.Ordinal).Trim();
+
+            var primary = ReadName(false);
+            string? secondary = null;
+            var name = WarehouseScanDraftService.ResolveScannedName(primary, () => secondary = ReadName(true));
+            if (secondary != null)
+                LoggerHelper.Info($"[仓库识别] 名称双路识别：普通「{primary}」，only_rec「{secondary}」，采用「{name}」");
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                LoggerHelper.Warning($"[仓库识别] 第 {i + 1} 张卡片未识别到名称");
                 continue;
+            }
 
-            var name = WarehouseScanDraftService.ResolveOtherItemName(rawName, savedItemNames);
-            if (!string.Equals(rawName, name, StringComparison.Ordinal))
-                LoggerHelper.Info($"[仓库识别] 物品名称纠正：{rawName} → {name}");
-
-            var countText = context.GetText(countRois[i][0], countRois[i][1], countRois[i][2], countRois[i][3], image);
+            var countText = context.GetText(countRois[i][0], countRois[i][1] + offset - VerticalPadding,
+                countRois[i][2], countRois[i][3] + 2 * VerticalPadding, image, onlyRec: true);
             LoggerHelper.Info($"[仓库识别] {name} 数量 OCR 原文：{countText}");
             if (WarehouseScanDraftService.TryParseCount(countText, out var count))
                 items.Add(new VisibleItem(name, count));
@@ -166,13 +174,48 @@ public sealed class WarehouseScanItemsAction : IMaaCustomAction
         return items;
     }
 
+    // 每列检测一次数量文本，只采用多个卡片共同支持的位移。
+    private static int MeasureOffset<T>(T context, IMaaImageBuffer image, int[][] rois) where T : IMaaContext
+    {
+        var offsets = new Dictionary<int, int>();
+        var pitch = rois[2][1] - rois[0][1];
+        var margin = pitch / 4;
+        for (var col = 0; col < 2; col++)
+        {
+            var roi = rois[col];
+            int[] strip = [roi[0], roi[1] - margin, roi[2], pitch + roi[3] + 2 * margin];
+            var query = ListOcrScan.OcrAll(context, image, strip);
+            foreach (var hit in query?.All ?? [])
+            {
+                if (hit.Box is not { Count: >= 4 } box || string.IsNullOrWhiteSpace(hit.Text)
+                    || !hit.Text.All(c => char.IsDigit(c) || c is ',' or '，' or '.' or '一')
+                    || !WarehouseScanDraftService.TryParseCount(hit.Text, out _))
+                    continue;
+
+                var center = box[1] + box[3] / 2;
+                for (var i = col; i < 4; i += 2)
+                {
+                    var delta = center - rois[i][1] - rois[i][3] / 2;
+                    if (Math.Abs(delta) <= margin)
+                        offsets.TryAdd(i, delta);
+                }
+            }
+        }
+
+        var values = offsets.Values.OrderBy(value => value).ToArray();
+        if (values.Length < 2)
+            return 0;
+        var median = (values[(values.Length - 1) / 2] + values[values.Length / 2]) / 2;
+        return values.Count(value => Math.Abs(value - median) <= 5) > values.Length / 2 ? median : 0;
+    }
+
     private static void ReadKoban<T>(T context, int[] roi, string draftPath) where T : IMaaContext
     {
         using var image = context.GetImage();
         if (image == null)
             throw new InvalidOperationException("无法获取小判页面截图");
 
-        var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image);
+        var text = context.GetText(roi[0], roi[1], roi[2], roi[3], image, onlyRec: true);
         LoggerHelper.Info($"[仓库识别] 小判 OCR 原文：{text}");
         if (!WarehouseScanDraftService.TryParseCount(text, out var value))
         {

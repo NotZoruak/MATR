@@ -22,10 +22,9 @@
       "[JumpBack]IsConfirmPopup",
       "[JumpBack]IsTrainingLetter",
       "[JumpBack]IsLoginReward",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAdvertisementPopup",
       "[JumpBack]IsGameIcon",
@@ -48,7 +47,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/地下城.png",
+        "template": "templates/Common/activity/entry/地下城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -59,7 +58,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -70,7 +69,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/秘宝之里.png",
+        "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -81,7 +80,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼强化.png",
+        "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -92,7 +91,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/百鬼迎击.png",
+        "template": "templates/Common/activity/entry/百鬼迎击.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -103,7 +102,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": "Activity/江户城.png",
+        "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -114,7 +113,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [429, 69, 289, 52],
-        "template": "Activity/战术强化训练.png",
+        "template": "templates/Common/activity/entry/战术强化训练.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -125,7 +124,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -136,10 +135,12 @@
   },
   "AD_ClickMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},

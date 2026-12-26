@@ -2,25 +2,39 @@ package com.aliothmoon.maafw.root;
 
 import android.content.IContentProvider;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
 
 import com.aliothmoon.maafw.third.Ln;
 import com.aliothmoon.maafw.third.wrappers.ServiceManager;
+
+import java.util.ArrayList;
 
 public final class RootServiceBootstrapClient {
 
     private RootServiceBootstrapClient() {
     }
 
-    /** 握手结果：app 生命周期 binder 与 app 进程 pid */
-    public record BootstrapResult(IBinder lifecycleBinder, int appPid) {
+    /** 握手结果：app 生命周期 binder、app pid 以及可选的日志环 FD 列表 */
+    public record BootstrapResult(
+            IBinder lifecycleBinder,
+            int appPid,
+            ArrayList<ParcelFileDescriptor> logFds,
+            long logMaxSegmentBytes,
+            int logMinPriority,
+            int logTzOffsetSec,
+            boolean logFdsRejected
+    ) {
     }
 
     public static BootstrapResult attachRemoteService(String packageName, int userId, String token, IBinder serviceBinder) {
         String authority = packageName + RootServiceBootstrapRegistry.AUTHORITY_SUFFIX;
         IBinder providerToken = new Binder();
         IContentProvider provider = null;
+        boolean shouldAck = false;
 
         System.err.println("[BootstrapClient] attachRemoteService authority=" + authority + " userId=" + userId);
         try {
@@ -56,6 +70,7 @@ public final class RootServiceBootstrapClient {
                 System.err.println("[BootstrapClient] provider.call() returned null");
                 return null;
             }
+            shouldAck = true;
 
             IBinder lifecycleBinder = reply.getBinder(RootServiceBootstrapRegistry.KEY_APP_BINDER);
             if (lifecycleBinder == null || !lifecycleBinder.pingBinder()) {
@@ -64,8 +79,44 @@ public final class RootServiceBootstrapClient {
                 return null;
             }
             int appPid = reply.getInt(RootServiceBootstrapRegistry.KEY_APP_PID, 0);
-            System.err.println("[BootstrapClient] lifecycle binder received ok, appPid=" + appPid);
-            return new BootstrapResult(lifecycleBinder, appPid);
+
+            // 日志 fd 被 SELinux 拒收只丢外置日志环，不影响 binder 交接
+            ArrayList<ParcelFileDescriptor> logFds = null;
+            long logMaxSegmentBytes = 0L;
+            int logMinPriority = reply.getInt(RootServiceBootstrapRegistry.KEY_LOG_MIN_PRIORITY, Log.WARN);
+            int logTzOffsetSec = 0;
+            boolean logFdsRejected = false;
+            try {
+                Bundle logReply = RootIContentProviderCompat.call(
+                        provider,
+                        null,
+                        null,
+                        authority,
+                        RootServiceBootstrapRegistry.METHOD_FETCH_LOG_FDS,
+                        token,
+                        null
+                );
+                if (logReply != null) {
+                    logFds = readLogFds(logReply);
+                    logMaxSegmentBytes = logReply.getLong(RootServiceBootstrapRegistry.KEY_LOG_MAX_SEGMENT_BYTES, 0L);
+                    logMinPriority = logReply.getInt(RootServiceBootstrapRegistry.KEY_LOG_MIN_PRIORITY, logMinPriority);
+                    logTzOffsetSec = logReply.getInt(RootServiceBootstrapRegistry.KEY_LOG_TZ_OFFSET_SEC, 0);
+                }
+            } catch (Throwable tr) {
+                logFdsRejected = true;
+                Ln.w("Root bootstrap log fds rejected", tr);
+            }
+            System.err.println("[BootstrapClient] lifecycle binder received ok, appPid=" + appPid
+                    + ", logFds=" + (logFds != null ? logFds.size() : 0) + ", logFdsRejected=" + logFdsRejected);
+            return new BootstrapResult(
+                    lifecycleBinder,
+                    appPid,
+                    logFds,
+                    logMaxSegmentBytes,
+                    logMinPriority,
+                    logTzOffsetSec,
+                    logFdsRejected
+            );
         } catch (Throwable tr) {
             Ln.e("Failed to send binder back to app", tr);
             System.err.println("[BootstrapClient] exception: " + tr);
@@ -73,8 +124,34 @@ public final class RootServiceBootstrapClient {
             return null;
         } finally {
             if (provider != null) {
+                if (shouldAck) {
+                    try {
+                        RootIContentProviderCompat.call(
+                                provider,
+                                null,
+                                null,
+                                authority,
+                                RootServiceBootstrapRegistry.METHOD_ACK_BOOTSTRAP,
+                                token,
+                                null
+                        );
+                    } catch (Throwable ignored) {
+                    }
+                }
                 ServiceManager.getActivityManager().removeContentProviderExternal(authority, providerToken);
             }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static ArrayList<ParcelFileDescriptor> readLogFds(Bundle reply) {
+        try {
+            return Build.VERSION.SDK_INT >= 33
+                    ? reply.getParcelableArrayList(RootServiceBootstrapRegistry.KEY_LOG_FDS, ParcelFileDescriptor.class)
+                    : reply.getParcelableArrayList(RootServiceBootstrapRegistry.KEY_LOG_FDS);
+        } catch (Throwable tr) {
+            Ln.w("Root bootstrap log fds unreadable", tr);
+            return null;
         }
     }
 }

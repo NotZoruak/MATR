@@ -4,16 +4,18 @@ import android.os.IBinder
 import android.os.IInterface
 import android.os.SystemClock
 import com.aliothmoon.maafw.third.Ln
+import io.mockk.clearStaticMockk
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkStatic
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import java.lang.reflect.InvocationTargetException
 
@@ -21,15 +23,10 @@ class PowerManagerClientErrorTest {
 
     @Before
     fun setUp() {
-        mockkStatic(Ln::class, SystemClock::class)
+        clearStaticMockk(Ln::class, SystemClock::class)
         every { SystemClock.uptimeMillis() } returns 1234L
         every { Ln.w(any()) } just runs
         every { Ln.e(any(), any()) } just runs
-    }
-
-    @After
-    fun tearDown() {
-        unmockkStatic(Ln::class, SystemClock::class)
     }
 
     @Test
@@ -44,6 +41,24 @@ class PowerManagerClientErrorTest {
         assertFalse(PowerManager.isClientSideProviderError(null))
         assertFalse(PowerManager.isClientSideProviderError(IllegalStateException("no")))
         assertFalse(PowerManager.isClientSideProviderError(InvocationTargetException(RemoteException())))
+    }
+
+    @Test
+    fun wakeUpPassesCustomDetailsAndFallsBackToDefault() {
+        val stub = FakePowerBinder()
+        val pm = PowerManager(stub)
+
+        assertTrue(pm.wakeUp())
+        assertEquals("maafw:wake", stub.lastDetails)
+
+        assertTrue(pm.wakeUp("android.policy:FINGERPRINT"))
+        assertEquals("android.policy:FINGERPRINT", stub.lastDetails)
+
+        assertTrue(pm.wakeUp(""))
+        assertEquals("maafw:wake", stub.lastDetails)
+
+        assertTrue(pm.wakeUp(null))
+        assertEquals("maafw:wake", stub.lastDetails)
     }
 
     @Test
@@ -77,6 +92,17 @@ class PowerManagerClientErrorTest {
         override fun asBinder(): IBinder? = null
 
         @Suppress("unused")
+        fun wakeUp(
+            time: Long,
+            reason: Int,
+            details: String,
+            opPackageName: String,
+        ) {
+            lastDetails = details
+            failure?.let { throw it }
+        }
+
+        @Suppress("unused")
         fun wakeUpWithDisplayId(
             time: Long,
             reason: Int,
@@ -91,4 +117,14 @@ class PowerManagerClientErrorTest {
     }
 
     private class RemoteException : Exception()
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockStatics() = mockkStatic(Ln::class, SystemClock::class)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockStatics() = unmockkStatic(Ln::class, SystemClock::class)
+    }
 }

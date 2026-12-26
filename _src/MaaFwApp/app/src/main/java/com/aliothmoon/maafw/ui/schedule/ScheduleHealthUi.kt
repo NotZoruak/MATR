@@ -20,12 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import android.os.Build
 import com.aliothmoon.maafw.R
 import com.aliothmoon.maafw.domain.RemoteBackend
 import com.aliothmoon.maafw.schedule.AutoStartHelper
 import com.aliothmoon.maafw.schedule.AutoStartTarget
-import com.aliothmoon.maafw.schedule.OemPowerHint
 import com.aliothmoon.maafw.schedule.OemPowerHints
 import com.aliothmoon.maafw.schedule.ScheduleHealthIssue
 import com.aliothmoon.maafw.theme.MaaDesignTokens
@@ -49,6 +47,7 @@ private fun ScheduleHealthIssue.title(backend: RemoteBackend): String = when (th
     ScheduleHealthIssue.NOTIFICATION -> stringResource(R.string.schedule_health_notification)
     ScheduleHealthIssue.OVERLAY -> stringResource(R.string.schedule_health_overlay)
     ScheduleHealthIssue.WAKE_CREDENTIAL -> stringResource(R.string.schedule_health_wake_credential)
+    ScheduleHealthIssue.WAKE_DAEMON -> stringResource(R.string.schedule_health_wake_daemon)
 }
 
 @Composable
@@ -60,19 +59,12 @@ private fun ScheduleHealthIssue.description(): String = when (this) {
     ScheduleHealthIssue.NOTIFICATION -> stringResource(R.string.schedule_health_notification_desc)
     ScheduleHealthIssue.OVERLAY -> stringResource(R.string.schedule_health_overlay_desc)
     ScheduleHealthIssue.WAKE_CREDENTIAL -> stringResource(R.string.schedule_health_wake_credential_desc)
+    ScheduleHealthIssue.WAKE_DAEMON -> stringResource(R.string.schedule_health_wake_daemon_desc)
 }
 
 /** 系统白名单之外，国产 ROM 各有一套省电开关；只挂在电池那一项后面 */
 @Composable
-private fun oemPowerHint(): String? = when (OemPowerHints.hintFor(Build.MANUFACTURER)) {
-    OemPowerHint.MIUI -> stringResource(R.string.schedule_oem_hint_miui)
-    OemPowerHint.HUAWEI -> stringResource(R.string.schedule_oem_hint_huawei)
-    OemPowerHint.OPPO -> stringResource(R.string.schedule_oem_hint_oppo)
-    OemPowerHint.VIVO -> stringResource(R.string.schedule_oem_hint_vivo)
-    OemPowerHint.SAMSUNG -> stringResource(R.string.schedule_oem_hint_samsung)
-    OemPowerHint.MEIZU -> stringResource(R.string.schedule_oem_hint_meizu)
-    null -> null
-}
+private fun oemPowerHint(): String? = OemPowerHints.current()?.let { stringResource(it.stringRes) }
 
 /** 调用方保证 [issues] 非空 */
 @Composable
@@ -111,7 +103,15 @@ fun ScheduleHealthCard(
                         }
                     }
                     TextButton(onClick = { onFix(issue) }) {
-                        Text(stringResource(R.string.schedule_health_fix))
+                        Text(
+                            stringResource(
+                                if (issue == ScheduleHealthIssue.WAKE_DAEMON) {
+                                    R.string.schedule_health_view
+                                } else {
+                                    R.string.schedule_health_fix
+                                },
+                            ),
+                        )
                     }
                 }
             }
@@ -202,6 +202,35 @@ fun ScheduleAutoStartPrompt(
         onNeutralClick = { onDismiss(true) },
         dismissText = stringResource(R.string.common_later),
         onDismissRequest = { onDismiss(false) },
+        dismissOnOutsideClick = true,
+    )
+}
+
+/**
+ * OriginOS / ColorOS / MagicOS 定时唤醒守护进程提示：可当场开启或选择不再提醒
+ */
+@Composable
+fun ScheduleWakeDaemonPrompt(
+    onEnable: () -> Unit,
+    onDontRemind: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    MaaPromptDialog(
+        title = stringResource(R.string.lab_schedule_wake_daemon_title),
+        message = stringResource(R.string.schedule_wake_daemon_dialog_message),
+        icon = Icons.Outlined.Schedule,
+        confirmText = stringResource(R.string.schedule_wake_daemon_enable),
+        onConfirm = {
+            onEnable()
+            onDismiss()
+        },
+        neutralText = stringResource(R.string.schedule_auto_start_dont_remind),
+        onNeutralClick = {
+            onDontRemind()
+            onDismiss()
+        },
+        dismissText = stringResource(R.string.common_later),
+        onDismissRequest = onDismiss,
         dismissOnOutsideClick = true,
     )
 }

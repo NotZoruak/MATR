@@ -65,6 +65,8 @@ class ScheduleLaunchOutcomeTest {
             RunLaunchResult.Blocked(reason, BlockSource.Hook("countdown", NotRunCause.Cancelled)) to null,
             RunLaunchResult.Blocked(reason, BlockSource.Hook("wake-unlock", NotRunCause.HookFailed)) to
                 ScheduleNotice.FAILED,
+            RunLaunchResult.Blocked(reason, BlockSource.Hook("wake-unlock", NotRunCause.BackendDown)) to
+                ScheduleNotice.BACKEND_DOWN,
             RunLaunchResult.Blocked(reason, BlockSource.Hook(PrivilegedConnectHook.ID, NotRunCause.HookFailed)) to
                 ScheduleNotice.BACKEND_DOWN,
             RunLaunchResult.Blocked(reason, BlockSource.Precheck(PrivilegedAccessPrecheck.ID)) to
@@ -77,7 +79,7 @@ class ScheduleLaunchOutcomeTest {
         }
     }
 
-    /** 前置检查拦的要记下是哪一道：触发日志的「去修复」靠它认出后端没就绪 */
+    /** 前置检查拦的与挂载物后端失联都要记下归因：触发日志的「去修复」靠它认出后端没就绪 */
     @Test
     fun `precheck block records which check stopped it`() {
         val reason = uiTextFromFramework("x")
@@ -85,6 +87,11 @@ class ScheduleLaunchOutcomeTest {
         assertEquals(
             PrivilegedAccessPrecheck.ID,
             RunLaunchResult.Blocked(reason, BlockSource.Precheck(PrivilegedAccessPrecheck.ID)).toScheduleOutcome().blockedBy,
+        )
+        assertEquals(
+            PrivilegedConnectHook.ID,
+            RunLaunchResult.Blocked(reason, BlockSource.Hook("wake-unlock", NotRunCause.BackendDown))
+                .toScheduleOutcome().blockedBy,
         )
         assertNull(
             RunLaunchResult.Blocked(reason, BlockSource.Hook(PrivilegedConnectHook.ID, NotRunCause.HookFailed))

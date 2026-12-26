@@ -26,6 +26,15 @@ interface MaaFrameworkLibrary : Library {
 
     fun MaaResourceAddSink(res: Pointer?, sink: MaaEventCallback?, transArg: Pointer?): Long
 
+    fun MaaResourceRegisterCustomAction(res: Pointer?, name: String, action: MaaCustomActionCallback, transArg: Pointer?): Byte
+
+    fun interface MaaCustomActionCallback : Callback {
+        operator fun invoke(
+            context: Pointer?, taskId: Long, nodeName: String?, actionName: String?,
+            actionParam: String?, recoId: Long, box: Pointer?, transArg: Pointer?,
+        ): Byte
+    }
+
     fun MaaResourcePostBundle(res: Pointer?, path: String): Long
 
     fun MaaResourceWait(res: Pointer?, id: Long): Int
@@ -33,6 +42,8 @@ interface MaaFrameworkLibrary : Library {
     fun MaaResourceLoaded(res: Pointer?): Byte
 
     fun MaaResourceClear(res: Pointer?): Byte
+
+    fun MaaResourceSetOption(res: Pointer?, key: Int, value: Pointer?, valSize: Long): Byte
 
     // ── Controller ──
 
@@ -136,6 +147,25 @@ object MaaGlobalOption {
     const val STDOUT_LEVEL = 4
     const val DEBUG_MODE = 6
     const val SAVE_ON_ERROR = 7
+}
+
+/** `MaaResOptionEnum` */
+object MaaResOption {
+    const val INFERENCE_DEVICE = 1
+    const val INFERENCE_EXECUTION_PROVIDER = 2
+}
+
+/** `MaaInferenceDeviceEnum` */
+object MaaInferenceDevice {
+    const val CPU = -2
+    const val AUTO = -1
+}
+
+/** `MaaInferenceExecutionProviderEnum` */
+object MaaInferenceExecutionProvider {
+    const val AUTO = 0
+    const val CPU = 1
+    const val NCNN = 6
 }
 
 /** `MaaLoggingLevelEnum` */

@@ -63,7 +63,9 @@ object SettingAnchors {
     const val REINSTALL_PI = "pi.reinstall"
     const val BACKEND = "other.backend"
     const val RESOLUTION = "other.resolution"
+    const val VIRTUAL_DISPLAY_BACKEND = "other.virtual_display_backend"
     const val PIP_ON_HOME = "other.pip"
+    const val LAB = "other.lab"
     const val TELEMETRY = "other.telemetry"
     const val ABOUT = "about.project"
 
@@ -116,7 +118,7 @@ sealed interface SettingLocation {
 }
 
 /** 条目只在某些条件下才渲染；不满足就别出现在结果里，否则点了定位不到 */
-enum class SearchCondition { PIP_SUPPORTED, TELEMETRY_DECLARED, BACKGROUND_MODE, FOREGROUND_MODE, FOREGROUND_ALLOWED, CONTROLLER_CHOICE }
+enum class SearchCondition { PIP_SUPPORTED, TELEMETRY_DECLARED, BACKGROUND_MODE, FOREGROUND_MODE, FOREGROUND_ALLOWED, CONTROLLER_CHOICE, VDM_SUPPORTED }
 
 /**
  * @param keywords 空格分隔的同义词，走字符串资源才能跟着语言走
@@ -174,7 +176,7 @@ object SettingSearchIndex {
 
     val staticEntries: List<SettingSearchEntry> = listOf(
         entry(R.string.settings_update_auto_check, update, SettingAnchors.AUTO_CHECK_UPDATE, keywordsRes = R.string.search_keywords_update),
-        entry(R.string.settings_update_auto_download, update, SettingAnchors.AUTO_DOWNLOAD_UPDATE, R.string.settings_update_auto_download_desc),
+        entry(R.string.settings_update_auto_download, update, SettingAnchors.AUTO_DOWNLOAD_UPDATE, R.string.settings_update_auto_download_desc, R.string.search_keywords_auto_download_update),
         entry(R.string.log_archive_title, log, SettingAnchors.RUN_LOG_ARCHIVE, R.string.settings_log_archive_desc),
         entry(R.string.app_log_title, log, SettingAnchors.APP_LOG, R.string.settings_log_error_desc),
         entry(R.string.log_export_title, log, SettingAnchors.EXPORT_LOGS, R.string.settings_log_export_desc),
@@ -193,7 +195,9 @@ object SettingSearchIndex {
         entry(R.string.pi_reinstall_title, pi, SettingAnchors.REINSTALL_PI, R.string.pi_reinstall_desc),
         entry(R.string.permission_backend, other, SettingAnchors.BACKEND, keywordsRes = R.string.search_keywords_backend),
         entry(R.string.settings_resolution, other, SettingAnchors.RESOLUTION, keywordsRes = R.string.search_keywords_resolution),
+        entry(R.string.settings_virtual_display_backend_title, other, SettingAnchors.VIRTUAL_DISPLAY_BACKEND, R.string.settings_virtual_display_backend_desc, R.string.search_keywords_virtual_display_backend, condition = SearchCondition.VDM_SUPPORTED),
         entry(R.string.settings_pip_on_home, other, SettingAnchors.PIP_ON_HOME, R.string.settings_pip_on_home_desc, condition = SearchCondition.PIP_SUPPORTED),
+        entry(R.string.settings_lab_title, other, SettingAnchors.LAB, R.string.settings_lab_desc, R.string.search_keywords_lab),
         entry(R.string.settings_telemetry, other, SettingAnchors.TELEMETRY, R.string.settings_telemetry_desc, condition = SearchCondition.TELEMETRY_DECLARED),
         entry(R.string.settings_about, about, SettingAnchors.ABOUT, keywordsRes = R.string.search_keywords_about),
 

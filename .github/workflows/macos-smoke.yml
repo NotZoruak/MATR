@@ -1,0 +1,41 @@
+name: macOS 启动冒烟验证
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 已发布的 Release tag，例如 v1.1.1-beta.1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.repository == 'NotZoruak/MATR'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: 下载已发布的 macOS ARM64 包
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "${{ inputs.tag }}" \
+            --repo NotZoruak/MATR \
+            --pattern "MATR-${{ inputs.tag }}-macos-arm64.zip" \
+            --dir dist
+      - name: 在 macOS 上启动验证
+        shell: bash
+        run: python tools/verify_release.py "${{ inputs.tag }}" --platform macos-arm64 --smoke

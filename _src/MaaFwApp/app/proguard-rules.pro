@@ -14,9 +14,11 @@
 
 # ── 1. native upcall ──
 # bridge.cpp 里 kNativeBridgeClass / kDriverClass 是字面量，
-# bridge_input.cpp 按 "touchDown" "(IIII)Z" 这类签名取 methodID
+# bridge_input.cpp 按 "touchDown" "(IIII)Z" 这类签名取 methodID；
+# meowlog.cpp 经 JNI 注册到 NativeLogLib，特权进程通过 RemoteLogBootstrap 反射桥接
 -keep class com.aliothmoon.maafw.bridge.NativeBridgeLib { *; }
 -keep class com.aliothmoon.maafw.bridge.DriverClass { *; }
+-keep class com.aliothmoon.maafw.log.NativeLogLib { *; }
 
 # ── 2. JNA ──
 # Native.load(name, X::class.java) 拿 Java 方法名当 C 符号名去 dlsym，
@@ -32,7 +34,16 @@
 # ── 3. 特权进程的入口 ──
 # app_process --starter-class / --class 按名字加载；Shizuku 那条走 ComponentName
 -keep class com.aliothmoon.maafw.remote.RemoteServiceImpl { *; }
--keep class com.aliothmoon.maafw.remote.LogcatCaptureServiceImpl { *; }
+-keep class com.aliothmoon.maafw.remote.recovery.RecoveryRunner {
+    public static void main(java.lang.String[]);
+}
+# 定时唤醒守护进程（app_process 入口与系统隐藏闹钟回调接口）
+-keep class com.aliothmoon.maafw.root.ScheduleWakeDaemon {
+    public static void main(java.lang.String[]);
+}
+-keepclassmembers class * extends android.app.IAlarmListener$Stub {
+    public void doAlarm(android.app.IAlarmCompleteListener);
+}
 -keep class com.aliothmoon.maafw.root.** { *; }
 # 隐藏 API 的反射壳；反射目标是 framework，但这条路只在特权进程里跑，不值得赌
 -keep class com.aliothmoon.maafw.third.** { *; }
@@ -43,7 +54,6 @@
 -keep class com.aliothmoon.maafw.IMaaRunnerCallback** { *; }
 -keep class com.aliothmoon.maafw.ITouchEventCallback** { *; }
 -keep class com.aliothmoon.maafw.ITextInputSink** { *; }
--keep class com.aliothmoon.maafw.ILogcatService** { *; }
 
 # hidden-api 是 compileOnly，运行时由 framework 提供，包里没有
 -dontwarn android.**

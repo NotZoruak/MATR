@@ -1,3 +1,7 @@
+import org.gradle.api.artifacts.Configuration
+import org.gradle.api.file.FileCollection
+import org.gradle.process.CommandLineArgumentProvider
+
 plugins {
     id("maafw.android.application")
     id("maafw.android.compose")
@@ -6,6 +10,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.baselineprofile)
+}
+
+/** 单测 JVM 的 -javaagent：ByteBuddy agent 原始 jar，版本跟单测类路径上 MockK 带进来的那份走 */
+val mockkAgent: Configuration by configurations.creating {
+    isTransitive = false
+}
+configurations.matching { it.name == "debugUnitTestRuntimeClasspath" }.configureEach {
+    mockkAgent.shouldResolveConsistentlyWith(this)
 }
 
 android {
@@ -33,6 +45,21 @@ android {
 
     androidResources {
         noCompress += "zip"
+    }
+
+    testOptions {
+        unitTests.all {
+            it.maxHeapSize = "1536m"
+            // 每个 fork 都要付一次 MockK agent 冷启动（约 5-10 秒），开多了反而慢
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 4)
+            // MockK 运行时 attach ByteBuddy agent 在 Windows 上要 10 秒以上，启动时直接挂上
+            // 测试类路径上的那份被 AGP 转换过、丢了 manifest，挂不上，单独取原始 jar
+            // 只捕获局部的 FileCollection，捕获脚本对象存不进配置缓存
+            val agent: FileCollection = mockkAgent
+            it.jvmArgumentProviders.add(CommandLineArgumentProvider {
+                listOf("-javaagent:${agent.singleFile.absolutePath}")
+            })
+        }
     }
 }
 
@@ -70,6 +97,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.webkit)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.core)
@@ -112,6 +140,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    mockkAgent(libs.bytebuddy.agent)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -119,6 +148,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     // Perfetto 里把 slice 命名到 composable；只进 debug，release 不带
+    // 不加 tracing-perfetto-binary：它的 libtracing_perfetto.so 与系统库同名，agent 的 LD_LIBRARY_PATH
+    // 指着 APK 库目录，新版 Android 上系统库会误载到它，agent 起不来
     debugImplementation(libs.androidx.compose.runtime.tracing)
-    debugImplementation(libs.androidx.tracing.perfetto.binary)
 }

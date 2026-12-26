@@ -10,7 +10,8 @@
     "next": [
       "G_IsHome",
       "G_IsSwordDropColor",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "G_GoHomeAfterBattle",
       "G_LeaveTeamSwitch",
       "G_IsCloseablePage",
@@ -66,10 +67,12 @@
   },
   "G_ClickMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -93,10 +96,12 @@
   },
   "G_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -111,10 +116,12 @@
   },
   "G_GoHomeAfterBattle": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1164, 407, 88, 40],
-        "expected": "返回"
+        "roi": [1170, 409, 81, 78],
+        "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -137,7 +144,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [19, 3, 31, 35],
-        "template": "Activity/离开部队交替.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -149,10 +156,12 @@
   },
   "G_ConfirmReturnHome": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -175,7 +184,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -186,7 +195,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "Common/部队记录页面.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -206,7 +215,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [918, 337, 31, 35],
-        "template": "Activity/离开部队交替.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -239,7 +248,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [468, 188, 313, 41],
-        "template": "Activity/江户城_特殊掉落.png",
+        "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
       }

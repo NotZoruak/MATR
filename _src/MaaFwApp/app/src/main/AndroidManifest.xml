@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- 应用自更新交给系统安装器；Android 8+ 仍需用户授予“安装未知应用” -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -91,6 +92,17 @@
             android:process=":restart"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- 供定时唤醒守护进程拉起以解冻应用进程，启动后立即退出；用 DUMP 权限限制仅 shell 可调用 -->
+        <activity
+            android:name=".schedule.ScheduleWakeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay"
+            tools:ignore="ExportedActivity" />
+
         <!-- API 32- 的 per-app locale 由 appcompat 持久化并在 Activity 附着前回放（33+ 走系统） -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
@@ -154,6 +166,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- 定时任务无人值守自愈巡检（原生 JobScheduler，仅在存在启用策略时注册） -->
+        <service
+            android:name=".schedule.ScheduleReconcileJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <service
             android:name=".schedule.ScheduleExecutionService"
             android:exported="false"
@@ -210,7 +228,9 @@
         <package android:name="com.iqoo.secure" />
         <package android:name="com.huawei.systemmanager" />
         <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.samsung.android.sm_cn" />
         <package android:name="com.samsung.android.lool" />
+        <package android:name="com.zui.safecenter" />
         <package android:name="com.meizu.safe" />
         <package android:name="com.zte.heartyservice" />
     </queries>

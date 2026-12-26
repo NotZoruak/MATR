@@ -182,7 +182,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -204,7 +204,7 @@
   "DT_LoginRewardEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -235,11 +235,12 @@
   },
   "DT_LoginRewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -293,7 +294,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1184, 13, 32, 31],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -311,11 +312,12 @@
   },
   "DT_LoginRewardClosePopupCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -344,7 +346,7 @@
   "DT_WarmGiftEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -375,11 +377,12 @@
   },
   "DT_WarmGiftIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -522,11 +525,12 @@
   },
   "DT_WarmGiftLeaveShop": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -540,11 +544,12 @@
   },
   "DT_WarmGiftLeaveShopCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -573,7 +578,7 @@
   "DT_MixEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -606,11 +611,12 @@
   },
   "DT_MixIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -665,7 +671,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1186, 129, 65, 486],
-        "template": "Common/选择合成对象.png",
+        "template": "templates/DailyTask/fusion/选择合成对象.png",
         "threshold": [0.97]
       }
     },
@@ -756,11 +762,12 @@
   },
   "DT_MixClickCombineCheck": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -807,7 +814,7 @@
   "DT_ForgeEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -839,11 +846,12 @@
   },
   "DT_ForgeIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1171,7 +1179,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [31, 18, 61, 38],
-        "template": "Common/十连锻刀收获.png"
+        "template": "templates/DailyTask/forge/十连锻刀收获.png"
       }
     },
     "action": {"type": "Click"},
@@ -1346,7 +1354,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 178, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
     },
@@ -1363,7 +1371,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 310, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
     },
@@ -1380,7 +1388,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 442, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
     },
@@ -1397,7 +1405,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [695, 575, 209, 86],
-        "template": "Common/all50锻刀公式.png",
+        "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
     },
@@ -1562,7 +1570,7 @@
   "DT_DrillEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -1597,11 +1605,12 @@
   },
   "DT_DrillIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1649,10 +1658,12 @@
   "DT_DrillOpponent1": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 174, 62, 33],
-        "expected": "挑战"
+        "roi": [1116, 165, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1666,10 +1677,12 @@
   },
   "DT_DrillOpponentRetry1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 174, 62, 33],
-        "expected": "挑战"
+        "roi": [1116, 165, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1684,10 +1697,12 @@
   "DT_DrillOpponent2": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 287, 63, 34],
-        "expected": "挑战"
+        "roi": [1116, 276, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1701,10 +1716,12 @@
   },
   "DT_DrillOpponentRetry2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 287, 63, 34],
-        "expected": "挑战"
+        "roi": [1116, 276, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1719,10 +1736,12 @@
   "DT_DrillOpponent3": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 398, 64, 35],
-        "expected": "挑战"
+        "roi": [1116, 388, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1736,10 +1755,12 @@
   },
   "DT_DrillOpponentRetry3": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1157, 398, 64, 35],
-        "expected": "挑战"
+        "roi": [1116, 388, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1754,10 +1775,12 @@
   "DT_DrillOpponent4": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 508, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 499, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1771,10 +1794,12 @@
   },
   "DT_DrillOpponentRetry4": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 508, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 499, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1789,10 +1814,12 @@
   "DT_DrillOpponent5": {
     "max_hit": 1,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 620, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 611, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -1807,10 +1834,12 @@
   },
   "DT_DrillOpponentRetry5": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1155, 620, 65, 36],
-        "expected": "挑战"
+        "roi": [1116, 611, 143, 53],
+        "template": "templates/DailyTask/drill/演练挑战.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2139,10 +2168,12 @@
   },
   "DT_DrillIsInTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "roi": [540, 0, 196, 56],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2194,7 +2225,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -2307,7 +2338,7 @@
   "DT_RewardEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2338,11 +2369,12 @@
   },
   "DT_RewardIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2502,7 +2534,7 @@
   "DT_MailEntry": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2534,11 +2566,12 @@
   },
   "DT_MailIsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2703,10 +2736,12 @@
   },
   "DT_MailConfirmFilter": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 73, 46],
-        "expected": ["确认", "确定"]
+        "roi": [599, 607, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -2785,7 +2820,7 @@
     "timeout": 120000,
     "next": [
       "DT_ReturnHomeCheckHomeBrightness",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]DT_IsSwordDropColor",
       "[JumpBack]IsAnnouncementPopup",
@@ -2857,11 +2892,12 @@
   },
   "DT_IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [606, 40, 68, 35],
-        "expected": "目录",
-        "only_rec": true
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2873,11 +2909,12 @@
   },
   "DT_EnterMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1194, 23, 24, 33],
-        "expected": "目",
-        "only_rec": true
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"}

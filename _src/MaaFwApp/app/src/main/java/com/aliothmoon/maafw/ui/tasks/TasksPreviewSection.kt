@@ -24,14 +24,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +48,7 @@ import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -86,6 +86,7 @@ internal fun rememberMovablePreview(
     markers: () -> List<PreviewTouchMarker>,
     fps: () -> Float?,
     surfaceEpoch: () -> Int,
+    hidePreview: () -> Boolean,
     onSurfaceCreated: () -> Unit,
     onSurfaceAvailable: (PlatformSurface) -> Unit,
     onSurfaceDestroyed: () -> Unit,
@@ -94,6 +95,7 @@ internal fun rememberMovablePreview(
     val currentMarkers by rememberUpdatedState(markers)
     val currentFps by rememberUpdatedState(fps)
     val currentSurfaceEpoch by rememberUpdatedState(surfaceEpoch)
+    val currentHidePreview by rememberUpdatedState(hidePreview)
     val currentCreated by rememberUpdatedState(onSurfaceCreated)
     val currentAvailable by rememberUpdatedState(onSurfaceAvailable)
     val currentDestroyed by rememberUpdatedState(onSurfaceDestroyed)
@@ -103,6 +105,7 @@ internal fun rememberMovablePreview(
             MaaPreviewSurface(
                 resolution = currentResolution,
                 surfaceEpoch = currentSurfaceEpoch(),
+                hidePreview = { currentHidePreview() },
                 onSurfaceCreated = { currentCreated() },
                 onSurfaceAvailable = { surface ->
                     // surfaceChanged 会重复触发，同一个 Surface 不重复跨进程上报
@@ -249,11 +252,28 @@ private fun WatchdogStatusBadge(status: PreviewBadgeStatus, modifier: Modifier =
 @Composable
 internal fun FullscreenPreview(
     resolution: DisplayResolution,
+    canInjectInput: Boolean,
+    /** 变了就重查一次输入能力 */
+    inputCapabilityKey: Any,
+    dock: FloatingDock,
+    onDockChange: (FloatingDock) -> Unit,
+    onRefreshInputCapability: () -> Unit,
+    onPrepareTextInput: () -> Unit,
+    onSendText: (text: String, onResult: (Boolean) -> Unit) -> Unit,
+    onSendKey: (Int) -> Unit,
     onExit: () -> Unit,
     onTouch: (x: Int, y: Int, action: PreviewTouchAction, contact: Int) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val activity = LocalContext.current.findActivity()
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    var isInputBarVisible by remember { mutableStateOf(false) }
+    val cutout = currentCutoutSafeInsetsPx()
+
+    LaunchedEffect(inputCapabilityKey) { onRefreshInputCapability() }
+    LaunchedEffect(canInjectInput) {
+        if (!canInjectInput) isInputBarVisible = false
+    }
 
     DisposableEffect(activity) {
         val controller = activity?.window?.let {
@@ -274,12 +294,19 @@ internal fun FullscreenPreview(
         onDispose { if (original != null) activity.requestedOrientation = original }
     }
 
-    BackHandler(onBack = onExit)
+    BackHandler {
+        if (isInputBarVisible) {
+            isInputBarVisible = false
+        } else {
+            onExit()
+        }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .onSizeChanged { containerSize = it },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -290,17 +317,28 @@ internal fun FullscreenPreview(
         ) {
             content()
         }
-        IconButton(
-            onClick = onExit,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(MaaDesignTokens.Spacing.sm),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.tasks_preview_exit_fullscreen),
-                tint = Color.White,
-                modifier = Modifier.size(MaaDesignTokens.IconSize.md),
+        FullscreenPreviewControls(
+            containerSize = containerSize,
+            cutout = cutout,
+            canInjectInput = canInjectInput,
+            isInputBarVisible = isInputBarVisible,
+            dock = dock,
+            onDockChange = onDockChange,
+            onExitFullscreen = onExit,
+            onToggleInputBar = {
+                val opening = !isInputBarVisible
+                isInputBarVisible = opening
+                if (opening) onPrepareTextInput()
+            },
+        )
+        if (isInputBarVisible) {
+            VirtualDisplayInputBar(
+                onSendText = onSendText,
+                onSendKey = onSendKey,
+                onDismiss = { isInputBarVisible = false },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(virtualDisplayInputBarPadding(cutout)),
             )
         }
     }

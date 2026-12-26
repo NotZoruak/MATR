@@ -6,6 +6,7 @@ import com.aliothmoon.maafw.IMaaRunnerCallback
 import com.aliothmoon.maafw.ITextInputSink
 import com.aliothmoon.maafw.ITouchEventCallback
 import com.aliothmoon.maafw.RemoteService
+import com.aliothmoon.maafw.constant.VirtualDisplayStatus
 import com.aliothmoon.maafw.constant.WakeUnlockResult
 import com.aliothmoon.maafw.domain.RemoteBackend
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,14 +108,24 @@ open class FakePrivilegedService : RemoteService {
         return true
     }
     override fun setVirtualDisplayMode(mode: Int): Boolean = true
+    var setVirtualDisplayBackendHandler: ((Int) -> Boolean)? = null
+    val setVirtualDisplayBackendCalls = mutableListOf<Int>()
+    override fun setVirtualDisplayBackend(mode: Int): Boolean {
+        setVirtualDisplayBackendCalls += mode
+        return setVirtualDisplayBackendHandler?.invoke(mode) ?: true
+    }
     /** 最近一次建屏参数 (width, height, dpi) */
     var lastVirtualDisplayResolution: Triple<Int, Int, Int>? = null
 
     override fun setVirtualDisplayResolution(width: Int, height: Int, dpi: Int) {
         lastVirtualDisplayResolution = Triple(width, height, dpi)
     }
-    override fun startVirtualDisplay(): Int = 1
-    override fun stopVirtualDisplay() = Unit
+    var startVirtualDisplayResult: Int = 1
+    override fun startVirtualDisplay(): Int = startVirtualDisplayResult
+    var stopVirtualDisplayCount: Int = 0
+    override fun stopVirtualDisplay() {
+        stopVirtualDisplayCount++
+    }
     override fun isAppOnVirtualDisplay(packageName: String?): Boolean = true
     override fun moveAppToVirtualDisplay(packageName: String?): Boolean = true
     override fun setForceFullscreenOnVirtualDisplay(enabled: Boolean) = Unit
@@ -122,11 +133,35 @@ open class FakePrivilegedService : RemoteService {
     override fun setForcedDisplaySize(width: Int, height: Int): Boolean = true
     override fun clearForcedDisplaySize(): Boolean = true
     override fun setMonitorSurface(surface: Surface?) = Unit
+    val previewMinIntervals = mutableListOf<Int>()
+    override fun setPreviewMinIntervalMs(intervalMs: Int) {
+        previewMinIntervals += intervalMs
+    }
     override fun setTouchCallback(callback: ITouchEventCallback?) = Unit
     override fun touchDown(x: Int, y: Int, contact: Int) = Unit
     override fun touchMove(x: Int, y: Int, contact: Int) = Unit
     override fun touchUp(x: Int, y: Int, contact: Int) = Unit
-    override fun grantPermissions(packageName: String?, uid: Int, permissions: Int): Int = permissions
+    var injectTextResult: Int = com.aliothmoon.maafw.constant.TextInputResult.OK
+    val injectedTexts = mutableListOf<String>()
+    override fun injectText(text: String?): Int {
+        injectedTexts += text.orEmpty()
+        return injectTextResult
+    }
+    var sendKeyResult: Boolean = true
+    val sentKeys = mutableListOf<Int>()
+    override fun sendKey(keyCode: Int): Boolean {
+        sentKeys += keyCode
+        return sendKeyResult
+    }
+    var grantPermissionsCalls: MutableList<Triple<String, Int, Int>> = mutableListOf()
+        private set
+    var grantPermissionsError: Throwable? = null
+
+    override fun grantPermissions(packageName: String?, uid: Int, permissions: Int): Int {
+        grantPermissionsCalls += Triple(packageName.orEmpty(), uid, permissions)
+        grantPermissionsError?.let { throw it }
+        return permissions
+    }
     override fun isPackageInstalled(packageName: String?): Boolean = true
     override fun setRunnerCallback(callback: IMaaRunnerCallback?) {
         runnerCallback = callback
@@ -160,12 +195,83 @@ open class FakePrivilegedService : RemoteService {
     /** 缓存帧要真 controller 才有；测试里没有可落盘的东西 */
     override fun saveCachedImage(path: String?): Boolean = false
 
+    override fun finishWebView(id: Long, success: Boolean) = Unit
+
     override fun getProcessExitRecords(packageName: String?, sinceMs: Long, maxNum: Int): String = "[]"
 
     override fun dumpSystemLog(sinceMs: Long, untilMs: Long, pid: Int, processPrefix: String?): String = ""
 
+    var lastLogMinPriority: Int? = null
+    var lastLogTzOffsetSeconds: Int? = null
+    val runtimeLogTails = mutableMapOf<String, String>()
+    var crashLogDump: String = ""
+    var avcDeniedDump: String = ""
+
+    override fun setLogMinPriority(priority: Int) {
+        lastLogMinPriority = priority
+    }
+
+    override fun setLogTzOffsetSeconds(offsetSec: Int) {
+        lastLogTzOffsetSeconds = offsetSec
+    }
+
+    override fun readRuntimeLogTail(fileName: String?, maxBytes: Int): String =
+        fileName?.let { runtimeLogTails[it] }.orEmpty()
+
+    override fun dumpCrashLog(deadPid: Int, processName: String?, sinceMs: Long): String = crashLogDump
+
+    override fun dumpAvcDenied(packageName: String?, pids: IntArray?): String = avcDeniedDump
+
+    val labFlagUpdates = mutableListOf<Set<String>>()
+    override fun setLabFlags(enabledIds: Array<out String>?) {
+        labFlagUpdates += enabledIds?.toSet().orEmpty()
+    }
+
+    val primaryScreenKeepOnCalls = mutableListOf<Boolean>()
+    override fun setPrimaryScreenKeepOn(enabled: Boolean) {
+        primaryScreenKeepOnCalls += enabled
+    }
+
+    var shutdownResult: Boolean = true
+    var shutdownCount: Int = 0
+        private set
+
+    override fun shutdown(): Boolean {
+        shutdownCount++
+        return shutdownResult
+    }
+
+    val runtimeLogs = mutableMapOf<String, ByteArray>()
+
+    override fun readRuntimeLogChunk(fileName: String?, offset: Long, maxBytes: Int): ByteArray {
+        val data = runtimeLogs[fileName] ?: return ByteArray(0)
+        if (offset >= data.size) return ByteArray(0)
+        return data.copyOfRange(offset.toInt(), minOf(data.size, offset.toInt() + maxBytes))
+    }
+
+    val previewHeldCalls = mutableListOf<Boolean>()
+
+    override fun setPreviewHeld(held: Boolean) {
+        previewHeldCalls += held
+    }
+
+    val sinceForceStop = mutableMapOf<String, Long>()
+
+    override fun millisSinceForceStop(packageName: String?): Long = sinceForceStop[packageName] ?: -1L
+
+    var syncScheduleDaemonResult: Boolean = true
+    val syncedSchedulePlans = mutableListOf<String?>()
+
+    override fun syncScheduleDaemon(plan: String?): Boolean {
+        syncedSchedulePlans += plan
+        return syncScheduleDaemonResult
+    }
+
     var flagTier: Int = -1
+    var virtualDisplayStatus: VirtualDisplayStatus? = null
     override fun getVirtualDisplayFlagTier(): Int = flagTier
+    override fun getVirtualDisplayStatusJson(): String = (virtualDisplayStatus
+        ?: VirtualDisplayStatus(displayId = if (flagTier >= 0) 1 else -1, flagTier = flagTier)).toWireJson()
     override fun dumpThreads(): String = ""
 
     var displayPowerSyncResult: Boolean = true
@@ -204,15 +310,17 @@ class FakePrivilegedServicePort(
     private val _state = MutableStateFlow(PrivilegedServiceState.Connected)
     override val serviceState: StateFlow<PrivilegedServiceState> = _state.asStateFlow()
 
+    /** 与生产实现一致：断开类状态发出之前后端已经清掉 */
     fun emit(state: PrivilegedServiceState) {
+        if (state == PrivilegedServiceState.Died || state == PrivilegedServiceState.Disconnected) currentBackend = null
         _state.value = state
     }
 
-    override val currentBackend: RemoteBackend? = RemoteBackend.SHIZUKU
+    override var currentBackend: RemoteBackend? = RemoteBackend.SHIZUKU
 
     var unbindCount = 0
 
-    override fun bind() = Unit
+    override fun bind(force: Boolean) = Unit
     override fun unbind() {
         unbindCount++
     }

@@ -4,6 +4,7 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import com.aliothmoon.maafw.domain.UserConfiguration
+import com.aliothmoon.maafw.runner.RunDurationLimit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -63,8 +64,17 @@ object UserConfigurationSerializer : Serializer<UserConfiguration> {
             throw CorruptionException("UserConfiguration structure invalid", e)
         }
         if (envelope.schemaVersion != SCHEMA_VERSION) return defaultValue
-        return envelope.config.withSecretsOpened(OptionSecretCipher::open)
+        return envelope.config
+            .withSecretsOpened(OptionSecretCipher::open)
+            .withNormalizedDurationLimits()
     }
+
+    private fun UserConfiguration.withNormalizedDurationLimits(): UserConfiguration = copy(
+        configurations = configurations.map { config ->
+            val clamped = RunDurationLimit.normalizeOrNull(config.runDurationLimitMinutes)
+            if (clamped == config.runDurationLimitMinutes) config else config.copy(runDurationLimitMinutes = clamped)
+        },
+    )
 
     /**
      * password 字段只在这一层加解密：内存里的领域值恒为明文，磁盘上恒为密文。

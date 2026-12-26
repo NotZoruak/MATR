@@ -1,4 +1,5 @@
 changelog:
+  # 分类只引用 .github/labels.json 中的唯一标签，不再维护未创建的别名。
   exclude:
     labels:
       - skip-changelog
@@ -8,24 +9,18 @@ changelog:
     - title: 新增
       labels:
         - enhancement
-        - feature
-        - feat
     - title: 修复
       labels:
         - bug
-        - fix
     - title: 优化
       labels:
         - performance
-        - perf
-        - optimization
     - title: 依赖更新
       labels:
         - dependencies
     - title: 文档
       labels:
         - documentation
-        - docs
     - title: 其他变更
       labels:
         - '*'

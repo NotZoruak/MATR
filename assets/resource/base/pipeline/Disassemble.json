@@ -10,7 +10,7 @@
     "timeout": 120000,
     "next": [
       "D_DetectEmptyMailbox",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "D_CheckHomeBrightness",
@@ -71,7 +71,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -96,10 +96,12 @@
   },
   "D_OpenMenuAfterEmptyMailbox": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1179, 8, 95, 56],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -134,7 +136,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -155,10 +157,12 @@
   },
   "D_DetectMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -384,10 +388,12 @@
   },
   "D_FilterConfirmForDisassemble": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 75, 43],
-        "expected": "确定"
+        "roi": [596, 604, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_2.png",
+        "green_mask": false,
+        "threshold": [0.97]
       }
     },
     "action": {"type": "Click"},
@@ -527,10 +533,12 @@
   },
   "D_OpenMenuForMailbox": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1179, 8, 95, 56],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -593,7 +601,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1225, 6, 52, 51],
-        "template": ["Common/黑色关闭按钮1.png"]
+        "template": ["templates/Common/navigation/黑色关闭按钮1.png"]
       }
     },
     "action": {"type": "Click"},
@@ -779,10 +787,12 @@
   },
   "D_FilterConfirmForMailbox": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [603, 603, 75, 43],
-        "expected": "确定"
+        "roi": [599, 607, 85, 43],
+        "template": "templates/Common/filter/绿色确定按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -843,10 +853,12 @@
   },
   "D_CloseFilterPopup": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [487, 65, 91, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

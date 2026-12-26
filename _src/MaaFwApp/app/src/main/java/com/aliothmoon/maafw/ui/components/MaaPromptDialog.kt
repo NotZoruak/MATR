@@ -1,9 +1,12 @@
 package com.aliothmoon.maafw.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +42,8 @@ fun MaaPromptDialog(
     // null 走默认槽位色；语义色（error/primary）由调用方给
     iconTint: Color? = null,
     titleColor: Color? = null,
+    /** 接在正文下面，如输入框 */
+    content: @Composable () -> Unit = {},
 ) {
     OpaqueTheme {
         AlertDialog(
@@ -62,7 +67,15 @@ fun MaaPromptDialog(
                     Text(title, color = titleColor ?: Color.Unspecified)
                 }
             },
-            text = { Text(message, style = MaterialTheme.typography.bodyLarge) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
+                ) {
+                    Text(message, style = MaterialTheme.typography.bodyLarge)
+                    content()
+                }
+            },
             confirmButton = {
                 TextButton(onClick = onConfirm) { Text(confirmText) }
             },

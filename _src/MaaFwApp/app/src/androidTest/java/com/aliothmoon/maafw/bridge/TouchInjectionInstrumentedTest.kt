@@ -29,12 +29,36 @@ class TouchInjectionInstrumentedTest {
         }
     }
 
-    private fun event(step: TouchPointerSequence.Step): MotionEvent {
-        val method = InputControlUtils::class.java.getDeclaredMethod(
-            "obtainEvent", List::class.java, Long::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
-        ).apply { isAccessible = true }
-        val action = step.actionMasked or (step.changingIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
-        return method.invoke(null, step.pointers, SystemClock.uptimeMillis(), action, -1) as MotionEvent
+    @Test
+    fun cancelCarriesTheCanceledFlagAndZeroPressure() {
+        val down = TouchPointerSequence.plan(TouchPointerSequence.Kind.Down, emptyList(), 0, 10f, 20f)
+        val now = SystemClock.uptimeMillis()
+        val event = obtain(down.pointers, now, MotionEvent.ACTION_CANCEL, MotionEvent.FLAG_CANCELED)
+        try {
+            assertEquals(MotionEvent.ACTION_CANCEL, event.actionMasked)
+            assertEquals(MotionEvent.FLAG_CANCELED, event.flags and MotionEvent.FLAG_CANCELED)
+            assertEquals(0f, event.getPressure(0), 0f)
+        } finally { event.recycle() }
+    }
+
+    private fun event(step: TouchPointerSequence.Step): MotionEvent = obtain(
+        step.pointers,
+        SystemClock.uptimeMillis(),
+        step.actionMasked or (step.changingIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+        flags = 0,
+    )
+
+    private fun obtain(
+        pointers: List<TouchPointerSequence.Pointer>,
+        now: Long,
+        action: Int,
+        flags: Int,
+    ): MotionEvent {
+        val int = Int::class.javaPrimitiveType
+        val long = Long::class.javaPrimitiveType
+        val method = InputControlUtils::class.java
+            .getDeclaredMethod("obtainEvent", List::class.java, long, long, int, int, int)
+            .apply { isAccessible = true }
+        return method.invoke(null, pointers, now, now, action, -1, flags) as MotionEvent
     }
 }

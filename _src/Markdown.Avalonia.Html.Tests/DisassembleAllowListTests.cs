@@ -61,6 +61,13 @@ public class DisassembleAllowListTests
     }
 
     [Theory]
+    [InlineData(134, true)]
+    [InlineData(299, true)]
+    [InlineData(367, false)]
+    public void 清仓刀名OCR只接受刀名列横坐标(int x, bool expected)
+        => Assert.Equal(expected, ForgeDisassembleSelectAction.IsClearanceSwordNameResult(x));
+
+    [Theory]
     [InlineData(3, 250, 260, "D_ClickDisassembleButton")]
     [InlineData(30, 260, 260, "D_ClickDisassembleButton")]
     [InlineData(0, 250, 260, "D_OpenMenuForMailbox")]

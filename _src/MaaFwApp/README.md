@@ -84,7 +84,7 @@ python scripts/setup_maa_framework.py
 ./gradlew :app:installDebug          # Windows 用 .\gradlew.bat
 ```
 
-未配置 `pi.profile` 时构建不会失败，只是包里没有资源。Release 签名读 `KEYSTORE_PATH` 等环境变量或 `local.properties`；缺了就打出未签名包。
+debug 包的包名末尾带 `.dev`，与 release 包并存，两边配置互不相通。未配置 `pi.profile` 时构建不会失败，只是包里没有资源。Release 签名读 `KEYSTORE_PATH` 等环境变量或 `local.properties`；缺了就打出未签名包。
 
 ## 相关项目
 

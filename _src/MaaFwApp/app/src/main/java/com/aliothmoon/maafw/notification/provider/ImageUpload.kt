@@ -18,10 +18,6 @@ internal fun discordMultipart(content: String, image: NotificationImage): Multip
         .addFormDataPart("files[0]", image.fileName, image.toRequestBody())
         .build()
 
-/**
- * 文字和图片同一次请求发出的渠道用：附件被拒就退回纯文字
- * 网络异常默认不重发，对端可能其实已经收到
- */
 /** 图片单独发一条的渠道用：文字发成了才补图，图发不出去不影响结果 */
 internal suspend fun NotificationProvider.sendThenAttach(
     title: String,
@@ -35,16 +31,17 @@ internal suspend fun NotificationProvider.sendThenAttach(
     return result
 }
 
+/**
+ * 文字和图片同一次请求发出的渠道用：附件被拒就退回纯文字
+ * 网络异常不重发，对端可能其实已经收到
+ */
 internal suspend fun NotificationProvider.sendWithTextFallback(
     title: String,
     content: String,
-    retryOnTransient: Boolean = false,
     sendWithImage: suspend () -> NotificationSendResult,
 ): NotificationSendResult {
     val result = sendWithImage()
-    val retry = result is NotificationSendResult.Failed ||
-        (retryOnTransient && result is NotificationSendResult.Transient)
-    if (!retry) return result
+    if (result !is NotificationSendResult.Failed) return result
     Timber.w("%s image send failed, retry without image", id)
     return send(title, content)
 }

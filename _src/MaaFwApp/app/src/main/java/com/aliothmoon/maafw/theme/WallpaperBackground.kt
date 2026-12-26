@@ -94,19 +94,18 @@ fun WallpaperHost(
 @Composable
 fun WallpaperBackdrop(content: @Composable () -> Unit) {
     val backdrop = LocalWallpaperBackdrop.current
-    if (backdrop == null) {
-        content()
-        return
-    }
-    val window = LocalWindowInfo.current.containerSize
-    val windowSize = with(LocalDensity.current) { DpSize(window.width.toDp(), window.height.toDp()) }
+    // 单一组合槽位，切壁纸不重建二级页子树
     Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .wrapContentSize(Alignment.TopStart, unbounded = true)
-                .size(windowSize),
-        ) {
-            backdrop()
+        if (backdrop != null) {
+            val window = LocalWindowInfo.current.containerSize
+            val windowSize = with(LocalDensity.current) { DpSize(window.width.toDp(), window.height.toDp()) }
+            Box(
+                Modifier
+                    .wrapContentSize(Alignment.TopStart, unbounded = true)
+                    .size(windowSize),
+            ) {
+                backdrop()
+            }
         }
         content()
     }

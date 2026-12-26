@@ -54,4 +54,7 @@ object Routes {
     const val APP_LOG_DETAIL = "app_log_detail/{file}"
     const val APP_LOG_DETAIL_ARG = "file"
     fun appLogDetail(fileName: String) = "app_log_detail/$fileName"
+
+    /** 实验室：实验性功能与机型兼容性修复开关 */
+    const val LAB = "lab"
 }

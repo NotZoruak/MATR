@@ -150,6 +150,27 @@ public class TeamSelectionPipelineTests
     }
 
     [Fact]
+    public void 右下角部队选择按钮使用公共按钮模板()
+    {
+        foreach (var (file, name) in new[]
+        {
+            ("RegimentBattle", "RB_EnterEvent"),
+            ("Underground", "U_EnterUnderground"),
+        })
+        {
+            var node = ReadPipeline(file)[name]!;
+            var recognition = node["recognition"]!;
+            Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+            var param = recognition["param"]!;
+            Assert.Equal("templates/Common/troops/部队选择按钮.png", param["template"]!.GetValue<string>());
+            Assert.Equal(new[] { 1138, 603, 128, 72 }, Numbers(param["roi"]!));
+            Assert.False(param["green_mask"]!.GetValue<bool>());
+            Assert.Equal(0.95, param["threshold"]![0]!.GetValue<double>());
+            Assert.Equal("Click", node["action"]!["type"]!.GetValue<string>());
+        }
+    }
+
+    [Fact]
     public void 所有选队选项覆盖应接近同一队伍点击位置()
     {
         var expectedTargets = new[]
@@ -209,10 +230,31 @@ public class TeamSelectionPipelineTests
         Assert.Null(start["action"]);
         Assert.Equal(new[] { "FC_ClickTeam" }, Strings(start["next"]!));
         Assert.True(JsonNode.DeepEquals(start["next"], pipeline["FC_IsFormationOverview"]!["next"]));
-        var steps = Enumerable.Range(1, 6).Select(i => $"FC_ConfigureSwordSlot{i}")
-            .Append("FC_OpenEquip").Append("FC_IsBackToFormation");
-        foreach (var name in steps)
-            Assert.Equal(new[] { "部队编成", "部队选择" }, Strings(pipeline[name]!["recognition"]!["param"]!["expected"]!));
+        var templateSteps = Enumerable.Range(1, 6).Select(i => $"FC_ConfigureSwordSlot{i}")
+            .Append("FC_OpenEquip");
+        foreach (var name in templateSteps)
+        {
+            var recognition = pipeline[name]!["recognition"]!;
+            Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
+            var param = recognition["param"]!;
+            Assert.Equal(
+                new[] { 561, 1, 160, 49 },
+                param["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
+            Assert.Equal(
+                new[]
+                {
+                    "templates/Common/troops/部队编成.png",
+                    "templates/Common/troops/部队选择.png"
+                },
+                Strings(param["template"]!));
+            Assert.Equal(
+                new[] { 0.95, 0.95 },
+                param["threshold"]!.AsArray().Select(item => item!.GetValue<double>()));
+            Assert.False(param["green_mask"]!.GetValue<bool>());
+        }
+        var back = pipeline["FC_IsBackToFormation"]!["recognition"]!;
+        Assert.Equal("OCR", back["type"]!.GetValue<string>());
+        Assert.Equal(new[] { "部队编成", "部队选择" }, Strings(back["param"]!["expected"]!));
         var finish = pipeline["FC_FinishAtTeamSelect"]!;
         Assert.True(JsonNode.DeepEquals(start["recognition"], finish["recognition"]));
         Assert.Null(finish["action"]);

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Aliothmoon/MaaFwApp.git",
-  "commit": "66ba63ed6f7beb5bfaa712737f8a30715388c227",
-  "maafwapp_version": "0.3.0",
+  "commit": "ef25bedca10785e446d8c2d891390f23d6019df6",
+  "maafwapp_version": "0.4.2",
   "maafw_version": "v6.1.0-rc.1"
 }

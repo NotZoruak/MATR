@@ -8,10 +8,11 @@
       "default_check": false,
       "pipeline_override": {
         "S_CheckHomeBrightness": {
-          "next": ["[Anchor]S_RoundDone", "S_IsHome", "S_DetectWhereAmI"]
-        },
-        "S_LogMarchingDamageWord": {
-          "anchor": {"S_RoundDone": "S_CompleteCurrentTaskAfterDamage"}
+          "next": [
+            "[Anchor]S_RoundDone",
+            "S_IsHome",
+            "S_DetectWhereAmI"
+          ]
         },
         "S_StopOnDamagePopup": {"enabled": true},
         "IsPreDamage": {"enabled": false},
@@ -20,17 +21,27 @@
         "IsEquipmentShortagePopup": {"enabled": false},
         "S_StopOnEquipmentPopup": {"enabled": true},
         "MatrAndroidSortieEntry": {
-          "next": ["MatrAndroidSortieRunRound", "MatrAndroidSortieFinish"]
+          "next": [
+            "MatrAndroidSortieRunRound",
+            "MatrAndroidSortieFinish"
+          ]
         },
         "MatrAndroidSortieRunRound": {
           "max_hit": 3,
-          "next": ["Sortie"]
+          "next": [
+            "Sortie"
+          ]
         },
         "MatrAndroidSortieFinish": {
           "action": {"type": "StopTask"},
           "focus": {"Node.Action.Starting": "[常驻作战] 已完成配置的重复次数"}
         },
         "S_CompleteRound": {
+          "next": [
+            "MatrAndroidSortieEntry"
+          ]
+        },
+        "S_IsIsekaiRegionEnd": {
           "next": ["MatrAndroidSortieEntry"]
         },
         "CheckTrainingApplicationWithoutReward": {"repeat": 1}

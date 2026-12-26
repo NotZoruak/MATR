@@ -1,6 +1,7 @@
 package com.aliothmoon.maafw.telemetry
 
 import com.aliothmoon.maafw.MaaDispatchers
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -11,12 +12,13 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -49,13 +51,8 @@ class TaskFailureReporterTest {
 
     @Before
     fun setUp() {
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers)
         every { MaaDispatchers.IO } returns dispatcher
-    }
-
-    @After
-    fun tearDown() {
-        unmockkObject(MaaDispatchers)
     }
 
     private fun kotlinx.coroutines.test.TestScope.reporter(secrets: List<String> = emptyList()) = TaskFailureReporter(
@@ -156,5 +153,15 @@ class TaskFailureReporterTest {
 
         val sampled = (1..2_000).count { shouldSampleAttachment("run-$it", it.toLong(), 0.25) }
         assertTrue("sampled=$sampled", sampled in 400..600)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

@@ -18,9 +18,11 @@ MaaFramework 的 `.so` 不在本仓库里，需要先铺：
 
 ```bash
 python scripts/setup_maa_framework.py              # latest
-python scripts/setup_maa_framework.py --tag v5.x.x
+python scripts/setup_maa_framework.py --tag v6.x.x
 python scripts/setup_maa_framework.py --abi arm64-v8a
 ```
+
+只铺一个 ABI 时，`local.properties` 也要写 `build.debugAbi=arm64-v8a` 与 `build.releaseAbi=arm64-v8a`，否则默认按双 ABI 出包，release 会被 `.so` 数量检查拦下。
 
 ## 打包配方
 
@@ -39,18 +41,29 @@ pi.profile=D:/path/to/your-profile.yaml
 assets: D:/path/to/your-pi
 
 app:
-  id: yourpi          # 拼成 com.aliothmoon.maafw.yourpi，只收小写包段
+  id: yourpi          # 拼成 com.aliothmoon.maafw.yourpi（debug 包再加 .dev），只收小写包段
   label: Your PI
   icon: logo.png      # 只收 png / webp
 ```
 
 `app` 整段可省略，此时包名是 `com.aliothmoon.maafw`，图标用仓库自带的。
 
+debug 包的包名末尾多一段 `.dev`，与 release 包并存，配置互不相通。以前装过不带 `.dev` 的 debug 包，新包装上后它还在，里面启用的定时照常会跑，不用了就先导出配置再卸载。
+
 `include` 缺省为 `interface.json`、`tasks/**`、`resource/**`、`resource_*/**`、`data/**`、`locales/**`、`CONTACT`、`LICENSE`。写了 `include` 就完全以配方为准。`exclude` 叠在上面，用来挖掉大而不用的文件。`.git` / `node_modules` / `.venv` / `__pycache__` 构建期一定会去掉。
 
 图标文件必须落在白名单里，否则进不了包，界面上不会显示。agent 脚本如果放在资源仓库的 `agent/` 下，把 `agent/**` 加进 `include`。
 
 `display` 管运行在哪块屏上：`presets` 是后台模式虚拟屏的分辨率档位，缺省为内置的 720P@240dpi、1080P@280dpi；`foreground: false` 只留后台模式（Android 10 以下用不了），缺省为 `true`。
+
+`inference` 在构建期二选一指定 MaaFramework 的推理后端：`onnx`（默认，ONNX Runtime CPU）或 `ncnn`（NCNN CPU）。选哪个就只用哪个，不会回落到另一个。
+
+资源目录的 `model/ocr`、`model/classify`、`model/detect` 里，每个模型都要在同一目录下备齐所选后端的文件，缺了出包失败：
+
+- `onnx`：`<名称>.onnx`
+- `ncnn`：`<名称>.ncnn.param`、`<名称>.ncnn.bin`；分类与检测模型另要 `<名称>.ncnn.json`，OCR 目录另要 `keys.txt` 与 `rec`。OCR 只有 `rec` 没有 `det` 也能出包，但 NCNN 不像 ONNX 那样沿用前面资源目录里的 `det`，这样的目录只能给 `only_rec` 的节点用。`.ncnn.json` 的写法见 MaaFramework 的集成接口文档
+
+两套模型都有时会一起进包，想减小体积就在 `exclude` 里去掉用不上的那套，例如 `resource/model/ocr/*.onnx`。其他目录的模型（例如 agent 自己加载的）不检查，别一起排除掉。
 
 ## 资源约定
 
@@ -72,6 +85,53 @@ app:
 
 > [!NOTE]
 > 后台模式需要将应用启动在虚拟屏上，所以至少要有一个包含了 `StartApp` 的 task ，否则将无法启动目标应用！
+
+## 网页动作
+
+`MaaFwAppWebView` 是 MaaFwApp 注册的 Custom Action。可以从 Pipeline 直接执行，也可以让 Agent 通过 `MaaContextRunAction` 调用同一个节点。执行时要让 MaaFwApp 保持在前台，不能在小窗中启动。应用不会从后台强行弹出网页。
+
+例如，项目有一个供用户选颜色的 HTTPS 页面。把示例地址换成项目自己的页面：
+
+```json
+{
+    "ChooseColor": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "MaaFwAppWebView",
+                "custom_action_param": {
+                    "url": "https://example.org/choose",
+                    "script": "resource_android/data/web/choose-color.js",
+                    "output": "color.json",
+                    "timeout_ms": 180000
+                }
+            }
+        }
+    }
+}
+```
+
+- `url`：起始 HTTPS 地址。允许跳转到其他 HTTPS 站点登录，只有回到原来源（协议、域名、端口相同）的主页面才能提交。系统 WebView 需要支持文档起始脚本和网页消息。
+- `script`：相对 PI 根目录（`interface.json` 所在目录）的 UTF-8 脚本路径。默认打包范围已包含 `resource_*/**`；自定义 `include` 时，记得包含脚本，例如加一行 `- resource_android/**`。
+- `output`：单个文件名，不能带目录。结果写到 PI 根目录下的 `webview/`，例如 Agent 以默认工作目录读取 `webview/color.json`。`webview/` 是运行时保留目录，不要把同名根目录打进资源包，否则更新时可能被整体替换。
+- `timeout_ms`：从发出请求到保存结果的时限，默认 180000 毫秒，范围 1 到 540000 毫秒，给 Agent 通信留出返回时间。
+
+`MaaFwAppWebView` 这个名字由应用占用，Agent 再注册同名的 Custom Action 会连接失败，整轮任务无法启动。桌面端也要用同一个节点时，让 Agent 只在环境变量 `PI_CLIENT_NAME` 不是 `MaaFwApp` 时注册自己的实现。
+
+项目脚本在原来源主页面的脚本之前执行。脚本包在主页面判断的代码块中，顶层 `let`、`const` 和 `class` 只在块内可见。需要让页面调用的函数请显式挂到 `window` 上。假设颜色按钮带有 `data-color="blue"` 等属性，可以直接监听点击：
+
+```js
+document.addEventListener("click", event => {
+    const color = event.target.closest("[data-color]")?.dataset.color;
+    if (color) MaaWeb.postMessage("submit", JSON.stringify({ color }));
+});
+```
+
+`MaaWeb.postMessage(method, data)` 目前只支持 `"submit"`。`data` 必须是字符串，若要保存 JSON，请先用 `JSON.stringify` 转成文本。首次有效提交会关闭网页，应用只将 `data` 按 UTF-8 原样保存，不解析业务内容。网页也能访问 `MaaWeb`，请只打开可信站点；调用方自行校验业务数据，不要提交 Cookie、令牌等登录信息。
+
+系统返回键优先后退到上一页，没有可后退的页面时才关闭。右上角关闭按钮始终直接关闭网页。
+
+**只在动作成功后读文件。** `MaaContextRunAction` 返回的是动作 ID，要用 `MaaTaskerGetActionDetail` 查询 `success`。用户关闭网页、超时或写入失败时动作失败，停止整轮任务也会关闭页面。上次成功的文件可能仍在，不要用文件是否存在判断本次成功。长期保存和用后清理由项目负责。
 
 ## Agent
 
@@ -250,8 +310,9 @@ Mirror酱 上的版本号同样要能按 SemVer 解析，下载完按它给的 s
 | 构建直接报 `agent.sourceDir` / `runtimes` | 两个必须一起写；没有 agent 就把整段删掉 |
 | `runtimes` 条数对不上 | 必须和 PI 的 `agent[]` 按序一一对应 |
 | 构建直接报 `executable of a nativeLibs entry must be a lib*.so file name` | `nativeLibs` 条目的入口必须叫 `lib*.so` 且不带目录：Android 装机只解压这种名字，别的到设备上就不存在 |
-| 开始任务提示「Agent 启动失败: <名字>」 | 具体原因只在特权进程的 logcat：`adb logcat -s MaaFw` 里 `MaaRunner: prepare failed: agent[n]:` 那行。在设置里打开调试模式后重试，这份 logcat 会存进日志导出包的 `debug/logcat/core/`。最常见的是 PI 声明了 agent、配方没配 |
+| 开始任务提示「Agent 启动失败: <名字>」 | 具体原因在特权进程日志里 `MaaRunner: prepare failed: agent[n]:` 那行：设置里导出日志，看 `debug/logcat/remote/`；或 `adb logcat -s MaaFw`。agent 自己打的输出要先打开调试模式再重试。最常见的是 PI 声明了 agent、配方没配 |
 | 出包时报 `the agent runtimes in the profile do not match …` | 下面逐条列出缺的东西：`no <abi>/<bundle 或 jniLibs>/** files` 是 dist 没出全或 `agent.abi` 多写了一项，`… is missing` 是 `executable` 写错或那个 ABI 漏了入口文件。`runtimes[n]` 从 0 数 |
+| 出 release 包时报 `x86_64 .so count … is smaller than arm64-v8a` | 双 ABI 包里 x86_64 的 `.so` 比 arm64 少，MuMu 等模拟器会误选 arm64。补齐 x86_64 的产物（agent 只出了 arm64 的，配方 `agent.abi` 加上 x86_64 并出一份），或在 `local.properties` 写 `build.releaseAbi=arm64-v8a` 只出 arm64。debug 包只告警，对应 `build.debugAbi` |
 | 图标不显示 | 文件没进 `include`，或不是 png / webp |
 | 换了资源重装，设备还是旧内容 | 只换资源、没改本仓库时版本号不变，清应用数据或再交一次提交 |
 | 虚拟屏内容为空 | 请检查是否运行过包含了 `StartApp` 的 task 并且没有在前台抢占目标应用 |

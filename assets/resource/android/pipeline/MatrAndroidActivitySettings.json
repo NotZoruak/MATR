@@ -1,7 +1,6 @@
 {
   "MatrAndroidActivitySettings": {
     "attach": {
-      "prefix": "RB_",
       "goal_enabled": false,
       "total_goal": 300000,
       "date_plan": false,

@@ -4,6 +4,7 @@
   由服务运行时打开（见 AccessibilityHelperService.applyKeyFiltering），其余时间按键不经过本服务
   canRetrieveWindowContent + flagRetrieveInteractiveWindows：InputText 写中文等文本时按显示屏找焦点输入框；
   只在写的那一刻主动查，事件只订阅低频的窗口状态变化，不接内容变化那种高频事件
+  不加 feedbackHaptic：会命中 HyperOS 动态保活白名单 (feedbackType & 7) != 0，划卡清不掉进程
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"

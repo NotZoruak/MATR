@@ -847,10 +847,10 @@ if ([string]::IsNullOrWhiteSpace($javaHomePath) -or !(Test-Path -LiteralPath (Jo
 }
 $javaHomePath = (Resolve-Path -LiteralPath $javaHomePath).Path
 
-# 测试包固定使用本机密钥，密钥位于被忽略的配置目录，不进入仓库版本控制。
+# 发布包固定使用本机密钥，密钥位于被忽略的配置目录，不进入仓库版本控制。
 $signingPasswordPath = Join-Path $repoRoot 'config/android/matr-debug.password'
 if (!(Test-Path -LiteralPath $signingPasswordPath -PathType Leaf)) {
-    throw '缺少 config/android/matr-debug.password，请恢复固定测试签名对应的密码文件。'
+    throw '缺少 config/android/matr-debug.password，请恢复固定签名对应的密码文件。'
 }
 $androidSigningKeyAlias = 'matr-debug'
 if ([string]::IsNullOrWhiteSpace($SigningKeyStorePath)) {
@@ -858,7 +858,7 @@ if ([string]::IsNullOrWhiteSpace($SigningKeyStorePath)) {
 }
 $SigningKeyStorePath = [IO.Path]::GetFullPath($SigningKeyStorePath)
 if (!(Test-Path -LiteralPath $SigningKeyStorePath)) {
-    throw "固定 Android 测试签名密钥不存在：$SigningKeyStorePath。为避免更新时签名改变，请先恢复原固定密钥。"
+    throw "固定 Android 签名密钥不存在：$SigningKeyStorePath。为避免更新时签名改变，请先恢复原固定密钥。"
 }
 
 $localPropertiesPath = Join-Path $upstreamPath 'local.properties'
@@ -970,9 +970,10 @@ $agentPath = (Join-Path $buildRoot 'agent').Replace('\', '/')
 $profilePath = Join-Path $buildRoot 'profile.yaml'
 $profile = @"
 assets: "$assetsPath"
+inference: onnx
 app:
   id: matrandroid
-  label: MATR 安卓测试
+  label: MATR
 update:
   mirrorchyanRid: "$mirrorChyanRid"
 display:
@@ -1016,9 +1017,22 @@ $localPropertiesPath = Join-Path $upstreamPath 'local.properties'
 $localPropertiesOriginal = $null
 if (Test-Path -LiteralPath $localPropertiesPath) {
     $localPropertiesOriginal = Get-Content -Raw -LiteralPath $localPropertiesPath
-    $localPropertiesForBuild = [regex]::Replace($localPropertiesOriginal, '(?m)^pi\.profile=.*(?:\r?\n|$)', '')
-    [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesForBuild, [Text.UTF8Encoding]::new($false))
 }
+$localPropertiesForBuild = if ($null -eq $localPropertiesOriginal) { '' } else { $localPropertiesOriginal }
+$localPropertiesForBuild = [regex]::Replace($localPropertiesForBuild, '(?m)^pi\.profile=.*(?:\r?\n|$)', '')
+$localPropertiesForBuild = [regex]::Replace(
+    $localPropertiesForBuild,
+    '(?m)^build\.(?:debugAbi|releaseAbi)=.*(?:\r?\n|$)',
+    ''
+)
+# MATR 只提供 ARM64 Agent 与原生库，发布包必须是单 ABI，
+# 否则客户端会把自己识别为 universal，更新时无法匹配 android/arm64 渠道。
+if ($localPropertiesForBuild.Length -gt 0 -and !$localPropertiesForBuild.EndsWith("`n")) {
+    $localPropertiesForBuild += "`n"
+}
+$localPropertiesForBuild += "build.debugAbi=arm64-v8a`n"
+$localPropertiesForBuild += "build.releaseAbi=arm64-v8a`n"
+[IO.File]::WriteAllText($localPropertiesPath, $localPropertiesForBuild, [Text.UTF8Encoding]::new($false))
 Push-Location $upstreamPath
 try {
     $gradleArguments = @(
@@ -1033,7 +1047,7 @@ try {
         "-Pmatr.signingPasswordFile=$signingPasswordPath",
         "-Pmatr.signingKeyAlias=$androidSigningKeyAlias",
         "-Ppi.profile=$profilePath",
-        ':app:assembleDebug'
+        ':app:assembleRelease'
     )
     if ($GradleOffline) { $gradleArguments += '--offline' }
     & $gradleCommand @gradleArguments
@@ -1046,16 +1060,36 @@ try {
     $env:GRADLE_USER_HOME = $originalGradleUserHome
     if ($null -ne $localPropertiesOriginal) {
         [IO.File]::WriteAllText($localPropertiesPath, $localPropertiesOriginal, [Text.UTF8Encoding]::new($false))
+    } else {
+        Remove-Item -LiteralPath $localPropertiesPath -ErrorAction SilentlyContinue
     }
 }
 
-$builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/debug/app-debug.apk'
-if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 debug APK。' }
+$builtApk = Join-Path $upstreamPath 'app/build/outputs/apk/release/app-release.apk'
+if (!(Test-Path -LiteralPath $builtApk)) { throw 'MaaFwApp 未生成 release APK。' }
+
+# MATR 发布包必须保持旧 applicationId，否则已安装用户无法覆盖升级；
+# 用 aapt 独立核对，避免只依赖 init 脚本。
+$packageBadgingLines = @(& $aaptPath dump badging $builtApk 2>$null)
+if ($LASTEXITCODE -ne 0) { throw 'aapt 无法读取生成的 APK 信息。' }
+$packageBadging = $packageBadgingLines | Where-Object { $_ -match '^package:' } | Select-Object -First 1
+if ([string]$packageBadging -notmatch "name='com\.aliothmoon\.maafw\.matrandroid'") {
+    throw "MATR APK 包名错误，必须为 com.aliothmoon.maafw.matrandroid：$packageBadging"
+}
 
 # 构建后再次检查 Agent 描述文件，防止旧版 YAML 解析把 {nativeLibs} 变成空字符串。
 Add-Type -AssemblyName System.IO.Compression
 $apkArchive = [IO.Compression.ZipFile]::OpenRead($builtApk)
 try {
+    $nativeAbis = @(
+        $apkArchive.Entries |
+            Where-Object FullName -Match '^lib/[^/]+/' |
+            ForEach-Object { ($_.FullName -split '/')[1] } |
+            Sort-Object -Unique
+    )
+    if ($nativeAbis.Count -ne 1 -or $nativeAbis[0] -ne 'arm64-v8a') {
+        throw "MATR APK 必须只包含 arm64-v8a 原生库，实际为：$($nativeAbis -join ', ')"
+    }
     $descriptorEntry = $apkArchive.GetEntry('assets/agent/agent-runtime.json')
     if ($null -eq $descriptorEntry) {
         throw 'APK 缺少 Agent 运行时描述文件。'
@@ -1075,7 +1109,7 @@ try {
 }
 
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-debug.apk"
+    $OutputPath = Join-Path $repoRoot "dist/MATR-Android-$androidBuildVersionCode-arm64-release.apk"
 }
 if ($isBundledHost) {
     & python -X utf8 (Join-Path $PSScriptRoot 'verify_host.py') $upstreamPath

@@ -37,6 +37,7 @@ internal fun buildSummary(
             add("agent" to (profile.agentSourceDir?.let { "${it.normalizedPath()}  $runtimes" } ?: "none"))
         }
         add("MaaFramework" to frameworkVersion.ifEmpty { "unknown, scripts/setup_maa_framework.py has not run" })
+        add("inference" to profile.inferenceBackend)
         add("ABI" to "debug ${debugAbis.packageText()}  release ${releaseAbis.packageText()}")
         add("signing" to if (releaseSigned) "release keystore configured" else "no keystore, release stays unsigned")
     }

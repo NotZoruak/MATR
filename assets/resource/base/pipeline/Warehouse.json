@@ -2,7 +2,7 @@
   "Warehouse_Start": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "[JumpBack]IsAnnouncementPopup",
@@ -44,10 +44,12 @@
   },
   "Warehouse_ClickMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1190, 11, 73, 53],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -67,7 +69,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [395, 14, 90, 27]
+        "roi": [395, 14, 90, 27],
+        "only_rec": true
       }
     },
     "action": {
@@ -86,7 +89,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [532, 13, 91, 28]
+        "roi": [532, 13, 91, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -105,7 +109,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [672, 13, 92, 28]
+        "roi": [672, 13, 92, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -124,7 +129,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [811, 13, 93, 28]
+        "roi": [811, 13, 93, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -143,7 +149,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1145, 354, 106, 29]
+        "roi": [1145, 354, 106, 29],
+        "only_rec": true
       }
     },
     "action": {
@@ -162,7 +169,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1142, 517, 107, 30]
+        "roi": [1142, 517, 107, 30],
+        "only_rec": true
       }
     },
     "action": {
@@ -179,10 +187,12 @@
   },
   "Warehouse_ClickMenuAfterForge": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1190, 11, 73, 53],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {

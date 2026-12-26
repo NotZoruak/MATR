@@ -21,6 +21,8 @@ data class RunPlan(
     val piEnv: Map<String, String> = emptyMap(),
     /** 勾着但这一轮跑不了、被跳过的任务，只进运行日志 */
     val skippedTasks: List<SkippedTask> = emptyList(),
+    /** 本轮所跑配置单独设置的运行时长上限（分钟）；Start 时冻结，null 表示跟随全局 */
+    val runDurationLimitMinutes: Int? = null,
 )
 
 data class SkippedTask(val label: String, val reason: UiText)

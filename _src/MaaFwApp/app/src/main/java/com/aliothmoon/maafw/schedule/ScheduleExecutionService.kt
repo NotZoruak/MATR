@@ -7,10 +7,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.aliothmoon.maafw.BuildConfig
+import com.aliothmoon.maafw.di.AppCoroutineScope
 import com.aliothmoon.maafw.notification.NotificationCenter
 import com.aliothmoon.maafw.notification.ScheduleNotice
 import com.aliothmoon.maafw.notification.canRequestPromotedOngoing
@@ -24,6 +26,7 @@ import com.aliothmoon.maafw.schedule.ScheduleAlarmManager.Companion.ACTION_SCHED
 import com.aliothmoon.maafw.schedule.ScheduleAlarmManager.Companion.EXTRA_RETRY_COUNT
 import com.aliothmoon.maafw.schedule.ScheduleAlarmManager.Companion.EXTRA_SCHEDULED_TIME
 import com.aliothmoon.maafw.schedule.ScheduleAlarmManager.Companion.EXTRA_STRATEGY_ID
+import com.aliothmoon.maafw.privileged.AutoConnectGate
 import com.aliothmoon.maafw.project.PiInstallCoordinator
 import com.aliothmoon.maafw.project.ProjectRepository
 import com.aliothmoon.maafw.project.ProjectState
@@ -46,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.android.ext.android.inject
+import org.koin.core.qualifier.named
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -72,6 +76,8 @@ class ScheduleExecutionService : Service() {
     private val projectRepository: ProjectRepository by inject()
     private val piInstall: PiInstallCoordinator by inject()
     private val notifications: NotificationCenter by inject()
+    private val autoConnect: AutoConnectGate by inject()
+    private val appScope: CoroutineScope by inject(named<AppCoroutineScope>())
 
     /** 记账写盘的 IOException 不能把进程带崩：那会连同刚受理的这一轮一起杀掉 */
     private val serviceScope = CoroutineScope(
@@ -90,6 +96,12 @@ class ScheduleExecutionService : Service() {
      * 裸 stopSelf 会把它连同 serviceScope 一起掐掉，那一发的续排就丢了
      */
     private val latestStartId = AtomicInteger(0)
+
+    override fun onCreate() {
+        super.onCreate()
+        // 巡检拉起的进程还没连特权进程；Root 的授权只有放行后才会去要，不放前置检查等不到
+        autoConnect.open()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -124,6 +136,8 @@ class ScheduleExecutionService : Service() {
 
         val scheduledTime = intent.getLongExtra(EXTRA_SCHEDULED_TIME, 0L)
         val retryCount = intent.getIntExtra(EXTRA_RETRY_COUNT, 0)
+        val source = ScheduleTriggerSource.of(intent.getStringExtra(EXTRA_TRIGGER_SOURCE))
+            ?: ScheduleTriggerSource.ALARM
         // 锁覆盖到 launch 受理为止：排队、亮屏解锁、倒计时、投递都在这段，之后的保活归 RunForegroundService。
         // 排队也得持锁：前一轮收尾放掉它的锁后 CPU 随时会睡，本轮就拖到下次有人亮屏
         val queueWindowMs = triggerTimeLeftMs(scheduledTime, System.currentTimeMillis())
@@ -133,7 +147,7 @@ class ScheduleExecutionService : Service() {
         inFlight.incrementAndGet()
         serviceScope.launch {
             try {
-                handleTrigger(strategyId, scheduledTime, retryCount)
+                handleTrigger(strategyId, scheduledTime, retryCount, source)
             } finally {
                 ScheduleWakeLock.release(wakeLock)
                 inFlight.decrementAndGet()
@@ -148,7 +162,12 @@ class ScheduleExecutionService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun handleTrigger(strategyId: String, scheduledTimeMs: Long, retryCount: Int) {
+    private suspend fun handleTrigger(
+        strategyId: String,
+        scheduledTimeMs: Long,
+        retryCount: Int,
+        source: ScheduleTriggerSource,
+    ) {
         val ready = withTimeoutOrNull(STORE_READY_TIMEOUT_MS) {
             store.isLoaded.first { it }
             // 设置读盘是异步的，投递前得等到位：runMode、分辨率、提权后端都在里面，
@@ -166,6 +185,8 @@ class ScheduleExecutionService : Service() {
             // 否则孤儿闹钟每响一次都来记一条失败
             Timber.w("Schedule strategy no longer exists: %s", strategyId)
             alarms.forget(strategyId)
+            // 守护进程手里是删除前的旧计划，每个旧触发点都会敲一次，不是规则出了问题
+            if (source != ScheduleTriggerSource.ALARM) return
             triggerLog.append(
                 TriggerLogEntry(
                     strategyId = strategyId,
@@ -188,12 +209,28 @@ class ScheduleExecutionService : Service() {
             alarms.scheduleNext(strategy, scheduledTimeMs)
             return
         }
+        if (source != ScheduleTriggerSource.ALARM && !ScheduleAlarmManager.isTriggerTime(strategy, scheduledTimeMs)) {
+            Timber.i(
+                "Schedule %s@%d from %s no longer matches strategy schedule, dropped",
+                strategy.id,
+                scheduledTimeMs,
+                source.value,
+            )
+            return
+        }
+        Timber.i("Schedule %s@%d handling trigger via %s", strategy.id, scheduledTimeMs, source.value)
 
         // 先续再跑：launch 里有亮屏解锁、30 秒倒计时和抢占，这段里进程被杀，
         // 放在后面的续排就永远轮不到。重投同一时刻由 requestId 去重，不会多跑；
         // 去重只在内存里，所以还要记一笔已投递，免得整批重排把这一次再挂回来
         alarms.markDelivered(strategy.id, scheduledTimeMs)
         alarms.scheduleNext(strategy, scheduledTimeMs)
+        // 顺带巡检其他启用策略，避免某条闹钟被系统吞掉后长期断链。
+        // 可能要等晚到的闹钟，不挡这一轮，也不挂在随时会停的本服务上
+        appScope.launch(MaaDispatchers.IO) {
+            runCatching { alarms.patrol { store.strategies.value } }
+                .onFailure { Timber.w(it, "Schedule peer reconcile skipped") }
+        }
 
         val timeLeftMs = triggerTimeLeftMs(scheduledTimeMs, now)
         if (timeLeftMs <= 0L) {
@@ -468,6 +505,21 @@ class ScheduleExecutionService : Service() {
          */
         const val ACTION_START_NOW = BuildConfig.APPLICATION_ID + ".action.SCHEDULE_START_NOW"
         const val ACTION_CANCEL_RUN = BuildConfig.APPLICATION_ID + ".action.SCHEDULE_CANCEL_RUN"
+        const val EXTRA_TRIGGER_SOURCE = "trigger_source"
+
+        fun triggerIntent(
+            context: Context,
+            strategyId: String,
+            scheduledTimeMs: Long,
+            retryCount: Int,
+            source: ScheduleTriggerSource,
+        ): Intent = Intent(context, ScheduleExecutionService::class.java).apply {
+            action = ACTION_SCHEDULE_TRIGGER
+            putExtra(EXTRA_STRATEGY_ID, strategyId)
+            putExtra(EXTRA_SCHEDULED_TIME, scheduledTimeMs)
+            putExtra(EXTRA_RETRY_COUNT, retryCount)
+            putExtra(EXTRA_TRIGGER_SOURCE, source.value)
+        }
 
         /** 在途触发的打断面，按策略 id 索引；并发触发各按各的 */
         private val signalsByStrategy = ConcurrentHashMap<String, RunSignals>()

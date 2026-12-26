@@ -32,6 +32,9 @@ interface PermissionGateway {
 
     suspend fun quickGrant(permission: SystemPermission): Boolean
 
+    /** 用 Root 打开小米「USB 调试（安全设置）」；改的是系统安全设置，只在用户点了按钮时调 */
+    suspend fun enableXiaomiAdbInput(): Boolean
+
     suspend fun setBackend(backend: RemoteBackend)
     suspend fun skipShizukuCheck()
     fun refresh()
@@ -80,4 +83,5 @@ data class SystemPermissionState(
     val overlay: Boolean = false,
     val storage: Boolean = false,
     val accessibility: Boolean = false,
+    val exactAlarm: Boolean = false,
 )

@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -30,12 +31,13 @@ object RemoteAccessCoordinator : RemoteAccessPort {
         RemoteBackend.SHIZUKU to ShizukuManager
     )
 
-    fun initialize(backendProvider: () -> RemoteBackend) {
+    fun initialize(backendProvider: () -> RemoteBackend, autoConnect: AutoConnectGate) {
         this.backendProvider = backendProvider
         if (initialized.compareAndSet(false, true)) {
             backends.values.forEach { it.addStateListener(listener) }
-            
+
             scope.launch {
+                autoConnect.isOpen.first { it }
                 val backend = configuredBackend()
                 if (backend == RemoteBackend.ROOT) {
                     backends.getValue(RemoteBackend.ROOT).requestPermission()

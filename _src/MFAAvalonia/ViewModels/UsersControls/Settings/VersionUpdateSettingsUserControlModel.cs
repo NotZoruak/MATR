@@ -275,6 +275,11 @@ public partial class VersionUpdateSettingsUserControlModel : ViewModelBase
 
     partial void OnProxyAddressChanged(string value) => HandlePropertyChanged(ConfigurationKeys.ProxyAddress, value);
 
+    /// <summary>仅在选择 GitHub 下载源时使用的中转前缀，留空直连。</summary>
+    [ObservableProperty] private string _gitHubRelayPrefix = ConfigurationManager.Current.GetValue(ConfigurationKeys.GitHubRelayPrefix, string.Empty);
+
+    partial void OnGitHubRelayPrefixChanged(string value) => HandlePropertyChanged(ConfigurationKeys.GitHubRelayPrefix, value?.Trim() ?? string.Empty);
+
     partial void OnProxyTypeChanged(UpdateProxyType value) => HandlePropertyChanged(ConfigurationKeys.ProxyType, value.ToString());
 
     [RelayCommand]

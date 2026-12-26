@@ -186,9 +186,16 @@ jobs:
           $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
           $badging = & $aapt dump badging $apk
           if ($LASTEXITCODE -ne 0) { throw 'aapt 无法读取 APK 信息。' }
+          $badgingText = $badging -join "`n"
           $expectedVersion = [regex]::Escape($env:ANDROID_PACKAGE_VERSION)
-          if (($badging -join "`n") -notmatch "package: name='[^']+' versionCode='[0-9]+' versionName='$expectedVersion'") {
-            throw "APK 的 versionName 与发布 tag 不一致：$($env:ANDROID_PACKAGE_VERSION)"
+          if ($badgingText -notmatch "package: name='com\.aliothmoon\.maafw\.matrandroid' versionCode='[0-9]+' versionName='$expectedVersion'") {
+            throw "APK 的包名或 versionName 不符合要求：包名必须为 com.aliothmoon.maafw.matrandroid，versionName 必须为 $($env:ANDROID_PACKAGE_VERSION)"
+          }
+          if ($badgingText -notmatch "application-label:'MATR'") {
+            throw 'APK 的应用名称不是 MATR。'
+          }
+          if ($badgingText -notmatch "native-code: 'arm64-v8a'") {
+            throw 'MATR APK 必须是只含 arm64-v8a 的单 ABI 包。'
           }
           & $apksigner verify --print-certs $apk
           if ($LASTEXITCODE -ne 0) { throw 'apksigner 签名校验失败。' }
@@ -210,8 +217,6 @@ jobs:
         include:
           - platform: win-x64
             runner: windows-latest
-          - platform: macos-arm64
-            runner: macos-latest
     runs-on: ${{ matrix.runner }}
     env:
       PYTHONUTF8: '1'

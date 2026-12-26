@@ -4,7 +4,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -18,7 +18,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1056, 463, 63, 193],
-        "template": "Common/公告弹窗.png",
+        "template": "templates/Common/interruption/公告弹窗.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -27,11 +27,13 @@
     "post_wait_freezes": {"time": 200}
   },
   "IsConfirmPopup": {
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [609, 494, 62, 33],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {
@@ -46,7 +48,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1131, 438, 112, 98],
-        "template": "Common/修行书信.png",
+        "template": "templates/Common/interruption/training/修行书信.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -58,7 +60,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [816, 577, 182, 59],
-        "template": "Common/登录奖励.png",
+        "template": "templates/Common/interruption/登录奖励.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -82,27 +84,14 @@
     "repeat": 2,
     "repeat_delay": 800
   },
-  "IsExpeditionReturn_Exp": {
-    "recognition": {
-      "type": "OCR",
-      "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
-      }
-    },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [907, 605, 16, 14]
-      }
-    }
-  },
   "IsExpeditionReturn_Title": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [558, 1, 162, 52],
-        "expected": "远征结果"
+        "roi": [568, 5, 143, 39],
+        "template": "templates/Common/interruption/远征结果.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -117,7 +106,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -131,12 +120,35 @@
     "repeat": 2,
     "repeat_delay": 500
   },
-  "IsBattleResult_Exp": {
+  "IsBattleOrExpeditionExp": {
     "recognition": {
-      "type": "OCR",
+      "type": "And",
       "param": {
-        "roi": [388, 59, 54, 25],
-        "expected": "经验"
+        "all_of": [
+          {
+            "recognition": {
+              "type": "TemplateMatch",
+              "param": {
+                "roi": [66, 4, 30, 31],
+                "template": "templates/Common/interruption/获得经验.png",
+                "green_mask": false,
+                "threshold": [0.92]
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [582, 2, 125, 6],
+                "lower": [165, 14, 14],
+                "upper": [185, 34, 34],
+                "connected": true,
+                "count": 100
+              }
+            }
+          }
+        ]
       }
     },
     "action": {
@@ -148,10 +160,12 @@
   },
   "IsBattleResult_Title": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [558, 1, 162, 52],
-        "expected": "战斗结果"
+        "roi": [568, 5, 143, 39],
+        "template": "templates/Common/interruption/战斗结果.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -166,7 +180,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1017, 101, 62, 21],
-        "template": "Common/广告.png",
+        "template": "templates/Common/interruption/广告.png",
         "threshold": [0.8]
       }
     },
@@ -182,7 +196,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [0, 0, 1280, 720],
-        "template": ["Common/游戏图标.png", "Common/游戏图标bilibili.png"],
+        "template": ["templates/Common/interruption/startup/游戏图标.png", "templates/Common/interruption/startup/游戏图标bilibili.png"],
         "green_mask": true,
         "threshold": [0.8]
       }
@@ -194,7 +208,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [665, 529, 124, 78],
-        "template": "Common/登录.png",
+        "template": "templates/Common/interruption/startup/登录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -203,25 +217,22 @@
   },
   "IsOtherDeviceLogin": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [390, 278, 276, 34],
-        "expected": "您的账号已在其它设备登录"
+        "roi": [566, 449, 154, 37],
+        "template": "templates/Common/interruption/startup/重启客户端.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [569, 448, 144, 37]
-      }
-    }
+    "action": {"type": "Click"}
   },
   "IsGameUpdatePopup": {
     "recognition": {
       "type": "TemplateMatch",
       "param": {
         "roi": [443, 431, 120, 46],
-        "template": "Common/游戏更新.png",
+        "template": "templates/Common/interruption/update/游戏更新.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -233,7 +244,8 @@
       "type": "OCR",
       "param": {
         "roi": [498, 291, 77, 50],
-        "expected": "更新"
+        "expected": "更新",
+        "only_rec": true
       }
     },
     "action": {
@@ -248,7 +260,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [3, 164, 43, 92],
-        "template": "Common/合战场选中.png",
+        "template": "templates/Common/battle/合战场选中.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -262,10 +274,12 @@
   },
   "IsInMenu": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [599, 36, 80, 43],
-        "expected": "目录"
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -280,7 +294,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [569, 322, 138, 31],
-        "template": "Common/内番报告.png",
+        "template": "templates/Common/interruption/内番报告.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -413,11 +427,12 @@
   },
   "IsFatigueRecoveryPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [570, 48, 120, 35],
-        "expected": "疲劳恢复",
-        "only_rec": true
+        "roi": [571, 48, 119, 33],
+        "template": "templates/Common/interruption/补给页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -429,10 +444,12 @@
   },
   "BackFromSwordSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [530, 6, 224, 45],
-        "expected": "刀剑男士选择"
+        "template": "templates/Common/interruption/刀剑男士选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -442,7 +459,8 @@
       }
     },
     "next": [
-      "VerifyTeamSelectAfterSwordBack"
+      "VerifyTeamSelectAfterSwordBack",
+      "BackFromSwordSelect"
     ],
     "focus": {
       "Node.Action.Succeeded": {
@@ -453,10 +471,12 @@
   },
   "VerifyTeamSelectAfterSwordBack": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 0,
@@ -467,7 +487,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1125, 577, 33, 26],
-        "template": "Common/资源点.png",
+        "template": "templates/Common/drop/资源点.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -509,7 +529,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [96, 558, 54, 38],
-        "template": "Common/修行申请_狐之助.png",
+        "template": "templates/Common/interruption/training/修行申请_狐之助.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -533,7 +553,8 @@
       "type": "OCR",
       "param": {
         "roi": [460, 587, 69, 37],
-        "expected": "取消"
+        "expected": "取消",
+        "only_rec": true
       }
     },
     "action": {
@@ -548,7 +569,8 @@
       "type": "OCR",
       "param": {
         "roi": [524, 304, 56, 35],
-        "expected": "网络"
+        "expected": "网络",
+        "only_rec": true
       }
     },
     "action": {
@@ -563,7 +585,8 @@
       "type": "OCR",
       "param": {
         "roi": [588, 274, 96, 39],
-        "expected": "连接中断"
+        "expected": "连接中断",
+        "only_rec": true
       }
     },
     "action": {
@@ -578,7 +601,8 @@
       "type": "OCR",
       "param": {
         "roi": [480, 285, 300, 55],
-        "expected": "服务器开始维护"
+        "expected": "服务器开始维护",
+        "only_rec": true
       }
     },
     "action": {
@@ -591,11 +615,13 @@
     }
   },
   "IsSettlementPrompt": {
+    "enabled": false,
     "recognition": {
       "type": "OCR",
       "param": {
         "roi": [544, 334, 185, 24],
-        "expected": "点击确定进行结算"
+        "expected": "点击确定进行结算",
+        "only_rec": true
       }
     },
     "action": {
@@ -607,10 +633,12 @@
   },
   "IsServerSelection": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [565, 303, 151, 36],
-        "expected": "请选择服务器"
+        "template": "templates/Common/interruption/startup/请选择服务器.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -632,7 +660,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [665, 529, 124, 78],
-        "template": "Common/登录.png",
+        "template": "templates/Common/interruption/startup/登录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -658,7 +686,8 @@
       "type": "OCR",
       "param": {
         "roi": [519, 267, 248, 37],
-        "expected": "系统错误，请反馈客服"
+        "expected": "系统错误，请反馈客服",
+        "only_rec": true
       }
     },
     "action": {

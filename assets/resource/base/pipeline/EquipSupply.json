@@ -5,7 +5,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [423, 484, 145, 56],
-        "template": "Common/整备刀装.png",
+        "template": "templates/Common/equipment/整备刀装.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -27,7 +27,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [423, 484, 145, 56],
-        "template": "Common/整备刀装.png",
+        "template": "templates/Common/equipment/整备刀装.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -51,7 +51,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1139, 132, 124, 41],
-        "template": "Common/部队记录.png",
+        "template": "templates/Common/troops/部队记录按钮.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -71,7 +71,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -100,7 +100,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [707, 53, 72, 64],
-        "template": "Common/使用记录.png",
+        "template": "templates/Common/troops/使用记录.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -120,18 +120,15 @@
   },
   "ConfirmEquipmentSupply": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [576, 151, 126, 34],
-        "expected": "部队记录"
+        "roi": [751, 492, 66, 40],
+        "template": "templates/Common/troops/绿色是按钮_1.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
-    "action": {
-      "type": "Click",
-      "param": {
-        "target": [789, 512, 1, 4]
-      }
-    },
+    "action": {"type": "Click"},
     "post_delay": 500,
     "next": [
       "ConfirmRecordEquipmentShortage",
@@ -147,10 +144,12 @@
     "desc": "记录确认只点击一次，避开弹窗下方五号位的替换按钮",
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [568, 34, 142, 35],
-        "expected": "记录确认"
+        "roi": [577, 35, 127, 39],
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -188,10 +187,12 @@
   },
   "VerifyEquipmentShortageTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [571, 4, 146, 40],
-        "expected": "部队选择"
+        "roi": [561, 1, 160, 49],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -225,7 +226,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [423, 123, 185, 560],
-        "template": "Common/刀装不足.png",
+        "template": "templates/Common/equipment/刀装不足.png",
         "green_mask": false,
         "threshold": [0.9]
       }
@@ -340,7 +341,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [322, 136, 57, 256],
-                "template": "Common/装备为空.png",
+                "template": "templates/Common/equipment/装备为空.png",
                 "green_mask": true,
                 "threshold": [0.9]
               }
@@ -404,7 +405,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [423, 125, 184, 556],
-        "template": "Common/刀装不足.png",
+        "template": "templates/Common/equipment/刀装不足.png",
         "green_mask": false,
         "threshold": [0.9]
       }
@@ -425,10 +426,12 @@
   },
   "ConfirmRecordShortageWithoutFallback": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [568, 34, 142, 35],
-        "expected": "记录确认"
+        "roi": [577, 35, 127, 39],
+        "template": "templates/Common/troops/记录确认页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -447,10 +450,12 @@
   },
   "LeaveTroopRecordSupply": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [571, 4, 146, 40],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -483,10 +488,12 @@
   },
   "LogSupplyDone": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [563, 4, 153, 45],
-        "expected": "部队选择"
+        "roi": [561, 1, 160, 49],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [

@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.app.AlarmManager
 import android.content.Context
 import android.os.Build
+import android.os.Environment
 import android.os.PowerManager
 import android.view.WindowManager
 import com.aliothmoon.maafw.BuildConfig
@@ -16,7 +17,7 @@ import java.util.Locale
 /** 单项取不到就填 unknown：导出是排障用的，不能被某个系统服务拖成整份拿不到 */
 object DeviceInfoCollector {
 
-    fun collect(context: Context, storageDir: File) = DeviceInfo(
+    fun collect(context: Context, storageDir: File, labFlags: String = "none") = DeviceInfo(
         exportTime = ZonedDateTime.now(),
         applicationId = BuildConfig.APPLICATION_ID,
         versionName = BuildConfig.VERSION_NAME,
@@ -24,16 +25,20 @@ object DeviceInfoCollector {
         buildType = BuildConfig.BUILD_TYPE,
         appVersion = BuildConfig.MAFW_APP_VERSION,
         frameworkVersion = BuildConfig.MAFW_FRAMEWORK_VERSION,
+        inferenceBackend = BuildConfig.MAFW_INFERENCE_BACKEND,
         device = "${Build.MANUFACTURER} ${Build.MODEL}",
         android = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
         securityPatch = Build.VERSION.SECURITY_PATCH,
         abi = Build.SUPPORTED_ABIS.joinToString(),
         screen = screenInfo(context),
         memory = memoryInfo(context),
+        externalDir = externalDirInfo(context, storageDir),
         storage = storageInfo(storageDir),
+        internalStorage = internalStorageInfo(context),
         batteryOptimization = batteryOptimized(context),
         exactAlarm = exactAlarm(context),
         selinux = selinuxMode(),
+        labFlags = labFlags,
     )
 
     // 取生效尺寸而非物理尺寸：改过分辨率的机器上，这份快照要能对上 app 实际看到的屏
@@ -53,10 +58,22 @@ object DeviceInfoCollector {
         "${formatGb(mi.totalMem)} total, ${formatGb(mi.availMem)} free"
     }.getOrDefault(UNKNOWN)
 
+    private fun externalDirInfo(context: Context, storageDir: File): String = runCatching {
+        val raw = context.getExternalFilesDir(null)?.absolutePath ?: "null"
+        val state = Environment.getExternalStorageState()
+        "raw=$raw (state=$state, rootDir=${storageDir.absolutePath})"
+    }.getOrDefault(UNKNOWN)
+
     // 排障要的是「现在还剩多少」，不是清完缓存能腾出多少
     @SuppressLint("UsableSpace")
     private fun storageInfo(dir: File): String = runCatching {
         "${formatGb(dir.usableSpace)} usable / ${formatGb(dir.totalSpace)} total"
+    }.getOrDefault(UNKNOWN)
+
+    @SuppressLint("UsableSpace")
+    private fun internalStorageInfo(context: Context): String = runCatching {
+        val dir = context.filesDir
+        "${formatGb(dir.usableSpace)} usable / ${formatGb(dir.totalSpace)} total (${dir.absolutePath})"
     }.getOrDefault(UNKNOWN)
 
     private fun batteryOptimized(context: Context): String = runCatching {

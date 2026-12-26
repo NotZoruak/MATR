@@ -2,12 +2,15 @@ package com.aliothmoon.maafw.runner
 
 import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.i18n.uiTextFormatted
 import com.aliothmoon.maafw.i18n.uiTextOf
 import com.aliothmoon.maafw.log.ProcessExitRecorder
+import com.aliothmoon.maafw.log.TargetExitCause
+import com.aliothmoon.maafw.log.TargetExitReport
+import com.aliothmoon.maafw.notification.NotificationCenter
 import com.aliothmoon.maafw.privileged.PrivilegedServicePort
 import com.aliothmoon.maafw.privileged.WatchdogState
-import com.aliothmoon.maafw.notification.NotificationCenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -15,6 +18,11 @@ import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * 目标应用在虚拟屏上掉了，把它写进本轮的运行日志
@@ -22,8 +30,9 @@ import kotlinx.coroutines.withContext
  * 特权进程侧的 `AppWatchdog` 一直在记 `Ln.w`，但那份日志用户看不到；跑飞的那一刻
  * 运行日志里没有任何线索，只剩识别一路超时
  *
- * 两种结局分开报：进程被杀与窗口离屏，用户要做的事完全不同。同一句话另发一条「运行中提醒」通知，
- * 但不中止整轮：PI 的 StopApp、主动重启目标应用都是正常动作，看门狗的目标包又是从屏上反推的，中止容易误杀
+ * 两种结局分开报：进程被杀与窗口离屏，用户要做的事完全不同。进程退出时先查 `ApplicationExitInfo`：
+ * 若确认为本特权进程主动调用的 `forceStopPackage`（如 PI 正常 `StopApp`），直接忽略不弹误报；
+ * 否则记运行日志（附退出死因与按 ROM 分步的保活建议）并按原因发「运行中提醒」通知，但不中止整轮
  *
  * 挂 [Anchor.AfterAccepted]：看门狗是 `startRun` 里跟着虚拟屏一起起来的，
  * 投递之前它还没有目标可盯
@@ -33,9 +42,11 @@ class WatchdogNoticeHook(
     private val servicePort: PrivilegedServicePort,
     private val journal: RunJournal,
     private val scope: CoroutineScope,
-    /** 进程被杀时把系统记下的死因写进应用日志；运行日志里只留一句提示 */
+    /** 进程被杀时查系统退出记录并写进应用日志；同时用来识别 PI 自己的正常 StopApp */
     private val exitRecorder: ProcessExitRecorder,
     private val notifications: NotificationCenter,
+    private val keepAliveHintRes: () -> Int = { TargetExitOemHints.hintResOrGeneric() },
+    private val zone: ZoneId = ZoneId.systemDefault(),
 ) : RunEnvHook {
 
     override val id: String = "watchdog-notice"
@@ -54,13 +65,33 @@ class WatchdogNoticeHook(
                 .filter { it.isLost }
                 .collect { state ->
                     val packageName = targetPackage()
-                    val notice = describe(state, packageName)
-                    journal.note(ctx.executionId, RunNote.Warning, notice)
-                    notifications.onRunAlert(notice)
-                    if (state == WatchdogState.APP_DIED && packageName != null) exitRecorder.recordTarget(packageName)
+                    if (state == WatchdogState.APP_DIED) {
+                        handleTargetDied(ctx.executionId, packageName)
+                    } else {
+                        val notice = describe(state, packageName)
+                        journal.note(ctx.executionId, RunNote.Warning, notice)
+                        notifications.onRunAlert(notice)
+                    }
                 }
         }
         return EngageResult.Engaged { job.cancel() }
+    }
+
+    private suspend fun handleTargetDied(executionId: String, packageName: String?) {
+        val report = if (packageName != null) exitRecorder.recordTarget(packageName) else TargetExitReport.Unavailable
+        if (report is TargetExitReport.SelfForceStopped) {
+            Timber.i("Watchdog APP_DIED ignored: target %s force-stopped by privileged service", packageName)
+            return
+        }
+        val cause = (report as? TargetExitReport.Explained)?.cause
+        journal.note(executionId, RunNote.Warning, describe(WatchdogState.APP_DIED, packageName))
+        if (cause != null) {
+            journal.note(executionId, RunNote.Warning, describeExitCause(cause))
+        }
+        if (TargetExitOemHints.shouldShowKeepAliveHint(cause)) {
+            journal.note(executionId, RunNote.Warning, uiTextOf(keepAliveHintRes()))
+        }
+        notifications.onRunAlert(uiTextOf(TargetExitOemHints.notificationResFor(cause)))
     }
 
     private fun describe(state: WatchdogState, packageName: String?) = uiTextOf(
@@ -71,10 +102,19 @@ class WatchdogNoticeHook(
         packageName?.let(::uiTextFormatted) ?: uiTextOf(R.string.run_log_app_unknown),
     )
 
+    private fun describeExitCause(cause: TargetExitCause): UiText {
+        val time = EXIT_TIME.format(Instant.ofEpochMilli(cause.timestamp).atZone(zone))
+        return uiTextOf(cause.kind.messageRes, uiTextFormatted(time), uiTextFormatted(cause.tag))
+    }
+
     /** 包名只有特权进程知道：外壳不维护包名表，`start_app` 的目标来自 pipeline */
     private suspend fun targetPackage(): String? = withContext(MaaDispatchers.IO) {
         runCatching { servicePort.serviceOrNull()?.watchdogTargetPackage() }
             .getOrNull()
             ?.takeIf { it.isNotBlank() }
+    }
+
+    private companion object {
+        val EXIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
     }
 }

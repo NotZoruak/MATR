@@ -1,9 +1,10 @@
 package com.aliothmoon.maafw.remote.internal
 
 import android.view.Display
+import com.aliothmoon.maafw.bridge.InputControlUtils
+import com.aliothmoon.maafw.bridge.TouchDiagnostics
 import com.aliothmoon.maafw.domain.UnlockGesture
 import com.aliothmoon.maafw.domain.UnlockStep
-import com.aliothmoon.maafw.bridge.InputControlUtils
 import kotlin.math.roundToInt
 
 internal sealed interface InjectAction {
@@ -17,6 +18,7 @@ internal sealed interface InjectAction {
 internal object UnlockGestureReplay {
 
     const val TAP_HOLD_MS = 60
+    internal const val KEEP_AWAKE_INTERVAL_MS = 2_000L
 
     /** 录制只取单指，回放也只用一个触点，直接注入主屏 */
     private const val SINGLE_CONTACT = 0
@@ -68,28 +70,47 @@ internal object UnlockGestureReplay {
     /**
      * 按时间轴注入到主屏；解锁发生在任务启动前，不会和 MAA 的触控抢 [InputControlUtils]
      * @param proceed 每一笔按下前问一次，false 即停；已按下的那笔照常走到抬起，触摸焦点在按下时就定在锁屏窗口
+     * @param onKeepAwake 长手势期间每隔 [KEEP_AWAKE_INTERVAL_MS] 续一次亮屏，防短超时锁屏半路息屏
      * @return 送达统计；null 表示被 [proceed] 叫停
      */
-    fun execute(actions: List<InjectAction>, proceed: () -> Boolean = { true }): ReplayStats? =
-        withSensitiveInput { play(actions, proceed, MainDisplayTouch) }
+    fun execute(
+        actions: List<InjectAction>,
+        proceed: () -> Boolean = { true },
+        onKeepAwake: () -> Unit = {},
+    ): ReplayStats? = withSensitiveInput { play(actions, proceed, MainDisplayTouch, onKeepAwake) }
 
     internal fun play(
         actions: List<InjectAction>,
         proceed: () -> Boolean,
         touch: ReplayTouch,
+        onKeepAwake: () -> Unit = {},
+        sleep: (Long) -> Unit = Thread::sleep,
     ): ReplayStats? {
         // 残留的多指槽位会把这一笔规划成 POINTER_DOWN，先清掉
+        touch.beginRun()
         touch.cancel()
         var downs = 0
         var downsOk = 0
         var events = 0
         var eventsOk = 0
+        var sinceKeepAwakeMs = 0L
         try {
             for (action in actions) {
                 if (action is InjectAction.Down && !proceed()) return null
                 val ok = when (action) {
                     is InjectAction.Sleep -> {
-                        Thread.sleep(action.ms)
+                        var remaining = action.ms
+                        while (remaining > 0L) {
+                            val budget = (KEEP_AWAKE_INTERVAL_MS - sinceKeepAwakeMs).coerceAtLeast(1L)
+                            val chunk = minOf(remaining, budget)
+                            sleep(chunk)
+                            remaining -= chunk
+                            sinceKeepAwakeMs += chunk
+                            if (sinceKeepAwakeMs >= KEEP_AWAKE_INTERVAL_MS) {
+                                onKeepAwake()
+                                sinceKeepAwakeMs = 0L
+                            }
+                        }
                         continue
                     }
 
@@ -108,7 +129,14 @@ internal object UnlockGestureReplay {
             // 中途被打断或 UP 没送达，别把手指留在屏上
             touch.cancel()
         }
-        return ReplayStats(downs = Delivery.of(downsOk, downs), events = Delivery.of(eventsOk, events))
+        val diagnostics = touch.finishRun()
+        val eventsDelivery = Delivery.of(eventsOk, events)
+        return ReplayStats(
+            downs = Delivery.of(downsOk, downs),
+            events = eventsDelivery,
+            recovered = diagnostics.recovered,
+            failureReason = if (eventsDelivery == Delivery.ALL) null else diagnostics.lastFailureReason,
+        )
     }
 
     private fun press(x: Int, y: Int, holdMs: Long): List<InjectAction> = listOf(
@@ -129,6 +157,11 @@ internal object UnlockGestureReplay {
             InputControlUtils.up(x, y, SINGLE_CONTACT, Display.DEFAULT_DISPLAY)
 
         override fun cancel() = InputControlUtils.cancel(Display.DEFAULT_DISPLAY)
+
+        override fun beginRun() = InputControlUtils.resetDisplayDiagnostics(Display.DEFAULT_DISPLAY)
+
+        override fun finishRun(): TouchDiagnostics =
+            InputControlUtils.consumeDisplayDiagnostics(Display.DEFAULT_DISPLAY)
     }
 }
 
@@ -147,11 +180,20 @@ internal enum class Delivery(val label: String) {
     }
 }
 
-/** 一次回放的注入结果；不带坐标，轨迹等价于凭证 */
-internal data class ReplayStats(val downs: Delivery, val events: Delivery) {
+/** 一次回放的注入结果；不带坐标与步数，轨迹等价于凭证 */
+internal data class ReplayStats(
+    val downs: Delivery,
+    val events: Delivery,
+    val recovered: Boolean = false,
+    val failureReason: String? = null,
+) {
     val allAccepted: Boolean get() = events == Delivery.ALL
 
-    override fun toString() = "downs ${downs.label}, events ${events.label}"
+    override fun toString(): String = buildString {
+        append("downs ").append(downs.label).append(", events ").append(events.label)
+        if (recovered) append(", recovered=true")
+        if (!failureReason.isNullOrBlank()) append(", reason=").append(failureReason)
+    }
 }
 
 /** 回放的注入出口，单测替换 */
@@ -160,4 +202,6 @@ internal interface ReplayTouch {
     fun move(x: Int, y: Int): Boolean
     fun up(x: Int, y: Int): Boolean
     fun cancel()
+    fun beginRun() {}
+    fun finishRun(): TouchDiagnostics = TouchDiagnostics()
 }

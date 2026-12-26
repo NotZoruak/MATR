@@ -72,6 +72,8 @@ public static class SavedWorkRecordService
             EndDate = records.Max(record => record.EndTime.Date),
             Duration = TimeSpan.FromTicks(records.Sum(record => record.Duration.Ticks)),
             Status = MergeStatus(records),
+            FailureReason = string.Join("；", records.Where(r => r.Status == "失败")
+                .Select(r => string.IsNullOrWhiteSpace(r.FailureReason) ? "未记录原因" : r.FailureReason).Distinct()),
             SortieCount = records.Sum(record => record.SortieCount),
             MarchCount = records.Sum(record => record.MarchCount),
             RoundCount = records.Sum(record => record.RoundCount),

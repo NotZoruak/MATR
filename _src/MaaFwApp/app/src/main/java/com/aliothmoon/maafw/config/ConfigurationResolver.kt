@@ -30,6 +30,7 @@ import com.aliothmoon.maafw.domain.TaskDefinition
 import com.aliothmoon.maafw.domain.UnavailableReasons
 import com.aliothmoon.maafw.i18n.UiText
 import com.aliothmoon.maafw.domain.UserConfiguration
+import com.aliothmoon.maafw.runner.RunDurationLimit
 import java.util.UUID
 
 /** 定义 × 用户状态投影；纯函数，effectiveEnabled/applicable 不写回 DataStore */
@@ -229,6 +230,7 @@ object ConfigurationResolver {
             name = runConfiguration.name,
             isActive = isActive,
             tasks = tasks,
+            runDurationLimitMinutes = RunDurationLimit.normalizeOrNull(runConfiguration.runDurationLimitMinutes),
         )
     }
 

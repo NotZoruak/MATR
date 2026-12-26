@@ -16,7 +16,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
-#include <queue>
+#include <pthread.h>
 #include <thread>
 
 static PFNEGLGETNATIVECLIENTBUFFERANDROIDPROC eglGetNativeClientBufferANDROID = nullptr;
@@ -32,7 +32,13 @@ struct EGLState {
     EGLSurface surface = EGL_NO_SURFACE;
     GLuint program = 0;
     GLuint textureId = 0;
+    GLint posLoc = -1;
+    GLint texLoc = -1;
 };
+
+static constexpr int64_t kDefaultPreviewMinIntervalMs = 16;
+static constexpr int64_t kDefaultPreviewMinIntervalNs = kDefaultPreviewMinIntervalMs * 1000LL * 1000LL;
+static std::atomic<int64_t> g_previewMinIntervalNs{kDefaultPreviewMinIntervalNs};
 
 static const char *VERTEX_SHADER = R"(
 attribute vec4 vPosition;
@@ -54,35 +60,25 @@ void main() {
 }
 )";
 
-static jobject g_previewSurfaceObj = nullptr;
 static std::mutex g_previewMutex;
 static std::atomic<bool> g_hasPreview{false};
 
 static EGLState g_eglState;
 static std::thread g_renderThread;
-static std::queue<AImage *> g_renderQueue;
+static ImagePtr g_pendingImage;
 static std::mutex g_renderMutex;
 static std::condition_variable g_renderCv;
 static std::atomic<bool> g_renderThreadRunning{false};
 static ANativeWindow *g_pendingWindow = nullptr;
 static bool g_pendingDetach = false;
 static bool g_pendingBlank = false;
-// 渲染线程出了队、还没 AImage_delete 的那张；它借的 AHardwareBuffer 随 reader 一起失效
-static AImage *g_renderingImage = nullptr;
-static std::condition_variable g_renderDoneCv;
+static uint64_t g_intervalEpoch = 0;
 
 static GLuint LoadShader(GLenum type, const char *source) {
     GLuint shader = glCreateShader(type);
     glShaderSource(shader, 1, &source, nullptr);
     glCompileShader(shader);
     return shader;
-}
-
-static void DrainPreviewQueueLocked() {
-    while (!g_renderQueue.empty()) {
-        AImage_delete(g_renderQueue.front());
-        g_renderQueue.pop();
-    }
 }
 
 /** display 是进程级单例，eglTerminate 会把它整个作废，下一次 eglInitialize 得把驱动重新拉起来 */
@@ -153,6 +149,8 @@ static void EnsureGlObjects() {
 
     g_eglState.program = program;
     g_eglState.textureId = textureId;
+    g_eglState.posLoc = glGetAttribLocation(program, "vPosition");
+    g_eglState.texLoc = glGetAttribLocation(program, "vTexCoord");
 }
 
 /** EGLSurface 必须先于 ANativeWindow_release 销毁 */
@@ -209,8 +207,6 @@ static bool AttachWindow(ANativeWindow *window) {
     eglQuerySurface(g_eglState.display, surface, EGL_WIDTH, &width);
     eglQuerySurface(g_eglState.display, surface, EGL_HEIGHT, &height);
     glViewport(0, 0, width, height);
-
-    eglMakeCurrent(g_eglState.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     return true;
 }
 
@@ -240,8 +236,12 @@ static bool MakeSurfaceCurrent(const char *caller) {
     return true;
 }
 
-static void ReleaseCurrent() {
-    eglMakeCurrent(g_eglState.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+static bool EnsureSurfaceCurrent(const char *caller) {
+    if (eglGetCurrentSurface(EGL_DRAW) == g_eglState.surface &&
+        eglGetCurrentContext() == g_eglState.context) {
+        return true;
+    }
+    return MakeSurfaceCurrent(caller);
 }
 
 static void RenderPreview(AHardwareBuffer *hb) {
@@ -252,8 +252,7 @@ static void RenderPreview(AHardwareBuffer *hb) {
         !eglDestroyImageKHR || !glEGLImageTargetTexture2DOES) {
         return;
     }
-
-    if (!MakeSurfaceCurrent("RenderPreview")) {
+    if (!EnsureSurfaceCurrent("RenderPreview")) {
         return;
     }
 
@@ -263,58 +262,72 @@ static void RenderPreview(AHardwareBuffer *hb) {
                                           EGL_NATIVE_BUFFER_ANDROID, clientBuffer, attrs);
     if (image == EGL_NO_IMAGE_KHR) {
         LOGE("RenderPreview: eglCreateImageKHR failed");
-        ReleaseCurrent();
         return;
     }
 
     glBindTexture(GL_TEXTURE_EXTERNAL_OES, g_eglState.textureId);
     glEGLImageTargetTexture2DOES(GL_TEXTURE_EXTERNAL_OES, image);
 
-    glClear(GL_COLOR_BUFFER_BIT);
-    GLfloat vertices[] = {-1, 1, -1, -1, 1, 1, 1, -1};
-    GLfloat texCoords[] = {0, 0, 0, 1, 1, 0, 1, 1};
+    static constexpr GLfloat vertices[] = {-1, 1, -1, -1, 1, 1, 1, -1};
+    static constexpr GLfloat texCoords[] = {0, 0, 0, 1, 1, 0, 1, 1};
 
-    GLint posLoc = glGetAttribLocation(g_eglState.program, "vPosition");
-    GLint texLoc = glGetAttribLocation(g_eglState.program, "vTexCoord");
-
-    glEnableVertexAttribArray(posLoc);
-    glVertexAttribPointer(posLoc, 2, GL_FLOAT, GL_FALSE, 0, vertices);
-    glEnableVertexAttribArray(texLoc);
-    glVertexAttribPointer(texLoc, 2, GL_FLOAT, GL_FALSE, 0, texCoords);
+    glEnableVertexAttribArray(g_eglState.posLoc);
+    glVertexAttribPointer(g_eglState.posLoc, 2, GL_FLOAT, GL_FALSE, 0, vertices);
+    glEnableVertexAttribArray(g_eglState.texLoc);
+    glVertexAttribPointer(g_eglState.texLoc, 2, GL_FLOAT, GL_FALSE, 0, texCoords);
 
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     eglSwapBuffers(g_eglState.display, g_eglState.surface);
 
     eglDestroyImageKHR(g_eglState.display, image);
-    ReleaseCurrent();
 }
 
 static void RenderBlank() {
-    if (g_eglState.surface == EGL_NO_SURFACE || !MakeSurfaceCurrent("RenderBlank")) {
+    if (g_eglState.surface == EGL_NO_SURFACE || !EnsureSurfaceCurrent("RenderBlank")) {
         return;
     }
 
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     eglSwapBuffers(g_eglState.display, g_eglState.surface);
-    ReleaseCurrent();
 }
 
 static void RenderLoop() {
+    pthread_setname_np(pthread_self(), "maa-preview");
     ANativeWindow *window = nullptr;
+    bool hasRendered = false;
+    std::chrono::steady_clock::time_point lastRenderTime{};
 
     while (g_renderThreadRunning.load(std::memory_order_acquire)) {
-        AImage *image = nullptr;
+        ImagePtr image;
         ANativeWindow *nextWindow = nullptr;
         bool detach = false;
         bool blank = false;
         {
             std::unique_lock<std::mutex> lock(g_renderMutex);
-            g_renderCv.wait(lock, [] {
+            auto hasControlEvent = [] {
                 return !g_renderThreadRunning.load(std::memory_order_acquire) ||
-                       !g_renderQueue.empty() || g_pendingWindow != nullptr || g_pendingDetach ||
-                       g_pendingBlank;
-            });
+                       g_pendingWindow != nullptr || g_pendingDetach || g_pendingBlank;
+            };
+            for (;;) {
+                g_renderCv.wait(lock, [&] {
+                    return hasControlEvent() || g_pendingImage != nullptr;
+                });
+                if (hasControlEvent() || !hasRendered) {
+                    break;
+                }
+                const auto minInterval = std::chrono::nanoseconds(
+                        g_previewMinIntervalNs.load(std::memory_order_relaxed));
+                const auto deadline = lastRenderTime + minInterval;
+                if (std::chrono::steady_clock::now() >= deadline) {
+                    break;
+                }
+                const uint64_t epoch = g_intervalEpoch;
+                g_renderCv.wait_until(lock, deadline, [&] {
+                    return hasControlEvent() || g_pendingImage == nullptr ||
+                           g_intervalEpoch != epoch;
+                });
+            }
 
             if (!g_renderThreadRunning.load(std::memory_order_acquire)) {
                 break;
@@ -326,12 +339,7 @@ static void RenderLoop() {
             g_pendingWindow = nullptr;
             blank = g_pendingBlank;
             g_pendingBlank = false;
-
-            if (!g_renderQueue.empty()) {
-                image = g_renderQueue.front();
-                g_renderQueue.pop();
-                g_renderingImage = image;
-            }
+            image = std::move(g_pendingImage);
         }
 
         // EGL 只在这条线程上动
@@ -341,6 +349,7 @@ static void RenderLoop() {
                 ANativeWindow_release(window);
                 window = nullptr;
             }
+            hasRendered = false;
         }
         if (nextWindow) {
             window = nextWindow;
@@ -356,15 +365,11 @@ static void RenderLoop() {
         }
         if (image) {
             AHardwareBuffer *hb = nullptr;
-            if (AImage_getHardwareBuffer(image, &hb) == AMEDIA_OK && hb) {
+            if (AImage_getHardwareBuffer(image.get(), &hb) == AMEDIA_OK && hb) {
+                lastRenderTime = std::chrono::steady_clock::now();
+                hasRendered = true;
                 RenderPreview(hb);
             }
-            AImage_delete(image);
-            {
-                std::lock_guard<std::mutex> lock(g_renderMutex);
-                g_renderingImage = nullptr;
-            }
-            g_renderDoneCv.notify_all();
         }
     }
 
@@ -381,21 +386,10 @@ static void RenderLoop() {
 void SetPreviewSurface(JNIEnv *env, jobject jSurface) {
     std::lock_guard<std::mutex> lock(g_previewMutex);
 
-    if (g_previewSurfaceObj && env && env->IsSameObject(jSurface, g_previewSurfaceObj)) {
-        return;
-    }
-
-    if (g_previewSurfaceObj && env) {
-        env->DeleteGlobalRef(g_previewSurfaceObj);
-        g_previewSurfaceObj = nullptr;
-    }
-
     ANativeWindow *window = nullptr;
     if (jSurface && env) {
         window = ANativeWindow_fromSurface(env, jSurface);
-        if (window) {
-            g_previewSurfaceObj = env->NewGlobalRef(jSurface);
-        } else {
+        if (!window) {
             LOGE("SetPreviewSurface: ANativeWindow_fromSurface failed");
         }
     }
@@ -403,8 +397,15 @@ void SetPreviewSurface(JNIEnv *env, jobject jSurface) {
     g_hasPreview.store(window != nullptr, std::memory_order_release);
 
     {
+        // drained 须在解锁后、join 前析构
+        ImagePtr drained;
         std::lock_guard<std::mutex> queueLock(g_renderMutex);
-        DrainPreviewQueueLocked();
+        drained = std::move(g_pendingImage);
+        // 静止画面没有新合成就没有回调，换上新窗口要拿手上那帧补画，否则一直黑到应用自己重绘；
+        // 持着队列锁取，迟到的旧帧才不会盖掉刚入队的新帧
+        if (window) {
+            g_pendingImage = PeekLatestImage();
+        }
         if (g_pendingWindow) {
             ANativeWindow_release(g_pendingWindow);
         }
@@ -422,19 +423,31 @@ void SetPreviewSurface(JNIEnv *env, jobject jSurface) {
     g_renderCv.notify_all();
 }
 
+void SetPreviewMinIntervalMs(int intervalMs) {
+    const int64_t clampedMs =
+            intervalMs < kDefaultPreviewMinIntervalMs ? kDefaultPreviewMinIntervalMs : intervalMs;
+    const int64_t nextNs = clampedMs * 1000LL * 1000LL;
+    const int64_t prevNs = g_previewMinIntervalNs.exchange(nextNs, std::memory_order_relaxed);
+    if (nextNs < prevNs) {
+        {
+            std::lock_guard<std::mutex> lock(g_renderMutex);
+            g_intervalEpoch++;
+        }
+        g_renderCv.notify_one();
+    }
+}
+
 void ShutdownPreview(JNIEnv *env) {
     // 不走 SetPreviewSurface(nullptr)：它会让渲染线程先拆窗口，收摊那一帧黑屏就没处画了
     std::lock_guard<std::mutex> lock(g_previewMutex);
+    (void) env;
     g_hasPreview.store(false, std::memory_order_release);
-    if (g_previewSurfaceObj && env) {
-        env->DeleteGlobalRef(g_previewSurfaceObj);
-        g_previewSurfaceObj = nullptr;
-    }
     bool wasRunning;
     {
-        // 停止标志在锁里改：渲染线程在同一把锁下判条件，锁外改会卡进它「判完还没睡下」的缝里丢通知
+        // drained 在解锁后、join 前析构；锁内改停止标志防丢通知
+        ImagePtr drained;
         std::lock_guard<std::mutex> queueLock(g_renderMutex);
-        DrainPreviewQueueLocked();
+        drained = std::move(g_pendingImage);
         if (g_pendingWindow) {
             ANativeWindow_release(g_pendingWindow);
             g_pendingWindow = nullptr;
@@ -450,48 +463,31 @@ void ShutdownPreview(JNIEnv *env) {
     }
 }
 
-bool IsPreviewEnabled() {
-    return g_hasPreview.load(std::memory_order_acquire);
-}
-
-bool DispatchPreview(AImage *image) {
+void DispatchPreview(const ImagePtr &image) {
     if (!image || !g_hasPreview.load(std::memory_order_acquire)) {
-        return false;
+        return;
     }
 
-    static auto lastDispatchTime = std::chrono::steady_clock::now();
-    auto now = std::chrono::steady_clock::now();
-    if (std::chrono::duration_cast<std::chrono::milliseconds>(now - lastDispatchTime).count() <
-        16) {
-        return false;
-    }
-    lastDispatchTime = now;
-
-    AImage *imageToDelete = nullptr;
+    bool shouldNotify = false;
     {
+        ImagePtr stale;
         std::lock_guard<std::mutex> lock(g_renderMutex);
         if (!g_hasPreview.load(std::memory_order_acquire)) {
-            return false;
+            return;
         }
-        if (!g_renderQueue.empty()) {
-            imageToDelete = g_renderQueue.front();
-            g_renderQueue.pop();
-        }
-        g_renderQueue.push(image);
+        shouldNotify = (g_pendingImage == nullptr);
+        stale = std::move(g_pendingImage);
+        g_pendingImage = image;
     }
-    if (imageToDelete) {
-        AImage_delete(imageToDelete);
+    if (shouldNotify) {
+        g_renderCv.notify_one();
     }
-    g_renderCv.notify_one();
-    return true;
 }
 
-bool DrainPreviewQueue(int timeoutMs) {
-    std::unique_lock<std::mutex> lock(g_renderMutex);
-    DrainPreviewQueueLocked();
-    // 只清队列不够：渲染线程出队后就放了锁，正在画的那张还攥着 reader 的缓冲
-    return g_renderDoneCv.wait_for(lock, std::chrono::milliseconds(timeoutMs),
-                                   [] { return g_renderingImage == nullptr; });
+void DrainPreviewQueue() {
+    ImagePtr drained;
+    std::lock_guard<std::mutex> lock(g_renderMutex);
+    drained = std::move(g_pendingImage);
 }
 
 void BlankPreview(int64_t expectedFrameCount) {
@@ -499,14 +495,15 @@ void BlankPreview(int64_t expectedFrameCount) {
         return;
     }
     {
+        ImagePtr drained;
         std::lock_guard<std::mutex> lock(g_renderMutex);
-        // 采集线程先写帧缓冲（帧计数 +1）再往这里入队：计数变了就是来过真帧，
+        // 采集线程先公开帧号再往这里入队：计数变了就是来过真帧，
         // 它要么已在队里要么正等这把锁，再清队列画黑屏会把它盖掉
         if (GetFrameCount() != expectedFrameCount) {
             return;
         }
         // 还排着的图画的是同一份残影，留着会在黑屏之后又画回来
-        DrainPreviewQueueLocked();
+        drained = std::move(g_pendingImage);
         g_pendingBlank = true;
     }
     g_renderCv.notify_one();

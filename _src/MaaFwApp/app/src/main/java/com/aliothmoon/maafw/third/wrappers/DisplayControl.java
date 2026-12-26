@@ -1,7 +1,6 @@
 package com.aliothmoon.maafw.third.wrappers;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.os.IBinder;
 import android.system.Os;
 

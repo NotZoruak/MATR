@@ -8,6 +8,7 @@ import com.aliothmoon.maafw.domain.RunMode
 import com.aliothmoon.maafw.notification.NotificationCenter
 import com.aliothmoon.maafw.privileged.FakePrivilegedService
 import com.aliothmoon.maafw.privileged.FakePrivilegedServicePort
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -15,11 +16,12 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 class CompletionScreenshotHookTest {
@@ -39,13 +41,8 @@ class CompletionScreenshotHookTest {
 
     @Before
     fun setUp() {
-        mockkObject(MaaDispatchers)
+        clearMocks(MaaDispatchers)
         every { MaaDispatchers.IO } returns Dispatchers.Unconfined
-    }
-
-    @After
-    fun tearDown() {
-        unmockkObject(MaaDispatchers)
     }
 
     private fun context() = RunContext(RunTrigger.Manual, RunMode.BACKGROUND, plan, journal = DiscardingRunJournal)
@@ -69,5 +66,15 @@ class CompletionScreenshotHookTest {
         wanted = false
 
         assertTrue(hook.engage(context()) is EngageResult.Skipped)
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(MaaDispatchers)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(MaaDispatchers)
     }
 }

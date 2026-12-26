@@ -254,7 +254,7 @@ public class TacticalTargetSwordTests
         Assert.NotEmpty(templates);
         Assert.All(templates, template =>
         {
-            Assert.StartsWith("Activity/巧克力_苦无战斗训练", template);
+            Assert.StartsWith("templates/TacticalTraining/activity/巧克力_苦无战斗训练", template);
             Assert.True(File.Exists(Path.Combine(FindRoot(), "assets", "resource", "base", "image", template)));
         });
         Assert.Equal("Click", node["action"]!["type"]!.GetValue<string>());

@@ -1,7 +1,10 @@
 package com.aliothmoon.maafw.schedule
-import com.aliothmoon.maafw.MaaDispatchers
 
+import com.aliothmoon.maafw.MaaDispatchers
 import com.aliothmoon.maafw.constant.AppPaths
+import com.aliothmoon.maafw.log.LogCatalog
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -30,7 +33,7 @@ data class TriggerLogEntry(
     val failureReason: TriggerFailureReason? = null,
     /** 写入时由 UiText 解析冻住；老记录为 null，展示回落到 [failureReason] */
     val detail: String? = null,
-    /** 拦下这次的前置检查 id（`RunPrecheck.id`）；挂载物拦的看 [steps]，老记录为 null */
+    /** 拦下这次的前置检查 id（`RunPrecheck.id`）或挂载物后端断连归因 id；老记录为 null */
     val blockedBy: String? = null,
     /**
      * 发起过程里每个环境挂载物的落点，按 engage 顺序
@@ -64,59 +67,93 @@ class ScheduleTriggerLog {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** 串行化追加、截断与删除，避免并发重写同名临时文件或交错截断 */
+    private val mutex = Mutex()
+
     suspend fun append(entry: TriggerLogEntry) = withContext(MaaDispatchers.IO) {
-        runCatching {
-            val file = logFile()
-            file.appendText(json.encodeToString(entry) + "\n")
-            if (file.length() > MAX_BYTES) trim(file)
-        }.onFailure { Timber.w(it, "Failed to write trigger log") }
+        mutex.withLock {
+            runCatching {
+                val file = logFile()
+                file.appendText(json.encodeToString(entry) + "\n")
+                if (file.length() > MAX_BYTES) trim(file)
+            }.onFailure { Timber.w(it, "Failed to write trigger log") }
+        }
         Unit
     }
 
     suspend fun readAll(): List<TriggerLogEntry> = withContext(MaaDispatchers.IO) {
-        val file = logFile()
-        if (!file.exists()) return@withContext emptyList()
-        runCatching {
-            file.readLines()
-                .filter { it.isNotBlank() }
-                .mapNotNull { line -> runCatching { json.decodeFromString<TriggerLogEntry>(line) }.getOrNull() }
-                .asReversed()
-        }.getOrElse {
-            Timber.w(it, "Failed to read trigger log")
-            emptyList()
+        mutex.withLock {
+            val file = logFile()
+            if (!file.exists()) return@withLock emptyList()
+            runCatching {
+                file.readLines()
+                    .filter { it.isNotBlank() }
+                    .mapNotNull { line -> runCatching { json.decodeFromString<TriggerLogEntry>(line) }.getOrNull() }
+                    .asReversed()
+            }.getOrElse {
+                Timber.w(it, "Failed to read trigger log")
+                emptyList()
+            }
         }
     }
 
     suspend fun delete(stableId: String) = withContext(MaaDispatchers.IO) {
-        runCatching {
-            val file = logFile()
-            if (!file.exists()) return@runCatching
-            val kept = file.readLines()
-                .filter { it.isNotBlank() }
-                .mapNotNull { runCatching { json.decodeFromString<TriggerLogEntry>(it) }.getOrNull() }
-                .filter { it.stableId != stableId }
-            if (kept.isEmpty()) file.delete()
-            else file.writeText(kept.joinToString("\n", postfix = "\n") { json.encodeToString(it) })
-        }.onFailure { Timber.w(it, "Failed to delete trigger log entry") }
+        mutex.withLock {
+            runCatching {
+                val file = logFile()
+                if (!file.exists()) return@runCatching
+                val kept = file.readLines()
+                    .filter { it.isNotBlank() }
+                    .mapNotNull { runCatching { json.decodeFromString<TriggerLogEntry>(it) }.getOrNull() }
+                    .filter { it.stableId != stableId }
+                if (kept.isEmpty()) {
+                    file.delete()
+                } else {
+                    writeAtomically(file, kept.joinToString("\n", postfix = "\n") { json.encodeToString(it) })
+                }
+            }.onFailure { Timber.w(it, "Failed to delete trigger log entry") }
+        }
         Unit
     }
+
     suspend fun clear() = withContext(MaaDispatchers.IO) {
-        runCatching { logFile().delete() }
+        mutex.withLock {
+            runCatching {
+                val file = logFile()
+                file.delete()
+                tmpFile(file).delete()
+            }
+        }
         Unit
     }
 
-    private fun logFile(): File = File(AppPaths.LOG_DIR.apply { mkdirs() }, FILE_NAME)
+    private fun logFile(): File = File(AppPaths.LOG_DIR.apply { mkdirs() }, LogCatalog.SCHEDULE_TRIGGER_LOG)
 
-    /** 保留最近 [KEEP_LINES] 行；整体重写而非原地删，追加写没法从头裁 */
+    private fun tmpFile(target: File): File = File(target.parentFile, "${target.name}.tmp")
+
+    /** 保留最近 [KEEP_LINES] 行；经临时文件原子替换，写一半出错不截断原文件 */
     private fun trim(file: File) {
         runCatching {
             val kept = file.readLines().takeLast(KEEP_LINES)
-            file.writeText(kept.joinToString("\n", postfix = "\n"))
+            writeAtomically(file, kept.joinToString("\n", postfix = "\n"))
         }.onFailure { Timber.w(it, "Failed to trim trigger log") }
     }
 
-    private companion object {
-        const val FILE_NAME = "schedule-trigger.log"
+    private fun writeAtomically(target: File, content: String) {
+        val tmp = tmpFile(target)
+        try {
+            tmp.writeText(content, Charsets.UTF_8)
+            if (!tmp.renameTo(target)) {
+                target.writeText(content, Charsets.UTF_8)
+                tmp.delete()
+            }
+        } catch (t: Throwable) {
+            runCatching { tmp.delete() }
+            throw t
+        }
+    }
+
+    internal companion object {
         const val MAX_BYTES = 256 * 1024L
         const val KEEP_LINES = 500
     }

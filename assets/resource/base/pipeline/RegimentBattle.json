@@ -37,10 +37,9 @@
       "IsTeamStatusPanel",
       "[JumpBack]IsTrainingLetter",
       "[JumpBack]IsLoginReward",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "[JumpBack]IsAdvertisementPopup",
       "[JumpBack]IsGameIcon",
@@ -86,7 +85,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -104,7 +103,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [122, 137, 245, 53],
-        "template": "Activity/特别合战场开放.png",
+        "template": "templates/RegimentBattle/entry/特别合战场开放.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -163,10 +162,12 @@
   },
   "RB_EnterEvent": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1144, 617, 118, 42],
-        "expected": "部队选择"
+        "roi": [1138, 603, 128, 72],
+        "template": "templates/Common/troops/部队选择按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -181,10 +182,12 @@
   },
   "RB_IsTeamSelect": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [561, 1, 160, 49],
-        "expected": "部队选择"
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -224,10 +227,12 @@
   },
   "RB_IsPreSortieConfirm": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": ["templates/Common/battle/即刻出阵按钮_1.png", "templates/Common/battle/即刻出阵按钮_2.png"],
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,
@@ -271,7 +276,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -289,7 +294,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [427, 69, 388, 52],
-        "template": ["Activity/陆联.png", "Activity/海联.png"],
+        "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -385,7 +390,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [780, 12, 51, 30],
-        "template": "Activity/海陆联队_行动选择.png",
+        "template": "templates/RegimentBattle/action_select/海陆联队_行动选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -404,7 +409,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [918, 337, 31, 35],
-        "template": "Activity/离开部队交替.png",
+        "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -504,7 +509,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }

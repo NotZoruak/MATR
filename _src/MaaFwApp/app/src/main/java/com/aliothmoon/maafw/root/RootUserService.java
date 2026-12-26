@@ -15,6 +15,26 @@ import java.lang.reflect.Method;
 public final class RootUserService {
 
     private static final String TAG = "RootUserService";
+    private static volatile int callerUserId = 0;
+
+    public static int callerUserId() {
+        return callerUserId;
+    }
+
+    /** 本类在 app_process 与业务两个 ClassLoader 里各有一份，[create] 跑在前者，业务代码读的是后者 */
+    public static void setCallerUserId(int userId) {
+        callerUserId = userId;
+    }
+
+    private static void publishCallerUserId(ClassLoader serviceClassLoader, int userId) {
+        try {
+            serviceClassLoader.loadClass(RootUserService.class.getName())
+                    .getMethod("setCallerUserId", int.class)
+                    .invoke(null, userId);
+        } catch (Throwable tr) {
+            Ln.e(TAG + ": publish caller user id failed", tr);
+        }
+    }
 
     private RootUserService() {
     }
@@ -26,6 +46,7 @@ public final class RootUserService {
         }
 
         int userId = parsed.uid / 100000;
+        callerUserId = userId;
         String appName = parsed.debugName != null ? parsed.debugName : parsed.packageName + ":root_service";
 
         Ln.i(String.format("%s: starting service %s/%s...", TAG, parsed.packageName, parsed.className));
@@ -39,6 +60,9 @@ public final class RootUserService {
             setAppName(appName, userId);
 
             Context packageContext = createPackageContextAsUser(systemContext, parsed.packageName, userId);
+            ClassLoader packageClassLoader = packageContext.getClassLoader();
+            String nativeLibDir = packageContext.getApplicationInfo().nativeLibraryDir;
+            initEarlyNativeLog(packageClassLoader, nativeLibDir);
             Application application = null;
             try {
                 application = makeApplication(activityThread, packageContext);
@@ -50,9 +74,22 @@ public final class RootUserService {
             Context constructorContext = application != null ? application : packageContext;
             ClassLoader classLoader = constructorContext.getClassLoader();
             Class<?> serviceClass = classLoader.loadClass(parsed.className);
+            ClassLoader serviceClassLoader = serviceClass.getClassLoader();
+            if (serviceClassLoader != packageClassLoader) {
+                Ln.w(TAG + ": serviceClassLoader mismatch: service=" + serviceClassLoader
+                        + " package=" + packageClassLoader);
+            }
+            // 构造函数里就会按它找恢复日志，要赶在实例化之前
+            publishCallerUserId(serviceClassLoader != null ? serviceClassLoader : packageClassLoader, userId);
             IBinder service = instantiateService(serviceClass, constructorContext);
 
-            return new CreatedService(service, parsed.token, parsed.packageName, userId);
+            return new CreatedService(
+                    service,
+                    parsed.token,
+                    parsed.packageName,
+                    userId,
+                    serviceClassLoader != null ? serviceClassLoader : packageClassLoader
+            );
         } catch (Throwable tr) {
             Ln.e(String.format("%s: unable to start service %s/%s", TAG, parsed.packageName, parsed.className), tr);
             return null;
@@ -139,7 +176,28 @@ public final class RootUserService {
         }
     }
 
-    public record CreatedService(IBinder service, String token, String packageName, int userId) {
+    private static void initEarlyNativeLog(ClassLoader serviceClassLoader, String nativeLibDir) {
+        try {
+            Class<?> bridge = serviceClassLoader.loadClass(RemoteLogBootstrap.class.getName());
+            Method init = bridge.getMethod("initEarlyStderr", String.class);
+            boolean hooked = Boolean.TRUE.equals(init.invoke(null, nativeLibDir));
+            if (hooked) {
+                // liblog 钩子已全局生效，关掉 stderr 直写防重复
+                Ln.setEarlyBootStderr(false);
+                Ln.setNativeLogActive(true);
+            }
+        } catch (Throwable tr) {
+            System.err.println("[" + TAG + "] initEarlyNativeLog failed: " + tr);
+        }
+    }
+
+    public record CreatedService(
+            IBinder service,
+            String token,
+            String packageName,
+            int userId,
+            ClassLoader serviceClassLoader
+    ) {
     }
 
     private record ParsedArgs(String token, String packageName, String className, int uid,

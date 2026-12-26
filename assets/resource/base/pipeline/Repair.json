@@ -4,7 +4,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [233, 128, 71, 549],
-        "template": "Common/重伤.png",
+        "template": "templates/Common/status/重伤.png",
         "green_mask": true,
         "threshold": [0.9]
       }
@@ -41,10 +41,12 @@
   },
   "ClickMenuForRepair": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "pre_delay": 100,
@@ -92,7 +94,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [345, 182, 175, 474],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -153,8 +155,8 @@
       "type": "ColorMatch",
       "param": {
         "roi": [1162, 258, 6, 4],
-        "lower": [172, 21, 21],
-        "upper": [178, 27, 27]
+        "lower": [165, 14, 14],
+        "upper": [185, 34, 34]
       }
     },
     "next": [
@@ -162,18 +164,31 @@
     ]
   },
   "ClickAccel": {
+    "recognition": {
+      "type": "ColorMatch",
+      "param": {
+        "roi": [1161, 245, 17, 17],
+        "lower": [250, 250, 250],
+        "upper": [255, 255, 255],
+        "count": 289
+      }
+    },
     "action": {
       "type": "Click",
       "param": {
-        "target": [1156, 241, 27, 25]
+        "target": [1161, 245, 17, 17]
       }
     },
     "post_wait_freezes": {
-      "time": 100,
+      "time": 200,
       "target": [1156, 241, 27, 25]
     },
     "next": [
-      "CaptureRepairInfo"
+      "CheckAccel",
+      "ClickAccel"
+    ],
+    "on_error": [
+      "[Anchor]Hub"
     ]
   },
   "CaptureRepairInfo": {
@@ -258,10 +273,12 @@
   },
   "LogNoDamagedSword": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},

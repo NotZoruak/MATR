@@ -2,12 +2,14 @@ package com.aliothmoon.maafw.project
 
 import com.aliothmoon.maafw.domain.DiagnosticSeverity
 import com.aliothmoon.maafw.i18n.AppLocales
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 
 /**
@@ -21,13 +23,8 @@ class CurrentProjectLoadTest {
     /** locale 显式固定，不依赖运行机默认语言；ProjectLoader 内部直读 [AppLocales] */
     @Before
     fun fixLocale() {
-        mockkObject(AppLocales)
+        clearMocks(AppLocales)
         every { AppLocales.currentProjectTag() } returns "zh-CN"
-    }
-
-    @After
-    fun releaseLocale() {
-        unmockkObject(AppLocales)
     }
 
     @Test
@@ -37,5 +34,15 @@ class CurrentProjectLoadTest {
         val errors = (result as ProjectLoadResult.Ready).diagnostics
             .filter { it.severity == DiagnosticSeverity.Error }
         assertTrue("不应有 Error 诊断: $errors", errors.isEmpty())
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun mockObjects() = mockkObject(AppLocales)
+
+        @JvmStatic
+        @AfterClass
+        fun unmockObjects() = unmockkObject(AppLocales)
     }
 }

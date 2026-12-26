@@ -242,6 +242,7 @@ public static class ConfigurationKeys
     public const string GitHubToken = "GitHubToken";
     public const string ProxyAddress = "ProxyAddress";
     public const string ProxyType = "ProxyType";
+    public const string GitHubRelayPrefix = "GitHubRelayPrefix";
     public const string CurrentTasks = "CurrentTasks";
     public const string ResourceUpdateChannelInitialized = "ResourceUpdateChannelInitialized";
 

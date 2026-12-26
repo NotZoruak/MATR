@@ -13,7 +13,11 @@ public sealed class SavedWorkRecordSegment
     public string ConfigName { get; set; } = "";
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
+
+    /// <summary>同一次任务跨日分段前的启动时间，旧快照可能为空。</summary>
+    public DateTime? RunStartTime { get; set; }
     public TimeSpan Duration { get; set; }
+    public string FailureReason { get; set; } = "";
     public string Status { get; set; } = "成功";
     public int SortieCount { get; set; }
     public int MarchCount { get; set; }
@@ -40,10 +44,12 @@ public sealed class SavedWorkRecordSegment
             TaskName = source.TaskName,
             Entry = source.Entry,
             ConfigName = source.ConfigName,
+            RunStartTime = source.RunStartTime,
             StartTime = source.StartTime,
             EndTime = source.EndTime,
             Duration = source.Duration,
             Status = source.Status,
+            FailureReason = source.FailureReason,
             SortieCount = source.SortieCount,
             MarchCount = source.MarchCount,
             RoundCount = source.RoundCount,
@@ -71,10 +77,13 @@ public sealed class SavedWorkRecordSegment
             TaskName = TaskName,
             Entry = Entry,
             ConfigName = ConfigName,
+            RunStartTime = RunStartTime,
             StartTime = StartTime,
             EndTime = EndTime,
             DurationOverride = Duration,
+            HasStarted = true,
             Status = Status,
+            FailureReason = FailureReason,
             HasInterrupt = HasInterrupt,
             SortieCount = SortieCount,
             MarchCount = MarchCount,

@@ -22,6 +22,7 @@ namespace MFAAvalonia.ViewModels.Pages;
 public partial class WorkRecordsViewModel : ViewModelBase
 {
     private string SavedRecordsPath => Path.Combine(AppPaths.ConfigDirectory, "saved_work_records.json");
+    private string ReportSnapshotsPath => Path.Combine(AppPaths.ConfigDirectory, "work_report_snapshots.json");
 
     /// <summary>运行记录列表（时间倒序）</summary>
     [ObservableProperty] private ObservableCollection<WorkRecord> _records = [];
@@ -147,6 +148,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
     partial void OnSelectedRecordChanged(WorkRecord? value)
     {
         IsLogisticsDispatchExpanded = false;
+        OnPropertyChanged(nameof(ShowReport));
     }
 
     public bool HasSavedRecords => SavedRecords.Count > 0;
@@ -194,6 +196,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
             }
 
             var records = WorkRecordBuilder.Build(entries);
+            RefreshReportSnapshots(records, ReportSnapshotsPath);
             // 时间倒序
             var orderedRecords = records.OrderByDescending(r => r.StartTime).ToList();
             ApplyConfigDisplayNames(orderedRecords);
@@ -201,7 +204,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
             var savedRecords = SavedWorkRecordStore.Load(SavedRecordsPath);
             ApplyConfigDisplayNames(savedRecords);
             SavedRecords = new ObservableCollection<SavedWorkRecord>(savedRecords);
-            SetSelectedLogRecords(Records.Take(1));
+            SetSelectedLogRecords([]);
         }
         catch (Exception ex)
         {
@@ -308,6 +311,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
 
     private void NotifySelectionCommands()
     {
+        OnPropertyChanged(nameof(SaveLabel));
         OnPropertyChanged(nameof(CanSaveSelectedRecords));
         OnPropertyChanged(nameof(CanMergeSavedRecords));
         OnPropertyChanged(nameof(CanRenameSavedRecord));
@@ -478,6 +482,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
             if (index >= 0)
                 SavedRecords[index] = record;
             PersistSavedRecords();
+            FilterArchives();
         }, record.DisplayName, "请输入新的记录名称");
     }
 
@@ -524,6 +529,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(HasSavedRecords));
         ClearSavedCommand.NotifyCanExecuteChanged();
+        FilterArchives();
     }
 
     private void ShowNameDialog(
@@ -641,23 +647,18 @@ public partial class WorkRecordsViewModel : ViewModelBase
     }
 
     /// <summary>刀剑掉落分组展示数据</summary>
-    public IReadOnlyList<SwordDropGroupDisplay> SelectedSwordDropGroups
-    {
-        get
-        {
-            if (SelectedRecord is null)
-                return [];
+    public IReadOnlyList<SwordDropGroupDisplay> SelectedSwordDropGroups =>
+        SelectedRecord is null ? [] : BuildSwordDropGroups(SelectedRecord.SwordDrops);
 
-            return SelectedRecord.SwordDrops
-                .GroupBy(d => d.SwordType)
-                .OrderBy(g => Array.IndexOf(TypeOrder, g.Key) is var i && i < 0 ? int.MaxValue : i)
-                .Select(g => new SwordDropGroupDisplay(
-                    g.Key,
-                    string.Join("，", g.GroupBy(d => d.SwordName)
-                        .Select(nameGroup => $"{nameGroup.Key}（x{nameGroup.Count()}）"))))
-                .ToList();
-        }
-    }
+    private static IReadOnlyList<SwordDropGroupDisplay> BuildSwordDropGroups(IEnumerable<SwordDrop> drops) =>
+        drops
+            .GroupBy(d => d.SwordType)
+            .OrderBy(g => Array.IndexOf(TypeOrder, g.Key) is var i && i < 0 ? int.MaxValue : i)
+            .Select(g => new SwordDropGroupDisplay(
+                g.Key,
+                string.Join("，", g.GroupBy(d => d.SwordName)
+                    .Select(nameGroup => $"{nameGroup.Key}（x{nameGroup.Count()}）"))))
+            .ToList();
 
     /// <summary>是否有刀剑掉落</summary>
     public bool SelectedHasSwordDrops => SelectedRecord?.SwordDrops.Count > 0;
@@ -721,13 +722,7 @@ public partial class WorkRecordsViewModel : ViewModelBase
             if (SelectedRecord?.LogisticsCounts.TryGetValue("派遣远征", out var count) != true)
                 return "";
 
-            var mapCounts = SelectedRecord.LogisticsDispatches
-                .GroupBy(dispatch => dispatch.Map)
-                .OrderBy(group => GetDispatchMapSortKey(group.Key).Area)
-                .ThenBy(group => GetDispatchMapSortKey(group.Key).Stage)
-                .ThenBy(group => GetDispatchMapSortKey(group.Key).Text, StringComparer.Ordinal)
-                .Select(group => $"{group.Key} ×{group.Count()}");
-            return $"派遣远征 ×{count}" + string.Concat(mapCounts.Select(item => $"    {item}"));
+            return FormatDispatch(count, SelectedRecord.LogisticsDispatches);
         }
     }
 
@@ -805,10 +800,11 @@ public partial class WorkRecordsViewModel : ViewModelBase
     public string SelectedSpecialEventsText =>
         SelectedRecord is null
             ? ""
-            : string.Join("\n", SelectedRecord.SpecialEvents.Select(e => $"{e.Time:MM-dd HH:mm} {e.Description}"));
+            : string.Join("\n", SelectedRecord.SpecialEvents.Select(e => $"{e.Time:MM-dd HH:mm} {e.Description}")
+                .Concat(FailureLines(SelectedRecord)));
 
     /// <summary>是否有特殊情况</summary>
-    public bool SelectedHasSpecialEvents => SelectedRecord?.SpecialEvents.Count > 0;
+    public bool SelectedHasSpecialEvents => SelectedRecord?.SpecialEvents.Count > 0 || SelectedRecord != null && FailureLines(SelectedRecord).Any();
 }
 
 /// <summary>刀剑掉落按刀种分组后的展示数据</summary>

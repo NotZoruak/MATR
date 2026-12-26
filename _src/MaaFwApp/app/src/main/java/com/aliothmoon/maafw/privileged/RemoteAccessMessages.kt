@@ -19,7 +19,7 @@ fun remoteAccessMessage(backend: RemoteBackend, failure: RemoteAccessFailure): U
     RemoteAccessFailure.NOT_GRANTED -> uiTextOf(R.string.msg_backend_auth_rejected, backend.display)
 }
 
-/** 连接器的 message 后半截是 launcher 日志尾巴，已进 Timber 与 service_boot_debug.log，这里只留一句 */
+/** 连接器的 message 后半截是 launcher 日志尾巴，已进 Timber 与 service_bind_debug.log，这里只留一句 */
 fun ServiceConnectResult.Failed.message(): UiText = uiTextOf(
     R.string.msg_backend_connect_failed,
     backend.display,

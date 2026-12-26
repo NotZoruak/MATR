@@ -14,6 +14,7 @@ import com.aliothmoon.maafw.domain.OverlayControlMode
 import com.aliothmoon.maafw.domain.ProjectMetadata
 import com.aliothmoon.maafw.domain.RunConfigurationId
 import com.aliothmoon.maafw.domain.RunMode
+import com.aliothmoon.maafw.domain.ShutdownOnTaskEnd
 import com.aliothmoon.maafw.privileged.WatchdogState
 import com.aliothmoon.maafw.domain.TaskCatalogGroup
 import com.aliothmoon.maafw.domain.ThemeMode
@@ -31,8 +32,10 @@ import com.aliothmoon.maafw.runner.ConfirmToken
 import com.aliothmoon.maafw.runner.DisplayResolution
 import com.aliothmoon.maafw.runner.ResolutionPreset
 import com.aliothmoon.maafw.runner.ResolutionPresets
+import com.aliothmoon.maafw.runner.RunDurationLimit
 import com.aliothmoon.maafw.runner.RunnerPhase
 import com.aliothmoon.maafw.runner.RunnerState
+import com.aliothmoon.maafw.runner.TaskRange
 import com.aliothmoon.maafw.runner.isBusy
 
 /** 跨页工作会话聚合态；Activity 作用域单实例，UI 只读 */
@@ -72,7 +75,12 @@ data class SessionUiState(
     val screenSaverEnabled: Boolean = false,
     /** 全局的跑完关目标应用；与 ScheduleStrategy 上的同名选项并存，本项优先 */
     val closeAppAfterTask: Boolean = false,
+    /** 实验室开关启用时在后台快捷面板展示「任务结束后关机」档位 */
+    val shutdownLabEnabled: Boolean = false,
+    val shutdownOnTaskEnd: ShutdownOnTaskEnd = ShutdownOnTaskEnd.OFF,
     val touchPreviewEnabled: Boolean = true,
+    /** 全局单轮运行时长上限默认值，供编辑配置页首次开启单独限时时起步 */
+    val globalRunDurationLimitMinutes: Int = RunDurationLimit.DEFAULT_MINUTES,
     val resolutionPreset: ResolutionPreset = ResolutionPresets.default,
     /**
      * 预览画面的尺寸：后台模式是虚拟屏尺寸（PI controller 的 display_* 推导），
@@ -182,6 +190,12 @@ sealed interface SessionIntent {
     data class SelectConfiguration(val id: RunConfigurationId) : SessionIntent
     data class DuplicateConfiguration(val id: RunConfigurationId, val name: String) : SessionIntent
     data class RenameConfiguration(val id: RunConfigurationId, val name: String) : SessionIntent
+    /** 编辑配置名称与单配置运行时长上限（null 表示跟随全局） */
+    data class UpdateConfiguration(
+        val id: RunConfigurationId,
+        val name: String,
+        val runDurationLimitMinutes: Int?,
+    ) : SessionIntent
     data class DeleteConfiguration(val id: RunConfigurationId) : SessionIntent
 
     /** 每个名称追加独立 ConfiguredTask 实例（可重复 taskName） */
@@ -271,12 +285,15 @@ sealed interface SessionIntent {
     /** 全局的跑完关目标应用；开着时压过每条定时规则自己的同名选项 */
     data class SetCloseAppAfterTask(val enabled: Boolean) : SessionIntent
 
+    /** 后台快捷选项「任务结束后关机」：从不 / 仅本次 / 每次 */
+    data class SetShutdownOnTaskEnd(val mode: ShutdownOnTaskEnd) : SessionIntent
+
     /** 预览上是否画注入的触点 */
     data class SetTouchPreviewEnabled(val enabled: Boolean) : SessionIntent
 
     data class SetTelemetryEnabled(val enabled: Boolean) : SessionIntent
 
-    /** 关掉目标应用：先强停它再停虚拟屏；运行中先要用户点头（[SessionEffect.ConfirmCloseTargetApp]） */
+    /** 关掉目标应用：先停虚拟屏再强停它；运行中先要用户点头（[SessionEffect.ConfirmCloseTargetApp]） */
     data object CloseTargetApp : SessionIntent
 
     /** 运行中点过头的那次，不再问 */
@@ -325,12 +342,18 @@ sealed interface SessionIntent {
      *
      * [surface] 区分入口：应用内前台仍拦，悬浮窗放行。定时不走这条 Intent。
      * [acknowledged] 是用户在 [SessionEffect.ConfirmStart] 上点过头的项，原样带回来重发。
-     * [startFromInstanceId] 是「从此处运行」的起点，只影响这一轮
+     * [range] 是「从此处运行」「仅运行此任务」要跑的那一段，只影响这一轮
      */
     data class Start(
         val surface: TaskSurface = TaskSurface.InApp,
         val acknowledged: Set<ConfirmToken> = emptySet(),
-        val startFromInstanceId: String? = null,
+        val range: TaskRange? = null,
+    ) : SessionIntent
+
+    /** 用户在 [SessionEffect.ConfirmStart] 上点了「用 Root 开启」：开成功就接着启动，两个参数同 [Start] */
+    data class EnableAdbInputAndStart(
+        val acknowledged: Set<ConfirmToken>,
+        val range: TaskRange? = null,
     ) : SessionIntent
     data object Stop : SessionIntent
 
@@ -340,6 +363,9 @@ sealed interface SessionIntent {
      */
     data class AttachPreviewSurface(val surface: Surface) : SessionIntent
     data object DetachPreviewSurface : SessionIntent
+
+    data class SetPreviewHeld(val held: Boolean) : SessionIntent
+    data class SetPreviewPipMode(val inPip: Boolean) : SessionIntent
 
     /**
      * 用户在全屏预览上的手动操作；坐标由 UI 换算到虚拟屏坐标系后传入
@@ -351,6 +377,21 @@ sealed interface SessionIntent {
         val action: PreviewTouchAction,
         val contact: Int,
     ) : SessionIntent
+
+    /** 进入全屏或预览态变化时刷新虚拟屏独立焦点能力 */
+    data object RefreshPreviewInputCapability : SessionIntent
+
+    /** 打开全屏输入栏时补注册无障碍文本输入槽，覆盖无执行中任务的空闲预览 */
+    data object PreparePreviewTextInput : SessionIntent
+
+    /** 全屏预览手动发送文本；失败文案经 ShowMessage 吐司呈现，[onResult] 通知输入框决定是否保留草稿 */
+    data class PreviewInjectText(
+        val text: String,
+        val onResult: (Boolean) -> Unit = {},
+    ) : SessionIntent
+
+    /** 全屏预览手动发送功能键（退格 / 回车 / 返回等） */
+    data class PreviewSendKey(val keyCode: Int) : SessionIntent
 
     /** 向当前后端发起授权；不走 guarded，运行中也允许（授权不改配置） */
     data object RequestRemoteAccess : SessionIntent
@@ -390,8 +431,10 @@ sealed interface SessionEffect {
     data class ConfirmStart(
         val prompt: UiText,
         val acknowledged: Set<ConfirmToken>,
-        /** 点头后原样带回 [SessionIntent.Start]，否则从此处运行的那一轮重发成整份 */
-        val startFromInstanceId: String? = null,
+        /** 点头后原样带回 [SessionIntent.Start]，否则只跑一段的那一轮重发成整份 */
+        val range: TaskRange? = null,
+        /** 这一项能当场用 Root 打开，弹窗多给一个 [SessionIntent.EnableAdbInputAndStart] 按钮 */
+        val canEnableAdbInput: Boolean = false,
     ) : SessionEffect
 
     /** 手动发起被受理：从 [surface] 那一侧切到日志，人就在跟前；定时触发不切 */

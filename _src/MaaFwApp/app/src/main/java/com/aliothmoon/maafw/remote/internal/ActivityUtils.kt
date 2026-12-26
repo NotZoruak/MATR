@@ -13,12 +13,17 @@ import com.aliothmoon.maafw.constant.AndroidVersions
 import com.aliothmoon.maafw.third.FakeContext
 import com.aliothmoon.maafw.third.Ln
 import com.aliothmoon.maafw.third.wrappers.ServiceManager
+import java.util.concurrent.ConcurrentHashMap
 
 @SuppressLint("BlockedPrivateApi", "PrivateApi", "DiscouragedPrivateApi")
 object ActivityUtils {
 
     // android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN
     private const val WINDOWING_MODE_FULLSCREEN = 1
+
+    // android.app.ActivityManager.START_SUCCESS .. START_SWITCHES_CANCELED - 1
+    private const val START_SUCCESS = 0
+    private const val START_SWITCHES_CANCELED = 100
 
     // getAppDisplayId：包名无任何运行中任务
     private const val DISPLAY_NO_TASK = -2
@@ -67,10 +72,11 @@ object ActivityUtils {
                 Ln.w("startActivity failed, returning -1", e)
                 -1
             }
-            if (ret < 0) {
-                Ln.w("startActivity returned error code $ret, fallback to am command")
+            if (!isStartResultSuccessful(ret)) {
+                Ln.w("startActivity returned $ret for ${intent.component?.flattenToShortString()} (display=$displayId), fallback to am command")
                 return startViaAmCommand(intent, displayId)
             }
+            Ln.i("startActivity ok: ${intent.component?.flattenToShortString()} display=$displayId ret=$ret")
             return true
         } catch (e: Exception) {
             Ln.w("startActivity failed, fallback to am command", e)
@@ -101,6 +107,12 @@ object ActivityUtils {
     @Volatile
     private var lastLaunched: Pair<String, Int>? = null
 
+    /** 本进程强停过、之后没再拉起的包 → 停下的时刻（elapsedRealtime） */
+    private val forceStoppedAt = ConcurrentHashMap<String, Long>()
+
+    fun millisSinceForceStop(packageName: String): Long =
+        forceStoppedAt[packageName]?.let { SystemClock.elapsedRealtime() - it } ?: -1L
+
     /**
      * 强杀 [packageName]（可以是 component 全名）；它占着 [displayId] 时等画面停稳并把帧缓冲换成黑帧
      *
@@ -118,6 +130,7 @@ object ActivityUtils {
         }.onFailure {
             Ln.w("forceStop: failed to force-stop $targetPackage", it)
         }.getOrDefault(false)
+        if (stopped) forceStoppedAt[targetPackage] = SystemClock.elapsedRealtime()
         if (stopped && occupiesDisplay) StaleFrameGuard.blankAfterKill(displayId, targetPackage)
         return stopped
     }
@@ -170,6 +183,7 @@ object ActivityUtils {
         return startActivity(intent, displayId).also { started ->
             if (started) {
                 lastLaunched = targetPackage to displayId
+                forceStoppedAt.remove(targetPackage)
                 // 冷启动时任务多半还没进 getRunningTasks，这一下常落空，由看门狗巡检与拉回校验补上
                 if (excludeFromRecents) excludeFromRecents(targetPackage, displayId)
             }
@@ -478,6 +492,10 @@ object ActivityUtils {
                 Ln.w("startViaAmCommand: am exited with code $exitCode")
                 return false
             }
+            if (isAmStartOutputFailure(stdout, stderr)) {
+                Ln.w("startViaAmCommand: am reported failure despite exitCode=0")
+                return false
+            }
             Ln.i("startViaAmCommand: success (exitCode=0)")
             return true
         } catch (e: Exception) {
@@ -485,4 +503,22 @@ object ActivityUtils {
             return false
         }
     }
+
+    /** 同 AOSP isStartResultSuccessful：0..99 为成功 */
+    internal fun isStartResultSuccessful(result: Int): Boolean =
+        result in START_SUCCESS until START_SWITCHES_CANCELED
+
+    /** am start 失败时 exitCode 也可能为 0，按输出兜底 */
+    internal fun isAmStartOutputFailure(stdout: String, stderr: String): Boolean =
+        "$stdout\n$stderr".lineSequence().any { rawLine ->
+            val line = rawLine.trim().lowercase()
+            when {
+                line.isEmpty() || line.startsWith("starting:") -> false
+                line.startsWith("error:") || line.startsWith("error type ") -> true
+                line.contains("exception") -> true
+                line.contains("activity not started") ->
+                    !line.contains("delivered") && !line.contains("brought to the front")
+                else -> false
+            }
+        }
 }

@@ -1,5 +1,6 @@
 package com.aliothmoon.maafw.telemetry
 
+import com.aliothmoon.maafw.log.LogCatalog
 import com.aliothmoon.maafw.log.LogExportCollector
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -218,10 +219,10 @@ internal object TaskEvidence {
         private val topDir: String get() = relative.substringBefore('/', "").lowercase()
 
         fun isOnErrorImage(): Boolean =
-            source.images && topDir == "on_error" && file.extension.lowercase() in IMAGE_EXTENSIONS
+            source.images && topDir == LogCatalog.ON_ERROR_DIR && file.extension.lowercase() in IMAGE_EXTENSIONS
 
         fun isLog(): Boolean {
-            if (topDir == "on_error" || topDir == "vision") return false
+            if (topDir == LogCatalog.ON_ERROR_DIR || topDir == "vision") return false
             val name = file.name.lowercase()
             // v6 在任务开始时轮转并压缩备份，正落在任务窗口里；`.gz` 与写到一半的 `.tmp` 读出来不是乱码就是半截
             if (name.endsWith(".gz") || name.endsWith(".tmp")) return false
@@ -326,7 +327,13 @@ internal class EvidenceSource(
 ) {
     companion object {
         /** 这些顶层目录里没有任务日志，有的还会堆很多文件，不值得每个任务都走一遍 */
-        private val SHELL_LOG_SKIP_DIRS = setOf("vision", "focus", "crash", "run", "export")
+        private val SHELL_LOG_SKIP_DIRS = setOf(
+            "vision",
+            LogCatalog.FOCUS_DIR,
+            LogCatalog.CRASH_DIR,
+            LogCatalog.RUN_DIR,
+            LogCatalog.EXPORT_DIR,
+        )
 
         /**
          * 外壳的日志树整棵看；agent 的日志写在 PI 根下，只看配方 `logs.include` 点名的，

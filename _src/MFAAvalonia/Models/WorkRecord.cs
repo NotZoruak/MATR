@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace MFAAvalonia.Models;
 
-/// <summary>一条运行记录：队列中一个任务从开始到结束</summary>
+/// <summary>一条工作记录：一个任务在一个游戏日统计区间内的运行片段。</summary>
 public sealed class WorkRecord
 {
     /// <summary>任务显示名称（可能来自任务备注或资源 label）。</summary>
@@ -23,14 +23,19 @@ public sealed class WorkRecord
     /// <summary>开始时间（任务定义行时间）</summary>
     public DateTime StartTime { get; set; }
 
-    /// <summary>结束时间（下一任务定义行或队列停止行时间）</summary>
+    /// <summary>结束时间（任务完成、日切分段或队列停止行时间）</summary>
     public DateTime EndTime { get; set; }
+
+    /// <summary>同一次任务跨日分段前的启动时间，旧快照可能为空。</summary>
+    public DateTime? RunStartTime { get; set; }
 
     /// <summary>总耗时</summary>
     public TimeSpan Duration => DurationOverride ?? (EndTime - StartTime);
 
     /// <summary>保存记录或合并记录的累计时长覆盖值，普通日志记录为空。</summary>
     public TimeSpan? DurationOverride { get; set; }
+
+    public string FailureReason { get; set; } = "";
 
     /// <summary>运行结果：进行中/成功/中断/手动停止/失败/未开始；成功和手动停止在界面统一显示为结束。</summary>
     public string Status { get; set; } = "进行中";
@@ -70,6 +75,10 @@ public sealed class WorkRecord
     /// <summary>是否已由队列停止状态明确结束，不再接收后续关联词条。</summary>
     [JsonIgnore]
     public bool IsClosedByStopStatus { get; set; }
+
+    /// <summary>是否已在游戏日切换后的首个完成回合处分段。</summary>
+    [JsonIgnore]
+    public bool IsClosedByDailyBoundary { get; set; }
 
     /// <summary>任务是否产生过任何词条（有实际运行痕迹）</summary>
     public bool HasRun =>

@@ -33,8 +33,14 @@ internal const val UNIVERSAL_PACKAGE_ABI = "universal"
 /** One ABI names its own package; several make a universal one */
 internal fun packageAbi(abis: List<String>): String = abis.singleOrNull() ?: UNIVERSAL_PACKAGE_ABI
 
+/** Keeps debug installs side-by-side with release builds without clobbering user data */
+internal const val DEBUG_APP_ID_SUFFIX = ".dev"
+
 /** Resource name the profile icon lands under, kept apart from the checked-in ic_launcher */
 private const val PROFILE_ICON_NAME = "ic_profile_launcher"
+
+/** Debug-only launcher wrapper layering the wrench badge over the profile bitmap */
+internal const val PROFILE_DEBUG_ICON_NAME = "ic_profile_launcher_dev"
 
 /** Single source for both :app and :macrobenchmark, which has to name the same package */
 internal fun Project.maafwApplicationId(): String =
@@ -89,6 +95,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     profile.resolutionPresets.map { it.encode() }.toJavaStringArray(),
                 )
                 buildConfigField("boolean", "MAFW_FOREGROUND_ALLOWED", profile.foregroundAllowed.toString())
+                buildConfigField("String", "MAFW_INFERENCE_BACKEND", "\"${profile.inferenceBackend}\"")
 
                 // Placeholders rather than resValue: with no profile the value stays a resource
                 // reference and the checked-in label and icon keep working untouched
@@ -125,6 +132,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
             }
 
+            val debugAbis = listSetting("build.debugAbi").ifEmpty { SHIPPED_ABIS }
+            val releaseAbis = abiSetting("build.releaseAbi")
+            // IDE runs inject android.injected.build.abi so CMake only builds one ABI, while
+            // mergeNativeLibs still carries prebuilt libraries for other ABIs
+            val injectedAbi = providers.gradleProperty("android.injected.build.abi").orNull?.trim().orEmpty()
+
             extensions.configure<ApplicationAndroidComponentsExtension> {
                 onVariants { variant ->
                     // Set here rather than as an applicationIdSuffix on the build type: the
@@ -149,11 +162,42 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         tasks.matching { it.name == "assembleRelease" }
                             .configureEach { finalizedBy(verify) }
                     }
+                    val variantName = variant.name.replaceFirstChar { it.uppercase() }
+                    val isDebug = variant.buildType == "debug"
+                    val variantAbis = if (isDebug) debugAbis else releaseAbis
+                    if (injectedAbi.isEmpty() && "arm64-v8a" in variantAbis && "x86_64" in variantAbis) {
+                        val mergeTaskName = "merge${variantName}NativeLibs"
+                        val verifyAbiTask = tasks.register<VerifyDualAbiNativeLibCountTask>(
+                            "verify${variantName}DualAbiNativeLibCount",
+                        ) {
+                            description = "Ensure x86_64 has at least as many .so files as arm64-v8a"
+                            group = "verification"
+                            dependsOn(mergeTaskName)
+                            strict.set(!isDebug)
+                            abiSetting.set(if (isDebug) "build.debugAbi" else "build.releaseAbi")
+                            mergedNativeLibsDir.set(
+                                layout.buildDirectory.dir(
+                                    "intermediates/merged_native_libs/${variant.name}/$mergeTaskName/out",
+                                ),
+                            )
+                            markerFile.set(
+                                layout.buildDirectory.file(
+                                    "intermediates/abi_lib_count/${variant.name}/verified.txt",
+                                ),
+                            )
+                        }
+                        tasks.matching { it.name == mergeTaskName }.configureEach {
+                            finalizedBy(verifyAbiTask)
+                        }
+                        tasks.matching { it.name == "package${variantName}" }.configureEach {
+                            dependsOn(verifyAbiTask)
+                        }
+                    }
                     // The size is what a packaging change is judged by, and otherwise needs a trip
                     // to the outputs directory after every build
                     val apkDir = variant.artifacts.get(SingleArtifact.APK)
                     val apkLoader = variant.artifacts.getBuiltArtifactsLoader()
-                    val assembleName = "assemble" + variant.name.replaceFirstChar { it.uppercase() }
+                    val assembleName = "assemble$variantName"
                     tasks.matching { it.name == assembleName }.configureEach {
                         doLast {
                             apkLoader.load(apkDir.get())?.elements?.forEach { apk ->
@@ -165,10 +209,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
             }
 
-            val debugAbis = listSetting("build.debugAbi").ifEmpty { SHIPPED_ABIS }
-            val releaseAbis = abiSetting("build.releaseAbi")
             android.buildTypes {
                 getByName("debug") {
+                    applicationIdSuffix = DEBUG_APP_ID_SUFFIX
                     ndk {
                         abiFilters += debugAbis
                     }
@@ -249,11 +292,24 @@ private fun Project.configureProfileIcon(icon: java.io.File) {
     }
 
     val profileResDir = layout.buildDirectory.dir("generated/profileRes")
+    val profileDebugResDir = layout.buildDirectory.dir("generated/profileDebugRes")
     val syncProfileIcon = tasks.register<Copy>("syncProfileIcon") {
         group = "build"
         description = "Copy the profile launcher icon into the generated resources"
         from(icon) { rename { "$PROFILE_ICON_NAME.$extension" } }
         into(profileResDir.map { it.dir("mipmap-xxxhdpi") })
+    }
+    val writeProfileDebugIcon = tasks.register("writeProfileDebugIcon") {
+        group = "build"
+        description = "Layer the debug wrench badge over the profile launcher icon"
+        val iconOut = profileDebugResDir.map { it.file("mipmap-anydpi-v26/$PROFILE_DEBUG_ICON_NAME.xml") }
+        outputs.file(iconOut)
+        doLast {
+            iconOut.get().asFile.apply {
+                parentFile.mkdirs()
+                writeText(profileDebugIconXml(PROFILE_ICON_NAME))
+            }
+        }
     }
     val writeProfileSplash = tasks.register("writeProfileSplash") {
         group = "build"
@@ -300,12 +356,29 @@ private fun Project.configureProfileIcon(icon: java.io.File) {
     }
 
     tasks.named("preBuild") {
-        dependsOn(syncProfileIcon, writeProfileSplash)
+        dependsOn(syncProfileIcon, writeProfileDebugIcon, writeProfileSplash)
     }
 
     extensions.configure<ApplicationAndroidComponentsExtension> {
         onVariants { variant ->
             variant.sources.res?.addStaticSourceDirectory(profileResDir.get().asFile.absolutePath)
+            if (variant.buildType == "debug") {
+                variant.sources.res?.addStaticSourceDirectory(profileDebugResDir.get().asFile.absolutePath)
+                variant.manifestPlaceholders.put("appIcon", "@mipmap/$PROFILE_DEBUG_ICON_NAME")
+                variant.manifestPlaceholders.put("appRoundIcon", "@mipmap/$PROFILE_DEBUG_ICON_NAME")
+            }
         }
     }
 }
+
+/**
+ * Generates the debug-only launcher icon XML that layers the wrench badge over the profile bitmap.
+ * Kept separate from [PROFILE_ICON_NAME] so splash screen `<bitmap>` references stay raster-backed.
+ */
+internal fun profileDebugIconXml(baseIconName: String = PROFILE_ICON_NAME): String =
+    """
+    <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+        <item android:drawable="@mipmap/$baseIconName" />
+        <item android:drawable="@drawable/ic_launcher_dev_badge" />
+    </layer-list>
+    """.trimIndent() + "\n"

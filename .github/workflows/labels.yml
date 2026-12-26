@@ -1,0 +1,67 @@
+name: labels
+
+on:
+  pull_request:
+    paths:
+      - ".github/labels.json"
+      - ".github/workflows/labels.yml"
+  push:
+    branches:
+      - develop
+    paths:
+      - ".github/labels.json"
+      - ".github/workflows/labels.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-labels
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Validate label definitions
+        run: |
+          jq -e '
+            type == "array" and length > 0 and
+            ([.[].name] | length) == ([.[].name] | unique | length) and
+            all(.[];
+              (keys | sort) == ["color", "description", "name"] and
+              (.name | type == "string" and length > 0) and
+              (.color | type == "string" and test("^[0-9a-fA-F]{6}$")) and
+              (.description | type == "string" and length > 0)
+            )
+          ' .github/labels.json > /dev/null
+
+  sync:
+    needs: validate
+    if: >-
+      github.repository_owner == 'NotZoruak' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/develop'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Sync repository labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -r '.[] | [.name, .color, .description] | @tsv' .github/labels.json |
+            while IFS=$'\t' read -r name color description; do
+              gh label create "$name" \
+                --repo "$GITHUB_REPOSITORY" \
+                --color "$color" \
+                --description "$description" \
+                --force
+            done

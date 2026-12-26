@@ -1,6 +1,8 @@
 package com.aliothmoon.maafw.runner
 
 import com.aliothmoon.maafw.R
+import com.aliothmoon.maafw.constant.AndroidVersions
+import com.aliothmoon.maafw.constant.VirtualDisplayStatus
 import com.aliothmoon.maafw.domain.ControllerDefinition
 import com.aliothmoon.maafw.domain.ResourceDefinition
 import com.aliothmoon.maafw.domain.RunConfigurationId
@@ -136,14 +138,86 @@ class DisplayHazardsTest {
     @Test
     fun `notice hook warns about a compat virtual display only in background mode`() = runTest {
         val journal = RecordingRunJournal()
-        val hook = DisplayHazardNoticeHook({ DisplayHazards(virtualDisplayCompat = true) }, journal)
+        val hook = DisplayHazardNoticeHook(
+            probe = { DisplayHazards() },
+            journal = journal,
+            virtualDisplayStatus = { VirtualDisplayStatus(displayId = 2, flagTier = 1, displayGroupId = 0) },
+            sdkInt = { AndroidVersions.API_34_ANDROID_14 },
+        )
 
         hook.engage(context(RunMode.BACKGROUND, journal = journal))
+        assertEquals(1, journal.notes.size)
         assertTrue(journal.notes.single().second.isResource(R.string.run_log_virtual_display_compat))
 
         journal.notes.clear()
         assertTrue(hook.engage(context(RunMode.FOREGROUND, journal = journal)) is EngageResult.Skipped)
         assertTrue(journal.notes.isEmpty())
+    }
+
+    @Test
+    fun `notice hook warns when full-tier virtual display lands in group 0 on Android 13+`() = runTest {
+        val journal = RecordingRunJournal()
+        val group0Status = VirtualDisplayStatus(displayId = 2, flagTier = 0, displayGroupId = 0)
+        val hookApi33 = DisplayHazardNoticeHook(
+            probe = { DisplayHazards() },
+            journal = journal,
+            virtualDisplayStatus = { group0Status },
+            sdkInt = { AndroidVersions.API_33_ANDROID_13 },
+        )
+
+        assertTrue(hookApi33.engage(context(RunMode.BACKGROUND, journal = journal)) is EngageResult.Engaged)
+        assertEquals(1, journal.notes.size)
+        assertTrue(journal.notes.single().second.isResource(R.string.run_log_virtual_display_group0))
+
+        // API 32 及以下没有 OWN_DISPLAY_GROUP，落入组 0 是正常态不告警
+        journal.notes.clear()
+        val hookApi32 = DisplayHazardNoticeHook(
+            probe = { DisplayHazards() },
+            journal = journal,
+            virtualDisplayStatus = { group0Status },
+            sdkInt = { AndroidVersions.API_32_ANDROID_12L },
+        )
+        assertTrue(hookApi32.engage(context(RunMode.BACKGROUND, journal = journal)) is EngageResult.Skipped)
+        assertTrue(journal.notes.isEmpty())
+
+        // 独立显示组不告警
+        val hookOwnGroup = DisplayHazardNoticeHook(
+            probe = { DisplayHazards() },
+            journal = journal,
+            virtualDisplayStatus = { VirtualDisplayStatus(displayId = 2, flagTier = 0, displayGroupId = 2) },
+            sdkInt = { AndroidVersions.API_34_ANDROID_14 },
+        )
+        assertTrue(hookOwnGroup.engage(context(RunMode.BACKGROUND, journal = journal)) is EngageResult.Skipped)
+        assertTrue(journal.notes.isEmpty())
+    }
+
+    @Test
+    fun `notice hook describes degraded VDM tiers by what they lost`() = runTest {
+        val journal = RecordingRunJournal()
+        suspend fun notesFor(tier: Int, focus: Boolean): List<Int> {
+            journal.notes.clear()
+            DisplayHazardNoticeHook(
+                probe = { DisplayHazards() },
+                journal = journal,
+                virtualDisplayStatus = {
+                    VirtualDisplayStatus(displayId = 2, usingVdm = true, flagTier = tier, displayGroupId = 3, hasOwnFocus = focus)
+                },
+                sdkInt = { AndroidVersions.API_35_ANDROID_15 },
+            ).engage(context(RunMode.BACKGROUND, journal = journal))
+            return listOf(
+                R.string.run_log_vdm_without_focus,
+                R.string.run_log_vdm_keyguard_bound,
+                R.string.run_log_virtual_display_compat,
+                R.string.run_log_virtual_display_group0,
+            ).filter { id -> journal.notes.any { it.second.isResource(id) } }
+        }
+        assertEquals(emptyList<Int>(), notesFor(tier = 0, focus = true))
+        assertEquals(listOf(R.string.run_log_vdm_without_focus), notesFor(tier = 1, focus = false))
+        assertEquals(listOf(R.string.run_log_vdm_keyguard_bound), notesFor(tier = 2, focus = true))
+        assertEquals(
+            listOf(R.string.run_log_vdm_without_focus, R.string.run_log_vdm_keyguard_bound),
+            notesFor(tier = 3, focus = false),
+        )
     }
 
     @Test

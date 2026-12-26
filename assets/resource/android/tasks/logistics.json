@@ -4,7 +4,7 @@
       "name": "本丸后勤",
       "entry": "MatrAndroidLogisticsEntry",
       "controller": ["Android"],
-      "description": "按「设置 → 任务设置 → 后勤配置」执行远征、修刀和内番，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。",
+      "description": "按「设置 → 任务设置 → 后勤配置」执行远征、修刀和内番，并按最早归队时间智能等待。可在「唤醒本丸」之后运行。若希望熄屏运行本丸后勤，请在「定时设置」中配置「唤醒解锁」方式，否则熄屏后无法完成游戏登录。",
       "default_check": false,
       "option": ["进入后勤倒计时等待后熄屏"],
       "pipeline_override": {
@@ -56,9 +56,7 @@
           "label": "开启",
           "pipeline_override": {
             "MatrAndroidExpeditionPlan": {
-              "attach": {
-                "screen_off_after_wait": true
-              }
+              "attach": {"screen_off_after_wait": true}
             }
           }
         },
@@ -67,9 +65,7 @@
           "label": "关闭",
           "pipeline_override": {
             "MatrAndroidExpeditionPlan": {
-              "attach": {
-                "screen_off_after_wait": false
-              }
+              "attach": {"screen_off_after_wait": false}
             }
           }
         }

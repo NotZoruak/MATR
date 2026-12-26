@@ -4,7 +4,7 @@
     "timeout": 120000,
     "next": [
       "[JumpBack]E_IsInSorties",
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "E_DetectExpeditionScreen",
@@ -45,7 +45,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [15, 2, 54, 104],
-        "template": "Common/出阵界面标志.png",
+        "template": "templates/Expedition/sortie/出阵界面标志.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -62,7 +62,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [577, 8, 130, 35],
-        "template": "Common/部队记录页面.png",
+        "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -82,7 +82,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -127,7 +127,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -147,10 +147,12 @@
   },
   "E_BatchVerifyScreen": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -193,10 +195,12 @@
   },
   "E_BatchConfirmDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [516, 57, 250, 47],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -379,7 +383,8 @@
       "E_CloseBlackButton",
       "E_ClickRetreat",
       "E_CheckHomeBrightness",
-      "[JumpBack]IsBattleResult_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
+      "[JumpBack]IsFormationSelect",
       "[JumpBack]E_IsSwordDropColor"
     ],
     "on_error": [
@@ -406,10 +411,12 @@
   },
   "E_ClickDirectoryTop": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -419,10 +426,12 @@
   },
   "E_VerifyMenuDir": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -468,10 +477,12 @@
   "E_ConfirmRetreat": {
     "enabled": true,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [548, 295, 182, 56],
-        "expected": "确认返回本丸"
+        "template": "templates/Common/interruption/确认返回本丸.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -495,10 +506,12 @@
   "E_StandaloneReturnHome": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -533,7 +546,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -555,10 +568,12 @@
   "E_StandaloneOpenDirectory": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1183, 18, 87, 40],
-        "expected": "目"
+        "roi": [1181, 4, 91, 68],
+        "template": "templates/Common/navigation/目录按钮.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -572,10 +587,12 @@
   "E_StandaloneWaitMenu": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -597,7 +614,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [516, 57, 250, 47],
-        "template": "Common/远征目的地选择.png",
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -654,7 +671,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [374, 42, 39, 108],
-        "template": "Common/本丸远征.png",
+        "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -677,10 +694,12 @@
   },
   "E_IsMenuDirectory": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [600, 34, 83, 49],
-        "expected": "目录"
+        "roi": [599, 36, 80, 43],
+        "template": "templates/Common/navigation/目录页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -690,10 +709,12 @@
   },
   "E_LogDispatch": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [525, 56, 234, 42],
-        "expected": "远征目的地选择"
+        "roi": [521, 62, 240, 37],
+        "template": "templates/Expedition/expedition/远征目的地选择.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -728,10 +749,12 @@
   },
   "E_OpenTeamRecord": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -745,10 +768,12 @@
   },
   "E_IsInTeamRecordPage": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -812,10 +837,12 @@
   },
   "E_OpenTeamRecordForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1145, 129, 114, 35],
-        "expected": "部队记录"
+        "roi": [1131, 124, 141, 50],
+        "template": "templates/Common/troops/部队记录按钮.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {"type": "Click"},
@@ -829,10 +856,12 @@
   },
   "E_IsInTeamRecordPageForUse": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [574, 6, 136, 39],
-        "expected": "部队记录"
+        "roi": [577, 8, 130, 35],
+        "template": "templates/Common/troops/部队记录页面.png",
+        "green_mask": true,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -927,7 +956,10 @@
       "type": "Custom",
       "custom_action": "ExpeditionTimerAction"
     },
-    "post_delay": 0,
+    "post_wait_freezes": {
+      "time": 200,
+      "target": [230, 12, 71, 19]
+    },
     "next": [],
     "on_error": [
       "Expedition"
@@ -1001,7 +1033,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [104, 331, 49, 235],
-        "template": "Common/时代选择.png",
+        "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.95]
       }
@@ -1041,7 +1073,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1081,7 +1113,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [848, 607, 257, 63],
-        "template": "Common/地域选择.png",
+        "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1129,7 +1161,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1074, 211, 37, 421],
-        "template": "Common/移除队员.png",
+        "template": "templates/Common/troops/移除队员.png",
         "threshold": [0.97]
       }
     },
@@ -1200,10 +1232,12 @@
   },
   "E_FlowerSortie": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 584, 96, 47],
-        "expected": "即刻"
+        "roi": [1151, 577, 104, 101],
+        "template": ["templates/Common/battle/即刻出阵按钮_1.png", "templates/Common/battle/即刻出阵按钮_2.png"],
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -1235,7 +1269,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [8, 1, 71, 107],
-        "template": "Common/本丸.png",
+        "template": "templates/Common/navigation/本丸.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1248,14 +1282,13 @@
   "E_FlowerBattleHub": {
     "timeout": 120000,
     "next": [
-      "[JumpBack]IsExpeditionReturn_Exp",
+      "[JumpBack]IsBattleOrExpeditionExp",
       "[JumpBack]IsExpeditionReturn_Title",
       "[JumpBack]IsFormationSelect",
       "E_FlowerNavigate",
       "E_FlowerIsSwordDropColor",
       "E_FlowerMarching",
       "E_FlowerFormation",
-      "[JumpBack]IsBattleResult_Exp",
       "[JumpBack]IsBattleResult_Title",
       "E_FlowerClickSortieInMenu",
       "E_FlowerClickFirstEra",
@@ -1293,7 +1326,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1067, 558, 120, 79],
-        "template": "Common/合战场_行军.png",
+        "template": "templates/Common/battle/合战场_行军.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1308,7 +1341,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [570, 1, 139, 45],
-        "template": "Common/阵形选择.png",
+        "template": "templates/Common/battle/阵形选择.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -1580,7 +1613,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1221, 47, 36, 100],
-        "template": "Common/本丸修复.png",
+        "template": "templates/Expedition/repair/本丸修复.png",
         "threshold": [0.9]
       }
     },
@@ -1619,7 +1652,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [307, 163, 255, 89],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1642,7 +1675,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [303, 300, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1665,7 +1698,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [304, 432, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1688,7 +1721,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [304, 565, 255, 90],
-        "template": "Common/未使用修刀槽.png",
+        "template": "templates/Common/repair/未使用修刀槽.png",
         "threshold": [0.9]
       }
     },
@@ -1797,7 +1830,8 @@
       "type": "OCR",
       "param": {
         "roi": [915, 297, 296, 43],
-        "expected": "机"
+        "expected": "机",
+        "only_rec": true
       }
     },
     "pre_delay": 0,
@@ -1815,7 +1849,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1220, 315, 40, 106],
-        "template": "Common/本丸内番.png",
+        "template": "templates/Expedition/internal_work/本丸内番.png",
         "threshold": [0.9]
       }
     },
@@ -1835,10 +1869,12 @@
   "E_NaibanVerifyTodayTable": {
     "enabled": false,
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -1851,10 +1887,12 @@
   },
   "E_NaibanCheckFullHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2120,10 +2158,12 @@
   },
   "E_NaibanRemoveAssignedHub": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2140,7 +2180,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [94, 363, 231, 157],
-        "template": "Common/内番移除完成.png",
+        "template": "templates/Expedition/internal_work/内番移除完成.png",
         "threshold": [0.9]
       }
     },
@@ -2153,7 +2193,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [300, 357, 45, 155],
-        "template": "Common/移除内番安排.png",
+        "template": "templates/Expedition/internal_work/移除内番安排.png",
         "threshold": [0.9]
       }
     },
@@ -2180,7 +2220,8 @@
       "type": "OCR",
       "param": {
         "roi": [182, 380, 55, 27],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2216,7 +2257,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [300, 365, 45, 40],
-                "template": "Common/移除内番安排.png",
+                "template": "templates/Expedition/internal_work/移除内番安排.png",
                 "green_mask": false,
                 "threshold": [0.9]
               }
@@ -2234,7 +2275,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2250,7 +2292,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2265,7 +2308,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2285,7 +2329,8 @@
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2303,10 +2348,12 @@
   },
   "E_NaibanVerifyFilter1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2353,10 +2400,12 @@
   },
   "E_NaibanClickAcquisitionOrder1": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2374,7 +2423,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2408,7 +2458,8 @@
       "type": "OCR",
       "param": {
         "roi": [178, 473, 66, 30],
-        "expected": "选择"
+        "expected": "选择",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2444,7 +2495,7 @@
               "type": "TemplateMatch",
               "param": {
                 "roi": [300, 457, 45, 40],
-                "template": "Common/移除内番安排.png",
+                "template": "templates/Expedition/internal_work/移除内番安排.png",
                 "green_mask": false,
                 "threshold": [0.9]
               }
@@ -2462,7 +2513,8 @@
       "type": "OCR",
       "param": {
         "roi": [574, 7, 140, 42],
-        "expected": "饲马选择"
+        "expected": "饲马选择",
+        "only_rec": true
       }
     },
     "next": [
@@ -2478,7 +2530,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "升"
+        "expected": "升",
+        "only_rec": true
       }
     },
     "next": [
@@ -2493,7 +2546,8 @@
       "type": "OCR",
       "param": {
         "roi": [1013, 83, 26, 25],
-        "expected": "降"
+        "expected": "降",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2513,7 +2567,8 @@
       "type": "OCR",
       "param": {
         "roi": [881, 81, 107, 28],
-        "expected": "筛选"
+        "expected": "筛选",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2531,10 +2586,12 @@
   },
   "E_NaibanVerifyFilter2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "next": [
@@ -2581,10 +2638,12 @@
   },
   "E_NaibanClickAcquisitionOrder2": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [496, 66, 77, 37],
-        "expected": "筛选"
+        "template": "templates/Common/filter/筛选页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2602,7 +2661,8 @@
       "type": "OCR",
       "param": {
         "roi": [583, 604, 119, 42],
-        "expected": "确"
+        "expected": "确",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2662,7 +2722,8 @@
       "type": "OCR",
       "param": {
         "roi": [575, 55, 130, 32],
-        "expected": "肥料选择"
+        "expected": "肥料选择",
+        "only_rec": true
       }
     },
     "action": {
@@ -2684,7 +2745,8 @@
       "type": "OCR",
       "param": {
         "roi": [598, 573, 82, 49],
-        "expected": "确定"
+        "expected": "确定",
+        "only_rec": true
       }
     },
     "action": {"type": "Click"},
@@ -2698,10 +2760,12 @@
   },
   "E_NaibanVerifyTable": {
     "recognition": {
-      "type": "OCR",
+      "type": "TemplateMatch",
       "param": {
         "roi": [554, 7, 177, 42],
-        "expected": "今日内番表"
+        "template": "templates/Expedition/internal_work/今日内番表页面.png",
+        "green_mask": false,
+        "threshold": [0.95]
       }
     },
     "action": {
@@ -2724,7 +2788,8 @@
       "type": "OCR",
       "param": {
         "roi": [541, 55, 196, 41],
-        "expected": "内番设置确认"
+        "expected": "内番设置确认",
+        "only_rec": true
       }
     },
     "action": {
@@ -2815,7 +2880,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1023, 50, 43, 42],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
       }
@@ -2831,7 +2896,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1125, 24, 44, 41],
-        "template": "Common/黑色关闭按钮1.png",
+        "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
       }

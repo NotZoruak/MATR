@@ -20,12 +20,15 @@ import org.gradle.api.tasks.TaskAction
 internal val R8_CRITICAL_CLASSES = setOf(
     "com.aliothmoon.maafw.bridge.NativeBridgeLib",
     "com.aliothmoon.maafw.bridge.DriverClass",
+    "com.aliothmoon.maafw.log.NativeLogLib",
     "com.aliothmoon.maafw.maa.MaaFrameworkLibrary",
     "com.aliothmoon.maafw.maa.MaaAgentClientLibrary",
     "com.aliothmoon.maafw.remote.RemoteServiceImpl",
-    "com.aliothmoon.maafw.remote.LogcatCaptureServiceImpl",
+    "com.aliothmoon.maafw.remote.recovery.RecoveryRunner",
+    "com.aliothmoon.maafw.root.RemoteLogBootstrap",
     "com.aliothmoon.maafw.root.RootServiceStarter",
     "com.aliothmoon.maafw.root.RootUserService",
+    "com.aliothmoon.maafw.root.ScheduleWakeDaemon",
 )
 
 /**

@@ -159,10 +159,7 @@ class LogExportCollectorTest {
         assertEquals(emptyList<String>(), collectPi("debug/**/*.log"))
     }
 
-    /**
-     * 备份日志（含 v6 的 .log.gz）、截图、按次堆的文件和 agent 自己的日志份数或大小没有上限，交给导出按预算装；
-     * agent 的 maafw.log 与外壳的一样必带
-     */
+    /** 必带的只有外壳自己有上限的那几份；agent 的日志不必带，它的轮转备份排最后 */
     @Test
     fun `unbounded files are budgeted newest first across dirs`() {
         val files = listOf(
@@ -171,9 +168,9 @@ class LogExportCollectorTest {
             write("log/maafw.bak.2026.10.08-10.34.10.978.log", ageDays = 3),
             write("log/maafw.bak.2026.10.08-10.43.35.511.log", ageDays = 2),
             write("log/maafw.bak.2026.10.01-08.00.00.000.log.gz", ageDays = 4),
-            write("pi/debug/maafw.log"),
+            write("pi/debug/maafw.log", ageDays = 1),
             write("pi/debug/maafw.bak.2026.10.07-16.39.02.842.log", ageDays = 1),
-            write("pi/debug/go-service.log", ageDays = 7),
+            write("pi/debug/go-service.log", ageDays = 6),
             write("log/on_error/a.png", ageDays = 1),
             write("log/on_error/b.png"),
             write("log/focus/c.jpg", ageDays = 5),
@@ -183,19 +180,27 @@ class LogExportCollectorTest {
         val plan = LogExportCollector.plan(files, File(base, "pi"))
         fun List<File>.names() = map { it.relativeTo(base).invariantSeparatorsPath }
 
-        assertEquals(listOf("log/app.log", "log/maafw.log", "pi/debug/maafw.log"), plan.required.names())
+        val backups = listOf(
+            "log/maafw.bak.2026.10.08-10.43.35.511.log",
+            "log/maafw.bak.2026.10.08-10.34.10.978.log",
+            "log/maafw.bak.2026.10.01-08.00.00.000.log.gz",
+        )
+        assertEquals(listOf("log/app.log", "log/maafw.log"), plan.required.names())
+        assertEquals(listOf("pi/debug/maafw.log", "log/run/run_a.jsonl", "pi/debug/go-service.log"), plan.texts.names())
+        assertEquals(backups, plan.shellBackups.names())
         assertEquals(listOf("log/on_error/b.png", "log/on_error/a.png"), plan.errorShots.names())
         assertEquals(
             listOf(
                 "log/on_error/b.png",
-                "pi/debug/maafw.bak.2026.10.07-16.39.02.842.log",
-                "log/maafw.bak.2026.10.08-10.43.35.511.log",
+                "pi/debug/maafw.log",
+                backups[0],
                 "log/focus/c.jpg",
                 "log/run/run_a.jsonl",
                 "log/on_error/a.png",
-                "log/maafw.bak.2026.10.08-10.34.10.978.log",
+                backups[1],
                 "pi/debug/go-service.log",
-                "log/maafw.bak.2026.10.01-08.00.00.000.log.gz",
+                backups[2],
+                "pi/debug/maafw.bak.2026.10.07-16.39.02.842.log",
             ),
             plan.optional.names(),
         )

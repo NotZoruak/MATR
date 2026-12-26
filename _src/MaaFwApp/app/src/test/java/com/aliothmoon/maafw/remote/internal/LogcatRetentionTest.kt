@@ -67,11 +67,13 @@ class LogcatRetentionTest {
         val oldCore = file("core/logcat_old.log", 30)
         val oldApp = file("app/logcat_old.log", 9)
         val recent = file("core/logcat_new.log", 1)
+        val ringSlot = file("remote/remote.0.log", 30)
 
         assertEquals(2, LogcatRetention.prune(logcat, wall))
         assertFalse(oldCore.exists())
         assertFalse(oldApp.exists())
         assertTrue(recent.exists())
+        assertTrue("native log ring slots must not be pruned as legacy logcat files", ringSlot.exists())
     }
 
     @Test
