@@ -451,9 +451,10 @@
                             <Binding Path="HasReportSwordDrops" />
                         </MultiBinding>
                     </cards:GlassCard.IsVisible>
-                    <StackPanel Spacing="6" TextElement.Foreground="{DynamicResource RecordTextBrush}">
-                        <TextBlock x:Name="ReportSwordDropTitle" Classes="RecordSectionTitle"
+                    <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <TextBlock x:Name="ReportSwordDropTitle" Classes="ReportSectionTitle" Margin="0,8,0,0"
                                    Text="{Binding ReportSwordDropCount, StringFormat='刀剑掉落（×{0}）'}" />
+                        <Border Classes="ReportSectionDivider" />
                         <ItemsControl ItemsSource="{Binding ReportSwordDropGroups}" ItemTemplate="{StaticResource SwordDropRow}" />
                     </StackPanel>
                 </cards:GlassCard>

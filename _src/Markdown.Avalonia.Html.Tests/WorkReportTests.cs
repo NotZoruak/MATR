@@ -19,6 +19,34 @@ namespace Markdown.Avalonia.Html.Tests;
 public class WorkReportTests
 {
     [Fact]
+    public void 日报月报按内番增长条数汇总并隐藏服装()
+    {
+        var first = Run(Cut);
+        first.LogisticsCounts["内番结果"] = 1;
+        first.LogisticsCounts["安排内番"] = 1;
+        first.LogisticsCounts["内番服"] = 1;
+        first.LogisticsCounts["未显示内番服立绘"] = 1;
+        first.LogisticsNaibanResults.Add(new(Cut, "种田：甲 生存+2，侦察MAX；乙 生存+1（MAX），侦察+1"));
+        var second = Run(Cut.AddDays(1));
+        second.LogisticsNaibanResults.Add(new(second.StartTime, "切磋：甲 打击+1，冲力未识别"));
+        var third = Run(Cut.AddDays(2));
+        third.LogisticsNaibanResults.Add(new(third.StartTime, "种田：甲 无增长；乙 生存MAX"));
+        var fourth = Run(Cut.AddDays(3));
+        fourth.LogisticsCounts["安排内番"] = 1;
+        fourth.LogisticsCounts["内番服"] = 1;
+        var vm = new WorkRecordsViewModel { Records = [first, second, third, fourth] };
+        var day = new DateOnly(2027, 1, 1);
+        vm.SelectPeriod(day, false);
+        Assert.Equal("内番结果：侦察+1 生存+2", vm.Logistics);
+        vm.SelectPeriod(day.AddDays(2), false);
+        Assert.Equal("内番结果：无增长", vm.Logistics);
+        vm.SelectPeriod(day.AddDays(3), false);
+        Assert.Empty(vm.Logistics);
+        vm.SelectPeriod(day, true);
+        Assert.Equal("内番结果：侦察+1 生存+2 打击+1", vm.Logistics);
+    }
+
+    [Fact]
     public async Task 掉落区只在有掉落的报表中显示()
     {
         await ExtensionUiTests.Session.Dispatch(() =>
@@ -38,6 +66,11 @@ public class WorkReportTests
                     Dispatcher.UIThread.RunJobs();
                     window.UpdateLayout();
                     var title = view.FindControl<TextBlock>("ReportSwordDropTitle")!;
+                    Assert.Contains("ReportSectionTitle", title.Classes);
+                    var panel = Assert.IsType<StackPanel>(title.Parent);
+                    var divider = Assert.IsType<Border>(panel.Children[1]);
+                    Assert.Contains("ReportSectionDivider", divider.Classes);
+                    Assert.Equal(title.IsEffectivelyVisible, divider.IsEffectivelyVisible);
                     if (title.IsEffectivelyVisible)
                         Assert.Equal("刀剑掉落（×1）", title.Text);
                     return title.IsEffectivelyVisible;
