@@ -217,8 +217,6 @@ jobs:
         include:
           - platform: win-x64
             runner: windows-latest
-          - platform: macos-arm64
-            runner: macos-latest
     runs-on: ${{ matrix.runner }}
     env:
       PYTHONUTF8: '1'
