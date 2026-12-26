@@ -14,6 +14,7 @@ public sealed class SavedWorkRecordSegment
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public TimeSpan Duration { get; set; }
+    public string FailureReason { get; set; } = "";
     public string Status { get; set; } = "成功";
     public int SortieCount { get; set; }
     public int MarchCount { get; set; }
@@ -44,6 +45,7 @@ public sealed class SavedWorkRecordSegment
             EndTime = source.EndTime,
             Duration = source.Duration,
             Status = source.Status,
+            FailureReason = source.FailureReason,
             SortieCount = source.SortieCount,
             MarchCount = source.MarchCount,
             RoundCount = source.RoundCount,
@@ -74,7 +76,9 @@ public sealed class SavedWorkRecordSegment
             StartTime = StartTime,
             EndTime = EndTime,
             DurationOverride = Duration,
+            HasStarted = true,
             Status = Status,
+            FailureReason = FailureReason,
             HasInterrupt = HasInterrupt,
             SortieCount = SortieCount,
             MarchCount = MarchCount,
