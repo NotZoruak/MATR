@@ -66,7 +66,14 @@ def verify_rounds(file, entry, counter, finish, completed_node, game_entry):
         nodes = {name: dict(overrides[name]) for name in names}
         nodes[counter]['max_hit'] = count
         reports = []
-        nodes[completed_node].setdefault('action', {'type': 'Custom', 'custom_action': 'MatrReportRound',
+        # 异去先在战斗结算时记圈，再确认返回地域选择画面。
+        report_node = completed_node
+        if completed_node == 'S_IsIsekaiRegionEnd':
+            sortie = json.loads((root / 'assets/resource/base/pipeline/Sortie.json').read_bytes())
+            report_node = 'S_IsIsekaiBattleEnd'
+            nodes[report_node] = {'next': sortie[report_node]['next']}
+            assert 'action' not in nodes[completed_node]
+        nodes[report_node].setdefault('action', {'type': 'Custom', 'custom_action': 'MatrReportRound',
                                                    'custom_action_param': {'counter': counter}})
         @action_type
         def report(context, task_id, node, name, params, recognition_id, box, arg):
@@ -80,7 +87,7 @@ def verify_rounds(file, entry, counter, finish, completed_node, game_entry):
                 destroy_string(buf)
             return 1
         # 用空操作代替实际出阵，保留真实完成与计数流程。
-        nodes[game_entry] = {'next': [completed_node]}
+        nodes[game_entry] = {'next': [report_node]}
         for node in nodes.values():
             node.update(pre_delay=0, post_delay=0, rate_limit=0)
         (work / 'pipeline/test.json').write_text(json.dumps(nodes, ensure_ascii=False), encoding='utf-8')
@@ -119,11 +126,14 @@ def verify_rounds(file, entry, counter, finish, completed_node, game_entry):
 
 verify_rounds('sortie.json', 'MatrAndroidSortieEntry', 'MatrAndroidSortieRunRound',
               'MatrAndroidSortieFinish', 'S_CompleteRound', 'Sortie')
+verify_rounds('sortie.json', 'MatrAndroidSortieEntry', 'MatrAndroidSortieRunRound',
+              'MatrAndroidSortieFinish', 'S_IsIsekaiRegionEnd', 'Sortie')
 verify_rounds('flower-brush.json', 'MatrAndroidFlowerEntry', 'MatrAndroidFlowerRound',
               'MatrAndroidFlowerFinish', 'FB_EndCurrentSwordIteration', 'FlowerBrush')
 
 for end in (
     'HK_TerminateRound', 'HE_TerminateRound', 'RB_TerminateRound', 'HP_TerminateRound',
+    'HP_RoundReturned',
     'U_ContinueNextRoundDone', 'U_EndAfterReturnHome', 'EC_TerminateRound', 'EC_RoundComplete',
     'TT_CheckRoundComplete', 'TT_VerifyNonTargetSilhouettePopup',
 ):
