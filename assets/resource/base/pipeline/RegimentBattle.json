@@ -230,7 +230,7 @@
       "type": "TemplateMatch",
       "param": {
         "roi": [1151, 577, 104, 101],
-        "template": "templates/Common/battle/即刻出阵按钮.png",
+        "template": ["templates/Common/battle/即刻出阵按钮_1.png", "templates/Common/battle/即刻出阵按钮_2.png"],
         "green_mask": false,
         "threshold": [0.95]
       }
