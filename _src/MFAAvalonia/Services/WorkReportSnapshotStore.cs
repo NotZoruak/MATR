@@ -74,9 +74,33 @@ public static class WorkReportSnapshotStore
         File.Move(temporary, path, true);
     }
 
-    public static List<WorkRecord> ToRecords(IEnumerable<WorkReportSnapshot> snapshots) =>
-        snapshots.SelectMany(snapshot => snapshot.Segments.Select(segment => segment.ToWorkRecord()))
-            .ToList();
+    public static List<WorkRecord> ToRecords(IEnumerable<WorkReportSnapshot> snapshots)
+    {
+        var records = new List<WorkRecord>();
+        foreach (var group in snapshots.SelectMany(snapshot => snapshot.Segments)
+                     .GroupBy(s => (s.ConfigName, s.TaskName, s.Entry)))
+        {
+            WorkRecord? previous = null;
+            foreach (var segment in group.OrderBy(s => s.StartTime).ThenByDescending(s => s.EndTime)
+                         .ThenByDescending(s => s.RunStartTime.HasValue))
+            {
+                // 日志重新解析后，完整片段可能与旧版凌晨逐圈切出的片段并存。
+                if (segment.RunStartTime is null && segment.RoundCount > 0 && previous?.RunStartTime is not null
+                    && previous.EndTime >= segment.EndTime && previous.StartTime <= segment.StartTime)
+                    continue;
+
+                var record = segment.ToWorkRecord();
+                // 旧快照没有启动时间，只关联凌晨首尾精确相接的完成回合。
+                if (record.RunStartTime is null && previous?.EndTime == record.StartTime
+                    && previous.RoundCount > 0 && previous.Status == "成功"
+                    && record.StartTime.ToUniversalTime().AddHours(8).Hour < 5)
+                    record.RunStartTime = previous.RunStartTime ?? previous.StartTime;
+                records.Add(record);
+                previous = record;
+            }
+        }
+        return records;
+    }
 
     private static (string TaskName, string Entry, string ConfigName, DateTime StartTime, DateTime EndTime) GetKey(
         SavedWorkRecordSegment segment) =>

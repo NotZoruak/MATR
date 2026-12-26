@@ -26,6 +26,9 @@ public sealed class WorkRecord
     /// <summary>结束时间（任务完成、日切分段或队列停止行时间）</summary>
     public DateTime EndTime { get; set; }
 
+    /// <summary>同一次任务跨日分段前的启动时间，旧快照可能为空。</summary>
+    public DateTime? RunStartTime { get; set; }
+
     /// <summary>总耗时</summary>
     public TimeSpan Duration => DurationOverride ?? (EndTime - StartTime);
 

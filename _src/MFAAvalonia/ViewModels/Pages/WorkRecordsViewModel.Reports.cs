@@ -18,6 +18,11 @@ public partial class WorkRecordsViewModel
 {
     public string SaveLabel => SelectedLogRecords.Count > 1 ? "合并保存" : "保存记录";
     public bool ShowReport => SelectedRecord is null && !HasSelectionSummary;
+    [ObservableProperty] private IReadOnlyList<SwordDropGroupDisplay> _reportSwordDropGroups = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReportSwordDrops))]
+    private int _reportSwordDropCount;
+    public bool HasReportSwordDrops => ReportSwordDropCount > 0;
     public DateOnly ReportDate { get; private set; } = GameDate(DateTime.UtcNow);
     public bool Monthly { get; private set; }
     public string Category { get; private set; } = "";
@@ -37,11 +42,10 @@ public partial class WorkRecordsViewModel
     [ObservableProperty] private string _reportTitle = "";
     [ObservableProperty] private string _logistics = "";
     [ObservableProperty] private string _dispatch = "";
-    [ObservableProperty] private string _dispatchDetails = "";
+    [ObservableProperty] private string _activeDaysText = "";
     [ObservableProperty] private string _events = "";
     public string RunsLabel => "运行记录";
     public string ArchivesLabel => $"已保存 {SavedRecords.Count}";
-    public bool CanExpandDispatch => Monthly && DispatchDetails.Length > 0;
     public bool HasResourceColumns => ResourceColumns.Count > 0;
 
     public static DateOnly GameDate(DateTime time) =>
@@ -98,6 +102,9 @@ public partial class WorkRecordsViewModel
         ReportDate = date;
         Monthly = monthly;
         ReportTitle = monthly ? $"{date:yyyy-MM}　月报" : $"{date:yyyy-MM-dd}　日报";
+        ActiveDaysText = monthly
+            ? $"活跃 {ActiveDates.Count(day => day.Year == date.Year && day.Month == date.Month)} 天"
+            : "";
         var today = GameDate(DateTime.UtcNow);
         _currentPeriod = monthly
             ? _byDay.Where(g => g.Key.Year == date.Year && g.Key.Month == date.Month)
@@ -122,6 +129,9 @@ public partial class WorkRecordsViewModel
         OnPropertyChanged(nameof(RunsLabel));
         var ended = _period.Where(r => r.Status is not ("进行中" or "未开始")).ToList();
         Total = Summarize("合计", ended);
+        var drops = ended.SelectMany(record => record.SwordDrops).ToList();
+        ReportSwordDropGroups = BuildSwordDropGroups(drops);
+        ReportSwordDropCount = drops.Count;
         Categories = ended.GroupBy(r => r.TaskName)
             .Select(g => Summarize(g.Key, g.ToList())).ToList();
 
@@ -150,13 +160,11 @@ public partial class WorkRecordsViewModel
         ];
         var counts = ended.SelectMany(r => r.LogisticsCounts).GroupBy(k => k.Key)
             .ToDictionary(g => g.Key, g => g.Sum(k => k.Value));
-        var dispatches = ended.SelectMany(r => r.LogisticsDispatches).OrderBy(d => d.Time).ToList();
+        var dispatches = ended.SelectMany(r => r.LogisticsDispatches).ToList();
         Dispatch = FormatDispatch(counts.GetValueOrDefault("派遣远征", dispatches.Count), dispatches);
         Logistics = string.Join("    ", counts
             .Where(k => k.Key is not ("派遣远征" or "倒计时结束" or "检查队伍状况" or "刷花"))
             .Select(k => $"{k.Key} ×{k.Value}"));
-        DispatchDetails = monthly ? string.Join("\n", dispatches.Select(d => $"{d.Time:MM-dd HH:mm}  {d.Unit} → {d.Map}")) : "";
-        OnPropertyChanged(nameof(CanExpandDispatch));
         Events = string.Join("\n", ended.SelectMany(r =>
         {
             var lines = r.Status == "失败"
@@ -166,9 +174,8 @@ public partial class WorkRecordsViewModel
         }));
     }
 
-    private static string FormatDispatch(int count, IEnumerable<LogisticsDispatch> dispatches)
+    private static string FormatDispatch(int count, IReadOnlyList<LogisticsDispatch> dispatchList)
     {
-        var dispatchList = dispatches.ToList();
         if (count <= 0 && dispatchList.Count == 0)
             return "";
 
@@ -189,7 +196,8 @@ public partial class WorkRecordsViewModel
             var amount = runs.Sum(r => r.ResourceGains.GetValueOrDefault(key));
             return amount == 0 ? "—" : amount.ToString();
         }
-        return new(name, runs.Count.ToString(), $"{(long)span.TotalHours:D2}:{span.Minutes:D2}:{span.Seconds:D2}",
+        var runCount = runs.DistinctBy(r => (r.ConfigName, r.TaskName, r.Entry, r.RunStartTime ?? r.StartTime)).Count();
+        return new(name, runCount.ToString(), $"{(long)span.TotalHours:D2}:{span.Minutes:D2}:{span.Seconds:D2}",
             rounds == 0 && runs.All(r => r.SortieCount == 0) ? "—" : rounds.ToString(),
             Amount("木炭"), Amount("玉钢"), Amount("冷却材"), Amount("砥石"), false);
     }

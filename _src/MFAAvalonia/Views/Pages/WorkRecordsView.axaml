@@ -23,6 +23,13 @@
                     <SolidColorBrush x:Key="RecordResourceBrush" Color="#9AC7AE" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+            <DataTemplate x:Key="SwordDropRow" x:DataType="pages:SwordDropGroupDisplay">
+                <TextBlock Classes="RecordSwordBody" LineHeight="24" TextWrapping="Wrap">
+                    <Run Text="{Binding SwordType}" FontWeight="Bold" />
+                    <Run Text="：" />
+                    <Run Text="{Binding DropsText}" />
+                </TextBlock>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid Margin="0,0,0,8"
@@ -337,7 +344,12 @@
                 <cards:GlassCard IsVisible="{Binding ShowReport}" Padding="16" CornerRadius="12" IsAnimated="False">
                     <StackPanel Spacing="8" TextElement.Foreground="{DynamicResource RecordTextBrush}">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{Binding ReportTitle}" FontSize="20" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="{Binding ReportTitle}" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ActiveDaysText}" FontSize="12"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource SukiLowText}"
+                                           IsVisible="{Binding ActiveDaysText, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
                             <TextBlock Grid.Column="1"
                                        Text="北京时间　05:00 日切"
                                        FontSize="12"
@@ -429,10 +441,20 @@
                                 </StackPanel>
                             </ScrollViewer>
                         </StackPanel>
-                        <TextBlock Text="暂无资源收获"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource SukiLowText}"
-                                   IsVisible="{Binding !HasResourceColumns}" />
+                    </StackPanel>
+                </cards:GlassCard>
+
+                <cards:GlassCard Padding="16" CornerRadius="12" IsAnimated="False">
+                    <cards:GlassCard.IsVisible>
+                        <MultiBinding Converter="{x:Static avaConverters:BoolConverters.And}">
+                            <Binding Path="ShowReport" />
+                            <Binding Path="HasReportSwordDrops" />
+                        </MultiBinding>
+                    </cards:GlassCard.IsVisible>
+                    <StackPanel Spacing="6" TextElement.Foreground="{DynamicResource RecordTextBrush}">
+                        <TextBlock x:Name="ReportSwordDropTitle" Classes="RecordSectionTitle"
+                                   Text="{Binding ReportSwordDropCount, StringFormat='刀剑掉落（×{0}）'}" />
+                        <ItemsControl ItemsSource="{Binding ReportSwordDropGroups}" ItemTemplate="{StaticResource SwordDropRow}" />
                     </StackPanel>
                 </cards:GlassCard>
 
@@ -446,9 +468,6 @@
                                       IsVisible="{Binding Dispatch, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}">
                             <TextBlock Text="{Binding Dispatch}" />
                         </ScrollViewer>
-                        <Expander x:Name="DispatchExpander" Header="具体远征派遣记录" IsVisible="{Binding CanExpandDispatch}">
-                            <TextBlock Text="{Binding DispatchDetails}" TextWrapping="Wrap" />
-                        </Expander>
                         <StackPanel Spacing="6" IsVisible="{Binding Events, Converter={x:Static avaConverters:StringConverters.IsNotNullOrEmpty}}">
                             <TextBlock Classes="ReportSectionTitle" Text="特殊情况" Margin="0,8,0,0" />
                             <Border Classes="ReportSectionDivider" />
@@ -686,20 +705,7 @@
                                         IsVisible="{Binding SelectedHasSwordDrops}"
                                         Margin="0,8,0,0">
                                 <TextBlock Classes="RecordSectionTitle" Text="{Binding SelectedSwordDropTotalText}" />
-                                <ItemsControl ItemsSource="{Binding SelectedSwordDropGroups}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="pages:SwordDropGroupDisplay">
-                                            <TextBlock Classes="RecordSwordBody"
-                                                       LineHeight="24"
-                                                       TextWrapping="Wrap">
-                                                <Run Text="{Binding SwordType}"
-                                                     FontWeight="Bold" />
-                                                <Run Text="：" />
-                                                <Run Text="{Binding DropsText}" />
-                                            </TextBlock>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding SelectedSwordDropGroups}" ItemTemplate="{StaticResource SwordDropRow}" />
                             </StackPanel>
                             <StackPanel Spacing="4"
                                         IsVisible="{Binding SelectedHasSkippedSilhouettes}"

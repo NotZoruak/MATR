@@ -647,23 +647,18 @@ public partial class WorkRecordsViewModel : ViewModelBase
     }
 
     /// <summary>刀剑掉落分组展示数据</summary>
-    public IReadOnlyList<SwordDropGroupDisplay> SelectedSwordDropGroups
-    {
-        get
-        {
-            if (SelectedRecord is null)
-                return [];
+    public IReadOnlyList<SwordDropGroupDisplay> SelectedSwordDropGroups =>
+        SelectedRecord is null ? [] : BuildSwordDropGroups(SelectedRecord.SwordDrops);
 
-            return SelectedRecord.SwordDrops
-                .GroupBy(d => d.SwordType)
-                .OrderBy(g => Array.IndexOf(TypeOrder, g.Key) is var i && i < 0 ? int.MaxValue : i)
-                .Select(g => new SwordDropGroupDisplay(
-                    g.Key,
-                    string.Join("，", g.GroupBy(d => d.SwordName)
-                        .Select(nameGroup => $"{nameGroup.Key}（x{nameGroup.Count()}）"))))
-                .ToList();
-        }
-    }
+    private static IReadOnlyList<SwordDropGroupDisplay> BuildSwordDropGroups(IEnumerable<SwordDrop> drops) =>
+        drops
+            .GroupBy(d => d.SwordType)
+            .OrderBy(g => Array.IndexOf(TypeOrder, g.Key) is var i && i < 0 ? int.MaxValue : i)
+            .Select(g => new SwordDropGroupDisplay(
+                g.Key,
+                string.Join("，", g.GroupBy(d => d.SwordName)
+                    .Select(nameGroup => $"{nameGroup.Key}（x{nameGroup.Count()}）"))))
+            .ToList();
 
     /// <summary>是否有刀剑掉落</summary>
     public bool SelectedHasSwordDrops => SelectedRecord?.SwordDrops.Count > 0;

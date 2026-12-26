@@ -2537,9 +2537,11 @@ public static class VersionChecker
 
     // 只使用用户在更新设置里明确配置的中转前缀，不自动探测/切换到其他公共中转，
     // 避免把更新链路的信任范围扩大到用户未选择过的第三方服务。
-    // 设置页的预置列表仅供用户挑选填入，填入即视为用户明确配置。
+    // 切换到其他下载源时保留手填地址，但停用中转。
     private static string ConfiguredRelayPrefix =>
-        Instances.VersionUpdateSettingsUserControlModel.GitHubRelayPrefix?.Trim() ?? string.Empty;
+        Instances.VersionUpdateSettingsUserControlModel.DownloadSourceIndex == 0
+            ? Instances.VersionUpdateSettingsUserControlModel.GitHubRelayPrefix?.Trim() ?? string.Empty
+            : string.Empty;
 
     internal static string NormalizeGitHubRelay(string prefix)
     {

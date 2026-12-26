@@ -275,16 +275,8 @@ public partial class VersionUpdateSettingsUserControlModel : ViewModelBase
 
     partial void OnProxyAddressChanged(string value) => HandlePropertyChanged(ConfigurationKeys.ProxyAddress, value);
 
-    /// <summary>GitHub 中转前缀（如 https://gh-proxy.com/），为空表示直连。国内无代理时查更新/下包走中转。</summary>
+    /// <summary>仅在选择 GitHub 下载源时使用的中转前缀，留空直连。</summary>
     [ObservableProperty] private string _gitHubRelayPrefix = ConfigurationManager.Current.GetValue(ConfigurationKeys.GitHubRelayPrefix, string.Empty);
-
-    public ObservableCollection<string> GitHubRelayPrefixPresets =>
-    [
-        string.Empty,
-        "https://gh-proxy.com/",
-        "https://ghproxy.imciel.com/",
-        "https://fastgit.cc/",
-    ];
 
     partial void OnGitHubRelayPrefixChanged(string value) => HandlePropertyChanged(ConfigurationKeys.GitHubRelayPrefix, value?.Trim() ?? string.Empty);
 

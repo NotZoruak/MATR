@@ -81,7 +81,6 @@ public partial class WorkRecordsView : UserControl
         ClearSelection();
         ViewModel.ShowSaved = false;
         ViewModel.SelectPeriod(date, monthly);
-        DispatchExpander.IsExpanded = false;
     }
 
     private void DrawCalendar()
