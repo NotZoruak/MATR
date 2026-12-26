@@ -69,7 +69,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [395, 14, 90, 27]
+        "roi": [395, 14, 90, 27],
+        "only_rec": true
       }
     },
     "action": {
@@ -88,7 +89,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [532, 13, 91, 28]
+        "roi": [532, 13, 91, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -107,7 +109,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [672, 13, 92, 28]
+        "roi": [672, 13, 92, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -126,7 +129,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [811, 13, 93, 28]
+        "roi": [811, 13, 93, 28],
+        "only_rec": true
       }
     },
     "action": {
@@ -145,7 +149,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1145, 354, 106, 29]
+        "roi": [1145, 354, 106, 29],
+        "only_rec": true
       }
     },
     "action": {
@@ -164,7 +169,8 @@
     "recognition": {
       "type": "OCR",
       "param": {
-        "roi": [1142, 517, 107, 30]
+        "roi": [1142, 517, 107, 30],
+        "only_rec": true
       }
     },
     "action": {
