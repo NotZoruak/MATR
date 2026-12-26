@@ -4567,6 +4567,7 @@ public class MaaProcessor
     internal Custom.FormationContext Formation { get; } = new();
     internal InitialFormationRun? ActiveFormation => Volatile.Read(ref _activeFormation);
     private InitialFormationRun? _activeFormation;
+    private bool _humanizationLogShown;
 
     private InitialFormationRun? CreateInitialFormation(MaaInterface.MaaInterfaceTask? definition)
     {
@@ -5572,7 +5573,33 @@ public class MaaProcessor
             _recoveryMonitor.Start(_recoveryClock.Elapsed);
             try
             {
-                var job = maa.AppendTask(task, formation?.PrepareSubmission(param) ?? param ?? "{}");
+                var submissionParam = formation?.PrepareSubmission(param) ?? param ?? "{}";
+                if (Custom.Humanization.IsEnabled)
+                {
+                    var currentResource = ViewModel?.CurrentResources
+                        .FirstOrDefault(c => c.Name == ViewModel?.CurrentResource);
+                    var resourcePaths = (currentResource?.ResolvedPath ?? currentResource?.Path ?? [])
+                        .Where(path => !string.IsNullOrWhiteSpace(path))
+                        .Select(Path.GetFullPath)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    var humanized = Custom.HumanizationPipeline.ApplyIfEnabled(submissionParam, resourcePaths, enabled: true);
+                    submissionParam = humanized.Param;
+                    // 拟人化状态必须在界面日志可见：首次提交报转换数，失败每次都报
+                    if (humanized.Error != null)
+                        AddLog($"[拟人化] {humanized.Error}");
+                    else if (!_humanizationLogShown)
+                    {
+                        _humanizationLogShown = true;
+                        AddLog($"[拟人化] 已启用，已转换 {humanized.Converted} 个 Click 节点为拟人化点击");
+                    }
+                }
+                else if (!_humanizationLogShown)
+                {
+                    _humanizationLogShown = true;
+                    AddLog("[拟人化] 开关关闭，使用原生点击");
+                }
+                var job = maa.AppendTask(task, submissionParam);
                 TelemetryService.SetActiveTaskId(InstanceId, job.Id);
                 var completion = TaskManager.RunTaskAsync(() => job.Wait(), token, (ex) => throw ex,
                     name: "队列任务", catchException: true, shouldLog: false);
@@ -6522,6 +6549,7 @@ public class MaaProcessor
         {
             // 注册内置特殊任务 Action
             RegisterAction(new Custom.CountdownAction());
+            RegisterAction(new Custom.HumanClickAction());
             RegisterAction(new Custom.TimedWaitAction());
             RegisterAction(new Custom.SystemNotificationAction());
             RegisterAction(new Custom.CustomProgramAction());
