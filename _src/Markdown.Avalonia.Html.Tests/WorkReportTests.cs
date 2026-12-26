@@ -19,6 +19,70 @@ namespace Markdown.Avalonia.Html.Tests;
 public class WorkReportTests
 {
     [Fact]
+    public async Task 掉落区只在有掉落的报表中显示()
+    {
+        await ExtensionUiTests.Session.Dispatch(() =>
+        {
+            var record = Run(Cut);
+            record.SwordDrops.Add(new("短刀", "今剑"));
+            var vm = new WorkRecordsViewModel { Records = [record] };
+            var day = new DateOnly(2027, 1, 1);
+            vm.SelectPeriod(day, false);
+            var view = new WorkRecordsView(vm);
+            var window = new Window { Width = 804, Height = 540, Content = view };
+            try
+            {
+                window.Show();
+                bool IsDropTitleVisible()
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    var title = view.FindControl<TextBlock>("ReportSwordDropTitle")!;
+                    if (title.IsEffectivelyVisible)
+                        Assert.Equal("刀剑掉落（×1）", title.Text);
+                    return title.IsEffectivelyVisible;
+                }
+                Assert.True(IsDropTitleVisible());
+                vm.SelectedRecord = record;
+                Assert.False(IsDropTitleVisible());
+                vm.SelectPeriod(day.AddDays(1), false);
+                Assert.False(IsDropTitleVisible());
+                vm.SelectPeriod(day, true);
+                Assert.True(IsDropTitleVisible());
+            }
+            finally { window.Close(); }
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public void 日报月报按刀种刀名汇总已结束记录并在切换时清空()
+    {
+        var first = Run(Cut);
+        first.SwordDrops.AddRange([new("打刀", "加州清光"), new("短刀", "今剑")]);
+        var next = Run(Cut.AddDays(1));
+        next.SwordDrops.Add(new("短刀", "今剑"));
+        var running = Run(Cut.AddHours(3), "进行中");
+        running.SwordDrops.Add(new("短刀", "乱藤四郎"));
+        var snapshot = new WorkReportSnapshot { GameDay = new DateOnly(2027, 1, 1) };
+        snapshot.Segments.Add(SavedWorkRecordSegment.FromWorkRecord(first));
+        var vm = new WorkRecordsViewModel
+        {
+            Records = [.. WorkReportSnapshotStore.ToRecords([snapshot]), first, next, running]
+        };
+        vm.SelectPeriod(snapshot.GameDay, false);
+        Assert.Equal(2, vm.ReportSwordDropCount);
+        Assert.Equal("今剑（x1）", vm.ReportSwordDropGroups[0].DropsText);
+        vm.SelectPeriod(snapshot.GameDay, true);
+        Assert.Equal(3, vm.ReportSwordDropCount);
+        Assert.Equal("短刀", vm.ReportSwordDropGroups[0].SwordType);
+        Assert.Equal("今剑（x2）", vm.ReportSwordDropGroups[0].DropsText);
+        Assert.Equal("加州清光（x1）", vm.ReportSwordDropGroups[1].DropsText);
+        vm.SelectPeriod(snapshot.GameDay.AddMonths(1), true);
+        Assert.Empty(vm.ReportSwordDropGroups);
+        Assert.Equal(0, vm.ReportSwordDropCount);
+    }
+
+    [Fact]
     public async Task 默认窗口下日历与运行列表可用且右键命令关联当前选择()
     {
         await ExtensionUiTests.Session.Dispatch(() =>
@@ -61,6 +125,86 @@ public class WorkReportTests
         }, CancellationToken.None);
     }
 
+    [Fact]
+    public void 月报按日历活跃日期去重且切换日报时清空()
+    {
+        var vm = new WorkRecordsViewModel { Records = [Run(Cut), Run(Cut.AddHours(23)), Run(Cut.AddDays(1), "进行中")] };
+        vm.SelectPeriod(new DateOnly(2027, 1, 1), true);
+        Assert.Equal("活跃 2 天", vm.ActiveDaysText);
+        vm.SelectPeriod(new DateOnly(2027, 2, 1), true);
+        Assert.Equal("活跃 0 天", vm.ActiveDaysText);
+        Assert.False(vm.HasResourceColumns);
+        vm.SelectPeriod(new DateOnly(2027, 2, 1), false);
+        Assert.Empty(vm.ActiveDaysText);
+        Assert.False(vm.HasResourceColumns);
+    }
+
+    [Fact]
+    public void 凌晨重复九十九圈只计一次运行()
+    {
+        var start = Cut.AddHours(-4);
+        var logs = new System.Collections.Generic.List<LogEntry> { new(start, "INF", "开始任务：捞委托符") };
+        for (var i = 1; i <= 99; i++)
+        {
+            logs.Add(new(start.AddMinutes(i).AddSeconds(-20), "INF", "开始任务：捞委托符"));
+            logs.Add(new(start.AddMinutes(i), "INF", "[常驻作战] 完成一圈"));
+        }
+        logs.Add(new(start.AddMinutes(100), "INF", "任务完成：捞委托符"));
+        var records = WorkRecordBuilder.Build(logs);
+        Assert.Equal(99, Assert.Single(records).RoundCount);
+        var vm = new WorkRecordsViewModel { Records = [.. records] };
+        foreach (var monthly in new[] { false, true })
+        {
+            vm.SelectPeriod(new DateOnly(2026, 12, 31), monthly);
+            Assert.Equal("1", vm.Total.Runs);
+            Assert.Equal("1", Assert.Single(vm.Categories).Runs);
+            Assert.Equal("99", vm.Total.Rounds);
+        }
+    }
+
+    [Fact]
+    public void 旧快照凌晨连续片段合计一次且重新解析后不重复累计()
+    {
+        var start = Cut.AddHours(-4);
+        var snapshot = new WorkReportSnapshot { GameDay = new DateOnly(2026, 12, 31) };
+        for (int i = 0; i < 83; i++)
+            snapshot.Segments.Add(new SavedWorkRecordSegment
+            {
+                TaskName = "捞委托符", StartTime = start.AddMinutes(i), EndTime = start.AddMinutes(i + 1), RoundCount = 1
+            });
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var vm = new WorkRecordsViewModel { Records = [.. WorkReportSnapshotStore.ToRecords([snapshot])] };
+            vm.SelectPeriod(snapshot.GameDay, false);
+            Assert.Equal("1", vm.Total.Runs);
+            Assert.Equal("83", vm.Total.Rounds);
+            snapshot.Segments.Add(new SavedWorkRecordSegment
+            {
+                TaskName = "捞委托符", StartTime = start, RunStartTime = start, EndTime = start.AddMinutes(83), RoundCount = 83
+            });
+        }
+    }
+
+    [Fact]
+    public void 同月跨日分段只计一次且另一次启动独立计数()
+    {
+        var boundary = Cut.AddDays(1);
+        var records = WorkRecordBuilder.Build([
+            new LogEntry(boundary.AddMinutes(-1), "INF", "开始任务：常驻作战"),
+            new LogEntry(boundary, "INF", "[常驻作战] 完成一圈"),
+            new LogEntry(boundary.AddMinutes(1), "INF", "[常驻作战] 完成一圈"),
+            new LogEntry(boundary.AddMinutes(2), "INF", "任务完成：常驻作战"),
+            new LogEntry(boundary.AddMinutes(3), "INF", "开始任务：常驻作战"),
+            new LogEntry(boundary.AddMinutes(4), "INF", "[常驻作战] 完成一圈"),
+            new LogEntry(boundary.AddMinutes(5), "INF", "任务完成：常驻作战")
+        ]);
+        Assert.Equal(3, records.Count);
+        var vm = new WorkRecordsViewModel { Records = [.. records] };
+        vm.SelectPeriod(new DateOnly(2027, 1, 1), true);
+        Assert.Equal("2", vm.Total.Runs);
+        Assert.Equal("3", vm.Total.Rounds);
+    }
+
     private static readonly DateTime Cut = new(2026, 12, 31, 21, 0, 0, DateTimeKind.Utc);
 
     private static WorkRecord Run(DateTime start, string status = "成功") => new()
@@ -90,10 +234,11 @@ public class WorkReportTests
         Assert.Equal("6", Assert.Single(vm.Categories).Rounds);
         Assert.Equal("140", vm.Total.Wood);
         Assert.Equal("派遣远征 ×2    4-4 ×2", vm.Dispatch);
-        Assert.False(vm.CanExpandDispatch);
+        Assert.Empty(vm.ActiveDaysText);
         Assert.Empty(vm.Events);
         vm.SelectPeriod(new DateOnly(2027, 1, 23), true);
-        Assert.True(vm.CanExpandDispatch);
+        Assert.Equal("派遣远征 ×2    4-4 ×2", vm.Dispatch);
+        Assert.Equal("活跃 1 天", vm.ActiveDaysText);
         Assert.Contains("队伍交替", vm.Events);
         Assert.Equal("2", vm.Total.Runs);
     }

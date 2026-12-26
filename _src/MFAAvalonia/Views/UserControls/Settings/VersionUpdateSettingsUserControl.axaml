@@ -163,6 +163,29 @@
                         </Button>
                     </WrapPanel>
                 </Grid>
+                <StackPanel Spacing="10" IsVisible="{calcBinding:Binding 'DownloadSourceIndex==0'}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Text="GitHub 中转"
+                            VerticalAlignment="Center" />
+                        <TextBox
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            Margin="0,5,0,0"
+                            MinHeight="40"
+                            Width="215"
+                            Text="{Binding GitHubRelayPrefix}"
+                            Watermark="留空直连"
+                            IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}" />
+                    </Grid>
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{DynamicResource SukiLowText}"
+                        TextWrapping="Wrap"
+                        Text="仅用于公开仓库，不发送 GitHub Token。第三方中转可同时修改更新包和校验值，请只使用可信的 HTTPS 服务。中转失效时请手动更换地址或留空直连。" />
+                </StackPanel>
                 <Grid IsVisible="{calcBinding:Binding 'DownloadSourceIndex==1'}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -242,34 +265,6 @@
                             Width="215" />
                     </WrapPanel>
                 </Grid>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="GitHub 中转"
-                            VerticalAlignment="Center" />
-                    </StackPanel>
-                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,0,0">
-                        <ComboBox
-                            ItemsSource="{Binding GitHubRelayPrefixPresets}"
-                            IsEditable="True"
-                            Text="{Binding GitHubRelayPrefix}"
-                            PlaceholderText="留空直连，如 https://gh-proxy.com/"
-                            Width="438"
-                            IsEnabled="{Binding !IsUpdating, Source={x:Static helper:Instances.RootViewModel}}"
-                            VerticalAlignment="Top" />
-                    </WrapPanel>
-                </Grid>
-                <TextBlock
-                    FontSize="12"
-                    Foreground="{DynamicResource SukiLowText}"
-                    TextWrapping="Wrap"
-                    Text="仅用于公开仓库，不发送 GitHub Token。第三方中转可同时修改更新包和校验值，请只使用可信的 HTTPS 服务。中转失效时请手动更换地址或留空直连。" />
             </StackPanel>
         </suki:GlassCard>
         <suki:GlassCard Padding="25,15,25,15">

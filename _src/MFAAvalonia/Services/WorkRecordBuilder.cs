@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using MFAAvalonia.Models;
@@ -223,6 +222,7 @@ public static class WorkRecordBuilder
                         TaskName = name,
                         ConfigName = configName,
                         Entry = entryName,
+                        RunStartTime = entry.Timestamp.Value,
                         StartTime = entry.Timestamp.Value,
                         HasStarted = true,
                     };
@@ -334,30 +334,14 @@ public static class WorkRecordBuilder
     // 行军误命中过滤窗口（秒）：撤退确认后回本丸的加载过渡期内行军按钮残留会误命中，窗口内的行军词条不计。
     private const double MarchMisclickFilterSeconds = 10;
 
-    private static DateOnly GetGameDay(DateTime time) =>
-        DateOnly.ParseExact(
-            DailyTaskCompletionService.GetGameDay(time),
-            "yyyy-MM-dd",
-            CultureInfo.InvariantCulture);
-
-    private static DateTime GetNextGameDayBoundary(DateTime startTime)
-    {
-        var nextGameDay = GetGameDay(startTime).AddDays(1);
-        var beijingBoundaryUtc = DateTime.SpecifyKind(
-            nextGameDay.ToDateTime(new TimeOnly(5)) - TimeSpan.FromHours(8),
-            DateTimeKind.Utc);
-        return startTime.Kind == DateTimeKind.Utc
-            ? beijingBoundaryUtc
-            : beijingBoundaryUtc.ToLocalTime();
-    }
-
     /// <summary>
     /// 跨过游戏日切换后，在首个完成回合处分成下一条记录。
     /// 切换前的完成回合归入上一个游戏日，新的记录从该回合完成时开始。
     /// </summary>
     private static WorkRecord SplitAtDailyBoundary(List<WorkRecord> records, WorkRecord record, DateTime time)
     {
-        if (record.IsClosedByDailyBoundary || time < GetNextGameDayBoundary(record.StartTime))
+        if (record.IsClosedByDailyBoundary || string.CompareOrdinal(
+                DailyTaskCompletionService.GetGameDay(time), DailyTaskCompletionService.GetGameDay(record.StartTime)) <= 0)
             return record;
 
         record.EndTime = time;
@@ -369,6 +353,7 @@ public static class WorkRecordBuilder
             TaskName = record.TaskName,
             ConfigName = record.ConfigName,
             Entry = record.Entry,
+            RunStartTime = record.RunStartTime ?? record.StartTime,
             StartTime = time,
             HasStarted = true,
         };
