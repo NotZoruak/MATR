@@ -476,6 +476,7 @@
     <!-- 导航与对话框 -->
     <string name="nav_home">首页</string>
     <string name="nav_tasks">任务</string>
+    <string name="nav_honmaru">本丸</string>
     <string name="nav_schedule">定时</string>
     <string name="nav_settings">设置</string>
     <string name="dialog_cannot_start">无法开始</string>

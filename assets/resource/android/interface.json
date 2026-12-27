@@ -34,7 +34,8 @@
     "tasks/flower-brush.json",
     "tasks/daily-task.json",
     "tasks/formation.json",
-    "tasks/logistics.json"
+    "tasks/logistics.json",
+    "tasks/update-data.json"
   ],
   "agent": [
     {

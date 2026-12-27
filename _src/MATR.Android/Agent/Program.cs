@@ -22,6 +22,7 @@ internal static unsafe partial class Program
                 MaaAgentServerRegisterCustomAction("MatrRestartGame", &RestartGame, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("RestartGameAction", &RestartGame, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("SwordDropLogAction", &NotifySwordDrop, 0) == 0 ||
+                MaaAgentServerRegisterCustomAction("ResourcePointLogAction", &LogResourcePoint, 0) == 0 ||
                 MaaAgentServerRegisterCustomAction("MatrReportRound", &ReportRound, 0) == 0 ||
                 !RegisterDisassembleActions() ||
                 !RegisterLogisticsCallbacks() ||
@@ -39,6 +40,7 @@ internal static unsafe partial class Program
                 !RegisterRepairStartLogAction() ||
                 !RegisterEquipCraftRecognition() ||
                 !RegisterActivityRecognitions() ||
+                !RegisterWarehouseCallbacks() ||
                 MaaAgentServerStartUp(args[^1]) == 0)
             {
                 Console.Error.WriteLine("C# 回调注册或 Agent 启动失败。");

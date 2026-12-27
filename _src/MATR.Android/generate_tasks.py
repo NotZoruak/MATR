@@ -16,6 +16,8 @@ RULES = {
                {"S_同步远征": "安卓作战同步远征"}),
     "activity": ("Activity", "安卓活动次数", set(),
                  {"选择活动": "安卓选择活动"}),
+    # 安卓首版只扫描仓库，保留公共的触发间隔选项。
+    "update-data": ("UpdateData", None, {"识别内容"}, {}),
 }
 
 
@@ -65,7 +67,7 @@ def project(common, name, fragment):
         if key in aliases.values() or key == repeat:
             if key not in fragment["option"]:
                 raise ValueError(f"{entry} 缺少安卓选项：{key}")
-        elif key in fragment["option"]:
+        elif key in fragment["option"] and not (name == "update-data" and key == "触发间隔"):
             raise ValueError(f"{entry} 安卓片段重复定义公共选项：{key}")
     task["option"] = keys
 

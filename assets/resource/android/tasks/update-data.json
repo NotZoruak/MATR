@@ -1,0 +1,49 @@
+{
+  "task": [
+    {
+      "name": "更新数据",
+      "entry": "UpdateData",
+      "controller": ["Android"],
+      "default_check": false,
+      "pipeline_override": {
+        "UD_RunWarehouse": {
+          "enabled": true
+        },
+        "UD_RunSwordBook": {
+          "enabled": false
+        },
+        "Warehouse_IsItemList": {
+          "next": [
+            "UD_SaveWarehouse"
+          ]
+        },
+        "UD_IsHomeAfterDirectory": {
+          "next": [
+            "UD_MarkSuccess"
+          ]
+        }
+      }
+    }
+  ],
+  "option": {
+    "触发间隔": {
+      "name": "触发间隔",
+      "label": "触发间隔",
+      "default_case": "每天",
+      "cases": [
+        {
+          "name": "每次",
+          "DisplayName": "每次"
+        },
+        {
+          "name": "每天",
+          "DisplayName": "每天"
+        },
+        {
+          "name": "每周",
+          "DisplayName": "每周"
+        }
+      ]
+    }
+  }
+}

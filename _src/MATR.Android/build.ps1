@@ -341,7 +341,10 @@ foreach ($pipelinePath in Get-ChildItem -LiteralPath (Join-Path $sharedResourceP
                 $entry.Value.focus ??= @{ 'Node.Recognition.Succeeded' = $action.custom_action_param.reason }
             }
             'ResourcePointLogAction' {
-                $entry.Value.action = @{ type = 'DoNothing' }
+                # 安卓回调接收对象，沿用资源中已配置的多行识别区域。
+                if ($action.custom_action_param -is [string]) {
+                    $action.custom_action_param = $action.custom_action_param | ConvertFrom-Json -AsHashtable
+                }
             }
         }
     }

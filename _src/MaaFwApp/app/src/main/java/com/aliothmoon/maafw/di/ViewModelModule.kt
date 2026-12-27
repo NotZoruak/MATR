@@ -14,6 +14,8 @@ import com.aliothmoon.maafw.settings.LabSettingsManager
 import com.aliothmoon.maafw.settings.LabSettingsViewModel
 import com.aliothmoon.maafw.settings.SettingsViewModel
 import com.aliothmoon.maafw.ui.SessionMessagePresenter
+import com.aliothmoon.maafw.ui.honmaru.WorkRecordsViewModel
+import com.aliothmoon.maafw.ui.honmaru.WarehouseViewModel
 import com.aliothmoon.maafw.update.isActiveNetworkWifi
 import com.aliothmoon.maafw.wallpaper.WallpaperViewModel
 import org.koin.android.ext.koin.androidContext
@@ -25,6 +27,8 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
     viewModelOf(::RunLogArchiveViewModel)
+    viewModelOf(::WorkRecordsViewModel)
+    viewModelOf(::WarehouseViewModel)
     viewModelOf(::RunLogDetailViewModel)
     viewModelOf(::AppLogViewModel)
     viewModelOf(::AppLogDetailViewModel)

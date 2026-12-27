@@ -1,0 +1,83 @@
+package com.aliothmoon.maafw.ui.honmaru
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.aliothmoon.maafw.constant.AppPaths
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+data class WarehouseSnapshotUi(
+    val recordedAt: Instant,
+    val values: Map<String, Int>,
+)
+
+data class WarehouseUiState(
+    val loading: Boolean = true,
+    val coreResources: Map<String, Int> = emptyMap(),
+    val otherItems: Map<String, Int> = emptyMap(),
+    val history: List<WarehouseSnapshotUi> = emptyList(),
+    val updatedAt: Instant? = null,
+)
+
+class WarehouseViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(WarehouseUiState())
+    val uiState: StateFlow<WarehouseUiState> = _uiState.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.value = readWarehouse()
+        }
+    }
+
+    private fun readWarehouse(): WarehouseUiState {
+        val file = File(AppPaths.ROOT, "matr-progress/warehouse.json")
+        if (!file.isFile) return WarehouseUiState(loading = false)
+        return runCatching {
+            val root = Json.parseToJsonElement(file.readText()).jsonObject
+            val core = readIntMap(root["core_resources"]?.jsonObject)
+            val items = readIntMap(root["other_items"]?.jsonObject)
+            val history = root["resource_history"]?.let { element ->
+                element.jsonArray.mapNotNull { snapshot ->
+                    val obj = snapshot.jsonObject
+                    val recordedAt = obj["recorded_at"]?.jsonPrimitive?.content
+                        ?.let { value -> runCatching { Instant.parse(value) }.getOrNull() }
+                        ?: return@mapNotNull null
+                    WarehouseSnapshotUi(recordedAt, readIntMap(obj["values"]?.jsonObject))
+                }
+            }.orEmpty().sortedByDescending { it.recordedAt }
+            WarehouseUiState(
+                loading = false,
+                coreResources = core,
+                otherItems = items,
+                history = history,
+                updatedAt = history.firstOrNull()?.recordedAt,
+            )
+        }.getOrElse { WarehouseUiState(loading = false) }
+    }
+
+    private fun readIntMap(value: kotlinx.serialization.json.JsonObject?): Map<String, Int> =
+        value?.mapNotNull { (key, item) -> item.jsonPrimitive.intOrNull?.let { key to it } }
+            ?.toMap()
+            .orEmpty()
+}
+
+private val kotlinx.serialization.json.JsonPrimitive.intOrNull: Int?
+    get() = content.toIntOrNull()
+
+fun WarehouseSnapshotUi.displayTime(): String =
+    DateTimeFormatter.ofPattern("MM月dd日 HH:mm").withZone(ZoneId.systemDefault()).format(recordedAt)
