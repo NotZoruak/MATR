@@ -251,6 +251,9 @@ jobs:
       contents: write
       pull-requests: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.commit }}
       - uses: actions/download-artifact@v7
         with:
           pattern: desktop-*
@@ -284,16 +287,15 @@ jobs:
             exit 1
           fi
           mkdir -p notes
-          date=$(TZ=Asia/Shanghai date +%F)
-          cat > notes/release-prefix.md <<EOF
-          ## 【 $GITHUB_REF_NAME 】 ($date)
-
-          **版本变更**：$PREVIOUS_TAG → $GITHUB_REF_NAME
-
-          [已有 Mirror酱 CDK？前往 Mirror酱 高速下载](https://mirrorchyan.com/zh/projects?rid=MATR&source=matr-announcement)
-          EOF
-          prefix=$(<notes/release-prefix.md)
+          gh api --method POST "repos/NotZoruak/MATR/releases/generate-notes" \
+            -f tag_name="$GITHUB_REF_NAME" \
+            -f previous_tag_name="$PREVIOUS_TAG" \
+            --jq .body > notes/github-release.md
+          python tools/format_release_notes.py notes/github-release.md notes/release.md \
+            --version "$GITHUB_REF_NAME" \
+            --previous-version "$PREVIOUS_TAG" \
+            --mirror-url "https://mirrorchyan.com/zh/projects?rid=MATR&source=matr-announcement"
           gh release create "$GITHUB_REF_NAME" "$win" "$mac" "$apk" --repo NotZoruak/MATR \
             --verify-tag --draft --title "$GITHUB_REF_NAME" \
-            --notes "$prefix" --generate-notes --notes-start-tag "$PREVIOUS_TAG"
+            --notes-file notes/release.md
           echo "已创建 $CHANNEL 草稿，提交 $EXPECTED_COMMIT。公告按合并 PR 生成，每个 PR 对应一条变更。请核对公告、桌面 ZIP 和 Android APK 后手动发布；发布后由 Mirror酱工作流上传三个平台的包。" >> "$GITHUB_STEP_SUMMARY"
