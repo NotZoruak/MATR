@@ -1,5 +1,9 @@
 package com.aliothmoon.maafw.ui.honmaru
 
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.aliothmoon.maafw.constant.AppFiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aliothmoon.maafw.constant.AppPaths
@@ -25,18 +29,13 @@ data class WarehouseSnapshotUi(
 data class WarehouseUiState(
     val loading: Boolean = true,
     val coreResources: Map<String, Int> = emptyMap(),
-    val otherItems: Map<String, Int> = emptyMap(),
+    val icons: Map<String, ImageBitmap> = emptyMap(),
     val history: List<WarehouseSnapshotUi> = emptyList(),
-    val updatedAt: Instant? = null,
 )
 
 class WarehouseViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(WarehouseUiState())
     val uiState: StateFlow<WarehouseUiState> = _uiState.asStateFlow()
-
-    init {
-        refresh()
-    }
 
     fun refresh() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -50,7 +49,11 @@ class WarehouseViewModel : ViewModel() {
         return runCatching {
             val root = Json.parseToJsonElement(file.readText()).jsonObject
             val core = readIntMap(root["core_resources"]?.jsonObject)
-            val items = readIntMap(root["other_items"]?.jsonObject)
+            val iconDir = File(AppPaths.ROOT, AppFiles.PI_DIR + "/resource/base/image/resource-icon")
+            val icons = listOf("木炭", "玉钢", "冷却材", "砥石").mapNotNull { name ->
+                val file = File(iconDir, if (name == "玉钢") "玉鋼.jpg" else "$name.jpg")
+                BitmapFactory.decodeFile(file.path)?.let { name to it.asImageBitmap() }
+            }.toMap()
             val history = root["resource_history"]?.let { element ->
                 element.jsonArray.mapNotNull { snapshot ->
                     val obj = snapshot.jsonObject
@@ -63,9 +66,8 @@ class WarehouseViewModel : ViewModel() {
             WarehouseUiState(
                 loading = false,
                 coreResources = core,
-                otherItems = items,
+                icons = icons,
                 history = history,
-                updatedAt = history.firstOrNull()?.recordedAt,
             )
         }.getOrElse { WarehouseUiState(loading = false) }
     }

@@ -20,16 +20,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,88 +71,6 @@ fun HonmaruScreen(
         }
     }
 }
-
-@Composable
-private fun WarehouseScreen(viewModel: WarehouseViewModel, modifier: Modifier = Modifier) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("库存概览", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = viewModel::refresh) { Icon(Icons.Outlined.Refresh, contentDescription = "刷新") }
-            }
-        }
-        if (state.loading) {
-            item { Text("正在读取仓库数据…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        } else if (state.coreResources.isEmpty() && state.otherItems.isEmpty()) {
-            item {
-                MaaCardSurface(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.Inventory2, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(12.dp))
-                        Text("尚未有仓库快照", style = MaterialTheme.typography.titleMedium)
-                        Text("请在任务页执行一次“更新数据”，完成后这里会显示库存和资源趋势。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        } else {
-            item { WarehouseResourceCard(state) }
-            if (state.otherItems.isNotEmpty()) item { WarehouseItemCard(state.otherItems) }
-            if (state.history.isNotEmpty()) item { WarehouseHistoryCard(state.history) }
-        }
-    }
-}
-
-@Composable
-private fun WarehouseResourceCard(state: WarehouseUiState) {
-    MaaCardSurface(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("核心资源", style = MaterialTheme.typography.titleMedium)
-            state.coreResources.entries.sortedBy { it.key }.forEach { (name, value) ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(name)
-                    Text(value.toString(), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-            state.updatedAt?.let { Text("最近更新：${formatWarehouseInstant(it)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
-        }
-    }
-}
-
-@Composable
-private fun WarehouseItemCard(items: Map<String, Int>) {
-    MaaCardSurface(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("其他物品", style = MaterialTheme.typography.titleMedium)
-            items.entries.sortedBy { it.key }.forEach { (name, value) ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(name)
-                    Text(value.toString())
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WarehouseHistoryCard(history: List<WarehouseSnapshotUi>) {
-    MaaCardSurface(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("资源趋势快照", style = MaterialTheme.typography.titleMedium)
-            history.take(10).forEach { snapshot ->
-                Text("${snapshot.displayTime()} · ${snapshot.values.entries.sortedBy { it.key }.joinToString("、") { "${it.key} ${it.value}" }}", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-private fun formatWarehouseInstant(value: java.time.Instant): String =
-    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-        .withZone(java.time.ZoneId.systemDefault()).format(value)
 
 @Composable
 private fun WorkRecordsScreen(viewModel: WorkRecordsViewModel, modifier: Modifier = Modifier) {
@@ -303,7 +217,7 @@ private fun MonthCalendar(state: WorkRecordsUiState, onSelect: (YearMonth) -> Un
 }
 
 @Composable
-private fun HonmaruSegments(
+internal fun HonmaruSegments(
     labels: List<String>,
     selectedIndex: Int,
     modifier: Modifier = Modifier,
