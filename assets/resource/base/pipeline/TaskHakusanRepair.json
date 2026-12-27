@@ -43,7 +43,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "post_wait_freezes": {"time": 100},
     "next": [
       "THR_NavigateIsInMenu",
@@ -57,7 +62,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -151,7 +156,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 409, 81, 78],
+        "roi": [1165, 404, 91, 88],
         "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -173,7 +178,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -230,7 +235,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "THR_Hub"
     ]
@@ -239,7 +249,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [104, 331, 49, 235],
+        "roi": [99, 326, 59, 245],
         "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -272,7 +282,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [848, 607, 257, 63],
+        "roi": [843, 602, 267, 73],
         "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -311,7 +321,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [848, 607, 257, 63],
+        "roi": [843, 602, 267, 73],
         "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -334,7 +344,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -761,7 +771,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -794,7 +804,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [530, 6, 224, 45],
+        "roi": [525, 1, 234, 55],
         "template": "templates/Common/interruption/刀剑男士选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -891,7 +901,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [596, 604, 85, 43],
+        "roi": [591, 599, 95, 53],
         "template": "templates/Common/filter/绿色确定按钮_2.png",
         "green_mask": false,
         "threshold": [0.97]
@@ -1316,7 +1326,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [751, 492, 66, 40],
+        "roi": [746, 487, 76, 50],
         "template": "templates/Common/troops/绿色是按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1367,7 +1377,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "post_wait_freezes": {"time": 100},
     "next": [
       "THR_VerifyMenuOpened",
@@ -1381,7 +1396,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]

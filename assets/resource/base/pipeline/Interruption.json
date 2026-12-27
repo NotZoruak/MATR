@@ -3,7 +3,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [374, 42, 39, 108],
+        "roi": [369, 37, 49, 118],
         "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -47,7 +47,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1131, 438, 112, 98],
+        "roi": [1126, 433, 122, 108],
         "template": "templates/Common/interruption/training/修行书信.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -179,7 +179,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1017, 101, 62, 21],
+        "roi": [1012, 96, 72, 31],
         "template": "templates/Common/interruption/广告.png",
         "threshold": [0.8]
       }
@@ -219,7 +219,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [566, 449, 154, 37],
+        "roi": [561, 444, 164, 47],
         "template": "templates/Common/interruption/startup/重启客户端.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -276,7 +276,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -293,7 +293,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [569, 322, 138, 31],
+        "roi": [564, 317, 148, 41],
         "template": "templates/Common/interruption/内番报告.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -429,7 +429,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [571, 48, 119, 33],
+        "roi": [566, 43, 129, 43],
         "template": "templates/Common/interruption/补给页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -446,7 +446,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [530, 6, 224, 45],
+        "roi": [525, 1, 234, 55],
         "template": "templates/Common/interruption/刀剑男士选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -473,7 +473,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -528,7 +528,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [96, 558, 54, 38],
+        "roi": [91, 553, 64, 48],
         "template": "templates/Common/interruption/training/修行申请_狐之助.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -635,7 +635,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [565, 303, 151, 36],
+        "roi": [560, 298, 161, 46],
         "template": "templates/Common/interruption/startup/请选择服务器.png",
         "green_mask": false,
         "threshold": [0.95]

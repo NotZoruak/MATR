@@ -58,20 +58,23 @@ internal static unsafe partial class Program
         {
             if (MaaContextGetNodeData(context, "MatrAndroidSettings", buffer) == 0) return;
             using var json = JsonDocument.Parse(Marshal.PtrToStringUTF8(MaaStringBufferGet(buffer)) ?? "{}");
-            if (!json.RootElement.TryGetProperty("attach", out var settings) ||
-                !settings.TryGetProperty("sword_drop_notification", out var active) ||
-                active.ValueKind != JsonValueKind.True) return;
+            var enabled = json.RootElement.TryGetProperty("attach", out var settings) &&
+                settings.ValueKind == JsonValueKind.Object &&
+                settings.TryGetProperty("sword_drop_notification", out var active) &&
+                active.ValueKind == JsonValueKind.True;
             using var image = binding.GetImage();
             if (image == null) return;
             var text = binding.GetText(roi[0].GetInt32(), roi[1].GetInt32(),
                 roi[2].GetInt32(), roi[3].GetInt32(), image);
-            if (!SwordNameResolver.TryResolve(text, DropCatalog.Value, out var sword) ||
-                !settings.TryGetProperty($"drop_sword:{sword}", out var selected) ||
-                selected.ValueKind != JsonValueKind.True) return;
+            if (!SwordNameResolver.TryResolve(text, DropCatalog.Value, out var sword)) return;
+            var announce = enabled && settings.TryGetProperty($"drop_sword:{sword}", out var selected) &&
+                selected.ValueKind == JsonValueKind.True;
             // 沿用桌面掉落识别的动画标记区域，排除特化动画。
             if (SwordDropNotificationMatcher.GetAnimationKind(binding.GetText(131, 354, 136, 126, image))
                 == SwordDropAnimationKind.Specialization) return;
-            LogisticsGuiLog(context, SwordDropNotificationMatcher.FormatMessage(DropCatalog.Value[sword], sword));
+            // 未选中播报的刀剑只写会话日志，供日报和月报统计。
+            LogisticsGuiLog(context, SwordDropNotificationMatcher.FormatMessage(DropCatalog.Value[sword], sword),
+                fileOnly: !announce);
         }
         finally
         {

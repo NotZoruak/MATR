@@ -200,6 +200,21 @@ def verify(apk, expected_version=None):
             assert "ReadRepairDetail" in repair_source
             assert "repairContext.ClickWithProgress" in repair_source
             assert expedition["E_BatchConfirmDispatch"]["next"] == ["E_BatchSelectTeam"]
+            # 资源点必须在安装包中保留真实回调及原始识别区域，避免汇总永久为空。
+            for source in (ROOT / "assets/resource/base/pipeline").glob("*.json"):
+                if "ResourcePointLogAction" not in source.read_text(encoding="utf8"):
+                    continue
+                android = json.loads(bundle.read("resource/base/pipeline/" + source.name))
+                for name, node in json.loads(source.read_bytes()).items():
+                    original = node.get("action", {})
+                    if not isinstance(original, dict) or original.get("custom_action") != "ResourcePointLogAction":
+                        continue
+                    action = android[name]["action"]
+                    assert action.get("custom_action") == "ResourcePointLogAction", name
+                    expected = original["custom_action_param"]
+                    if isinstance(expected, str):
+                        expected = json.loads(expected)
+                    assert action["custom_action_param"] == expected, name
             round_logs = set()
             for source in (ROOT / "assets/resource/base/pipeline").glob("*.json"):
                 if "完成一圈" not in source.read_text(encoding="utf8"):
@@ -278,30 +293,16 @@ def verify(apk, expected_version=None):
                 "ExpeditionConfiguredMembersRecognition",
                 "SelectFlowerTeamAction",
                 "SwordBookScanAction",
-                "UpdateDataIntervalRecognition",
-                "UpdateDataMarkSuccessAction",
-                "UpdateDataPrepareAction",
-                "UpdateDataSaveAction",
-                "UpdateDataWaitAction",
-                "WarehouseReadResourceAction",
-                "WarehouseScanItemsAction",
             }, f"出现未登记的可达自定义回调：{sorted(unresolved)}"
             assert {name for name, uses in references.items()
                     if name in unresolved
                     and any(p in {"SwordBook", "UpdateData", "Warehouse"} for p, _ in uses)} == {
                 "SwordBookScanAction",
-                "UpdateDataIntervalRecognition",
-                "UpdateDataMarkSuccessAction",
-                "UpdateDataPrepareAction",
-                "UpdateDataSaveAction",
-                "UpdateDataWaitAction",
-                "WarehouseReadResourceAction",
-                "WarehouseScanItemsAction",
             }, "数据更新、刀帐和仓库回调必须仅存在于未导入的桌面 pipeline"
 
     tasks = [task for part in fragments for task in part.get("task", [])]
     assert [task["name"] for task in tasks] == [
-        "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "一键日课", "自定编队", "本丸后勤"
+        "唤醒本丸", "常驻作战", "活动综合", "刀解清仓", "习合搓糖", "刷花回气", "一键日课", "自定编队", "本丸后勤", "更新数据"
     ]
     daily, formation = tasks[6:8]
     assert daily["entry"] == "DailyTask" and formation["entry"] == "FormationConfig"
@@ -314,7 +315,8 @@ def verify(apk, expected_version=None):
     daily_base = json.loads((ROOT / "assets/resource/base/pipeline/DailyTask.json").read_bytes())
     assert daily_base["DailyTask"]["anchor"].items() <= daily["pipeline_override"]["DailyTask"]["anchor"].items()
     assert not tasks[0].get("option")
-    assert tasks[-1]["option"] == ["进入后勤倒计时等待后熄屏"]
+    assert tasks[8]["option"] == ["进入后勤倒计时等待后熄屏"]
+    assert tasks[9]["entry"] == "UpdateData" and tasks[9]["option"] == ["触发间隔"]
     options = {}
     for part in fragments:
         current = part.get("option", {})

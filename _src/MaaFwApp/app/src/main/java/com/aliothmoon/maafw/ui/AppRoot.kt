@@ -42,11 +42,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -134,6 +136,7 @@ import com.aliothmoon.maafw.ui.components.UpdatePromptDialog
 import com.aliothmoon.maafw.ui.components.WebViewActionDialog
 import com.aliothmoon.maafw.ui.components.clearFocusOnBlankTap
 import com.aliothmoon.maafw.ui.home.HomeScreen
+import com.aliothmoon.maafw.ui.honmaru.HonmaruScreen
 import com.aliothmoon.maafw.ui.logs.AppLogDetailScreen
 import com.aliothmoon.maafw.ui.logs.AppLogScreen
 import com.aliothmoon.maafw.ui.logs.LogExportController
@@ -175,6 +178,7 @@ private enum class TopDestination(
 ) {
     Home(R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home),
     Tasks(R.string.nav_tasks, Icons.Outlined.Checklist, Icons.Filled.Checklist),
+    Honmaru(R.string.nav_honmaru, Icons.Outlined.Inventory2, Icons.Filled.Inventory2),
     Schedule(R.string.nav_schedule, Icons.Outlined.Schedule, Icons.Filled.Schedule),
     Settings(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
@@ -603,6 +607,7 @@ fun AppRoot(
                         onIntent = viewModel::onIntent,
                         modifier = Modifier.fillMaxSize(),
                     )
+                    TopDestination.Honmaru -> HonmaruScreen(modifier = Modifier.fillMaxSize())
                     TopDestination.Schedule -> ScheduleScreen(
                         state = scheduleState,
                         onIntent = scheduleViewModel::onIntent,
@@ -672,6 +677,7 @@ fun AppRoot(
                 // 主 tab 路由空占位：真实内容由上面的 HorizontalPager 渲染
                 composable(Routes.HOME) {}
                 composable(Routes.TASKS) {}
+                composable(Routes.HONMARU) {}
                 composable(Routes.SCHEDULE) {}
                 composable(Routes.SETTINGS) {}
                 subPage(

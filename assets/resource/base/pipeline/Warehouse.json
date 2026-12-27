@@ -54,7 +54,9 @@
     },
     "action": {
       "type": "Click",
-      "param": {"target": true}
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
     },
     "post_wait_freezes": {
       "time": 200,
@@ -197,7 +199,9 @@
     },
     "action": {
       "type": "Click",
-      "param": {"target": true}
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
     },
     "post_wait_freezes": {
       "time": 200,

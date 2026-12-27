@@ -188,7 +188,9 @@
     },
     "action": {
       "type": "Click",
-      "param": {"target": true}
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
     },
     "post_wait_freezes": {
       "time": 500,
@@ -203,7 +205,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -470,7 +472,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]

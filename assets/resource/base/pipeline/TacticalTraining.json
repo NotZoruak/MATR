@@ -125,7 +125,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [429, 69, 289, 52],
+        "roi": [424, 64, 299, 62],
         "template": "templates/Common/activity/entry/战术强化训练.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -142,7 +142,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [429, 69, 289, 52],
+        "roi": [424, 64, 299, 62],
         "template": "templates/Common/activity/entry/战术强化训练.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -217,7 +217,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [429, 69, 289, 52],
+        "roi": [424, 64, 299, 62],
         "template": "templates/Common/activity/entry/战术强化训练.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -540,7 +540,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "TT_DetectWhereAmI"
     ]
@@ -549,7 +554,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -798,7 +803,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1127,7 +1132,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -1168,7 +1173,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [751, 492, 66, 40],
+        "roi": [746, 487, 76, 50],
         "template": "templates/Common/troops/绿色是按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1219,7 +1224,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -1246,7 +1251,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]

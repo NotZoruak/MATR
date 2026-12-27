@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace MFAAvalonia.ViewModels.Pages;
 
@@ -162,9 +163,13 @@ public partial class WorkRecordsViewModel
             .ToDictionary(g => g.Key, g => g.Sum(k => k.Value));
         var dispatches = ended.SelectMany(r => r.LogisticsDispatches).ToList();
         Dispatch = FormatDispatch(counts.GetValueOrDefault("派遣远征", dispatches.Count), dispatches);
-        Logistics = string.Join("    ", counts
-            .Where(k => k.Key is not ("派遣远征" or "倒计时结束" or "检查队伍状况" or "刷花"))
+        var actions = string.Join("    ", counts
+            .Where(k => k.Key is not ("派遣远征" or "倒计时结束" or "检查队伍状况" or "刷花"
+                or "安排内番" or "内番结果" or "内番服" or "未显示内番服立绘"))
             .Select(k => $"{k.Key} ×{k.Value}"));
+        var results = ended.SelectMany(r => r.LogisticsNaibanResults).ToList();
+        Logistics = string.Join("\n", new[] { actions, FormatNaibanResults(results) }
+            .Where(line => line.Length > 0));
         Events = string.Join("\n", ended.SelectMany(r =>
         {
             var lines = r.Status == "失败"
@@ -172,6 +177,22 @@ public partial class WorkRecordsViewModel
                 : Enumerable.Empty<string>();
             return monthly ? lines.Concat(r.SpecialEvents.Select(e => $"{e.Time:MM-dd HH:mm}　{r.TaskName}　{e.Description}")) : lines;
         }));
+    }
+
+    private static string FormatNaibanResults(List<LogisticsNaibanResult> results)
+    {
+        if (results.Count == 0)
+            return string.Empty;
+
+        // 每个增长标记计一条，增长后达到上限也计入。
+        string[] attributes = ["侦察", "生存", "打击", "防御", "机动", "冲力"];
+        var growth = attributes
+            .Select(attribute => (Name: attribute, Count: results.Sum(result =>
+                Regex.Count(result.Detail, attribute + @"\+[1-9]\d*"))))
+            .Where(item => item.Count > 0)
+            .Select(item => $"{item.Name}+{item.Count}")
+            .ToList();
+        return growth.Count == 0 ? "内番结果：无增长" : "内番结果：" + string.Join(" ", growth);
     }
 
     private static string FormatDispatch(int count, IReadOnlyList<LogisticsDispatch> dispatchList)

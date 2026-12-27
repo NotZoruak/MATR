@@ -107,7 +107,7 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 [自动公告配置](../.github/release.yml) 按合并 PR 生成条目，PR 标题会直接显示在 Release 正文中。请用用户能理解的中文描述结果，避免把文件名或调试细节写入标题。
 
-- 每个用户可见 PR 只添加一个主类型标签：`enhancement` 进入「新增」，`bug` 进入「修复」，`performance` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` 进入「文档」。没有主类型标签的 PR 进入「其他变更」。
+- 每个用户可见 PR 必须只添加一个主类型标签：`enhancement` 进入「新增」，`bug` 进入「修复」，`performance` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` 进入「文档」。PR 标签检查会阻止未分类的 PR 合并。
 - 不应出现在公告中的 PR 使用 `internal`、`release` 或 `skip-changelog`。将 `develop` 合入 `main` 的发布 PR 必须添加 `skip-changelog`，因为它只负责分支集成，不是用户可见变更。公告排除以 PR 标签为准，不再依赖提交 scope 或提交次数。
 - 标签名称、颜色和描述统一维护在 [.github/labels.json](../.github/labels.json)，合并到 `develop` 后由标签工作流同步。PR 作者直接选择现有标签，不要使用 `feat`、`fix`、`perf`、`docs` 等别名。
 - 提交仍须遵守 Conventional Commits，但提交标题不再决定最终公告条目。示例 PR 标题为「修复后台截图时偶发卡死的问题」，而不是内部类名或调试步骤。

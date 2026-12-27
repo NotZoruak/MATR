@@ -1,0 +1,57 @@
+name: pull-request-labels
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
+      - unlabeled
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查 PR 公告分类标签
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          mapfile -t labels < <(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name'
+          )
+          primary=()
+          excluded=()
+          for label in "${labels[@]:-}"; do
+            case "$label" in
+              enhancement|bug|performance|dependencies|documentation)
+                primary+=("$label")
+                ;;
+              internal|release|skip-changelog)
+                excluded+=("$label")
+                ;;
+            esac
+          done
+          if (( ${#primary[@]} == 0 && ${#excluded[@]} == 0 )); then
+            echo "::error::PR 必须添加一个主类型标签，或添加 internal、release、skip-changelog。"
+            exit 1
+          fi
+          if (( ${#primary[@]} > 1 )); then
+            echo "::error::PR 只能添加一个主类型标签，当前为：${primary[*]}"
+            exit 1
+          fi
+          if (( ${#excluded[@]} > 1 )); then
+            echo "::error::PR 只能添加一个非公告标签，当前为：${excluded[*]}"
+            exit 1
+          fi
+          if (( ${#primary[@]} == 1 && ${#excluded[@]} == 1 )); then
+            echo "::error::主类型标签不能与 internal、release 或 skip-changelog 同时使用。"
+            exit 1
+          fi
+          echo "PR 标签校验通过。"
