@@ -534,11 +534,20 @@ internal static unsafe partial class Program
         nint context,
         string message,
         bool notify = false,
-        string? fileContent = null)
+        string? fileContent = null,
+        bool fileOnly = false)
     {
         // 使用框架日志事件送到界面，不依赖 Agent 的控制台输出。
         System.Text.Json.Nodes.JsonNode focus;
-        if (notify)
+        if (fileOnly)
+        {
+            focus = new System.Text.Json.Nodes.JsonObject
+            {
+                ["content"] = MatrCreateJsonStringNode(message),
+                ["display"] = new System.Text.Json.Nodes.JsonArray { MatrCreateJsonStringNode("file") }
+            };
+        }
+        else if (notify)
         {
             var entry = new System.Text.Json.Nodes.JsonObject
             {

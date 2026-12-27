@@ -41,6 +41,7 @@ import com.aliothmoon.maafw.ui.components.MaaSwitch
 import com.aliothmoon.maafw.ui.components.MaaMarkdown
 import com.aliothmoon.maafw.ui.components.MaaPiIcon
 import com.aliothmoon.maafw.ui.components.MaaExpandChevron
+import com.aliothmoon.maafw.ui.components.MaaLabeledControlRow
 import com.aliothmoon.maafw.ui.components.CardCollapse
 import com.aliothmoon.maafw.ui.components.CardExpand
 import com.aliothmoon.maafw.ui.components.cardRowClickable
@@ -459,31 +460,31 @@ private fun CollapsibleRuntimeInputEditor(
         "${field.label.substringBefore('（')}=${field.value}"
     }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        MaaLabeledControlRow(
+            label = option.label,
             modifier = Modifier
-                .fillMaxWidth()
                 .cardRowClickable(LocalCardRowBleed.current) { expanded = !expanded }
                 .semantics { role = Role.Button }
                 .padding(vertical = MaaDesignTokens.Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
-        ) {
-            MaaPiIcon(option.icon, optionIconSize(option.depth), null)
-            Text(
-                text = option.label,
-                style = optionLabelStyle(option.depth),
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            MaaExpandChevron(expanded)
-        }
+            labelStyle = optionLabelStyle(option.depth),
+            leading = { MaaPiIcon(option.icon, optionIconSize(option.depth), null) },
+            trailing = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
+                ) {
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 240.dp),
+                    )
+                    MaaExpandChevron(expanded)
+                }
+            },
+        )
         AnimatedVisibility(
             visible = expanded,
             enter = CardExpand,

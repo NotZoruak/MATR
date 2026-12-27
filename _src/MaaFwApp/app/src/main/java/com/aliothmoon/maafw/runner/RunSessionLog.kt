@@ -96,6 +96,8 @@ data class RunSessionLogFile(
 )
 
 class RunSessionLogStore {
+    private val changes = kotlinx.coroutines.flow.MutableStateFlow(Any())
+    val reportChanges: kotlinx.coroutines.flow.StateFlow<Any> = changes
 
     /** 打开一个新会话；返回 null 表示建不出文件，调用方照常跑，只是这轮没有历史记录 */
     suspend fun open(startedAt: Long, tasks: List<String>): RunSessionWriter? =
@@ -115,7 +117,7 @@ class RunSessionLogStore {
                         "$PREFIX$stamp${SEPARATOR}${tasks.size}${SEPARATOR}$collision$SUFFIX",
                     )
                 }
-                val writer = RunSessionWriter(BufferedWriter(FileWriter(file, true)))
+                val writer = RunSessionWriter(BufferedWriter(FileWriter(file, true))) { changes.value = Any() }
                 writer.write(listOf(RunSessionRecord.Header(startedAt, tasks)))
                 writer
             }.onFailure { Timber.w(it, "open session log file failed") }.getOrNull()
@@ -203,7 +205,7 @@ class RunSessionLogStore {
  * 不自带节流：攒批与冲洗周期归 [RunLogRecorder] 管，这里只管把给的东西写下去。
  * 整批只 flush 一次——逐条 flush 会让 [BufferedWriter] 完全失去意义
  */
-class RunSessionWriter internal constructor(private val writer: BufferedWriter) {
+class RunSessionWriter internal constructor(private val writer: BufferedWriter, private val onReportChange: () -> Unit = {}) {
 
     private val json = Json { encodeDefaults = true }
 
@@ -215,6 +217,13 @@ class RunSessionWriter internal constructor(private val writer: BufferedWriter) 
                 writer.newLine()
             }
             writer.flush()
+            // 任务结果和会话结束标记落盘后，才通知工作记录重新读取。
+            if (records.any { record ->
+                    record is RunSessionRecord.Footer ||
+                        (record is RunSessionRecord.Line && record.task?.edge?.let { it != RunLogTaskEdge.Start } == true)
+                }) {
+                onReportChange()
+            }
         }.onFailure { Timber.w(it, "write session log failed") }
     }
 

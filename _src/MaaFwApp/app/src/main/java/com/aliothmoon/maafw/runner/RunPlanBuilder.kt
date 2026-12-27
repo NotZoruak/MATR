@@ -162,6 +162,25 @@ object RunPlanBuilder {
                 patches = patches,
                 diagnostics = diagnostics,
             )
+            if (task.entry == "UpdateData") {
+                // 安卓本丸首版只执行仓库扫描，需在任务构建阶段把触发间隔注入检查 node。
+                val interval = (definition.options["触发间隔"] as? OptionDefinition.Choice)
+                    ?.selectedFrom(configured.optionValues)?.name ?: "每天"
+                patches += buildJsonObject {
+                    putJsonObject("UD_IsIntervalDue") {
+                        putJsonObject("recognition") {
+                            put("type", "Custom")
+                            putJsonObject("param") {
+                                put("custom_recognition", "UpdateDataIntervalRecognition")
+                                putJsonObject("custom_recognition_param") {
+                                    put("interval", interval)
+                                    put("key", "范围:仓库")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             if (task.entry == "DailyTask") {
                 patches += buildJsonObject {
                     putJsonObject("DailyTask") {

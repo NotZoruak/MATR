@@ -40,6 +40,7 @@ internal static unsafe partial class Program
                 !RegisterRepairStartLogAction() ||
                 !RegisterEquipCraftRecognition() ||
                 !RegisterActivityRecognitions() ||
+                !RegisterWarehouseCallbacks() ||
                 MaaAgentServerStartUp(args[^1]) == 0)
             {
                 Console.Error.WriteLine("C# 回调注册或 Agent 启动失败。");
