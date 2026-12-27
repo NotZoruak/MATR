@@ -104,7 +104,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "post_wait_freezes": {
       "time": 100,
       "target": [1179, 8, 95, 56]
@@ -159,7 +164,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -390,7 +395,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [596, 604, 85, 43],
+        "roi": [591, 599, 95, 53],
         "template": "templates/Common/filter/绿色确定按钮_2.png",
         "green_mask": false,
         "threshold": [0.97]
@@ -544,7 +549,7 @@
     "action": {
       "type": "Click",
       "param": {
-        "target": [1179, 8, 95, 56]
+        "target": [1194, 36, 15, 20]
       }
     },
     "next": [
@@ -789,7 +794,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 607, 85, 43],
+        "roi": [594, 602, 95, 53],
         "template": "templates/Common/filter/绿色确定按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]

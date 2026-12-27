@@ -89,7 +89,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [349, 395, 63, 39],
+        "roi": [344, 390, 73, 49],
         "template": "templates/Underground/entry/活动教程.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -162,7 +162,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [414, 285, 38, 37],
+        "roi": [409, 280, 48, 47],
         "template": ["templates/Underground/drop/小判箱掉落.png", "templates/Underground/drop/小判箱掉落2.png"],
         "green_mask": true,
         "threshold": [0.8]
@@ -183,7 +183,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1044, 29, 166, 87],
+        "roi": [1039, 24, 176, 97],
         "template": "templates/Underground/drop/特殊掉落_地下城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -281,7 +281,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -326,7 +326,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/地下城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -379,7 +379,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -566,7 +566,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 409, 81, 78],
+        "roi": [1165, 404, 91, 88],
         "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -595,7 +595,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -615,7 +615,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [576, 60, 127, 33],
+        "roi": [571, 55, 137, 43],
         "template": "templates/Underground/sortie/出阵确认.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -726,7 +726,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 409, 81, 78],
+        "roi": [1165, 404, 91, 88],
         "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -772,7 +772,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "U_DetectWhereAmI"
     ]
@@ -781,7 +786,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -809,7 +814,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]

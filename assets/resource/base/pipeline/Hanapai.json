@@ -148,7 +148,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -173,7 +173,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -189,7 +189,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -212,7 +212,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [349, 265, 579, 158],
+        "roi": [344, 260, 589, 168],
         "template": "templates/Hanapai/settlement/秘宝之里_达成报酬1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -229,7 +229,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [169, 154, 117, 120],
+        "roi": [164, 149, 127, 130],
         "template": "templates/Hanapai/settlement/秘宝之里_达成报酬2.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -277,7 +277,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -309,7 +309,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -326,7 +326,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]

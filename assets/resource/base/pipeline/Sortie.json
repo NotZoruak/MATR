@@ -263,7 +263,7 @@
             "recognition": {
               "type": "TemplateMatch",
               "param": {
-                "roi": [106, 573, 35, 33],
+                "roi": [101, 568, 45, 43],
                 "template": "templates/Common/battle/检非2.png",
                 "green_mask": true,
                 "threshold": [0.97]
@@ -367,7 +367,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -393,7 +393,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [104, 331, 49, 235],
+        "roi": [99, 326, 59, 245],
         "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -407,7 +407,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [104, 331, 49, 235],
+        "roi": [99, 326, 59, 245],
         "template": "templates/Sortie/expedition_variant/时代选择_异去.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -467,7 +467,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [848, 607, 257, 63],
+        "roi": [843, 602, 267, 73],
         "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -482,7 +482,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [833, 617, 152, 41],
+        "roi": [828, 612, 162, 51],
         "template": "templates/Sortie/expedition_variant/地域选择_异去.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -496,7 +496,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [610, 331, 52, 26],
+        "roi": [605, 326, 62, 36],
         "template": ["templates/Sortie/expedition_variant/异去结算_1.png", "templates/Sortie/expedition_variant/异去结算_5.png"],
         "green_mask": true,
         "threshold": [0.8]
@@ -519,7 +519,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [833, 617, 152, 41],
+        "roi": [828, 612, 162, 51],
         "template": "templates/Sortie/expedition_variant/地域选择_异去.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -626,7 +626,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "post_wait_freezes": {"time": 100},
     "next": [
       "S_DetectWhereAmI"
@@ -748,7 +753,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1160, 265, 11, 14],
+        "roi": [1155, 260, 21, 24],
         "template": "templates/Common/battle/routes/王点_4_1.png",
         "threshold": [0.97]
       }
@@ -771,7 +776,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1144, 307, 11, 16],
+        "roi": [1139, 302, 21, 26],
         "template": "templates/Common/battle/routes/王点_4_2.png",
         "threshold": [0.97]
       }
@@ -794,7 +799,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1149, 220, 12, 17],
+        "roi": [1144, 215, 22, 27],
         "template": "templates/Common/battle/routes/王点_4_3.png",
         "threshold": [0.97]
       }
@@ -817,7 +822,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1152, 282, 11, 15],
+        "roi": [1147, 277, 21, 25],
         "template": "templates/Common/battle/routes/王点_4_4.png",
         "threshold": [0.97]
       }
@@ -840,7 +845,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1156, 275, 11, 15],
+        "roi": [1151, 270, 21, 25],
         "template": "templates/Common/battle/routes/王点_5_1.png",
         "threshold": [0.97]
       }
@@ -863,7 +868,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1115, 312, 9, 15],
+        "roi": [1110, 307, 19, 25],
         "template": "templates/Common/battle/routes/王点_5_2.png",
         "threshold": [0.97]
       }
@@ -886,7 +891,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1142, 294, 12, 16],
+        "roi": [1137, 289, 22, 26],
         "template": "templates/Common/battle/routes/王点_5_3_1.png",
         "threshold": [0.97]
       }
@@ -909,7 +914,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1160, 299, 16, 23],
+        "roi": [1155, 294, 26, 33],
         "template": "templates/Common/battle/routes/王点_5_4.png",
         "threshold": [0.97]
       }
@@ -932,7 +937,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1148, 301, 12, 18],
+        "roi": [1143, 296, 22, 28],
         "template": "templates/Common/battle/routes/王点_5_4_2.png",
         "threshold": [0.97]
       }
@@ -955,7 +960,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1080, 242, 10, 15],
+        "roi": [1075, 237, 20, 25],
         "template": "templates/Common/battle/routes/道中_4_1_1.png",
         "threshold": [0.97]
       }
@@ -978,7 +983,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1031, 303, 10, 14],
+        "roi": [1026, 298, 20, 24],
         "template": "templates/Common/battle/routes/道中_4_1_2.png",
         "threshold": [0.97]
       }
@@ -1001,7 +1006,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [972, 229, 11, 15],
+        "roi": [967, 224, 21, 25],
         "template": "templates/Common/battle/routes/道中_6_1_1.png",
         "threshold": [0.97]
       }
@@ -1024,7 +1029,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [983, 204, 10, 13],
+        "roi": [978, 199, 20, 23],
         "template": "templates/Common/battle/routes/王点_6_1_1.png",
         "threshold": [0.97]
       }
@@ -1047,7 +1052,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1103, 224, 11, 16],
+        "roi": [1098, 219, 21, 26],
         "template": "templates/Common/battle/routes/王点_6_1_2.png",
         "threshold": [0.97]
       }
@@ -1070,7 +1075,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [969, 200, 11, 16],
+        "roi": [964, 195, 21, 26],
         "template": "templates/Common/battle/routes/王点_6_2.png",
         "threshold": [0.97]
       }
@@ -1093,7 +1098,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 259, 13, 17],
+        "roi": [1165, 254, 23, 27],
         "template": "templates/Common/battle/routes/王点_6_3.png",
         "threshold": [0.97]
       }
@@ -1116,7 +1121,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [985, 223, 9, 14],
+        "roi": [980, 218, 19, 24],
         "template": "templates/Common/battle/routes/王点_6_4.png",
         "threshold": [0.97]
       }
@@ -1139,7 +1144,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [997, 218, 9, 15],
+        "roi": [992, 213, 19, 25],
         "template": "templates/Common/battle/routes/王点_7_1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1163,7 +1168,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [994, 230, 11, 15],
+        "roi": [989, 225, 21, 25],
         "template": "templates/Common/battle/routes/王点_7_2_1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1187,7 +1192,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1009, 230, 9, 14],
+        "roi": [1004, 225, 19, 24],
         "template": "templates/Common/battle/routes/王点_7_2_2.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1211,7 +1216,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1076, 200, 9, 15],
+        "roi": [1071, 195, 19, 25],
         "template": "templates/Common/battle/routes/王点_7_3_1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1235,7 +1240,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1061, 200, 12, 16],
+        "roi": [1056, 195, 22, 26],
         "template": "templates/Common/battle/routes/王点_7_3_2.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1259,7 +1264,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1076, 232, 11, 15],
+        "roi": [1071, 227, 21, 25],
         "template": "templates/Common/battle/routes/王点_7_4.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1283,7 +1288,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1032, 198, 10, 15],
+        "roi": [1027, 193, 20, 25],
         "template": "templates/Common/battle/routes/王点_8_1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1307,7 +1312,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [963, 191, 11, 17],
+        "roi": [958, 186, 21, 27],
         "template": "templates/Common/battle/routes/王点_8_2.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1331,7 +1336,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1118, 186, 11, 15],
+        "roi": [1113, 181, 21, 25],
         "template": "templates/Common/battle/routes/王点_8_3.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1355,7 +1360,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1204, 278, 11, 15],
+        "roi": [1199, 273, 21, 25],
         "template": "templates/Common/battle/routes/王点_8_4.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1379,7 +1384,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 409, 81, 78],
+        "roi": [1165, 404, 91, 88],
         "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1403,7 +1408,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1816,7 +1821,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1164, 218, 10, 15],
+        "roi": [1159, 213, 20, 25],
         "template": "templates/Common/battle/routes/王点_5_3_2.png",
         "threshold": [0.97]
       }
@@ -1839,7 +1844,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1039, 320, 15, 19],
+        "roi": [1034, 315, 25, 29],
         "template": "templates/Common/battle/routes/王点_2_1.png",
         "threshold": [0.97]
       }
@@ -1862,7 +1867,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1139, 216, 14, 17],
+        "roi": [1134, 211, 24, 27],
         "template": "templates/Common/battle/routes/王点_2_2_1.png",
         "threshold": [0.97]
       }
@@ -1885,7 +1890,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1078, 269, 12, 15],
+        "roi": [1073, 264, 22, 25],
         "template": "templates/Common/battle/routes/王点_2_2_2.png",
         "threshold": [0.97]
       }
@@ -1908,7 +1913,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1015, 300, 12, 17],
+        "roi": [1010, 295, 22, 27],
         "template": "templates/Common/battle/routes/王点_2_3_1.png",
         "threshold": [0.97]
       }
@@ -1931,7 +1936,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1115, 219, 13, 19],
+        "roi": [1110, 214, 23, 29],
         "template": "templates/Common/battle/routes/王点_2_3_2.png",
         "threshold": [0.97]
       }
@@ -1954,7 +1959,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1029, 299, 10, 16],
+        "roi": [1024, 294, 20, 26],
         "template": "templates/Common/battle/routes/王点_2_3_3.png",
         "threshold": [0.97]
       }
@@ -1977,7 +1982,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1058, 276, 11, 17],
+        "roi": [1053, 271, 21, 27],
         "template": "templates/Common/battle/routes/王点_2_4.png",
         "threshold": [0.97]
       }
@@ -2000,7 +2005,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1135, 287, 12, 16],
+        "roi": [1130, 282, 22, 26],
         "template": "templates/Common/battle/routes/王点_3_1.png",
         "threshold": [0.97]
       }
@@ -2023,7 +2028,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1075, 223, 11, 16],
+        "roi": [1070, 218, 21, 26],
         "template": "templates/Common/battle/routes/王点_3_2.png",
         "threshold": [0.97]
       }
@@ -2046,7 +2051,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1032, 322, 12, 16],
+        "roi": [1027, 317, 22, 26],
         "template": "templates/Common/battle/routes/王点_3_3.png",
         "threshold": [0.97]
       }
@@ -2069,7 +2074,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1040, 249, 11, 15],
+        "roi": [1035, 244, 21, 25],
         "template": "templates/Common/battle/routes/王点_3_4.png",
         "threshold": [0.97]
       }
@@ -2147,7 +2152,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1066, 221, 10, 16],
+        "roi": [1061, 216, 20, 26],
         "template": "templates/Common/battle/routes/道中_8_1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -2171,7 +2176,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1038, 261, 11, 15],
+        "roi": [1033, 256, 21, 25],
         "template": "templates/Common/battle/routes/道中_8_2.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -2195,7 +2200,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1118, 217, 9, 16],
+        "roi": [1113, 212, 19, 26],
         "template": "templates/Common/battle/routes/道中_8_3.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -2219,7 +2224,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1151, 238, 11, 16],
+        "roi": [1146, 233, 21, 26],
         "template": "templates/Common/battle/routes/道中_8_4.png",
         "green_mask": true,
         "threshold": [0.97]
