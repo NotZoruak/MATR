@@ -60,8 +60,35 @@ internal static class ActivityRegression
         catch (ArgumentException) { }
     }
 
+    private static void CheckResourcePoint()
+    {
+        long clock = 0;
+        Queue<(string, bool?)> frames = new([
+            ("", null), ("获得", null), ("获得末炭×2", null), ("", true),
+            ("获得末炭×20\n获得冷材x×65", null), ("", false), ("", null),
+            ("", false), ("", false)
+        ]);
+        var result = Program.CollectResourcePoint("获得", 500, 3000,
+            _ => frames.Dequeue(), () => clock += 200, () => clock);
+        if (!result.Closed || frames.Count != 0 || !result.Rewards.SequenceEqual(["木炭x20", "冷却材x65"]))
+            throw new Exception("资源点逐字显示或连续消失判定异常");
+
+        clock = 0;
+        result = Program.CollectResourcePoint("获得", 400, 1000,
+            _ => ("", true), () => clock += 200, () => clock);
+        if (!result.Closed || clock != 400 || result.Rewards.Count != 0)
+            throw new Exception("未发现奖励时未按时交还流程");
+
+        clock = 0;
+        result = Program.CollectResourcePoint("获得", 400, 1000,
+            check => check ? ("", true) : ("获得委托符×", null), () => clock += 200, () => clock);
+        if (result.Closed || clock != 1000 || !result.Rewards.SequenceEqual(["委托符x1"]))
+            throw new Exception("资源点超时或委托符解析异常");
+    }
+
     private static void Main()
     {
+        CheckResourcePoint();
         CheckDailyAndFormation();
         const string message = "[百鬼迎击] 完成一圈";
         Check(Program.FormatRoundProgress(message, 1, 99) == message + "（1/99）", "首圈进度不正确。");
