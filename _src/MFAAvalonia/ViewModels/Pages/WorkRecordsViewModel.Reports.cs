@@ -170,13 +170,10 @@ public partial class WorkRecordsViewModel
         var results = ended.SelectMany(r => r.LogisticsNaibanResults).ToList();
         Logistics = string.Join("\n", new[] { actions, FormatNaibanResults(results) }
             .Where(line => line.Length > 0));
-        Events = string.Join("\n", ended.SelectMany(r =>
-        {
-            var lines = r.Status == "失败"
-                ? FailureLines(r).Select(reason => $"{r.EndTime:MM-dd HH:mm}　{r.TaskName}　{reason}")
-                : Enumerable.Empty<string>();
-            return monthly ? lines.Concat(r.SpecialEvents.Select(e => $"{e.Time:MM-dd HH:mm}　{r.TaskName}　{e.Description}")) : lines;
-        }));
+        Events = monthly
+            ? string.Empty
+            : string.Join("\n", ended.Where(r => r.Status == "失败")
+                .SelectMany(r => FailureLines(r).Select(reason => $"{r.EndTime:MM-dd HH:mm}　{r.TaskName}　{reason}")));
     }
 
     private static string FormatNaibanResults(List<LogisticsNaibanResult> results)

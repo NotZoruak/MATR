@@ -272,7 +272,7 @@ public class WorkReportTests
         vm.SelectPeriod(new DateOnly(2027, 1, 23), true);
         Assert.Equal("派遣远征 ×2    4-4 ×2", vm.Dispatch);
         Assert.Equal("活跃 1 天", vm.ActiveDaysText);
-        Assert.Contains("队伍交替", vm.Events);
+        Assert.Empty(vm.Events);
         Assert.Equal("2", vm.Total.Runs);
     }
 
@@ -293,6 +293,8 @@ public class WorkReportTests
         vm.SelectPeriod(new DateOnly(2027, 1, 1), false);
         Assert.Contains("任务失败：等待超时", vm.Events);
         Assert.Contains("未记录原因", vm.Events);
+        vm.SelectPeriod(new DateOnly(2027, 1, 1), true);
+        Assert.Empty(vm.Events);
         var path = Path.GetTempFileName();
         try
         {
