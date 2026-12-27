@@ -28,8 +28,20 @@
         <Style Selector="ComboBox.fe-slot-choice">
             <Setter Property="Margin" Value="0,2,0,2" />
             <Setter Property="MinWidth" Value="0" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource SukiDisabledText}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- 装备列表的首项“无”是有效选项。仅替换收起时的显示，保留选项和预设原值。 -->
+        <Style Selector="ComboBox.fe-equipment[SelectedIndex=0]">
+            <Setter Property="SelectionBoxItemTemplate">
+                <DataTemplate>
+                    <TextBlock Text="{Binding $parent[ComboBox].PlaceholderText}"
+                               Foreground="{Binding $parent[ComboBox].PlaceholderForeground}"
+                               TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </Setter>
         </Style>
 
         <Style Selector="Border.fe-slot">
@@ -262,14 +274,12 @@
                                     Padding="12,0,12,12"
                                     IsVisible="{Binding IsExpanded}">
                                     <StackPanel Spacing="8">
-                                        <Grid ColumnDefinitions="5*,6*">
-                                            <TextBlock
-                                                Classes="fe-label"
-                                                Text="刀剑"
-                                                VerticalAlignment="Center" />
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                             <ComboBox
-                                                Grid.Column="1"
+                                                Grid.Column="0"
                                                 Classes="LimitWidth fe-slot-choice"
+                                                PlaceholderText="刀剑名"
+                                                AutomationProperties.Name="刀剑名"
                                                 extensions:ComboBoxExtensions.CanSearch="True"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 extensions:ComboBoxExtensions.SearchWatermark="搜索刀剑名"
@@ -286,35 +296,45 @@
                                             <ComboBox
                                                 Grid.Row="0"
                                                 Grid.Column="0"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-equipment"
+                                                PlaceholderText="刀装一·无"
+                                                AutomationProperties.Name="刀装一"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 ItemsSource="{Binding EquipOptions}"
                                                 SelectedItem="{Binding Equip1, Mode=TwoWay}" />
                                             <ComboBox
                                                 Grid.Row="1"
                                                 Grid.Column="0"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-equipment"
+                                                PlaceholderText="刀装二·无"
+                                                AutomationProperties.Name="刀装二"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 ItemsSource="{Binding EquipOptions}"
                                                 SelectedItem="{Binding Equip2, Mode=TwoWay}" />
                                             <ComboBox
                                                 Grid.Row="0"
                                                 Grid.Column="1"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-equipment"
+                                                PlaceholderText="马匹·无"
+                                                AutomationProperties.Name="马匹"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 ItemsSource="{Binding HorseOptions}"
                                                 SelectedItem="{Binding Horse, Mode=TwoWay}" />
                                             <ComboBox
                                                 Grid.Row="2"
                                                 Grid.Column="0"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-equipment"
+                                                PlaceholderText="刀装三·无"
+                                                AutomationProperties.Name="刀装三"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 ItemsSource="{Binding EquipOptions}"
                                                 SelectedItem="{Binding Equip3, Mode=TwoWay}" />
                                             <ComboBox
                                                 Grid.Row="2"
                                                 Grid.Column="1"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-equipment"
+                                                PlaceholderText="宝物·无"
+                                                AutomationProperties.Name="宝物"
                                                 extensions:ComboBoxExtensions.DisableNavigationOnLostFocus="True"
                                                 ItemsSource="{Binding TreasureOptions}"
                                                 SelectedItem="{Binding Treasure, Mode=TwoWay}" />
