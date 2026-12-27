@@ -189,7 +189,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [561, 1, 160, 49],
+        "roi": [556, 0, 170, 55],
         "template": "templates/Common/troops/部队选择.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -214,7 +214,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -229,7 +229,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -250,7 +250,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [468, 188, 313, 41],
+        "roi": [463, 183, 323, 51],
         "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -376,7 +376,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -408,7 +408,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [468, 188, 313, 41],
+        "roi": [463, 183, 323, 51],
         "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -423,7 +423,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -438,7 +438,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [59, 647, 141, 26],
+        "roi": [54, 642, 151, 36],
         "template": "templates/EdoCastle/action_select/江户潜入_行动选择页面.png",
         "green_mask": true,
         "threshold": [0.97]

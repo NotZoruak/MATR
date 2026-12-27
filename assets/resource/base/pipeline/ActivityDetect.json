@@ -46,7 +46,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/地下城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -57,7 +57,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": ["templates/Common/activity/entry/陆联.png", "templates/Common/activity/entry/海联.png"],
         "green_mask": true,
         "threshold": [0.97]
@@ -68,7 +68,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/秘宝之里.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -79,7 +79,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/百鬼强化.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -90,7 +90,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/百鬼迎击.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -101,7 +101,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [427, 69, 388, 52],
+        "roi": [422, 64, 398, 62],
         "template": "templates/Common/activity/entry/江户城.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -112,7 +112,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [429, 69, 289, 52],
+        "roi": [424, 64, 299, 62],
         "template": "templates/Common/activity/entry/战术强化训练.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -143,7 +143,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "AD_DetectCurrentActivity"
     ]

@@ -50,7 +50,12 @@
       }
     },
     "pre_delay": 100,
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "NavigateToRepair"
     ]
@@ -281,7 +286,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "[Anchor]PublicFlowDone"
     ],

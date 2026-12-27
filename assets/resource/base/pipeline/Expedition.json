@@ -44,7 +44,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [15, 2, 54, 104],
+        "roi": [10, 0, 64, 111],
         "template": "templates/Expedition/sortie/出阵界面标志.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -61,7 +61,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -126,7 +126,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [374, 42, 39, 108],
+        "roi": [369, 37, 49, 118],
         "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -149,7 +149,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [521, 62, 240, 37],
+        "roi": [516, 57, 250, 47],
         "template": "templates/Expedition/expedition/远征目的地选择.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -197,7 +197,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [521, 62, 240, 37],
+        "roi": [516, 57, 250, 47],
         "template": "templates/Expedition/expedition/远征目的地选择.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -419,7 +419,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "E_GoHome"
     ]
@@ -428,7 +433,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -479,7 +484,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -508,7 +513,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -545,7 +550,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [374, 42, 39, 108],
+        "roi": [369, 37, 49, 118],
         "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -576,7 +581,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "E_StandaloneWaitMenu"
     ],
@@ -589,7 +599,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -670,7 +680,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [374, 42, 39, 108],
+        "roi": [369, 37, 49, 118],
         "template": "templates/Common/expedition/本丸远征.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -696,7 +706,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -711,7 +721,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [521, 62, 240, 37],
+        "roi": [516, 57, 250, 47],
         "template": "templates/Expedition/expedition/远征目的地选择.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -770,7 +780,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -858,7 +868,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -1032,7 +1042,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [104, 331, 49, 235],
+        "roi": [99, 326, 59, 245],
         "template": "templates/Common/navigation/era_region/时代选择.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -1072,7 +1082,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [848, 607, 257, 63],
+        "roi": [843, 602, 267, 73],
         "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1112,7 +1122,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [848, 607, 257, 63],
+        "roi": [843, 602, 267, 73],
         "template": "templates/Common/navigation/era_region/地域选择.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -1612,7 +1622,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1221, 47, 36, 100],
+        "roi": [1216, 42, 46, 110],
         "template": "templates/Expedition/repair/本丸修复.png",
         "threshold": [0.9]
       }
@@ -1848,7 +1858,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1220, 315, 40, 106],
+        "roi": [1215, 310, 50, 116],
         "template": "templates/Expedition/internal_work/本丸内番.png",
         "threshold": [0.9]
       }
@@ -2179,7 +2189,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [94, 363, 231, 157],
+        "roi": [89, 358, 241, 167],
         "template": "templates/Expedition/internal_work/内番移除完成.png",
         "threshold": [0.9]
       }

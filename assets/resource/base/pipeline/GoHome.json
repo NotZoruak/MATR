@@ -75,7 +75,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "G_IsInMenu",
       "G_DetectWhereAmI"
@@ -98,7 +103,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -118,7 +123,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1170, 409, 81, 78],
+        "roi": [1165, 404, 91, 88],
         "template": "templates/Common/battle/retreat/黑色返回本丸按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -143,7 +148,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [19, 3, 31, 35],
+        "roi": [14, 0, 41, 43],
         "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -158,7 +163,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [548, 295, 182, 56],
+        "roi": [543, 290, 192, 66],
         "template": "templates/Common/interruption/确认返回本丸.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -194,7 +199,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [577, 8, 130, 35],
+        "roi": [572, 3, 140, 45],
         "template": "templates/Common/troops/部队记录页面.png",
         "green_mask": true,
         "threshold": [0.95]
@@ -214,7 +219,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [918, 337, 31, 35],
+        "roi": [913, 332, 41, 45],
         "template": "templates/Common/battle/离开部队交替.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -247,7 +252,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [468, 188, 313, 41],
+        "roi": [463, 183, 323, 51],
         "template": "templates/Common/activity/edo_castle/江户城_特殊掉落.png",
         "green_mask": true,
         "threshold": [0.97]

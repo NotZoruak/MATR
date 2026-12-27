@@ -237,7 +237,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -293,7 +293,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [1184, 13, 32, 31],
+        "roi": [1179, 8, 42, 41],
         "template": "templates/Common/navigation/黑色关闭按钮1.png",
         "green_mask": true,
         "threshold": [0.97]
@@ -314,7 +314,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -379,7 +379,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -533,7 +533,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "DT_WarmGiftLeaveShopCheck",
       "DT_WarmGiftLeaveShop"
@@ -546,7 +551,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -613,7 +618,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -770,7 +775,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"},
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    },
     "next": [
       "DT_MixMarkCompleted"
     ]
@@ -848,7 +858,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -1178,7 +1188,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [31, 18, 61, 38],
+        "roi": [26, 13, 71, 48],
         "template": "templates/DailyTask/forge/十连锻刀收获.png"
       }
     },
@@ -1353,7 +1363,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [695, 178, 209, 86],
+        "roi": [690, 173, 219, 96],
         "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
@@ -1370,7 +1380,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [695, 310, 209, 86],
+        "roi": [690, 305, 219, 96],
         "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
@@ -1387,7 +1397,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [695, 442, 209, 86],
+        "roi": [690, 437, 219, 96],
         "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
@@ -1404,7 +1414,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [695, 575, 209, 86],
+        "roi": [690, 570, 219, 96],
         "template": "templates/DailyTask/forge/all50锻刀公式.png",
         "threshold": [0.97]
       }
@@ -1607,7 +1617,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -2371,7 +2381,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -2568,7 +2578,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -2738,7 +2748,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 607, 85, 43],
+        "roi": [594, 602, 95, 53],
         "template": "templates/Common/filter/绿色确定按钮_1.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -2894,7 +2904,7 @@
     "recognition": {
       "type": "TemplateMatch",
       "param": {
-        "roi": [599, 36, 80, 43],
+        "roi": [594, 31, 90, 53],
         "template": "templates/Common/navigation/目录页面.png",
         "green_mask": false,
         "threshold": [0.95]
@@ -2917,7 +2927,12 @@
         "threshold": [0.95]
       }
     },
-    "action": {"type": "Click"}
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [1194, 36, 15, 20]
+      }
+    }
   },
   "DT_RestartGame": {
     "max_hit": 3,
