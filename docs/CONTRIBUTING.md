@@ -77,6 +77,7 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 - `main` 只接受本仓库的 `develop` 发布 PR 和 `hotfix/*` 紧急修复 PR，使用 Merge commit。发布和分叉同步 PR 使用 `skip-changelog`。
 - 两条长期分支均禁止直接推送、强推和删除。合并前须解决所有审查对话并通过 `PR Policy` 和 `CI Passed`。当前不要求批准人数。旧 PR 若缺少检查，请同步目标分支并重新验证。
 - `PR Policy` 检查来源、公告分类及中文标题。`CI Passed` 汇总工作流、资源、JSON 排版、Python、Android 任务生成、Windows 构建和更新测试。涉及桌面代码、打包脚本或向 main 发布时还会执行 macOS 构建。
+- GitHub Actions 依赖由 Dependabot 每周检查，更新 PR 以 `develop` 为目标并自动使用 `dependencies` 标签。Dependabot 的英文版本标题可以保留，但仍必须只有一个 `dependencies` 公告分类，其他 PR 继续使用面向用户的中文标题。
 - PR 描述要写清楚关联的 Issue、改了哪些内容、实际执行过什么验证。不要只写"已测试"。
 - 涉及界面、资源识别或流程失败的内容，请附截图或日志。
 

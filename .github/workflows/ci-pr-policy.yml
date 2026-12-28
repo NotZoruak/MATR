@@ -28,6 +28,8 @@ jobs:
           script: |
             const pr = context.payload.pull_request
             const local = pr.head.repo?.full_name === pr.base.repo.full_name
+            const isDependabot = pr.user?.login === 'dependabot[bot]' ||
+              pr.head?.label?.startsWith('dependabot:')
             if (pr.base.ref === 'main' && !(local && (pr.head.ref === 'develop' || /^hotfix\/.+/.test(pr.head.ref)))) {
               core.setFailed('main 只接受本仓库 develop 或 hotfix/*，日常 PR 请改投 develop')
             }
@@ -42,12 +44,15 @@ jobs:
             if (selected.length !== 1) {
               core.setFailed('请且只选一个公告分类或排除标签，当前为：' + (selected.join('、') || '无'))
             }
+            if (isDependabot && !labels.includes('dependencies')) {
+              core.setFailed('Dependabot PR 必须使用 dependencies 标签')
+            }
             const release = pr.base.ref === 'main' && pr.head.ref === 'develop' &&
               pr.head.repo?.full_name === pr.base.repo.full_name
             if (release && !labels.includes('skip-changelog')) {
               core.setFailed('发布 PR 必须使用 skip-changelog')
             }
             if (selected.some(name => excluded.includes(name))) return
-            if (!/\p{Script=Han}/u.test(pr.title)) {
+            if (!isDependabot && !/\p{Script=Han}/u.test(pr.title)) {
               core.setFailed('请用中文概括用户能感知的变化')
             }
