@@ -81,9 +81,11 @@ public static class WorkReportSnapshotStore
                      .GroupBy(s => (s.ConfigName, s.TaskName, s.Entry)))
         {
             WorkRecord? previous = null;
-            foreach (var segment in group.OrderBy(s => s.StartTime).ThenByDescending(s => s.EndTime)
-                         .ThenByDescending(s => s.RunStartTime.HasValue))
+            var segments = group.OrderBy(s => s.StartTime).ThenByDescending(s => s.EndTime)
+                .ThenByDescending(s => s.RunStartTime.HasValue).ToArray();
+            for (var i = 0; i < segments.Length; i++)
             {
+                var segment = segments[i];
                 // 日志重新解析后，完整片段可能与旧版凌晨逐圈切出的片段并存。
                 if (segment.RunStartTime is null && segment.RoundCount > 0 && previous?.RunStartTime is not null
                     && previous.EndTime >= segment.EndTime && previous.StartTime <= segment.StartTime)
@@ -97,9 +99,34 @@ public static class WorkReportSnapshotStore
                     record.RunStartTime = previous.RunStartTime ?? previous.StartTime;
                 records.Add(record);
                 previous = record;
+                if (segment.RunStartTime is null)
+                    i += CountDuplicateLegacyParts(segments, i);
             }
         }
         return records;
+    }
+
+    // 旧版整段和逐圈片段都没有启动时间。仅在同起点、连续且圈数吻合时保留整段。
+    private static int CountDuplicateLegacyParts(SavedWorkRecordSegment[] segments, int index)
+    {
+        var whole = segments[index];
+        var nextStart = whole.StartTime;
+        var remaining = whole.RoundCount;
+        for (var i = index + 1; i < segments.Length; i++)
+        {
+            var part = segments[i];
+            if (part.StartTime != nextStart || part.EndTime <= nextStart || part.EndTime > whole.EndTime
+                || part.RunStartTime is not null || part.Status != "成功" || part.RoundCount <= 0
+                || part.RoundCount > remaining)
+                return 0;
+
+            remaining -= part.RoundCount;
+            nextStart = part.EndTime;
+            // 手动停止可能晚于最后一圈，保留整段中的收尾时间和停止状态。
+            if (remaining == 0)
+                return nextStart == whole.EndTime || whole.Status == "手动停止" ? i - index : 0;
+        }
+        return 0;
     }
 
     private static (string TaskName, string Entry, string ConfigName, DateTime StartTime, DateTime EndTime) GetKey(

@@ -110,7 +110,7 @@ public class HarvestPipelineTests
                 Assert.Contains("h", pipeline[$"{prefix}_Verify"]!["recognition"]!["param"]!["expected"]!.AsArray().Select(value => value!.GetValue<string>()));
             }
             Assert.Equal($"{prefix}_IsRegionSelect", confirmNext[0]!.GetValue<string>());
-            Assert.Equal("[848,607,257,63]", regionSelect["recognition"]!["param"]!["roi"]!.ToJsonString());
+            Assert.Equal("[843,602,267,73]", regionSelect["recognition"]!["param"]!["roi"]!.ToJsonString());
             Assert.Equal($"{prefix}_Verify", regionSelect["next"]![0]!.GetValue<string>());
 
             Assert.Equal(500, pipeline[$"{prefix}_Enter"]!["post_delay"]!.GetValue<int>());
@@ -156,7 +156,7 @@ public class HarvestPipelineTests
         Assert.Contains(
             pipeline["HV_DetectWhereAmI"]!["next"]!.AsArray(),
             item => item!.GetValue<string>() == "HV_IsRegionSelect");
-        Assert.Equal("[848,607,257,63]", regionSelectHub["recognition"]!["param"]!["roi"]!.ToJsonString());
+        Assert.Equal("[843,602,267,73]", regionSelectHub["recognition"]!["param"]!["roi"]!.ToJsonString());
         Assert.Equal("templates/Common/navigation/era_region/地域选择.png", regionSelectHub["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal("[123,72,34,37]", regionSelectHub["action"]!["param"]!["target"]!.ToJsonString());
         Assert.Equal(200, regionSelectHub["post_wait_freezes"]!["time"]!.GetValue<int>());

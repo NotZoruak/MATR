@@ -165,12 +165,15 @@ dotnet run --project _src/MFAAvalonia.Desktop
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework) — 基于图像识别的自动化黑盒测试框架。
 - [MFAAvalonia](https://github.com/SweetSmellFox/MFAAvalonia) — 基于 Avalonia UI 的 MaaFramework 通用 GUI 方案。
+- [MaaFwApp](https://github.com/Aliothmoon/MaaFwApp) — 基于 MaaFramework 的 Android 通用 GUI，提供 MATR 安卓端的界面与宿主框架。
+- [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) — VS Code 格式化插件，用于项目中的 JSON、JSONC 和 Markdown 文件格式化。
+- [maa-support-extension](https://github.com/neko-para/maa-support-extension) — MaaFramework pipeline 编写支持插件。
 - [MaaAssistantArknights](https://github.com/MaaAssistantArknights/MaaAssistantArknights) — README 信息架构参考。
 - [Mirror酱](https://mirrorchyan.com) — 软件分发与 CDK 激活管理平台。
 - [MFAToolsPlus](https://github.com/SweetSmellFox/MFAToolsPlus) — MaaFramework 开发辅助工具箱。
 - [MaaLogAnalyzer](https://github.com/MaaXYZ/MaaLogAnalyzer) — 可视化日志分析工具。
 
-感谢 MaaFramework 提供自动化框架和低代码开发流程，以及 MFAAvalonia 提供图形化界面方案。也感谢每一位提交反馈、测试、贡献代码与支持 MATR 的用户。
+感谢 MaaFramework 提供自动化框架和低代码开发流程，MFAAvalonia 提供桌面端图形化界面方案，MaaFwApp 提供安卓端界面与宿主框架。也感谢每一位提交反馈、测试、贡献代码与支持 MATR 的用户。
 
 [![贡献者](https://contrib.rocks/image?repo=NotZoruak/MATR&max=1000)](https://github.com/NotZoruak/MATR/graphs/contributors)
 

@@ -59,11 +59,10 @@ def generate(tag, preview_from=None):
     body = run(*args, f"refs/tags/{base}..{target}")
     if not body:
         print("未筛选出公告条目，发布前请人工核对本次变更。", file=sys.stderr)
-    date = datetime.now(timezone(timedelta(hours=8))).date()
     return (
-        f"## 【 {tag} 】 ({date})\n\n"
-        f"{body or '本次没有自动提取到的更新条目，请在发布前补充说明。'}\n\n"
+        f"### {tag}\n\n"
         f"**版本变更**：{base} → {tag}\n\n"
+        f"{body or '本次没有自动提取到的更新条目，请在发布前补充说明。'}\n\n"
         "[已有 Mirror酱 CDK？前往 Mirror酱 高速下载]"
         "(https://mirrorchyan.com/zh/projects?rid=MATR&source=matr-announcement)\n"
     )

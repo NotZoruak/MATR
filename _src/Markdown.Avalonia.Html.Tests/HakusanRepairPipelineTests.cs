@@ -22,7 +22,7 @@ public class HakusanRepairPipelineTests
             ReadNext(pipeline["THR_NavigateClickMenu"]!));
         Assert.Equal("[Anchor]Hub", pipeline["THR_NavigateClickMenu"]!["on_error"]![0]!.GetValue<string>());
         Assert.Equal(
-            [599, 36, 80, 43],
+            [594, 31, 90, 53],
             pipeline["THR_NavigateIsInMenu"]!["recognition"]!["param"]!["roi"]!
                 .AsArray().Select(item => item!.GetValue<int>()).ToArray());
         Assert.Equal("TemplateMatch", pipeline["THR_NavigateIsInMenu"]!["recognition"]!["type"]!.GetValue<string>());
@@ -39,7 +39,7 @@ public class HakusanRepairPipelineTests
         Assert.Equal("TemplateMatch", teamSelect["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", teamSelect["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(
-            [561, 1, 160, 49],
+            [556, 0, 170, 55],
             teamSelect["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
         Assert.False(teamSelect["recognition"]!["param"]!["green_mask"]!.GetValue<bool>());
         Assert.Equal(0.95, teamSelect["recognition"]!["param"]!["threshold"]![0]!.GetValue<double>());

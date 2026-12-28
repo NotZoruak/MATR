@@ -238,7 +238,7 @@ public class TeamSelectionPipelineTests
             Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
             var param = recognition["param"]!;
             Assert.Equal(
-                new[] { 561, 1, 160, 49 },
+                new[] { 556, 0, 170, 55 },
                 param["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
             Assert.Equal(
                 new[]

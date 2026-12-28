@@ -76,13 +76,14 @@ public class TaskRecordSlotTests
     }
 
     [Fact]
-    public void 每个任务的二十五种部队记录组合互不干扰()
+    public void 每个任务配置的二十五种部队记录组合互不干扰()
     {
         var root = ReadInterface();
         foreach (var prefix in Prefixes)
         {
-            var task = root["task"]!.Single(task => task["option"]!.Values<string>().Contains(prefix + "_选择部队"));
-            Assert.Contains(prefix + "_部队记录", task["option"]!.Values<string>());
+            var optionNames = root["option"]!.Children<JProperty>().Select(property => property.Name).ToArray();
+            Assert.Contains(prefix + "_选择部队", optionNames);
+            Assert.Contains(prefix + "_部队记录", optionNames);
             var teamCases = root["option"]![prefix + "_选择部队"]!["cases"]!;
             var recordOption = root["option"]![prefix + "_部队记录"];
             Assert.NotNull(recordOption);

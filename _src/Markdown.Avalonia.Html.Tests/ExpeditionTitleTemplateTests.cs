@@ -34,7 +34,7 @@ public class ExpeditionTitleTemplateTests
                 Assert.Equal(
                     "templates/Expedition/expedition/远征目的地选择.png",
                     param["template"]!.GetValue<string>());
-                Assert.Equal(new[] { 521, 62, 240, 37 }, Numbers(param["roi"]!));
+                Assert.Equal(new[] { 516, 57, 250, 47 }, Numbers(param["roi"]!));
                 Assert.True(param["green_mask"]!.GetValue<bool>());
                 Assert.Equal(
                     new[] { 0.95 },

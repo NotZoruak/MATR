@@ -1,10 +1,16 @@
 using MFAAvalonia.ViewModels.UsersControls;
 using MFAAvalonia.Extensions.MaaFW;
 using MFAAvalonia.Models;
+using MFAAvalonia.Views.UserControls;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 using Xunit;
 
@@ -58,7 +64,7 @@ public class FormationOptionsTests
 
         Assert.Contains("ColumnDefinitions=\"*,*\"", view, StringComparison.Ordinal);
         Assert.Contains("RowDefinitions=\"Auto,Auto,Auto\"", view, StringComparison.Ordinal);
-        Assert.Contains("Text=\"刀剑\"", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text=\"刀剑\"", view, StringComparison.Ordinal);
         Assert.DoesNotContain("Text=\"刀装 1\"", view, StringComparison.Ordinal);
         Assert.DoesNotContain("Text=\"刀装 2\"", view, StringComparison.Ordinal);
         Assert.DoesNotContain("Text=\"刀装 3\"", view, StringComparison.Ordinal);
@@ -71,6 +77,60 @@ public class FormationOptionsTests
         Assert.Equal("2,1", Cell("Treasure"));
         Assert.DoesNotContain(comboBoxes, element =>
             element.Attribute("Grid.Row")?.Value == "1" && element.Attribute("Grid.Column")?.Value == "1");
+    }
+
+    [Fact]
+    public async Task 编队占位提示应随选择切换且不写入预设()
+    {
+        await ExtensionUiTests.Session.Dispatch(() =>
+        {
+            var preset = new FormationPreset();
+            var model = new FormationEditorViewModel(preset, null);
+            var view = new FormationEditorView { DataContext = model };
+            var window = new Window { Width = 360, Height = 900, Content = view };
+            try
+            {
+                window.Show();
+                ComboBox FindChoice(string hint) => view.GetVisualDescendants().OfType<ComboBox>()
+                    .Single(box => box.IsEffectivelyVisible && box.PlaceholderText == hint);
+
+                void CheckText(ComboBox box, string expected)
+                {
+                    window.UpdateLayout();
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.Contains(box.GetVisualDescendants().OfType<TextBlock>(),
+                        text => text.IsEffectivelyVisible && text.Text == expected);
+                }
+
+                var sword = FindChoice("刀剑名");
+                CheckText(sword, "刀剑名");
+                sword.ItemsSource = new[] { "厚藤四郎" };
+                sword.SelectedIndex = 0;
+                CheckText(sword, "厚藤四郎");
+                var firstSlot = FindChoice("刀装一·无");
+                Assert.Equal(firstSlot.TranslatePoint(default, view)!.Value.X, sword.TranslatePoint(default, view)!.Value.X);
+                Assert.Equal(firstSlot.Bounds.Width, sword.Bounds.Width);
+                foreach (var hint in new[] { "刀装一·无", "刀装二·无", "刀装三·无", "马匹·无", "宝物·无" })
+                {
+                    var choice = FindChoice(hint);
+                    CheckText(choice, hint);
+                    choice.SelectedIndex = 1;
+                    CheckText(choice, (string)choice.SelectedItem!);
+                    choice.SelectedIndex = 0;
+                    CheckText(choice, hint);
+                }
+
+                model.SaveCommand.Execute(null);
+                Assert.Equal("厚藤四郎", preset.Slots[0].Sword);
+                Assert.Equal("", preset.Slots[0].Equip);
+                Assert.Equal("无", preset.Slots[0].Horse);
+                Assert.Equal("无", preset.Slots[0].Treasure);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, TestContext.Current.CancellationToken);
     }
 
     [Fact]

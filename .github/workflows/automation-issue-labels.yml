@@ -1,0 +1,32 @@
+name: 协作 · Issue 自动分类
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  issues: write
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const issue = context.payload.issue
+            const body = (issue.body || '').replace(/\r/g, '')
+            const labels = []
+            for (const [heading, prefix] of [['使用客户端', 'client'], ['涉及任务', 'task']]) {
+              const value = body.match(new RegExp('^### ' + heading + '\\n+([^\\n]+)', 'm'))?.[1].trim()
+              if (!value || value === '其他或不适用' || value === '_No response_') continue
+              const name = prefix + ': ' + value
+              if (!issue.labels.some(label => label.name === name)) labels.push(name)
+            }
+            if (!labels.length) return
+            const allowed = await github.paginate(github.rest.issues.listLabelsForRepo,
+              { ...context.repo, per_page: 100 }, response => response.data.map(label => label.name))
+            const matched = labels.filter(name => allowed.includes(name))
+            if (matched.length) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels: matched })
+            }

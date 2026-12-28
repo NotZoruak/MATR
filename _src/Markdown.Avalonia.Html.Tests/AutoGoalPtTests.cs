@@ -45,7 +45,7 @@ public class AutoGoalPtTests
     }
 
     [Fact]
-    public void 百鬼迎击在单独任务和活动综合中都只提供手动日期()
+    public void 百鬼迎击在活动综合中只提供手动日期()
     {
         var config = JObject.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets/interface.json")));
         var options = config["option"]!;
@@ -56,10 +56,6 @@ public class AutoGoalPtTests
         var enabled = datePlan["cases"]!.Single(item => item!["name"]!.Value<string>() == "Yes")!;
         Assert.Equal(new[] { "HK_计划开始日期", "HK_计划截至日期" },
             enabled["option"]!.Select(item => item!.Value<string>()));
-
-        var directTask = config["task"]!.Single(item =>
-            item!["entry"]!.Value<string>() == "Hyakki")!;
-        Assert.Contains("HK_目标PT", directTask["option"]!.Select(item => item!.Value<string>()));
 
         var activityCase = options["选择活动"]!["cases"]!
             .Single(item => item!["name"]!.Value<string>() == "对百鬼夜行迎击作战")!;

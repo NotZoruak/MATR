@@ -1,0 +1,58 @@
+name: 检查 · PR 分支、标题与标签
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - edited
+      - synchronize
+      - labeled
+      - unlabeled
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: PR Policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查公告标题和分类
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = context.payload.pull_request
+            const local = pr.head.repo?.full_name === pr.base.repo.full_name
+            const isDependabot = pr.user?.login === 'dependabot[bot]' ||
+              pr.head?.label?.startsWith('dependabot:')
+            if (pr.base.ref === 'main' && !(local && (pr.head.ref === 'develop' || /^hotfix\/.+/.test(pr.head.ref)))) {
+              core.setFailed('main 只接受本仓库 develop 或 hotfix/*，日常 PR 请改投 develop')
+            }
+            if (pr.base.ref === 'develop' && local && pr.head.ref === 'main' &&
+                !pr.labels.some(label => label.name === 'skip-changelog')) {
+              core.setFailed('同步 PR 必须使用 skip-changelog')
+            }
+            const labels = pr.labels.map(label => label.name)
+            const excluded = ['internal', 'release', 'skip-changelog']
+            const categories = ['enhancement', 'bug', 'performance', 'dependencies', 'documentation', ...excluded]
+            const selected = labels.filter(name => categories.includes(name))
+            if (selected.length !== 1) {
+              core.setFailed('请且只选一个公告分类或排除标签，当前为：' + (selected.join('、') || '无'))
+            }
+            if (isDependabot && !labels.includes('dependencies')) {
+              core.setFailed('Dependabot PR 必须使用 dependencies 标签')
+            }
+            const release = pr.base.ref === 'main' && pr.head.ref === 'develop' &&
+              pr.head.repo?.full_name === pr.base.repo.full_name
+            if (release && !labels.includes('skip-changelog')) {
+              core.setFailed('发布 PR 必须使用 skip-changelog')
+            }
+            if (selected.some(name => excluded.includes(name))) return
+            if (!isDependabot && !/\p{Script=Han}/u.test(pr.title)) {
+              core.setFailed('请用中文概括用户能感知的变化')
+            }

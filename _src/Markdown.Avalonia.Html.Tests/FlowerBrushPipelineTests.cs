@@ -18,7 +18,7 @@ public class FlowerBrushPipelineTests
         Assert.Equal("FB_IsTeamSelectAfterSwordSelection", next[0]!.GetValue<string>());
         Assert.Equal("TemplateMatch", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
+        Assert.Equal(new[] { 556, 0, 170, 55 }, pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal("FB_ClickSortieNow", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["next"]![1]!.GetValue<string>());
         Assert.Equal("未找到可选的上锁刀剑", pipeline["FB_CompleteCurrentTaskAfterNoLockedSword"]!["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
     }
@@ -76,7 +76,7 @@ public class FlowerBrushPipelineTests
         Assert.Equal("FB_LeaveEquipmentPageAfterUnequip", leaveNext[1]!.GetValue<string>());
         Assert.Equal("TemplateMatch", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
-        Assert.Equal(new[] { 561, 1, 160, 49 }, pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
+        Assert.Equal(new[] { 556, 0, 170, 55 }, pipeline["FB_IsTeamSelectAfterUnequip"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Equal(
             new[] { "[Anchor]FB_AfterUnequip" },
             pipeline["FB_IsTeamSelectAfterUnequip"]!["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray());

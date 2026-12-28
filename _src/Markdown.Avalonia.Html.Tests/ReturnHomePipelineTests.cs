@@ -23,7 +23,7 @@ public class ReturnHomePipelineTests
         Assert.Equal("TemplateMatch", node["recognition"]!["type"]!.GetValue<string>());
         var param = node["recognition"]!["param"]!;
         Assert.Equal("templates/Common/battle/离开部队交替.png", param["template"]!.GetValue<string>());
-        Assert.Equal([19, 3, 31, 35], param["roi"]!.AsArray()
+        Assert.Equal([14, 0, 41, 43], param["roi"]!.AsArray()
             .Select(item => item!.GetValue<int>()).ToArray());
         Assert.True(param["green_mask"]!.GetValue<bool>());
         Assert.Equal(0.97, param["threshold"]!.AsArray()

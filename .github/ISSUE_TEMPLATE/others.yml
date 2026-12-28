@@ -9,6 +9,33 @@ body:
 
         如果是程序异常，请改用“Bug 反馈”；如果是新功能或改进建议，请改用“需求建议”。
 
+  - type: dropdown
+    id: client
+    attributes:
+      label: 使用客户端
+      options:
+        - Windows
+        - macOS
+        - Android
+        - 其他或不适用
+  - type: dropdown
+    id: task
+    attributes:
+      label: 涉及任务
+      options:
+        - 出阵
+        - 远征
+        - 大阪城
+        - 江户城
+        - 联队战
+        - 演练
+        - 刷花
+        - 修复
+        - 自定编队
+        - 更新数据
+        - 仓库
+        - 刀帐
+        - 其他或不适用
   - type: textarea
     id: question
     attributes:

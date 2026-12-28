@@ -10,6 +10,8 @@
 
 Issue 表单会自动添加 `bug`、`enhancement` 或 `question`。维护者可使用 `needs-info`（等待补充日志或环境信息）、`needs-repro`（等待可重复的复现步骤）、`confirmed`（已复现确认）以及 GitHub 自带的重复、无效、暂不处理和适合新手等标签跟进。Issue 标签不参与版本公告分类。
 
+Issue 可选填客户端和任务，创建或编辑时自动补充对应的 `client:` 和 `task:` 标签。更正选项后请由维护者移除旧标签。PR 也可以手动添加这些辅助标签，不影响公告分类。没有标签权限的贡献者可在 PR 正文注明建议分类。
+
 ## 开发环境
 
 MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两套分支。
@@ -50,8 +52,8 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 
 ## 桌面发布（维护者）
 
-1. 将待发布改动通过发布 PR 合入 `main`，把远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
-2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+1. 将待发布改动通过发布 PR 合入 `main`，确认发布同步工作流已将远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release-build.yml)。分支推送、PR 和手动运行均不触发打包。
 3. 工作流以 tag 为统一发布版本，并行生成公告、桌面 ZIP 和 Android ARM64 APK。桌面打包只在暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`；Android 作业按同一 tag 写入资源版本和 `versionName`，以 release 构建类型（开启 R8）和现有固定签名构建，再独立执行 `aapt`、`apksigner` 与包内容校验。
 4. 验证通过后会生成普通 Release 草稿，Windows ZIP、macOS ZIP 和 Android APK 作为同一版本的附件，共用同一份公告。公告由 GitHub 按合并 PR 自动生成，每个 PR 只对应一条变更；核对附件、版本范围、贡献者和正文，删除内部细节并按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。发布后由 Mirror酱上传工作流把三个包上传到同一个 `MATR` RID，Android 使用 `android / arm64`，确认工作流成功且频道与 tag 一致。
 
@@ -71,11 +73,15 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 完整的分支模型、命令和常见误区见 [分支流程.md](分支流程.md)。贡献者需要知道的是：
 
-- GitHub 默认分支是 `main`，它是稳定发布线；所有日常开发 PR 都必须手动选择 `develop` 作为目标。
-- 从 `develop` 切出自己的分支：新功能用 `feat/<feature-name>`，修复用 `fix/<scope>`。
-- `main` 是稳定发布线，不接受直接提交，也不要向它提交 PR。
+- 默认分支是 `develop`，日常改动和外部贡献都向它提交 PR。从最新的 `develop` 创建 `feat/*`、`fix/*`、`refactor/*`、`chore/*` 或 `docs/*` 分支，普通 PR 使用 Squash 合并。
+- `main` 只接受本仓库的 `develop` 发布 PR 和 `hotfix/*` 紧急修复 PR，使用 Merge commit。发布和分叉同步 PR 使用 `skip-changelog`。
+- 两条长期分支均禁止直接推送、强推和删除。合并前须解决所有审查对话并通过 `PR Policy` 和 `CI Passed`。当前不要求批准人数。旧 PR 若缺少检查，请同步目标分支并重新验证。
+- `PR Policy` 检查来源、公告分类及中文标题。`CI Passed` 汇总工作流、资源、JSON 排版、Python、Android 任务生成、Windows 构建和更新测试。涉及桌面代码、打包脚本或向 main 发布时还会执行 macOS 构建。
+- GitHub Actions 依赖由 Dependabot 每周检查，更新 PR 以 `develop` 为目标并自动使用 `dependencies` 标签。Dependabot 的英文版本标题可以保留，但仍必须只有一个 `dependencies` 公告分类，其他 PR 继续使用面向用户的中文标题。
 - PR 描述要写清楚关联的 Issue、改了哪些内容、实际执行过什么验证。不要只写"已测试"。
 - 涉及界面、资源识别或流程失败的内容，请附截图或日志。
+
+新增工作流文件使用小写英文和连字符，按用途选择 `ci-`、`automation-`、`release-` 或 `mirrorchyan-` 前缀。显示名使用「分类 · 功能描述」。改名时同步核对调用路径、触发过滤和文档，保留分支规则依赖的检查名。
 
 ## 提交信息规范
 
@@ -107,7 +113,7 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 
 [自动公告配置](../.github/release.yml) 按合并 PR 生成条目，PR 标题会直接显示在 Release 正文中。请用用户能理解的中文描述结果，避免把文件名或调试细节写入标题。
 
-- 每个用户可见 PR 必须只添加一个主类型标签：`enhancement` 进入「新增」，`bug` 进入「修复」，`performance` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` 进入「文档」。PR 标签检查会阻止未分类的 PR 合并。
+- 每个用户可见 PR 必须只添加一个主类型标签：`enhancement` 进入「新增」，`bug` 进入「修复」，`performance` 进入「优化」，`dependencies` 进入「依赖更新」，`documentation` 进入「文档」。未分类的 PR 会检查失败。维护者应在合并前确认检查通过，分支规则要求检查通过。
 - 不应出现在公告中的 PR 使用 `internal`、`release` 或 `skip-changelog`。将 `develop` 合入 `main` 的发布 PR 必须添加 `skip-changelog`，因为它只负责分支集成，不是用户可见变更。公告排除以 PR 标签为准，不再依赖提交 scope 或提交次数。
 - 标签名称、颜色和描述统一维护在 [.github/labels.json](../.github/labels.json)，合并到 `develop` 后由标签工作流同步。PR 作者直接选择现有标签，不要使用 `feat`、`fix`、`perf`、`docs` 等别名。
 - 提交仍须遵守 Conventional Commits，但提交标题不再决定最终公告条目。示例 PR 标题为「修复后台截图时偶发卡死的问题」，而不是内部类名或调试步骤。

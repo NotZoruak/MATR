@@ -8,6 +8,30 @@ namespace Markdown.Avalonia.Html.Tests;
 
 public class WorkReportSnapshotStoreTests
 {
+    [Theory]
+    [InlineData("手动停止", 2, 1)]
+    [InlineData("成功", 2, 3)]
+    [InlineData("手动停止", 3, 3)]
+    public void 旧快照仅在完整匹配时忽略手动停止前的逐圈片段(string status, int rounds, int expected)
+    {
+        var start = new DateTime(2026, 12, 26, 17, 0, 0, DateTimeKind.Utc);
+        var snapshot = new WorkReportSnapshot
+        {
+            Segments =
+            [
+                new() { StartTime = start, EndTime = start.AddMinutes(6).AddSeconds(7), RoundCount = rounds, Status = status },
+                new() { StartTime = start, EndTime = start.AddMinutes(3), RoundCount = 1 },
+                new() { StartTime = start.AddMinutes(3), EndTime = start.AddMinutes(6), RoundCount = 1 },
+            ],
+        };
+
+        var records = WorkReportSnapshotStore.ToRecords([snapshot]);
+
+        Assert.Equal(expected, records.Count);
+        Assert.Equal(status, records[0].Status);
+        Assert.Equal(start.AddMinutes(6).AddSeconds(7), records[0].EndTime);
+    }
+
     [Fact]
     public void 日报快照可独立保存并按任务时间去重()
     {

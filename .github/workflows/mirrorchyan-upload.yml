@@ -1,4 +1,4 @@
-name: mirrorchyan_release
+name: 分发 · 上传 MirrorChyan 安装包
 
 on:
   workflow_dispatch:
