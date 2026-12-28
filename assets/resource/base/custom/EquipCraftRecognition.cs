@@ -32,8 +32,8 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
 
     private static readonly int[][] InventoryRois =
     [
-        [961, 73, 61, 21],
-        [1035, 73, 61, 21]
+        [782, 104, 68, 34],
+        [856, 104, 68, 34]
     ];
 
 #if !MATR_ANDROID_AGENT
