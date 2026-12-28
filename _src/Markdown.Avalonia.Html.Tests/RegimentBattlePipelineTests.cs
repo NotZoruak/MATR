@@ -59,10 +59,10 @@ public class RegimentBattlePipelineTests
         var pipeline = JsonNode.Parse(File.ReadAllText(pipelinePath))!.AsObject();
         var interfaceConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "assets", "interface.json")))!.AsObject();
 
-        var task = interfaceConfig["task"]!.AsArray()
+        var activityTask = interfaceConfig["task"]!.AsArray()
             .Select(item => item!.AsObject())
-            .Single(item => item["name"]!.GetValue<string>() == "海陆联队");
-        Assert.Contains("RB_自动行军", task["option"]!.AsArray().Select(item => item!.GetValue<string>()));
+            .Single(item => item["entry"]!.GetValue<string>() == "Activity");
+        Assert.Contains("A_自动行军", activityTask["option"]!.AsArray().Select(item => item!.GetValue<string>()));
 
         var option = interfaceConfig["option"]!["RB_自动行军"]!.AsObject();
         Assert.Equal("checkbox", option["type"]!.GetValue<string>());
@@ -85,7 +85,8 @@ public class RegimentBattlePipelineTests
             "RB_IsPreSortieConfirm"
         };
         Assert.Equal(expectedTeamSelectNext, teamSelectNext);
-        var taskDefaults = interfaceConfig["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "RegimentBattle")!["pipeline_override"]!;
+        var taskDefaults = interfaceConfig["option"]!["选择活动"]!["cases"]!.AsArray()
+            .Single(item => item!["name"]!.GetValue<string>() == "联队战")!["pipeline_override"]!;
         Assert.True(taskDefaults["SP_DisableAutoMarch"]!["enabled"]!.GetValue<bool>());
         Assert.False(taskDefaults["SP_EnableAutoMarch"]!["enabled"]!.GetValue<bool>());
         Assert.Equal(

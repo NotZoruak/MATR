@@ -215,7 +215,8 @@ public class TacticalTargetSwordTests
         Assert.Equal("TT_DetectWhereAmI", refresh["on_error"]![0]!.GetValue<string>());
 
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "assets", "interface.json")))!;
-        var task = config["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
+        var task = config["option"]!["选择活动"]!["cases"]!.AsArray()
+            .Single(item => item!["name"]!.GetValue<string>() == "战术强化训练")!;
         Assert.Equal(new[] { "TT_目标PT", "TT_筛选目标刀剑" },
             task["option"]!.AsArray().Select(item => item!.GetValue<string>()).Where(name => name is "TT_目标PT" or "TT_筛选目标刀剑"));
         var options = config["option"]!;
