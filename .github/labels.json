@@ -83,5 +83,80 @@
     "name": "good first issue",
     "color": "7057ff",
     "description": "适合首次参与项目的贡献者"
+  },
+  {
+    "name": "client: Windows",
+    "color": "1D76DB",
+    "description": "使用客户端为Windows"
+  },
+  {
+    "name": "client: macOS",
+    "color": "1D76DB",
+    "description": "使用客户端为macOS"
+  },
+  {
+    "name": "client: Android",
+    "color": "1D76DB",
+    "description": "使用客户端为Android"
+  },
+  {
+    "name": "task: 出阵",
+    "color": "C5DEF5",
+    "description": "涉及任务为出阵"
+  },
+  {
+    "name": "task: 远征",
+    "color": "C5DEF5",
+    "description": "涉及任务为远征"
+  },
+  {
+    "name": "task: 大阪城",
+    "color": "C5DEF5",
+    "description": "涉及任务为大阪城"
+  },
+  {
+    "name": "task: 江户城",
+    "color": "C5DEF5",
+    "description": "涉及任务为江户城"
+  },
+  {
+    "name": "task: 联队战",
+    "color": "C5DEF5",
+    "description": "涉及任务为联队战"
+  },
+  {
+    "name": "task: 演练",
+    "color": "C5DEF5",
+    "description": "涉及任务为演练"
+  },
+  {
+    "name": "task: 刷花",
+    "color": "C5DEF5",
+    "description": "涉及任务为刷花"
+  },
+  {
+    "name": "task: 修复",
+    "color": "C5DEF5",
+    "description": "涉及任务为修复"
+  },
+  {
+    "name": "task: 自定编队",
+    "color": "C5DEF5",
+    "description": "涉及任务为自定编队"
+  },
+  {
+    "name": "task: 更新数据",
+    "color": "C5DEF5",
+    "description": "涉及任务为更新数据"
+  },
+  {
+    "name": "task: 仓库",
+    "color": "C5DEF5",
+    "description": "涉及任务为仓库"
+  },
+  {
+    "name": "task: 刀帐",
+    "color": "C5DEF5",
+    "description": "涉及任务为刀帐"
   }
 ]

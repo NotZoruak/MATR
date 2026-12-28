@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-labels
+  group: github-labels-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
