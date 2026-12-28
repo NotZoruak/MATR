@@ -11,6 +11,7 @@ PULL_REQUEST = re.compile(
     r"(?P<url>https://github\.com/[\w.-]+/[\w.-]+/pull/(?P<number>\d+))\s*$"
 )
 WHAT_CHANGED = re.compile(r"^##\s+What['’]s Changed\s*$", re.IGNORECASE)
+SECTION_TITLE = re.compile(r"^#{1,6}\s+(新增|修复|优化|依赖更新|新贡献者|New Contributors)\s*$")
 
 
 def format_notes(body: str, version: str, previous_version: str, mirror_url: str) -> str:
@@ -20,6 +21,7 @@ def format_notes(body: str, version: str, previous_version: str, mirror_url: str
         if WHAT_CHANGED.fullmatch(line.strip()):
             continue
 
+        line = SECTION_TITLE.sub(r"#### \1", line)
         match = PULL_REQUEST.fullmatch(line)
         if match:
             line = (
