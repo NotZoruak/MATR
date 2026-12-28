@@ -8,14 +8,11 @@ on:
       - ".github/workflows/check.yml"
       - "assets/**"
       - "**.py"
-  pull_request:
-    branches:
-      - "**"
-    paths:
-      - ".github/workflows/check.yml"
-      - "assets/**"
-      - "**.py"
+  workflow_call:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   resource:
@@ -24,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Use Node
         uses: actions/setup-node@v4

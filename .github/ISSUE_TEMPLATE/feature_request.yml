@@ -19,6 +19,33 @@ body:
         - label: 我已搜索活跃和已关闭 Issue，确认没有相同建议。
           required: true
 
+  - type: dropdown
+    id: client
+    attributes:
+      label: 使用客户端
+      options:
+        - Windows
+        - macOS
+        - Android
+        - 其他或不适用
+  - type: dropdown
+    id: task
+    attributes:
+      label: 涉及任务
+      options:
+        - 出阵
+        - 远征
+        - 大阪城
+        - 江户城
+        - 联队战
+        - 演练
+        - 刷花
+        - 修复
+        - 自定编队
+        - 更新数据
+        - 仓库
+        - 刀帐
+        - 其他或不适用
   - type: textarea
     id: problem
     attributes:

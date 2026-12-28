@@ -5,53 +5,49 @@ on:
     types:
       - opened
       - reopened
+      - edited
       - synchronize
       - labeled
       - unlabeled
 
 permissions:
   contents: read
-  pull-requests: read
+
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  validate:
+  policy:
+    name: PR Policy
     runs-on: ubuntu-latest
     steps:
-      - name: 检查 PR 公告分类标签
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          mapfile -t labels < <(
-            gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name'
-          )
-          primary=()
-          excluded=()
-          for label in "${labels[@]:-}"; do
-            case "$label" in
-              enhancement|bug|performance|dependencies|documentation)
-                primary+=("$label")
-                ;;
-              internal|release|skip-changelog)
-                excluded+=("$label")
-                ;;
-            esac
-          done
-          if (( ${#primary[@]} == 0 && ${#excluded[@]} == 0 )); then
-            echo "::error::PR 必须添加一个主类型标签，或添加 internal、release、skip-changelog。"
-            exit 1
-          fi
-          if (( ${#primary[@]} > 1 )); then
-            echo "::error::PR 只能添加一个主类型标签，当前为：${primary[*]}"
-            exit 1
-          fi
-          if (( ${#excluded[@]} > 1 )); then
-            echo "::error::PR 只能添加一个非公告标签，当前为：${excluded[*]}"
-            exit 1
-          fi
-          if (( ${#primary[@]} == 1 && ${#excluded[@]} == 1 )); then
-            echo "::error::主类型标签不能与 internal、release 或 skip-changelog 同时使用。"
-            exit 1
-          fi
-          echo "PR 标签校验通过。"
+      - name: 检查公告标题和分类
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request
+            const local = pr.head.repo?.full_name === pr.base.repo.full_name
+            if (pr.base.ref === 'main' && !(local && (pr.head.ref === 'develop' || /^hotfix\/.+/.test(pr.head.ref)))) {
+              core.setFailed('main 只接受本仓库 develop 或 hotfix/*，日常 PR 请改投 develop')
+            }
+            if (pr.base.ref === 'develop' && local && pr.head.ref === 'main' &&
+                !pr.labels.some(label => label.name === 'skip-changelog')) {
+              core.setFailed('同步 PR 必须使用 skip-changelog')
+            }
+            const labels = pr.labels.map(label => label.name)
+            const excluded = ['internal', 'release', 'skip-changelog']
+            const categories = ['enhancement', 'bug', 'performance', 'dependencies', 'documentation', ...excluded]
+            const selected = labels.filter(name => categories.includes(name))
+            if (selected.length !== 1) {
+              core.setFailed('请且只选一个公告分类或排除标签，当前为：' + (selected.join('、') || '无'))
+            }
+            const release = pr.base.ref === 'main' && pr.head.ref === 'develop' &&
+              pr.head.repo?.full_name === pr.base.repo.full_name
+            if (release && !labels.includes('skip-changelog')) {
+              core.setFailed('发布 PR 必须使用 skip-changelog')
+            }
+            if (selected.some(name => excluded.includes(name))) return
+            if (!/\p{Script=Han}/u.test(pr.title)) {
+              core.setFailed('请用中文概括用户能感知的变化')
+            }
