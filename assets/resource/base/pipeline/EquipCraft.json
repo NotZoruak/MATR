@@ -163,7 +163,7 @@
     "recognition": {
       "type": "ColorMatch",
       "param": {
-        "roi": [958, 139, 104, 27],
+        "roi": [983, 107, 105, 28],
         "lower": [0, 93, 105],
         "upper": [12, 113, 125],
         "count": 170
