@@ -98,10 +98,10 @@ public class GoalPtCheckRecognitionTests
     public void 战术强化目标选项默认关闭并可启用检查和日期计划()
     {
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets", "interface.json")))!;
-        var task = config["task"]!.AsArray().Single(item =>
-            item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
-        Assert.Contains("TT_目标PT", task["option"]!.AsArray().Select(item => item!.GetValue<string>()));
         var options = config["option"]!;
+        var activityCase = options["选择活动"]!["cases"]!.AsArray().Single(item =>
+            item!["name"]!.GetValue<string>() == "战术强化训练")!;
+        Assert.Contains("TT_目标PT", activityCase["option"]!.AsArray().Select(item => item!.GetValue<string>()));
         var goal = options["TT_目标PT"]!;
         Assert.Equal("switch", goal["type"]!.GetValue<string>());
         Assert.Equal("No", goal["default_case"]!.GetValue<string>());
@@ -118,8 +118,9 @@ public class GoalPtCheckRecognitionTests
     public void 战术强化累计区域应使用用户提供的位置()
     {
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(FindRoot(), "assets/interface.json")))!;
-        var task = config["task"]!.AsArray().Single(item => item!["entry"]!.GetValue<string>() == "TacticalTraining")!;
-        var roi = task["pipeline_override"]!["AC_CheckGoalPt"]!["recognition"]!["param"]!["custom_recognition_param"]!["roi"]!;
+        var activityCase = config["option"]!["选择活动"]!["cases"]!.AsArray().Single(item =>
+            item!["name"]!.GetValue<string>() == "战术强化训练")!;
+        var roi = activityCase["pipeline_override"]!["AC_CheckGoalPt"]!["recognition"]!["param"]!["custom_recognition_param"]!["roi"]!;
         Assert.Equal(new[] { 845, 183, 108, 34 }, roi.AsArray().Select(item => item!.GetValue<int>()));
     }
 

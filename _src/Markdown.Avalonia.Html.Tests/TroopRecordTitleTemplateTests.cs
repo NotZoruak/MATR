@@ -31,7 +31,7 @@ public class TroopRecordTitleTemplateTests
                 Assert.Equal(
                     "templates/Common/troops/部队记录页面.png",
                     param["template"]!.GetValue<string>());
-                Assert.Equal(new[] { 577, 8, 130, 35 }, Numbers(param["roi"]!));
+                Assert.Equal(new[] { 572, 3, 140, 45 }, Numbers(param["roi"]!));
                 Assert.True(param["green_mask"]!.GetValue<bool>());
                 Assert.Equal(
                     new[] { 0.95 },

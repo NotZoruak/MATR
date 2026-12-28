@@ -59,7 +59,7 @@ public class EquipSupplyPipelineTests
             Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
             var param = recognition["param"]!;
             Assert.Equal("templates/Common/troops/部队选择.png", param["template"]!.GetValue<string>());
-            Assert.Equal(new[] { 561, 1, 160, 49 }, param["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
+            Assert.Equal(new[] { 556, 0, 170, 55 }, param["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
             Assert.False(param["green_mask"]!.GetValue<bool>());
             Assert.Equal(0.95, param["threshold"]![0]!.GetValue<double>());
         }
@@ -156,7 +156,7 @@ public class EquipSupplyPipelineTests
         var leave = pipeline["LeaveTroopRecordSupply"]!.AsObject();
         Assert.Equal("TemplateMatch", leave["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 577, 8, 130, 35 },
+            new[] { 572, 3, 140, 45 },
             leave["recognition"]!["param"]!["roi"]!.AsArray()
                 .Select(item => item!.GetValue<int>())
                 .ToArray());
@@ -370,7 +370,7 @@ public class EquipSupplyPipelineTests
         var enterCraftPage = pipeline["EQC_EnterCraftPage"]!;
         Assert.Equal("TemplateMatch", enterCraftPage["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 599, 36, 80, 43 },
+            new[] { 594, 31, 90, 53 },
             Numbers(enterCraftPage["recognition"]!["param"]!["roi"]!));
         Assert.Equal(
             "templates/Common/navigation/目录页面.png",
@@ -461,7 +461,7 @@ public class EquipSupplyPipelineTests
         var openHistory = pipeline["EQC_OpenHistory"]!;
         Assert.Equal("ColorMatch", openHistory["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 958, 139, 104, 27 },
+            new[] { 983, 107, 105, 28 },
             Numbers(openHistory["recognition"]!["param"]!["roi"]!));
         Assert.Equal(
             new[] { 0, 93, 105 },
