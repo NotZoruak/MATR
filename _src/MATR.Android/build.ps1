@@ -657,15 +657,8 @@ foreach ($battle in @(
                 }
             }
         }
-        $activityTaskNames = [ordered]@{
-            '海陆联队' = '海陆联队'
-            '秘宝之里' = '秘宝之里'
-            '百鬼强化' = '百鬼强化'
-            '百鬼迎击' = '百鬼迎击'
-            '江户潜入' = '江户潜入'
-            '战术强化' = '战术强化'
-        }
         $activityCaseNames = [ordered]@{
+            '沉眠于地下的千两箱' = '沉眠于地下的千两箱'
             '海陆联队' = '联队战'
             '秘宝之里' = '秘宝之里'
             '百鬼强化' = '对大规模作战强化计划'
@@ -675,9 +668,6 @@ foreach ($battle in @(
         }
         $activityCases = $fragment.option['安卓选择活动'].cases
         foreach ($activityCase in $activityCases) {
-            $desktopTaskName = $activityTaskNames[$activityCase.name]
-            $desktopTask = $desktopInterface.task | Where-Object name -eq $desktopTaskName | Select-Object -First 1
-            if (!$desktopTask) { throw "桌面端缺少活动任务：$($activityCase.name)" }
             $desktopCaseName = $activityCaseNames[$activityCase.name]
             $desktopActivityCase = $desktopInterface.option['选择活动'].cases |
                 Where-Object name -eq $desktopCaseName | Select-Object -First 1
@@ -685,10 +675,10 @@ foreach ($battle in @(
 
             # 活动综合已经在上级任务提供通用选项；这里只保留桌面端选择活动中的专属选项，避免重复显示。
             $activityCase.option = @($desktopActivityCase.option)
-            $activityCase.pipeline_override = [ordered]@{
-                Activity = @{ next = @($desktopTask.entry) }
-            }
-            $activityPrefix = switch ($desktopTask.entry) {
+            $entries = $desktopActivityCase.pipeline_override.Activity.next
+            if ($entries.Count -ne 1) { throw "活动综合必须指定唯一入口：$($activityCase.name)" }
+            $activityCase.pipeline_override = [ordered]@{}
+            $activityPrefix = switch ($entries[0]) {
                 'Underground' { 'U_' }
                 'RegimentBattle' { 'RB_' }
                 'Hanapai' { 'HP_' }
@@ -701,16 +691,13 @@ foreach ($battle in @(
             $activityCase.pipeline_override.MatrAndroidActivitySettings = @{
                 attach = @{ prefix = $activityPrefix }
             }
-            foreach ($name in $desktopTask.pipeline_override.Keys) {
-                $activityCase.pipeline_override[$name] = $desktopTask.pipeline_override[$name]
-            }
             # 桌面端选择活动案例还包含返回活动页、倒计时刷新和活动专属流程覆盖，安卓端必须完整保留。
             foreach ($name in $desktopActivityCase.pipeline_override.Keys) {
                 $activityCase.pipeline_override[$name] = $desktopActivityCase.pipeline_override[$name]
             }
 
             $pendingOptions = [Collections.Generic.Queue[string]]::new()
-            foreach ($name in $desktopTask.option) { $pendingOptions.Enqueue($name) }
+            foreach ($name in $desktopActivityCase.option) { $pendingOptions.Enqueue($name) }
             while ($pendingOptions.Count -gt 0) {
                 $optionName = $pendingOptions.Dequeue()
                 if ($fragment.option.Contains($optionName)) { continue }
