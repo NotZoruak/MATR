@@ -443,7 +443,7 @@ def verify(apk, expected_version=None):
         "U_EndAfterReturnHome", "EC_TerminateRound", "EC_RoundComplete",
         "TT_CheckRoundComplete", "TT_VerifyNonTargetSilhouettePopup",
     }
-    assert len(options["安卓选择活动"]["cases"]) == 7
+    assert len(options["安卓选择活动"]["cases"]) == 6
     activity_sync = yes("A_同步后勤")["pipeline_override"]
     assert activity_sync["AC_SyncLogistics"]["next"] == ["MatrAndroidBattleExpeditionStart"]
     assert activity_sync["E_AllTeamsBusy"] == {
@@ -453,7 +453,6 @@ def verify(apk, expected_version=None):
     assert activity_sync["E_TimerStart"]["next"] == ["MatrAndroidBattleCloseExpedition"]
     assert activity_sync["E_CheckTimerExpired"]["enabled"] is True
     activity_prefixes = {
-        "沉眠于地下的千两箱": "U_",
         "海陆联队": "RB_",
         "秘宝之里": "HP_",
         "百鬼强化": "HE_",
@@ -480,7 +479,6 @@ def verify(apk, expected_version=None):
                 if case["name"] != "当前活动"]
     assert [case["label"] for case in selection["cases"]] == expected
     desktop_activity_case_names = {
-        "沉眠于地下的千两箱": "沉眠于地下的千两箱",
         "海陆联队": "联队战",
         "秘宝之里": "秘宝之里",
         "百鬼强化": "对大规模作战强化计划",
