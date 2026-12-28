@@ -219,6 +219,39 @@ public class WorkReportTests
     }
 
     [Fact]
+    public void 旧快照整段和凌晨分段都缺少启动时间时只汇总整段()
+    {
+        var start = Cut.AddMinutes(-340);
+        var split = Cut.AddMinutes(-298);
+        var end = Cut.AddMinutes(2);
+        static SavedWorkRecordSegment Segment(DateTime from, DateTime to, int rounds) => new()
+        {
+            TaskName = "捞委托符", StartTime = from, EndTime = to, Duration = to - from,
+            RoundCount = rounds, ResourceGains = { ["木炭"] = rounds * 10 },
+        };
+        var whole = Segment(start, end, 120);
+        whole.SwordDrops.Add(new("短刀", "今剑"));
+        var first = Segment(start, split, 13);
+        first.SwordDrops.Add(new("短刀", "今剑"));
+        var snapshot = new WorkReportSnapshot
+        {
+            GameDay = new DateOnly(2026, 12, 31),
+            Segments = [first, Segment(split, end, 107), whole],
+        };
+
+        var vm = new WorkRecordsViewModel { Records = [.. WorkReportSnapshotStore.ToRecords([snapshot])] };
+        foreach (var monthly in new[] { false, true })
+        {
+            vm.SelectPeriod(snapshot.GameDay, monthly);
+            Assert.Equal("05:42:00", vm.Total.Duration);
+            Assert.Equal("1", vm.Total.Runs);
+            Assert.Equal("120", vm.Total.Rounds);
+            Assert.Equal("1200", Assert.Single(vm.Categories).Wood);
+            Assert.Equal(1, vm.ReportSwordDropCount);
+        }
+    }
+
+    [Fact]
     public void 同月跨日分段只计一次且另一次启动独立计数()
     {
         var boundary = Cut.AddDays(1);
