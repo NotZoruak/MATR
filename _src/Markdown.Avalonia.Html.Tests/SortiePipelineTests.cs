@@ -21,7 +21,7 @@ public class SortiePipelineTests
         var recognition = recovery["recognition"]!;
         Assert.Equal("TemplateMatch", recognition["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/interruption/刀剑男士选择.png", recognition["param"]!["template"]!.GetValue<string>());
-        Assert.Equal("[530,6,224,45]", recognition["param"]!["roi"]!.ToJsonString());
+        Assert.Equal("[525,1,234,55]", recognition["param"]!["roi"]!.ToJsonString());
         Assert.False(recognition["param"]!["green_mask"]!.GetValue<bool>());
         Assert.Equal("[0.95]", recognition["param"]!["threshold"]!.ToJsonString());
         Assert.Equal("Click", recovery["action"]!["type"]!.GetValue<string>());
@@ -33,7 +33,7 @@ public class SortiePipelineTests
         Assert.Equal("TemplateMatch", verify["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", verify["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 561, 1, 160, 49 },
+            new[] { 556, 0, 170, 55 },
             verify["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Null(verify["action"]);
         Assert.Null(verify["next"]);

@@ -49,7 +49,7 @@ public class DirectoryTitleTemplateTests
                     "templates/Common/navigation/目录页面.png",
                     param["template"]!.GetValue<string>());
                 Assert.Equal(
-                    new[] { 599, 36, 80, 43 },
+                    new[] { 594, 31, 90, 53 },
                     param["roi"]!.AsArray().Select(item => item!.GetValue<int>()).ToArray());
                 Assert.False(param["green_mask"]!.GetValue<bool>());
                 Assert.Equal(

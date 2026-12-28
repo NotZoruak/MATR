@@ -14,7 +14,7 @@ public class SwordSelectionTemplateTests
     {
         var root = FindRepositoryRoot();
         var node = ReadPipeline(root, "EdoCastle")["EC_ConfirmReturnHome"]!;
-        AssertTemplate(node, "templates/Common/interruption/确认返回本丸.png", [548, 295, 182, 56]);
+        AssertTemplate(node, "templates/Common/interruption/确认返回本丸.png", [543, 290, 192, 66]);
         Assert.Equal("Click", node["action"]!["type"]!.GetValue<string>());
         Assert.Equal(new[] { 471, 449, 58, 39 }, Numbers(node["action"]!["param"]!["target"]!));
         Assert.Equal(new[] { "EC_RetreatTerminate" }, Strings(node["next"]!));
@@ -40,7 +40,7 @@ public class SwordSelectionTemplateTests
                 AssertTemplate(
                     pipeline[name]!,
                     "templates/Common/interruption/刀剑男士选择.png",
-                    [530, 6, 224, 45]);
+                    [525, 1, 234, 55]);
         }
 
         var formation = ReadPipeline(root, "FormationConfig");

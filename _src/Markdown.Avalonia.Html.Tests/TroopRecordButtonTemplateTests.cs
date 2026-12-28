@@ -73,7 +73,7 @@ public class TroopRecordButtonTemplateTests
                 Assert.Equal(
                     "templates/Common/troops/绿色是按钮_1.png",
                     param["template"]!.GetValue<string>());
-                Assert.Equal(new[] { 751, 492, 66, 40 }, Numbers(param["roi"]!));
+                Assert.Equal(new[] { 746, 487, 76, 50 }, Numbers(param["roi"]!));
                 Assert.False(param["green_mask"]!.GetValue<bool>());
                 Assert.Equal(
                     new[] { 0.95 },

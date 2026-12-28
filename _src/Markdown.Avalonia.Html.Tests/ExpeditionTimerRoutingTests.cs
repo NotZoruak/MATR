@@ -61,7 +61,7 @@ public class ExpeditionTimerRoutingTests
             "templates/Common/troops/部队选择.png",
             page["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(
-            new[] { 561, 1, 160, 49 },
+            new[] { 556, 0, 170, 55 },
             page["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
         Assert.Null(page["action"]);
         var candidates = ReadStringArray(page["next"]);

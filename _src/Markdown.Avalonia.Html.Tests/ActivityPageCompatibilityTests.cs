@@ -73,7 +73,7 @@ public class ActivityPageCompatibilityTests
         var param = Assert.IsType<JObject>(recognitionObject["param"]);
         Assert.Equal("templates/Common/activity/entry/百鬼迎击.png", param["template"]?.Value<string>());
         Assert.True(param["green_mask"]?.Value<bool>());
-        Assert.Equal([427, 69, 388, 52], Assert.IsType<JArray>(param["roi"]).Values<int>().ToArray());
+        Assert.Equal([422, 64, 398, 62], Assert.IsType<JArray>(param["roi"]).Values<int>().ToArray());
         Assert.Equal(0.97, Assert.IsType<JArray>(param["threshold"]).Values<double>().Single());
     }
 
