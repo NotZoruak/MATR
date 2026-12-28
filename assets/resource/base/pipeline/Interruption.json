@@ -311,6 +311,10 @@
         "gold_lower": [170, 145, 90],
         "gold_upper": [255, 252, 220],
         "gold_minimum_ratio": 0.55,
+        "growth_marker_template": "templates/Common/interruption/内番增长.png",
+        "growth_marker_green_mask": true,
+        "maximum_marker_template": "templates/Common/interruption/内番最大.png",
+        "maximum_marker_green_mask": true,
         "sections": [
           {
             "duty_type": "饲马",
