@@ -23,7 +23,7 @@ jobs:
       channel: ${{ steps.check.outputs.channel }}
       previous_tag: ${{ steps.check.outputs.previous_tag }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -65,17 +65,17 @@ jobs:
       PYTHONUTF8: '1'
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.meta.outputs.commit }}
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: runtimes/patches/win-x64/native
           key: matr-win-patches-${{ hashFiles('tools/patches/win-x64.json', 'tools/patches/*-cpu-ocr-no-spin.patch', 'tools/restore_patch_runtime.ps1') }}
@@ -87,14 +87,14 @@ jobs:
           "sha256=$hash" >> $env:GITHUB_OUTPUT
       - name: 以推送的 tag 写入资源版本并打包 Windows x64 和 macOS ARM64
         run: ./tools/pack_all.ps1 -Version $env:GITHUB_REF_NAME
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-win-x64
           path: dist/MATR-${{ needs.meta.outputs.version }}-win-x64.zip
           if-no-files-found: error
           compression-level: 0
           overwrite: true
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-macos-arm64
           path: dist/MATR-${{ needs.meta.outputs.version }}-macos-arm64.zip
@@ -111,19 +111,19 @@ jobs:
       ANDROID_PACKAGE_VERSION: ${{ needs.meta.outputs.version }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.meta.outputs.commit }}
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: 安装安卓包校验依赖
         run: python -m pip install Pillow
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -201,7 +201,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'apksigner 签名校验失败。' }
           python -X utf8 _src/MATR.Android/Tests/test_android_bundle.py $apk $env:ANDROID_PACKAGE_VERSION
           if ($LASTEXITCODE -ne 0) { throw 'Android 包内容校验失败。' }
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: android-arm64
           path: dist/MATR-${{ needs.meta.outputs.version }}-android-arm64.apk
@@ -222,18 +222,18 @@ jobs:
       PYTHONUTF8: '1'
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.meta.outputs.commit }}
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         if: runner.os == 'Windows'
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: desktop-${{ matrix.platform }}
           path: dist
@@ -251,15 +251,15 @@ jobs:
       contents: write
       pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.meta.outputs.commit }}
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: desktop-*
           merge-multiple: true
           path: dist
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: android-arm64
           path: dist
