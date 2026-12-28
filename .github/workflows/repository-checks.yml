@@ -2,21 +2,40 @@ name: repository-checks
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, edited]
   merge_group:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: repository-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   resources:
     uses: ./.github/workflows/check.yml
   workflows:
+    outputs:
+      systems: ${{ steps.scope.outputs.systems }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: 按改动范围选择桌面构建平台
+        id: scope
+        run: |
+          systems='["windows-latest","macos-latest"]'
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" == develop ]]; then
+            paths=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if ! grep -qEv '^(docs/|assets/|[.]github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE[.]md$|labels[.]json$|workflows/(labels|pull-request-labels|issue-labels|check|repository-checks|release-sync)[.]yml$)|[^/]+[.]md$)' <<< "$paths"; then
+              systems='["windows-latest"]'
+            fi
+          fi
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
       - name: 检查工作流语法和表达式
         uses: docker://rhysd/actionlint:1.7.7
         with:
@@ -40,10 +59,11 @@ jobs:
           python tools/compress_json.py --sort-keys --interface
           git diff --exit-code -- assets
   desktop:
+    needs: workflows
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.workflows.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
