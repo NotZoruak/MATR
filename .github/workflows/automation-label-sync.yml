@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - ".github/labels.json"
-      - ".github/workflows/labels.yml"
+      - ".github/workflows/automation-label-sync.yml"
   push:
     branches:
       - develop
     paths:
       - ".github/labels.json"
-      - ".github/workflows/labels.yml"
+      - ".github/workflows/automation-label-sync.yml"
   workflow_dispatch:
 
 permissions:

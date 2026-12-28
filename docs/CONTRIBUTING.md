@@ -53,7 +53,7 @@ MATR 只维护一份共享代码，同时支持 Windows 和 macOS，不维护两
 ## 桌面发布（维护者）
 
 1. 将待发布改动通过发布 PR 合入 `main`，确认发布同步工作流已将远端 `develop` 快进到同一提交。无需提前修改资源版本号、窗口标题或创建版本公告。
-2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release.yml)。分支推送、PR 和手动运行均不触发打包。
+2. 在该提交上创建并推送 `vX.Y.Z` 或 `vX.Y.Z-beta.N`。只有向官方仓库推送版本 tag 才会启动 [发布工作流](../.github/workflows/release-build.yml)。分支推送、PR 和手动运行均不触发打包。
 3. 工作流以 tag 为统一发布版本，并行生成公告、桌面 ZIP 和 Android ARM64 APK。桌面打包只在暂存目录写入 `assets/interface.json` 的 `version` 和 `custom_title`，保留标题后缀，不回写分支。工作流重新读取两个 ZIP 的实际资源版本，并在目标系统上解压运行 `--identify`；Android 作业按同一 tag 写入资源版本和 `versionName`，以 release 构建类型（开启 R8）和现有固定签名构建，再独立执行 `aapt`、`apksigner` 与包内容校验。
 4. 验证通过后会生成普通 Release 草稿，Windows ZIP、macOS ZIP 和 Android APK 作为同一版本的附件，共用同一份公告。公告由 GitHub 按合并 PR 自动生成，每个 PR 只对应一条变更；核对附件、版本范围、贡献者和正文，删除内部细节并按需补充说明。最后手动点击「Publish release」，测试版也不勾选预发布。发布后由 Mirror酱上传工作流把三个包上传到同一个 `MATR` RID，Android 使用 `android / arm64`，确认工作流成功且频道与 tag 一致。
 
@@ -79,6 +79,8 @@ python tools/generate_release_notes.py v1.1.0-beta.9 --preview-from v1.1.0-beta.
 - `PR Policy` 检查来源、公告分类及中文标题。`CI Passed` 汇总工作流、资源、JSON 排版、Python、Android 任务生成、Windows 构建和更新测试。涉及桌面代码、打包脚本或向 main 发布时还会执行 macOS 构建。
 - PR 描述要写清楚关联的 Issue、改了哪些内容、实际执行过什么验证。不要只写"已测试"。
 - 涉及界面、资源识别或流程失败的内容，请附截图或日志。
+
+新增工作流文件使用小写英文和连字符，按用途选择 `ci-`、`automation-`、`release-` 或 `mirrorchyan-` 前缀。显示名使用「分类 · 功能描述」。改名时同步核对调用路径、触发过滤和文档，保留分支规则依赖的检查名。
 
 ## 提交信息规范
 

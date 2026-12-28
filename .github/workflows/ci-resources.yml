@@ -5,7 +5,7 @@ on:
     branches:
       - "**"
     paths:
-      - ".github/workflows/check.yml"
+      - ".github/workflows/ci-resources.yml"
       - "assets/**"
       - "**.py"
   workflow_call:
