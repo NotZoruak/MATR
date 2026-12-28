@@ -18,13 +18,15 @@ using System.Text.RegularExpressions;
 namespace MFAAvalonia.Extensions.MaaFW.Custom;
 
 /// <summary>
-/// 通过 OCR 与背景颜色识别内番报告，记录四种结算状态并发送本地与外部通知。
+/// 通过模板、OCR 与背景颜色识别内番报告，记录四种结算状态并发送本地与外部通知。
 /// </summary>
 public class NaibanReportLogAction : IMaaCustomAction
 {
     private static readonly int[] DefaultClickRoi = [569, 322, 138, 31];
     private static readonly int[] DefaultGoldLower = [170, 145, 90];
     private static readonly int[] DefaultGoldUpper = [255, 252, 220];
+    private const string DefaultGrowthMarkerTemplate = "templates/Common/interruption/内番增长.png";
+    private const string DefaultMaximumMarkerTemplate = "templates/Common/interruption/内番最大.png";
     private const double DefaultGoldMinimumRatio = 0.55;
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromSeconds(10);
 
@@ -46,6 +48,14 @@ public class NaibanReportLogAction : IMaaCustomAction
             ? ParseColor(upper, "内番金色上限")
             : DefaultGoldUpper;
         var goldMinimumRatio = Math.Clamp((double?)json["gold_minimum_ratio"] ?? DefaultGoldMinimumRatio, 0.1, 1);
+        var growthMarkerTemplate = json["growth_marker_template"]?.Value<string>()?.Trim()
+            ?? DefaultGrowthMarkerTemplate;
+        var growthMarkerThreshold = (double?)json["growth_marker_threshold"];
+        var growthMarkerGreenMask = json["growth_marker_green_mask"]?.Value<bool>() ?? true;
+        var maximumMarkerTemplate = json["maximum_marker_template"]?.Value<string>()?.Trim()
+            ?? DefaultMaximumMarkerTemplate;
+        var maximumMarkerThreshold = (double?)json["maximum_marker_threshold"];
+        var maximumMarkerGreenMask = json["maximum_marker_green_mask"]?.Value<bool>() ?? true;
 
         try
         {
@@ -84,7 +94,23 @@ public class NaibanReportLogAction : IMaaCustomAction
                     var statTexts = new List<string>();
                     foreach (var stat in row.Stats)
                     {
-                        var marker = ReadText(context, image, stat.MarkerRoi);
+                        var marker = IsTemplateMarker(
+                            context,
+                            image,
+                            stat.MarkerRoi,
+                            growthMarkerTemplate,
+                            growthMarkerThreshold,
+                            growthMarkerGreenMask)
+                            ? "+1"
+                            : IsTemplateMarker(
+                                context,
+                                image,
+                                stat.MarkerRoi,
+                                maximumMarkerTemplate,
+                                maximumMarkerThreshold,
+                                maximumMarkerGreenMask)
+                                ? "最大"
+                                : ReadText(context, image, stat.MarkerRoi);
                         var golden = IsGoldenBackground(bitmap, stat.ColorRoi, goldLower, goldUpper, goldMinimumRatio);
                         var statText = NaibanReportResultParser.FormatStat(stat.Attribute, marker, golden);
                         if (NaibanReportResultParser.Classify(marker, golden) != NaibanReportGrowthKind.None)
@@ -214,6 +240,31 @@ public class NaibanReportLogAction : IMaaCustomAction
 
         var query = JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
         return query?.Best?.Text ?? string.Empty;
+    }
+
+    /// <summary>用绿色背景模板匹配内番报告标记，避免 OCR 漏读蓝色文字。</summary>
+    private static bool IsTemplateMarker<T>(
+        T context,
+        IMaaImageBuffer image,
+        int[] roi,
+        string template,
+        double? threshold,
+        bool greenMask) where T : IMaaContext
+    {
+        if (string.IsNullOrWhiteSpace(template))
+            return false;
+
+        var node = new MaaNode
+        {
+            Name = "NaibanReportGrowthMarker",
+            Recognition = "TemplateMatch",
+            Template = [template],
+            GreenMask = greenMask,
+            Roi = roi,
+        };
+        if (threshold is double configuredThreshold)
+            node.Threshold = new List<double> { configuredThreshold };
+        return context.RunRecognition(node, image)?.IsHit() == true;
     }
 
     /// <summary>

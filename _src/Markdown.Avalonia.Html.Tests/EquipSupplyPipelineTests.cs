@@ -851,6 +851,13 @@ public class EquipSupplyPipelineTests
     public void 地下城与活动综合互转时保留开关含义及远程设置()
     {
         var schema = CurrentActivityTests.LoadDefinition();
+        // 独立活动入口已从正式 interface.json 删除，这里保留旧版任务模板作为迁移夹具。
+        schema.Task!.Add(new MaaInterface.MaaInterfaceTask
+        {
+            Name = "地下城",
+            Entry = "Underground",
+            Option = [new() { Name = "U_补充刀装" }],
+        });
         var task = new MaaInterface.MaaInterfaceTask
         {
             Entry = "Underground",
