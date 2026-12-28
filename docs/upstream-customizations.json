@@ -1,0 +1,2311 @@
+{
+  "schema_version": 1,
+  "target_upstream": {
+    "project": "MFAAvalonia",
+    "version": "2.16.1",
+    "commit": "4f11c8122de4f43eafc818a368c9956e3b06249c"
+  },
+  "customizations": [
+    {"id": "formation.slot-placeholders", "title": "自定编队框内占位提示", "files": ["_src/MFAAvalonia/Views/UserControls/FormationEditorView.axaml", "_src/Markdown.Avalonia.Html.Tests/FormationOptionsTests.cs"], "notes": "桌面自定编队的移除框外「刀剑」标签，刀剑选择框放在左列，与下方刀装框左对齐且等宽，右列留空，未选时显示「刀剑名」。五个装备框在选中「无」时以淡色显示部位和默认值，选中具体装备后显示原名。保留选刀搜索、两列三行布局、下拉选项与预设存储格式。"},
+    {"id": "update.release-note-links", "title": "更新公告短链接", "files": ["_src/MFAAvalonia/Helper/ReleaseNoteFormatter.cs", "_src/MFAAvalonia/Helper/VersionChecker.cs", "_src/MFAAvalonia/ViewModels/Windows/ChangelogViewModel.cs", "_src/MFAAvalonia.Update.Tests/ReleaseNoteFormatterTests.cs"], "notes": "在更新提示与公告窗口中隐藏开头的 GitHub 默认标题，并将 GitHub 自动生成的 PR 署名显示为作者和可点击的编号，保留原文与下载交互。"},
+    {"id": "work-records.calendar-reports", "title": "工作记录日历、日报月报与失败原因存档", "files": ["_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs", "_src/MFAAvalonia/Helper/ValueType/MFATask.cs", "_src/MFAAvalonia/Models/WorkRecord.cs", "_src/MFAAvalonia/Models/SavedWorkRecord.cs", "_src/MFAAvalonia/Models/SavedWorkRecordSegment.cs", "_src/MFAAvalonia/Services/WorkRecordBuilder.cs", "_src/MFAAvalonia/Services/SavedWorkRecordService.cs", "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.cs", "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.Reports.cs", "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml", "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml.cs"], "notes": "工作记录使用一键日课的北京时间 05:00 日切，按开始时间归属游戏日。日报和月报只汇总已结束的原始记录。保留列表多选、右键归档和原有详情。日报派遣按地图同行汇总，特殊情况只列任务失败。MFATask 在任务失败结束行之前通过同实例调度队列写入 [WorkFailure]，解析时按任务名匹配，保留无业务数据的失败任务。异常消息或框架状态及最近失败的 node 随存档及合并分段保存，旧记录缺失原因时显示未记录原因。工作记录日历工具栏与星期行之间复用报表的 1 DIP 主题分隔线。"},
+    {"id": "work-records.report-summary", "title": "工作记录日月报", "files": ["_src/MFAAvalonia/Services/WorkRecordBuilder.cs", "_src/MFAAvalonia/Services/WorkReportSnapshotStore.cs", "_src/MFAAvalonia/Models/WorkRecord.cs", "_src/MFAAvalonia/Models/SavedWorkRecordSegment.cs", "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.Reports.cs", "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml", "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml.cs", "_src/Markdown.Avalonia.Html.Tests/WorkReportTests.cs", "_src/Markdown.Avalonia.Html.Tests/WorkReportSnapshotStoreTests.cs"], "notes": "日报和月报只汇总远征总次数和各地图次数，资源收获为空时保留空卡片。月报不汇总或展示特殊情况和任务失败原因，日报仍只列任务失败。月报标题后按日历活跃日期去重显示活跃天数。工作记录沿用北京时间五点日切，按原始启动时间统计运行次数，圈数按片段累加，兼容旧快照凌晨连续分段。旧快照的整段和逐圈片段均无启动时间时，按实例、任务名和入口分组，同起点且片段连续、总圈数一致、终点吻合时只汇总整段。手动停止允许最后一圈早于停止时间。仅在读取报表时去重，保留原始快照。日报和月报在资源收获与后勤记录之间显示与单条工作记录一致的刀剑掉落标题、刀种分组和刀名数量，复用已去重的结束记录和已有快照，无掉落时隐藏。"},
+    {"id": "update.github-relay", "title": "GitHub 更新中转", "files": ["_src/MFAAvalonia/Configuration/ConfigurationKeys.cs", "_src/MFAAvalonia/Helper/VersionChecker.cs", "_src/MFAAvalonia/ViewModels/UsersControls/Settings/VersionUpdateSettingsUserControlModel.cs", "_src/MFAAvalonia/Views/UserControls/Settings/VersionUpdateSettingsUserControl.axaml", "_src/MFAAvalonia.Update.Tests/GitHubRelayTests.cs"], "notes": "仅选择 GitHub 下载源时显示并使用 HTTPS 中转。输入框位于 Token 下方，与 Token 同宽，仅支持手填，留空直连。中转不发送令牌，保留平台筛选和代理设置，要求有效的 SHA256。中转可同时修改文件和校验值，仅使用可信服务。"},
+    {"id": "warehouse.conditional-ocr", "title": "仓库名称按需双路识别", "files": ["_src/MFAAvalonia/Services/GameItemNames.cs", "_src/MFAAvalonia/Services/WarehouseScanDraftService.cs", "assets/resource/base/custom/WarehouseScanItemsAction.cs"], "notes": "普通识别归一化后未命中内嵌词库时才调用 only_rec。两路近似匹配只采用唯一共同候选。"},
+    {"id": "android.daily-formation", "title": "安卓共享日课和自定编队动作", "files": ["_src/MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationContext.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipStateMachine.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationFindSwordAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/ListOcrScan.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/MixFindAllowedMaterialAction.cs", "_src/MATR.Android/Agent/TaskActions.cs"], "notes": "安卓条件编译适配许可名单、按任务器保存的编队上下文、嵌入刀帐和识别接口。桌面仍使用原实例配置及点击记录。安卓与桌面共用日课进度服务。安卓首次编队通过作战上下文保存预设进度，区分独立编队的不可选提示。"},
+    {"id": "task-options.equipment-craft", "title": "刀装不足时自动制作与跨轮计数", "files": ["assets/interface.json", "assets/resource/base/pipeline/EquipSupply.json", "assets/resource/base/pipeline/EquipCraft.json", "_src/MFAAvalonia/Extensions/MaaFW/ActivityOptionMigration.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs", "_src/MFAAvalonia/Extensions/MaaFW/EquipCraftRun.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/EquipCraftAction.cs", "_src/MFAAvalonia/Helper/ValueType/MFATask.cs", "_src/MFAAvalonia/MFAAvalonia.csproj", "_src/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj"], "notes": "仅在实际执行一键装备后仍缺装时按开关制作。当前队列项跨轮保存成功批次和未确认库存。依赖 6.1.0-rc.1 的 OCR condition，Windows 调试与打包使用四线程关闭自旋补丁。"},
+    {"id": "task-options.equipment-supply", "title": "刀装补充方式与旧配置迁移", "files": ["assets/interface.json", "assets/resource/base/pipeline/EquipSupply.json", "assets/resource/base/pipeline/Harvest.json", "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs", "_src/MFAAvalonia/Extensions/MaaFW/ActivityOptionMigration.cs"], "notes": "补充刀装默认使用部队记录，可直接使用一键装备。补充方式及刷收获物补充开关仅覆盖 enabled，保留固定 next。加载时将旧开关及远程刀装设置移至记录分支，保留未勾选任务和未选活动的设置。地下城与活动综合转换时按开关含义映射索引。"},
+    {"id": "formation.initial-sortie", "title": "首次出阵前就地编队", "files": ["_src/MFAAvalonia/Models/FormationPreset.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs", "_src/MFAAvalonia/Extensions/MaaFW/InitialFormationRun.cs", "_src/MFAAvalonia/Extensions/MaaFW/ActivityTaskResolver.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationConfigAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationContext.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipSelectAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipStateMachine.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationFilterClickAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationFindSwordAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationHorseSelectAction.cs", "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs", "assets/interface.json", "assets/resource/base/pipeline/SortiePrepare.json", "assets/resource/base/pipeline/FormationConfig.json", "assets/resource/base/pipeline/Sortie.json", "assets/resource/base/pipeline/Underground.json", "assets/resource/base/pipeline/RegimentBattle.json", "assets/resource/base/pipeline/Hanapai.json", "assets/resource/base/pipeline/HyakkiEnhance.json", "assets/resource/base/pipeline/Hyakki.json", "assets/resource/base/pipeline/EdoCastle.json", "assets/resource/base/pipeline/TacticalTraining.json"], "notes": "常驻作战和活动综合在选队页检查后勤后通过 SP_InitialFormation 就地执行预设。自动活动先解析具体配置。编队不展开为作战前置任务，预设、进度和装备数据按任务项与实例隔离。编队路径固定在资源中，运行时用 enabled 切换分支，整组完成后回原作战核对出阵部队。独立自定编队和首次编队的日志优先显示预设备注，空备注使用编号。首次编队每份预设确认完成后记录一次，最后一份需先成功关闭入口。"},
+    {"id": "formation.team-select-entry", "title": "自定编队兼容部队选择页", "files": ["_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs", "assets/resource/base/pipeline/FormationConfig.json"], "notes": "原有自定编队任务从部队选择页启动时直接进入 FC_ClickTeam，和部队编成页共用预设与反向验证。MaaProcessor 在不保存记录时同时提供 FC_FinishAtTeamSelect 和 FC_BackToHome 两个出口。选队页完成后停留原页，编成页保留返回动作。"},
+    {"id": "sortie.captain-recognition", "title": "常驻作战按需更换队长", "files": ["_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs", "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsDecision.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/DragCaptainAction.cs", "_src/MFAAvalonia/Extensions/MaaFW/Custom/DragCaptainRecognition.cs", "_src/MATR.Android/Agent/DragCaptainCallbacks.cs", "assets/resource/base/pipeline/SortiePrepare.json", "assets/resource/base/pipeline/Harvest.json", "assets/resource/base/pipeline/TaskFlowerBrush.json", "assets/interface.json"], "notes": "常驻作战、刷收获物、活动综合与七个独立活动通过 SP_DragCaptain 调用 DragCaptainRecognition 与 DragCaptainAction。MaaProcessor 注册识别并将同一份跳过位置和全队排序配置分别注入识别与动作。任务中刷花在移除队员前复用 SP_DragCaptain；战术强化训练在确认可出阵后才检查队长。安卓 Agent 同步注册识别，沿用安卓原有的首位比较逻辑。"},
+    {"id": "android.edo-state", "title": "安卓江户路线状态", "files": ["_src/MFAAvalonia/Extensions/MaaFW/Custom/EdoActionSelectAction.cs", "_src/MATR.Android/Agent/Agent.csproj"], "notes": "MATR_ANDROID_AGENT 编译条件下在 Agent 会话中保存江户路线状态，桌面保留原有配置文件读写。"},
+    {"id": "activity.display-order", "title": "自动选择活动与独立配置", "files": ["_src/MFAAvalonia/Helper/TaskOptionGenerator.cs", "_src/MFAAvalonia/Extensions/MaaFW/ActivityTaskResolver.cs", "assets/interface.json", "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaInterface.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"], "notes": "自动选择活动开关与编辑对象分离。当前活动的八项配置保留在顶层，其余配置按活动入口保存在任务项内。旧版当前活动迁移为自动模式，指定活动保留手动模式。切换界面和自动运行快照共用配置切换逻辑，保留活动显示顺序及联队战别名。支持目标 PT 的活动将「达到目标PT后跳过任务」及其齿轮紧接在「选择活动」下方，其余设置在同一面板按下拉框、开关、复选框的顺序平铺，组内保持原顺序，复选框共用底部自适应网格。仅移除选择活动的外层缩进和边框，保留各项自己的齿轮、内联设置和原存储结构。「自动选择活动」的编辑提示仅在开关旁的问号中显示。活动综合的秘宝之里固定勾选自动行军，旧配置在拆分后单独修正。战术强化训练允许编辑并保存该选项，不改变实际出阵。活动综合将「首次出阵前执行自定编队」固定在「选择部队」正上方，切换活动时保持该顺序，不改变配置存储。"},
+    {
+      "id": "publish.native-root-duplicates",
+      "title": "发布时清理原生库根目录重复副本",
+      "files": [
+        "_src/MFAAvalonia.Desktop/CoreLibraryLayout.targets",
+        "tools/sync_win_publish.ps1"
+      ],
+      "notes": "发布布局恢复清单声明的原生库路径后，仅移除与标准路径内容一致的根目录副本。开发区通过专用脚本按程序文件清单和固定运行时目录同步。"
+    },
+    {
+      "id": "task-options.sortie-boss-checkbox",
+      "title": "不进王点使用单项复选框",
+      "files": [
+        "assets/interface.json",
+        "_src/MFAAvalonia/Extensions/MaaFW/CheckboxOptionMigration.cs"
+      ],
+      "notes": "界面显示为不进王点，内部键继续使用 S_王点前撤退；仅保留 Yes 分支，默认不勾选。CheckboxOptionMigration 兼容王点前撤退、不进王点及 S_不进王点旧名称，并将旧开关索引与 Yes/No/空选择统一迁移为当前复选框状态。"
+    },
+    {
+      "id": "recovery.device-scoped-adb-service",
+      "title": "多实例 ADB 服务隔离与 MuMu 就绪确认",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaAdbConnectionFallback.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/RestartGameAction.cs"
+      ],
+      "notes": "按 MaaFW 5.16.0 Connection::parse 与 UnitBase::parse_command 的实际配置格式覆盖 command.KillServer。TCP 设备只 disconnect 目标，USB 设备只 reconnect 目标；保留其他 command 与 extras。所有控制器创建分支均应用覆盖。网络设备应用侧软硬重启 ADB 改为目标断连，其他实例仍使用 ADB 时不全局重启。offline 恢复先 disconnect 再 connect 并验证 shell。无回调先验证传输连接，恢复成功不强制重启模拟器。重启命令已提交而 ADB 未恢复时不再关闭已启动实例；MuMu 关闭状态观察45秒，记录查询输出并兼容 BOM。ADB 就绪观察窗口90秒。"
+    },
+    {
+      "id": "recovery.mumu-instance-adb-reconnect",
+      "title": "MuMu 恢复按实例隔离并重建 ADB 连接",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/RestartGameAction.cs",
+        "_src/Markdown.Avalonia.Html.Tests/EmulatorRecoveryTests.cs"
+      ],
+      "notes": "MuMu 使用指定索引的 shutdown 和 info 确认退出，不再按进程名批量关闭；无法确认目标退出时停止恢复。网络 ADB 检查失败后执行 connect 并再次验证响应，记录命令失败详情，将具体恢复失败原因传递到任务日志。底层 MaaFW 截图重连中的共享 kill-server 行为仍由原生框架控制。"
+    },
+    {
+      "id": "task-options.gear-checkbox-grid",
+      "title": "齿轮子页面复选框自适应多列",
+      "files": [
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs"
+      ],
+      "notes": "AppendGearIcon 将连续、无独立说明且无下级选项的单项复选框交给现有自适应网格；日课四类奖励按页面宽度排列，保留选择顺序、存档及刀种筛选专用布局。齿轮子页里的分组标题与选项标题通过 CreateOptionHeaderText 共用 14 号常规文字和主题的 SukiLowText。"
+    },
+    {
+      "id": "goal-pt.end-time-ocr-spacing",
+      "title": "活动结束时间 OCR 空格兼容",
+      "files": [
+        "_src/MFAAvalonia/Helper/ActivityGoalPtSettings.cs"
+      ],
+      "notes": "接受日期与时间之间省略空格或换行的完整 OCR 时间，标准化后严格解析，保留真实日期和唯一时间检查。"
+    },
+    {
+      "id": "logs.runtime-maintenance",
+      "title": "运行中调试文件维护",
+      "files": [
+        "_src/MFAAvalonia/Helper/DebugLogMaintenance.cs",
+        "_src/MFAAvalonia/Helper/AppPaths.cs",
+        "_src/MFAAvalonia/Helper/MaaLogRotator.cs",
+        "_src/MFAAvalonia/Helper/FileLogExporter.cs",
+        "_src/MFAAvalonia/App.axaml.cs"
+      ],
+      "notes": "每五分钟及切块后清理三天前历史文件；debug 超过 200 MiB 后按修改时间清至 150 MiB，排除活动日志和业务数据，跳过链接；与切块和导出互斥，退出取消并等待后台维护结束。"
+    },
+    {
+      "id": "honmaru.live-party-log",
+      "title": "部队状况增量数据来源",
+      "files": [
+        "_src/MATR.GameLogReader/Services/GameOverviewLogParser.cs"
+      ],
+      "notes": "解析编队更换、解散与活动续战成员表；普通战斗结算合并己方持久状态和刀装兵力，演练不写入临时损伤。沿用原日志文件与读取间隔。"
+    },
+    {
+      "id": "harvest.clear-by-kind",
+      "title": "收获记录按类别清除",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "刀剑页仅清除刀剑记录，物品页仅清除物品记录，保留并保存其他类别；确认提示标明类别，内番仍独立清除。搜索与时间筛选不缩小清除范围。"
+    },
+    {
+      "id": "harvest.date-range-padding",
+      "title": "收获记录起止时间显示",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml"
+      ],
+      "notes": "开始和结束时间框显式设置 Padding 为零，避免 GlassCard 默认上下各 20 像素内边距挤占 38 像素高度，恢复日期与时间文字显示。"
+    },
+    {
+      "id": "task.startup-error-state",
+      "title": "启动初始化失败恢复空闲",
+      "purpose": "避免配置保存异常导致启动连接检测卡在运行状态",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"
+      ],
+      "migration_strategy": "任务链接管前的所有退出路径清理预置队列并释放运行标记。",
+      "notes": "2026-12-04 根据安装目录实际异常日志修复。"
+    },
+    {
+      "id": "theme.preserve-color",
+      "title": "明暗切换保留主题色",
+      "purpose": "保留当前预设或自定义主题色并稳定选择列表",
+      "files": [
+        "_src/SukiUI/Theme/Index.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/GuiSettingsUserControlModel.cs"
+      ],
+      "migration_strategy": "明暗切换重新应用当前颜色；主题事件更新选中状态并防止回调重入。",
+      "verification": [
+        "预设及自定义色的明暗切换回归测试"
+      ],
+      "notes": "2026-12-04 修复"
+    },
+    {
+      "id": "tools.glass-cards",
+      "title": "工具页统一玻璃卡片",
+      "purpose": "使工具页内容卡片跟随主页透明玻璃主题。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/ForgeCalculatorView.axaml",
+        "_src/MFAAvalonia/Views/Pages/SilhouetteView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExperienceTableView.axaml"
+      ],
+      "migration_strategy": "外层卡片统一使用GlassCard与SukiGlassCardBackground；保留输入控件和表格内部样式。",
+      "notes": "2026-12-04。未修改资源版本。"
+    },
+    {
+      "id": "honmaru.instance-settings",
+      "title": "本丸数据自动读取与同步设置按实例保存",
+      "purpose": "允许各实例独立控制日志读取和资源仓库自动同步。",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/ExtensionSettingsViewModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExtensionSettingsUserControl.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs"
+      ],
+      "migration_strategy": "设置只读写活动实例配置，不兼容旧 appsettings.json 全局值；自动同步加载实例绑定本丸的最新快照。",
+      "notes": "2026-12-04。旧全局本丸数据设置从开发与安装目录的 appsettings.json 清除，用户需按实例重新设置；未修改资源版本。"
+    },
+    {
+      "id": "honmaru.multi-profile",
+      "title": "多本丸数据隔离与实例绑定",
+      "purpose": "显示本丸与运行实例绑定分离，采集始终写入启动时固定的档案。",
+      "files": [
+        "_src/MFAAvalonia/Services/HonmaruProfileService.cs",
+        "_src/MFAAvalonia/Services/SwordBookNaibanOutfitService.cs",
+        "_src/MFAAvalonia/Services/HonmaruDataStore.cs",
+        "_src/MFAAvalonia/Services/HonmaruCollectionLeaseService.cs",
+        "_src/MFAAvalonia/Configuration/MFAConfiguration.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Views/Pages/HonmaruView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HonmaruView.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WarehouseViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/SwordBookViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.PageState.cs",
+        "_src/MFAAvalonia/Services/GameOverviewDataStore.cs",
+        "assets/resource/base/custom/UpdateDataSaveAction.cs",
+        "_src/MFAAvalonia/Views/Pages/HonmaruHeaderView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HonmaruHeaderView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/WarehouseView.axaml",
+        "_src/MFAAvalonia/Views/Pages/SwordBookView.axaml",
+        "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml",
+        "_src/MFAAvalonia/Views/Pages/DefaultOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HeldSwordsView.axaml",
+        "_src/MFAAvalonia/Views/Pages/TeamStatusView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml",
+        "assets/resource/base/custom/NaibanOutfitSelectionAction.cs",
+        "assets/resource/base/custom/NaibanOutfitLogAction.cs"
+      ],
+      "migration_strategy": "保留default数据原位、索引与迁移清单分离；不可恢复按页面选择决定采集归属，不可恢复全局公共草稿路径。",
+      "verification": [
+        "档案与UID唯一、上下文并发和异常恢复",
+        "仓库刀帐草稿路径与采集互斥",
+        "插件快照按本丸加载、运行改绑拒绝",
+        "定向测试与桌面构建；私有插件及双实例实机待验证"
+      ],
+      "notes": "2026-12-04。未修改协议坐标、依赖或资源版本。 管理弹窗统一Suki风格，以本丸为主体展示绑定实例并选择新增绑定；宽窗口选择器与页签同排。 页头下拉130×32 DIP、管理按钮32 DIP，页签显式TextBlock20 DIP；管理页展示关联UID。 下拉高度恢复主题标准45 DIP，名称与账号同排，绑定标签与选择框同排。选择器旁加号新建本丸；管理弹窗支持编辑实例绑定、解绑游戏账号及删除非默认本丸数据；账号不匹配时可在插件页面解除关联，数据保留。后续将新建入口移入下拉列表末项；实例绑定操作结果和运行限制原因在弹窗内显示，账号解绑后即时移除账号行。管理列表仅展示显式绑定；默认本丸提示未绑定实例仍使用默认数据路由。加减按钮内容居中；页签相对整条标题区居中，窄窗口时换至第二行以避免重叠。 本丸各页卡片统一使用 GlassCard；工作记录正文和标题使用动态主题文字色。 工作记录使用局部明暗主题画刷，亮色保留深灰与深绿，暗色使用柔和浅灰与浅绿。更新数据保存动作从任务所属实例解析绑定本丸，并在持久化写入前显式建立本丸数据作用域，避免原生动作回调未继承AsyncLocal上下文时写入当前显示本丸。"
+    },
+    {
+      "id": "work-records.instance-attribution",
+      "title": "工作记录多实例打点归属",
+      "purpose": "确保并发任务的业务日志按真实执行实例聚合，不以当前页签或最近日志推测来源。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/InstanceScopedCustomAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/InstanceScopedCustomRecognition.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs",
+        "assets/resource/base/custom/DispatchLogAction.cs",
+        "assets/resource/base/custom/RepairStartLogAction.cs"
+      ],
+      "migration_strategy": "保留所有自定义回调的实例上下文包装及资源扩展对象隔离；不可恢复按当前页签或最近配置日志猜测归属。",
+      "verification": [
+        "同配置同名任务交错日志与独立完成状态",
+        "单实例旧日志兼容及多实例歧义保护",
+        "动作和识别回调上下文恢复与资源动作动态编译",
+        "桌面项目构建；双实例游戏实机待验证"
+      ],
+      "notes": "2026-12-04 修复；未修改资源版本、未涉及平台专属逻辑。"
+    },
+    {
+      "id": "task.activity-suite",
+      "title": "活动综合任务与公共出阵流程",
+      "purpose": "统一七类活动入口与通用配置，同时保留活动专属玩法和旧队列设置。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/ActivityTaskResolver.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ActivityOptionMigration.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsDecision.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsHelper.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/GoalPtCheckRecognition.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/TacticalTargetSwordRecognition.cs",
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/AddTaskDialogViewModel.cs",
+        "_src/MFAAvalonia/Configuration/InstanceConfiguration.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Activity.json",
+        "assets/resource/base/pipeline/ActivityCommon.json",
+        "_src/MFAAvalonia/Extensions/MaaFW/CheckboxOptionMigration.cs",
+        "_src/MFAAvalonia/Helper/Converters/MaaInterfaceSelectOptionConverter.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ExpeditionOptionResolver.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimeTracker.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "assets/resource/base/pipeline/ActivityDetect.json",
+        "_src/MFAAvalonia/Assets/GameEventCatalog.json"
+      ],
+      "migration_strategy": "保留公共 node 与活动入口锚点声明；综合选项通过 interface 覆盖分流；旧活动逐项迁移并备份，失败保留原配置，不恢复旧新增入口。上游升级需保留嵌套活动设置读取、原子迁移和实际活动日志归属。",
+      "verification": [
+        "资源策略组合与引用检查",
+        "活动解析、迁移、目标 PT、目标刀剑和同名活动日志回归",
+        "桌面构建；七活动及白山、刷花、修刀实机待验证",
+        "自动活动快照隔离、默认值、六活动识别参数与运行时记录归属；实际导航及命中待实机验证"
+      ],
+      "notes": "2026-12-02 实现；未升级依赖，未调整资源版本。全量测试存在可在提交前源码快照复现的失败与恢复监控挂起，定向验证单独记录。 活动综合内联难度下拉使用实际标签宽度与输入最小宽度判断换行，避免固定180标签宽度使四字标签提前换行。 选项统一以资源真实checkbox类型表示，撤销switch外观适配；旧索引与预设迁移、关闭分支覆盖在加载和执行层兼容。 取消旧活动自动转换；按本实例备份一次性恢复旧入口及历史展示记录，保留当前设置。非内联下拉保持原宽度换行，只有内联下级固定同排；后勤三开关保留switch并位于输入之前。 内联下级的连续复选框复用顶层自适应网格，按可用宽度调整列数；保留选项顺序与下拉框布局。 后勤远征子页的派遣前校验编队、长期远征计划，以及内番四个布尔选项恢复实际switch；已保存的勾选状态反向迁移为原开关索引。 当前控件标准：显示名称四字以内checkbox，超过四字switch，真正多选固定checkbox；已指定后勤开关例外保留。类型按资源实际声明，旧勾选与预设数组保持兼容。 连续复选框改为自然宽度流式换行；普通内联下拉统一比例列并保留标签间距，固定同排，非内联和远征、锻刀特殊布局不变。 内联文本输入与下拉统一比例列及标签间距；全局卡死重启保留配置键并改名无响应时自动重启，恢复实际switch，原状态兼容。 活动类型选择器重命名为选择活动，配置键改为A_选择活动，按未发版要求不兼容旧键。 选择活动的七项label采用指定官方名称，case入口标识和独立任务简称不变。 最终选择器name为选择活动，case name为官方活动名称，均删除重复label；解析映射到现有执行入口，不兼容未发版旧键。 活动名称对大规模战强化训练更正为对大规模战强化计划。 新增当前活动选项，复用六活动IsEventPage模板做独立预识别，百鬼迎击保持手动；执行时克隆快照并合并已保存专属配置，不改用户选择。运行配置供目标PT和目标刀剑读取，工作记录补充实际归属，识别失败明确提示。 修正自动识别成功回调读取node_details.name；顶层name为来源枢纽，曾导致框架识别成功后被误判失败。 活动名称最终更正为对大规模作战强化计划，并同步游戏活动目录。 连续复选框采用等宽自适应列：普通项每列门槛120 DIP、内联项100 DIP；列数上限为当前组选项数量，宽度足够时可超过两列，保持竖向对齐。 连续复选项按标签字数估算列宽，每字14 DIP，加上复选框、附属图标和间距；同组取最大宽度并按实际可用宽度计算列数，不设两列上限。 内联复选框容器不再额外增加左右各10 DIP外边距，沿用已有内联边框留白；按标签字数计算列宽时基础占用缩为36 DIP，减少重复留白导致的单列。"
+    },
+    {
+      "id": "task.default-queue-and-add-dialog-order",
+      "title": "默认任务队列与新增任务分组顺序",
+      "purpose": "新实例按指定顺序创建七项未勾选任务；新增任务窗口将常用任务置前，并把其余活动归入独立分组。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/AddTaskDialogViewModel.cs",
+        "assets/interface.json",
+        "_src/MFAAvalonia/ViewModels/UsersControls/AddTaskItemGroupViewModel.cs"
+      ],
+      "verification": [
+        "首次创建实例时队列仅包含指定七项，顺序正确且均未勾选，任务选项使用接口默认值",
+        "已有实例的任务队列和选项不受初始化逻辑影响",
+        "新增任务窗口常用任务顺序正确，未分组项显示为常规，其余活动归入其他活动"
+      ],
+      "notes": "仅在实例尚无 TaskItems 和 CurrentTasks 时初始化默认队列；将非默认任务写入 CurrentTasks 历史，避免首次同步时全部自动加入。其他活动分组由 interface.json 显式定义，普通任务保留在隐式常规组。 分组排序传入延迟查询时，ResetItems 必须先物化为列表再清空集合，避免常规任务全部消失。"
+    },
+    {
+      "id": "ui.dashboard-maximize-state",
+      "title": "任务页卡片最大化保留显示状态与布局",
+      "purpose": "避免设置卡片最大化还原后显示已关闭的实时视图，并把日志卡片缩到最小尺寸。",
+      "files": [
+        "_src/MFAAvalonia/Views/UserControls/Dashboard/DashboardCardGrid.cs",
+        "_src/Markdown.Avalonia.Html.Tests/DashboardMaximizeTests.cs"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "最大化通过既有视觉遮罩和矩形动画遮挡其他卡片，保留其实际 IsVisible 与网格占位，禁止最大化结束后隐藏全部卡片或还原时强制显示全部卡片。",
+      "verification": [
+        "实时视图关闭时连续三次最大化和还原设置卡片，实时视图保持隐藏",
+        "实时视图开启时连续三次最大化和还原设置卡片，显示状态保持",
+        "两种状态下日志卡片位置、网格跨度和实际尺寸均保持"
+      ],
+      "notes": "普通 IsVisible 变化会触发隐藏卡片的占位恢复与重排；最大化的临时视觉遮挡不得进入此路径。桌面构建通过，无界面回归在修复前重现关闭状态被改为开启，修复后两种状态均通过。"
+    },
+    {
+      "id": "task.disassemble-allow-list",
+      "title": "刀解清仓许可名单开关与批量选刀",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Disassemble.json"
+      ],
+      "notes": "刀解清仓新增默认关闭的许可名单开关，switch 的两个 case 仅覆盖 D_SelectAllowedSwords.enabled 与 D_ClickDisassembleSelectAll.enabled。所有选刀回路经过 D_SelectSwordsHub。现有 ForgeDisassembleSelectAction 增加 mode=clearance，未传入时保留日课缺口选刀逻辑；不新增 custom action。清仓先按刀种筛选，清理遗留选择并隐藏保护刀剑，从顶部逐行选择名单内刀剑，每次点击后核对计数和行状态。多页沿用日课底部颜色，短列表补充连续空白识别。选中不足30把仍提交；零选中时先读取容量，有空位才领取邮箱，无空位或名单为空正常结束。截图或识别异常不得作为正常清仓完成。 根据实机失败日志移除整块列表连续帧相同的稳定等待；点击后只按目标行选中状态与总数量确认。行定位改用左侧固定外边框（x=78）及左侧绿色标记（x=80），避开右侧选中资源闪光，防止相邻刀剑漏扫。 回顶只执行一次手势，随后直接进入选刀，不增加到顶结果检查或稳定等待。"
+    },
+    {
+      "id": "runtime.core-library-fixed-path",
+      "title": "核心程序集固定从依赖目录加载",
+      "files": [
+        "_src/MFAAvalonia.Desktop/CoreLibraryLayout.targets",
+        "_src/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj",
+        "tools/check_core_library_layout.py",
+        "AGENTS.md"
+      ],
+      "notes": "MFAAvalonia.Core.dll 唯一部署位置为 runtimes/libs/MFAAvalonia.Core.dll。构建及发布时固定依赖清单中核心程序集条目的 localPath，并从本次构建引用复制核心库到该目录。禁止保留或加载根目录副本，固定目录缺失时不得回退。同步开发区时清理历史根目录副本；历史记录中维护根目录副本的做法由本条取代。Debug 和 Release 使用相同规则。"
+    },
+    {
+      "id": "honmaru.mission-reward-source",
+      "title": "任务奖励来源识别与旧未知记录更正",
+      "files": [
+        "_src/MATR.GameLogReader/Services/GameOverviewLogParser.cs",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "游戏日志确认任务领取使用/mission/reward，成功响应item数组含四种资源各300；解析器同时识别/mission/reward与/mission/rewards为任务奖励。收获页重新读取已确认来源时，按同一响应标识和时间替换原未知记录，避免来源修正后重复新增；不将其他未知记录统一改名。"
+    },
+    {
+      "id": "honmaru.single-ui-settings",
+      "title": "本丸界面偏好合并为单个配置文件",
+      "files": [
+        "_src/MFAAvalonia/Services/HonmaruUiSettings.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.PageState.cs",
+        "_src/MFAAvalonia/Views/Pages/TeamStatusView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/HeldSwordsView.axaml.cs"
+      ],
+      "notes": "本丸界面偏好统一保存在config/honmaru/ui.json，分为NavigationOrder、PausedPages、TeamColumns、SwordColumns。读改写使用共享锁和临时文件原子替换，更新一个分区时保留其他分区。移除旧目录及刀剑旧列格式的读取；仅手动迁移本机设置，旧ui目录归档到backup。业务记录与停用快照仍按原路径管理。"
+    },
+    {
+      "id": "honmaru.pause-page-sync",
+      "title": "本丸功能入口右键停用同步",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.PageState.cs"
+      ],
+      "notes": "导航入口右键可停用或启用，停用入口变灰但仍可点击查看与拖动。手动及自动读取完成后跳过停用页面，保留独立深拷贝快照，重启或设备切换后仍显示停用前的数据。停用状态保存在config/honmaru/ui/paused-pages.json，快照保存在config/honmaru/default/snapshots/paused-pages。停用收获页仅加载原有记录文件，不从快照重新导入已清除记录；启用后使用当前快照恢复更新。停用不影响其他启用页面的同步。"
+    },
+    {
+      "id": "honmaru.harvest-no-horizontal-scroll",
+      "title": "收获记录移除横向滚动条",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml"
+      ],
+      "notes": "收获记录的刀剑和物品表禁用横向滚动，来源列继续按剩余宽度自适应；内番表原已禁用横向滚动，竖向滚动保持自动显示。"
+    },
+    {
+      "id": "honmaru.navigation-reorder",
+      "title": "本丸功能导航支持拖动排序",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Extensions/DragDropExtensions.cs"
+      ],
+      "notes": "四个功能入口改用可排序列表，复用主页任务拖动的插入位置指示和移动动画；展开和收起导航均可拖动，同步数据按钮固定。顺序保存至config/honmaru/ui/navigation-order.json，加载时忽略未知与重复入口并补齐新增入口。拖动仅允许在来源列表内部排序，避免任务与导航交叉接收索引；排序期间保留选中入口及页面实例。 导航内容呈现器保留PART_ContentPresenter模板名称以命中主题的透明选中背景规则，避免深蓝默认选中底色叠加。"
+    },
+    {
+      "id": "honmaru.harvest-selection-centered",
+      "title": "收获类别文字按整个选择框居中",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "局部调整收获类别下拉框主题模板，选中文字横跨内容列和箭头列并移除左偏移，按整个框居中，箭头保持靠右。"
+    },
+    {
+      "id": "honmaru.native-storage-separation",
+      "title": "内置本丸页面设置与业务数据分开保存",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewDataStore.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/TeamStatusView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/HeldSwordsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/DutyRecordsView.axaml.cs"
+      ],
+      "notes": "部队与刀剑列宽、列顺序、显示项由MATR内置UI管理，保存在config/honmaru/ui；内番和收获记录保存在config/honmaru/default/harvest，账号快照保存在default/snapshots。本次仅手动迁移本机数据，不增加自动迁移、旧目录回退或兼容逻辑。"
+    },
+    {
+      "id": "settings.notification-extension-label",
+      "title": "外部通知扩展文案统一",
+      "purpose": "将外部通知设置中的推送内容拓展统一为推送内容扩展。",
+      "files": [
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExternalNotificationSettingsUserControl.axaml"
+      ],
+      "notes": "仅调整界面标题，不改变通知选项或发送行为。"
+    },
+    {
+      "id": "logs.focus-scroll-preservation",
+      "title": "日志焦点位置保持与页面返回底部跟随",
+      "purpose": "普通焦点切换保持日志查看位置；从其他页面返回任务页时定位最新日志并恢复底部跟随。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/TaskQueueView.axaml",
+        "_src/MFAAvalonia/Assets/Style/LogScrollStyles.axaml",
+        "_src/MFAAvalonia.LogScroll.Tests/LogScrollTests.cs",
+        "_src/MFAAvalonia.LogScroll.Tests/MFAAvalonia.LogScroll.Tests.csproj",
+        "_src/MFAAvalonia/Extensions/ScrollViewerExtensions.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "同步 MaaXYZ/MFAAvalonia PR #272（合并提交 7fd5ad673ba7d4e02ad8d2d4398c6d10d58b60fa）：关闭日志外层 BringIntoViewOnFocusChange，并仅在日志区域加载样式以覆盖 Markdown 内部 ScrollViewer。后续升级如已含等价修复可直接沿用上游。 MATR 另在自动滚动容器 Loaded 后定位到底部并恢复跟随，覆盖离开任务页后再次返回的场景。",
+      "verification": [
+        "dotnet test _src/MFAAvalonia.LogScroll.Tests",
+        "dotnet build _src/MFAAvalonia.Desktop"
+      ],
+      "notes": "无界面测试覆盖旧焦点行为复现、重新聚焦保持位置、手动翻阅暂停跟随、到底部恢复跟随、折叠操作，以及离开期间有无新增日志的页面返回和返回后继续跟随；未进行实际桌面页面切换验证。"
+    },
+    {
+      "id": "silhouette.ambiguous-result-status",
+      "title": "剪影候选并列时提示继续揭露",
+      "purpose": "避免工具把无法区分的并列候选首项展示为已确认刀剑。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/Pages/SilhouetteViewModel.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "不同刀剑与首项的显示得分相同时，状态提示为多个候选并列，需继续揭露剪影；保留原候选列表和模板预览。同一刀剑的上下半身并列不视为身份歧义。",
+      "verification": [
+        "检查按刀剑编号区分并列候选且使用页面显示精度比较",
+        "桌面构建与Windows发布"
+      ],
+      "notes": "仅修改工具状态提示，不调整得分或自动筛选门槛。"
+    },
+    {
+      "id": "silhouette.grid-alignment",
+      "title": "剪影区域与实际九宫格对齐",
+      "purpose": "避免上排头发泄漏到中心涂层格，使涂层被误判为露出并改变刀剑排名。",
+      "files": [
+        "_src/MFAAvalonia/Services/SilhouetteService.cs",
+        "_src/Markdown.Avalonia.Html.Tests/SilhouetteServiceTests.cs",
+        "_src/Markdown.Avalonia.Html.Tests/TestData/Silhouette/yasusada-top-row.png"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "1280×720 基准下将剪影区域从 [708,233,337,337] 校正为 [706,238,337,337]，排除边框并对齐实际格线。保留灰度35、暗像素比例4%的整格露出规则、Otsu动态阈值和黑白一致评分。",
+      "verification": [
+        "大和守安定仅露出上排的实际截图排名回归",
+        "动态阈值与黑白一致评分测试",
+        "目标刀剑筛选回归与桌面发布"
+      ],
+      "notes": "旧区域会将上排约4行头发计入中心格，中心格暗像素比4.04%跨过露出门槛。修正前同图姬鹤一文字第一，修正后大和守安定第一；截图夹具仅保留剪影面板。"
+    },
+    {
+      "id": "task-team-selection.verification",
+      "title": "部队选择未选中颜色验证",
+      "purpose": "选队点击后先检查目标标签是否仍为未选中颜色，避免直接操作其他部队。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SelectFlowerTeamAction.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/FormationConfig.json",
+        "assets/resource/base/pipeline/Expedition.json",
+        "_src/Markdown.Avalonia.Html.Tests/TeamSelectionPipelineTests.cs",
+        "_src/Markdown.Avalonia.Html.Tests/ExpeditionTimerRoutingTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留各任务选队后 next 首位验证。MaaProcessor 按预设部队设置 FC_ConfirmTeam ROI，BuildClickTeamNext 必须先验证后判断远征状态。SelectFlowerTeamAction 普通模式按 TargetTeam 通过 OverrideNext 绑定 E_FlowerConfirmTeam1～5，装备解除模式保持原行为。",
+      "verification": [
+        "五支部队选项同时覆盖点击与颜色检查位置",
+        "战术强化各尝试部队先验证后判断出阵资格",
+        "自定编队独立颜色范围与所有预设模式保留验证",
+        "远征刷花动态部队验证与装备解除模式隔离",
+        "相关回归检查与桌面构建"
+      ],
+      "notes": "普通范围为 [165,14,14] 至 [185,34,34]；自定编队范围为用户指定的 [201,106,0] 至 [221,126,18]。检测位置沿用远征五队标签。只反向检查未选中颜色，不声称正向确认成功。验证的 next 需要识别时，on_error 返回所属枢纽；next 为 DirectHit 时省略。战斗中 TeamSwitchCheckAction 不增加验证。"
+    },
+    {
+      "id": "silhouette.black-white-agreement",
+      "title": "剪影匹配同时奖励黑色和白色一致",
+      "purpose": "将已露出格中的白色一致纳入剪影得分。",
+      "files": [
+        "_src/MFAAvalonia/Services/SilhouetteService.cs",
+        "_src/Markdown.Avalonia.Html.Tests/SilhouetteServiceTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "已露出格的得分为黑黑一致与白白一致的像素总数除以格内像素数；仍按截图暗像素数加权汇总。模板在某格全白时也参与比较，不再因模板黑像素为零而跳过该格。保留整格露出判断、动态二值化、候选合并与筛选门槛。",
+      "verification": [
+        "黑白一致共同计分",
+        "露出格对应纯白模板时仍计入差异",
+        "动态二值化与目标刀剑筛选回归",
+        "桌面构建"
+      ],
+      "notes": "工具页面与任务内识别共用新评分；没有引入外部程序的特征融合权重。分数表示像素一致比例，真实截图准确率需另行验证。"
+    },
+    {
+      "id": "silhouette.adaptive-threshold",
+      "title": "剪影匹配采用动态二值化阈值",
+      "purpose": "减少固定匹配阈值遗漏灰色轮廓带来的得分损失。",
+      "files": [
+        "_src/MFAAvalonia/Services/SilhouetteService.cs",
+        "_src/Markdown.Avalonia.Html.Tests/SilhouetteServiceTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留原九宫格露出判断、灰度公式、相似度加权及目标筛选门槛；模板整图、截图全部露出格分别通过 Otsu 最大类间方差选择匹配阈值。未露出格不参与直方图，空样本或单一灰度回退到原阈值80。分割点归入暗色类，确保纯黑白模板边界正确。",
+      "verification": [
+        "模板灰度分割与分割点边界",
+        "已露出剪影的灰色轮廓匹配",
+        "没有露出格时不产生候选",
+        "目标筛选回归与桌面构建"
+      ],
+      "notes": "参考 Silhouette 1.0.2 的动态二值化思路，独立实现 Otsu；不引入外部项目的逐像素颜色排除、多特征评分或权重。工具识别与任务内识别共享此处理。"
+    },
+    {
+      "id": "work-records.skipped-silhouettes",
+      "title": "任务收获展示跳过剪影",
+      "purpose": "在工作记录的刀剑掉落后按刀名汇总非目标剪影刷新次数，保存与合并后保留。",
+      "files": [
+        "_src/MFAAvalonia/Models/WorkRecord.cs",
+        "_src/MFAAvalonia/Models/SavedWorkRecord.cs",
+        "_src/MFAAvalonia/Models/SavedWorkRecordSegment.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs",
+        "_src/MFAAvalonia/Services/SavedWorkRecordService.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/TacticalTargetSwordRecognition.cs",
+        "_src/Markdown.Avalonia.Html.Tests/WorkRecordSkippedSilhouetteTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 SkippedSilhouettes 刀名明细、日志采集、HasRun/任务收获可见性、按刀名汇总和保存段的往返映射；合并工作记录与合并保存段都必须汇总该字段。仅非目标刷新的当前剪影日志进入该类别，短时重复按刀名过滤。",
+      "verification": [
+        "当前刷新文案解析与短时重复过滤",
+        "仅跳过剪影时任务收获可见且刀剑掉落独立",
+        "保存、重载、保存段合并及旧保存数据兼容",
+        "工作记录相关测试与桌面构建"
+      ],
+      "notes": "非目标日志文案为刷新剪影，只采集当前文案，不兼容准备刷新日志；不改写历史文件。旧结构缺少字段时使用空名单。用户当前可信度阈值配置保持原样。"
+    },
+    {
+      "id": "tactical-training.target-sword-filter",
+      "title": "战术强化按剪影筛选目标刀剑",
+      "purpose": "在任务内选择目标刀剑，仅可靠识别时输出当前刀剑的文件与界面日志，仅非目标时刷新，避免不确定结果消耗更新令牌。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/TacticalTargetSwordRecognition.cs",
+        "_src/MFAAvalonia/Helper/TacticalTargetSwordSettings.cs",
+        "_src/MFAAvalonia/Services/SilhouetteService.cs",
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/TacticalTargetSwordUserControlModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/TacticalTargetSwordUserControl.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/TacticalTargetSwordUserControl.axaml.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/TacticalTraining.json",
+        "_src/Markdown.Avalonia.Html.Tests/TacticalTargetSwordTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留默认关闭的任务内滑块、齿轮和专用搜索标签页面，名单存入 TT_目标刀剑 的 data.swords。独立注册 TacticalTargetSwordRecognition，读取当前 MaaTasker 对应任务；按刀剑编号合并上下半身并比较前两名，最高分达到90%且差距至少1个百分点，或最高分达到85%但低于90%且差距至少5个百分点时确认。原工具 Recognize 的候选过滤与展示规则保持不变，自动筛选使用 RecognizeSwords 的未过滤不同刀剑排名。",
+      "verification": [
+        "严格阈值边界与上下半身合并测试",
+        "低分第二名保留且工具行为不变",
+        "任务名单搜索增删、重开、空名单及隔离测试",
+        "资源开关默认值、第二候选与占位刷新分支测试",
+        "桌面项目构建"
+      ],
+      "notes": "用户指定默认24把刀剑，仅缺省数据时初始化；空名单不恢复。TT_CheckNonTargetSword 使用独立刷新动作，target 使用用户提供的 [1103,251,109,27]，仅可靠识别为非目标时刷新，不可靠结果继续出阵。后继为 TT_VerifyNonTargetSilhouettePopup 与 TT_ClickNonTargetSilhouetteRefresh；确认弹窗后自然结束本轮，未打开时 OCR 剪影更新按钮并点击，错误回主枢纽。TT_CheckNonTargetSword 设 max_hit: 1，不增加日志去重。不得将原 TT_CheckSilhouette 改为筛选分支，也不得与全局掉落播报名单混用。"
+    },
+    {
+      "id": "activity-goal-pt.custom-recognition",
+      "title": "活动目标 PT 自定义识别与提前结束",
+      "purpose": "秘宝之里、海陆联队和战术强化在活动页达标时提前完成当前队列项；无效 PT 继续任务。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/GoalPtCheckRecognition.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Hanapai.json",
+        "assets/resource/base/pipeline/RegimentBattle.json",
+        "assets/resource/base/pipeline/TacticalTraining.json",
+        "_src/Markdown.Avalonia.Html.Tests/GoalPtCheckRecognitionTests.cs",
+        "_src/MFAAvalonia/Helper/ActivityGoalPtSettings.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/Markdown.Avalonia.Html.Tests/AutoGoalPtTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "注册 GoalPtCheckRecognition，不恢复 GoalPtCheckAction。各 CheckGoalPt 在活动页 next 首位，命中后本身执行 CompleteCurrentTaskAction，无 next 或 on_error；不命中则识别后续难度选择等分支。按当前 MaaTasker 定位任务配置，保留日期计划的本地时间五点边界。",
+      "verification": [
+        "目标边界及日期计划定向测试",
+        "无有效数字或溢出时不命中",
+        "三个任务的同一 node 提前结束与非命中继续路径验证",
+        "桌面项目构建"
+      ],
+      "notes": "战术强化累计 PT ROI 使用用户提供的 [845,183,108,34]。保留秘宝之里和海陆联队各自已有 ROI；只结束当前队列项，不停止整个队列。 2026-12-03：新增自动结束时间与持续天数计划，默认14天，自动隐藏起止日期；旧配置在TaskLoader默认值展开前迁移手动分支，保留原值。仅识别唯一完整时间戳；无效或歧义不判定达标。结束前一瞬所属05:00计划日为截至。TT结束时间ROI据截图为[832,94,202,29]，其他活动整张基准截图按时间戳筛选，待实机验证。"
+    },
+    {
+      "id": "settings.gpu-inference-force-enable",
+      "title": "GPU 推理强制开启选项",
+      "purpose": "在设置页提供绕过自动内存筛选、显式请求 DirectML GPU 0 的推理选项。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/PerformanceUserControlModel.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Helper/LangKeys.cs",
+        "_src/MFAAvalonia/Assets/Localization/Strings.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.en-US.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.ja-JP.resx"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留自动、GPU 0 和 CPU 三种设备映射；Windows 强制开启选择显式设为 DirectML 提供程序和 GPU 0，并在 MaaResource.AppendBundle 加载前设置；移除哈希校验额外创建默认 MaaResource 的流程，沿用现有 GPUOption 索引持久化。",
+      "verification": [
+        "设置页可选择自动、强制开启和不使用",
+        "强制开启在追加资源前向资源对象指定 DirectML 与 GPU 0",
+        "GPU 设置日志早于资源加载日志",
+        "设置选择重启后保持"
+      ],
+      "notes": "Windows 的“强制开启”绕过自动执行提供程序的设备内存筛选；DirectML 或 GPU 0 不可用时不回退到 CPU。非 Windows 平台保留 GPU 0 与自动提供程序映射。资源哈希仍在追加 attach_resource_path 前读取。"
+    },
+    {
+      "id": "dependencies.security-patches",
+      "title": "邮件、解压与桌面通信依赖安全更新",
+      "purpose": "升级存在已知漏洞的直接和间接依赖，保留 NuGet 安全审计。",
+      "files": [
+        "_src/MFAAvalonia/MFAAvalonia.csproj",
+        "_src/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj",
+        "_src/MFAAvalonia/Helper/UniversalExtractor.cs",
+        "_src/MFAAvalonia/Helper/VersionChecker.cs",
+        "_src/Markdown.Avalonia.Html.Tests/UniversalExtractorTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保持 MailKit 4.16.0、SharpCompress 0.49.0、Pkcs 10.0.13、Tmds.DBus.Protocol 0.21.3 或更新的兼容安全版本；解压调用适配 OpenArchive 和 OpenReader，保留既有路径校验；异步 TGZ 复用双遍流式读取，PAX 扩展头由 0.49.0 处理。",
+      "verification": [
+        "重新还原后无已知依赖漏洞警告",
+        "桌面项目构建",
+        "常见格式同步与异步解压回归",
+        "恶意路径越界拦截回归",
+        "Windows 与 macOS Release 发布依赖解析"
+      ],
+      "notes": "Pkcs 与 Tmds.DBus.Protocol 的显式引用用于覆盖有漏洞的间接依赖，不得仅删除引用或屏蔽 NU1902、NU1903。"
+    },
+    {
+      "id": "task-fatigue-threshold.sortie-recognition",
+      "title": "出阵前疲劳阈值识别与刷花",
+      "purpose": "为疲劳处理的刷花选项提供可配置的首位疲劳阈值，并处理出阵前检测与行军中疲劳撤退进入刷花流程。",
+      "files": [
+        "assets/interface.json",
+        "assets/resource/base/pipeline/SortiePrepare.json",
+        "assets/resource/base/pipeline/Sortie.json",
+        "assets/resource/base/pipeline/Harvest.json",
+        "assets/resource/base/pipeline/Underground.json",
+        "assets/resource/base/pipeline/TaskFlowerBrush.json",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FatigueCheckRecognition.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "刷花选项将输入阈值注入 FatigueCheckRecognition。仅首位疲劳低于阈值时识别命中并由 next 进入刷花；达到阈值或未识别时不命中，沿任务原流程继续；on_error 返回对应任务主枢纽。常驻作战、收获和大阪挖地共用 TaskFlowerBrush.json 中默认关闭的 TF_FatigueBrushClickRetreat 与 TF_FatigueBrushConfirmRetreat，仅由刷花选项启用；点击返回识别失败经 [Anchor]Hub 返回调用任务主枢纽，确认 node 先自循环再进入 TF_StartFlowerBrushLog 和 TF_Hub。",
+      "verification": [
+        "刷花选项显示内联疲劳阈值输入",
+        "低于阈值时识别命中并进入刷花",
+        "达到阈值或疲劳值未识别时不命中",
+        "识别失败路径回到对应任务主枢纽",
+        "行军中疲劳撤退仅在刷花选项启用时进入 TF_StartFlowerBrushLog 和 TF_Hub",
+        "TF_StartFlowerBrushLog 仅包含日志 focus 与 next，不配置 recognition 或 on_error",
+        "桌面项目构建成功"
+      ],
+      "notes": "不通过 FatigueCheckAction 的失败结果进入刷花，避免为正常疲劳条件产生 on_error 错误截图。行军中撤退分支与出阵前阈值识别分开启用，避免非刷花配置误进入公共刷花流程。"
+    },
+    {
+      "id": "task-flower-brush.locked-sword-selection",
+      "title": "刷花按筛选条件选择可选的上锁刀剑",
+      "purpose": "按用户配置筛选刀剑并在刷花前选中最上方已上锁且可选的刀剑，处理出阵后的重伤与刀装不足弹窗。",
+      "files": [
+        "assets/interface.json",
+        "assets/resource/base/pipeline/FlowerBrush.json",
+        "assets/resource/base/custom/FlowerBrushSwordSelectionAction.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留刷花任务的筛选与可选上锁刀剑选择动作注册、可配置滑动上限及无匹配安全结束分支；刷花主枢纽声明 Hub 和 PublicFlowDone 锚点以接入公共修刀链。刀装不足只识别并点击整备刀装，后续专属补充流程另行设计。",
+      "verification": [
+        "桌面项目构建成功",
+        "刷花选刀可选状态测试通过",
+        "FlowerBrush.json 严格 JSON 校验通过",
+        "资源压缩脚本校验通过"
+      ],
+      "notes": "筛选项默认全不选，刀种全不选代表全刀种；按樱吹雪升序固定排序。选刀时在 [59,126,1,563] 中查找 RGB(227,202,109) 的锁标记行，并检查同一行 (1191,y) 是否为灰色 (190,190,190)；跳过不可选行后点击 (1208,y)。"
+    },
+    {
+      "id": "resource.expedition-settings",
+      "title": "后勤远征设置与旧配置迁移",
+      "purpose": "在本丸后勤中配置远征和长期远征计划，并统一使用智能调度。",
+      "files": [
+        "assets/interface.json",
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ExpeditionOptionMigration.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ExpeditionOptionResolver.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "远征目的地与长期计划配置归本丸后勤任务；旧 GlobalOptionItems 中的长期计划开关与疲劳阈值仅迁移一次，已有任务内远征设置优先。内番耕作加成跳过条件改为开关加嵌套选择时，旧索引按原 case 名迁移为等价配置。旧全局选项远征智能调度不再加载，所有实例统一使用智能调度。",
+      "verification": [
+        "全局设置已移除后勤智能调度选项，独立后勤轮询使用智能等待",
+        "长期计划及阈值从旧全局设置迁移",
+        "旧内番耕作跳过条件完整迁移到新嵌套选项",
+        "已存在的任务内远征配置不会被旧值覆盖",
+        "桌面项目构建成功"
+      ],
+      "notes": "刷新间隔是智能等待上限，也是同步后勤 OCR 异常时的回退值。"
+    },
+    {
+      "id": "task-captain.skip-positions",
+      "title": "换队长参数注入与疲劳升序重排",
+      "purpose": "确保当前任务的跳过位置和全队疲劳升序开关传递给拖拽动作。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsHelper.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsDecision.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/DragCaptainAction.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Harvest.json",
+        "assets/resource/base/pipeline/TaskFlowerBrush.json"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留任务序列化前的 skip_positions 注入，并注入 sort_by_fatigue 开关；开启时以疲劳上限文本识别有刀剑的位置，疲劳值无法解析时按0处理，空位与跳过位置不参与升序排列，按最少交换次数执行连续触摸手势，完成后重新识别疲劳值确认排序结果，确认失败时按当前队伍状态重新计算并最多重试一次，仍失败时停止继续出阵。关闭时保持原换队长逻辑。",
+      "verification": [
+        "各任务使用各自勾选的位置",
+        "取消勾选或关闭换队长后传入空数组",
+        "疲劳撤退与刷花同时开启时仍注入跳过位置",
+        "战术强化传入空数组",
+        "全队升序开关默认关闭且仅影响当前任务",
+        "空位与跳过位置不参与升序排列",
+        "疲劳识别失败按0排序，完成后返回原队伍检查流程"
+      ],
+      "notes": "不能仅保留界面选项和 DragCaptainAction 而漏接运行参数。全队排序使用疲劳区域识别到的上限100判断刀剑存在，避免依赖刀名 OCR；排序交换不触及空位或跳过位置。Harvest 与常驻作战统一使用 SP_DragCaptain，任务中刷花在移除队员前复用该 node。2026-12-11 拖动改为连续移动，抬手后通过 WaitFreezes 等待队伍区域稳定；停止或异常时释放触点，最终失败时异步停止实例任务，避免沿错误分支再次重排。实机稳定性仍需在安装版验证。"
+    },
+    {
+      "id": "settings.responsive-form-layout",
+      "title": "设置页响应式表单布局",
+      "purpose": "使默认 900×675 窗口中的设置说明、选择控件和通知文本输入保持可读且不互相挤压。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/SettingsView.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/GuiSettingsUserControl.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/PerformanceUserControl.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExternalNotificationSettingsUserControl.axaml",
+        "_src/SukiUI/Controls/Settings/SettingsLayout.axaml",
+        "_src/SukiUI/Controls/Settings/SettingsLayout.axaml.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "设置区域宽度不足 900 像素时使用顶部分类导航；顶部项为18号文字并隐藏横向滚动条，可在导航文字或同一高度的留白处按住横向拖动，页面滚动时将当前项滚入可视区域；界面与性能页的选择控件采用 160 至 215 像素的弹性双列，不恢复固定 215 像素 DockPanel 布局或说明文字 70 像素右边距。",
+      "verification": [
+        "默认 900×675 窗口使用顶部分类导航",
+        "顶部导航使用18号文字且不显示横向滚动条",
+        "在导航文字或同一高度的留白处按住拖动可横向浏览分类项",
+        "轻点分类仍可跳转，拖拽后松开不会误跳转",
+        "页面滚动时对应顶部导航自动滚入可视区域",
+        "背景样式、语言和字体缩放说明正常段落换行",
+        "GPU 选择框宽度随可用空间在160至215像素间变化",
+        "自定义成功与失败通知内容分别使用多行输入框"
+      ]
+    },
+    {
+      "id": "task-loader.global-options-hidden",
+      "title": "全局选项不显示为任务项",
+      "purpose": "全局选项仅由设置页管理，不干扰普通任务列表。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaInterface.cs",
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs",
+        "_src/MFAAvalonia/Helper/ValueType/DragItemViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/TaskQueueView.axaml",
+        "_src/MFAAvalonia/Views/Pages/TaskQueueView.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "适配 2.16.1 模板与预设配置模型后保留过滤规则。",
+      "verification": [
+        "全局选项不进入任务列表",
+        "设置页可读写全局选项",
+        "全局页改动写入实例配置的 GlobalOptionItems 并在重启后保留",
+        "设置页仅显示常规与全局页签",
+        "全局页可打开许可名单和掉落播报子页",
+        "inline_sub_options 为否时显示齿轮并进入子设置页",
+        "inline_sub_options 为真时在母选项页面内联显示下级选项",
+        "checkbox 选项使用方框加文字样式",
+        "is_searchable 为真或假时分别显示或隐藏下拉框搜索",
+        "inline_label 为真时输入标签与输入框同行显示",
+        "资源设置项和运行中实例的勾选框不可操作"
+      ],
+      "notes": "不能以删除资源选项替代界面过滤。全局页需保留许可名单和掉落播报入口；客户端类型位于首位，许可名单入口必须紧随其后；不得恢复上游高级页。input 字段可设置 inline_label: true 强制标签与输入框同行显示。"
+    },
+    {
+      "id": "ui.matr-tools-and-layout",
+      "title": "MATR 侧边栏工具与中文布局",
+      "purpose": "保留剪影识别、刀帐、仓库、工作记录等业务入口，以及适合中文显示的任务区布局。 工具与资料库统一为工具页，平铺限锻计算、剪影识别、经验表（极）、远征收益四个页签；切换时保留输入。 经验表按普通形态累计经验展示，并计入各刀种极化时的修行经验扣减，用于反查极后等级。 经验表在纵向边界按容差传递滚轮事件到外层容器。 远征收益由表格独立滚动，横向滚动条固定在可视区域底部且关闭自动隐藏。 远征收益表局部覆盖 SukiUI 的数据行和文字边距，表头与数据共用列中心，排序图标独立靠右。 远征收益用 AddOnlyView 复用资料模型，避免启动时重复映射。 自定义经验表通过 StyleKeyOverride 复用 DataGrid 主题以显示表头和数据行。 工具入口使用 Toolbox Regular 图标。侧边栏显示「工具」与「实时」，繁体 Monitor 文案为「即時」，保留既有页面与本地化键。",
+      "files": [
+        "_src/MFAAvalonia/Assets/Localization/Strings.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx",
+        "_src/MFAAvalonia/Views/Windows/RootView.axaml",
+        "_src/MFAAvalonia/ViewModels/Windows/RootViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/",
+        "_src/MFAAvalonia/ViewModels/Pages/",
+        "_src/MFAAvalonia/Views/Mobile/RootViewContent.axaml",
+        "_src/MFAAvalonia/Views/Pages/ToolsView.axaml",
+        "_src/MFAAvalonia/ViewModels/Pages/ToolsViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/ExperienceTableView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExperienceTableView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExpeditionIncomeView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExpeditionIncomeView.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/DataLookupViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/DataLookupModels.cs",
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/MFAAvalonia/Controls/ChainedScrollDataGrid.cs",
+        "_src/Markdown.Avalonia.Html.Tests/ToolboxRegistrationTests.cs",
+        "_src/Markdown.Avalonia.Html.Tests/SwordExpCurveTests.cs"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "以 2.16.1 桌面根窗口与实例标签页为基础，在根级 RootViewContent 中逐入口重新注册。",
+      "verification": [
+        "所有 MATR 工具入口可打开",
+        "工具页切换实例后不会被替换或重置",
+        "极化前累计经验正确换算为极后等级并显示目标等级差额",
+        "短刀、打刀、太刀、大太刀、胁差、枪、薙刀和剑均使用对应经验扣减",
+        "任务列表和设置页布局可用",
+        "运行态耗时与状态图标显示在任务名称下方，不截断名称",
+        "状态图标与设置齿轮视觉中轴重合，齿轮右侧无遗留固定空白",
+        "没有保存过窗口大小时主窗口默认尺寸为 900×675"
+      ],
+      "notes": "Views/Mobile/RootViewContent 是桌面与移动端共用的根级导航壳，不能按移动端排除；仅独立移动端宿主与页面不迁入。Assets/logo.ico 必须使用 MATR 图标。任务运行态采用两行布局：第一行只显示名称和设置齿轮，第二行显示耗时与状态图标，避免窄窗口优先截断中文任务名称。状态图标与齿轮共用 24×24 布局边界；为补偿 Suki 图标几何的视觉偏移，状态图标组向右平移 3 个逻辑像素。主窗口默认尺寸为 900×675（宽×高），由 RootView.axaml 的 Width 与 Height 指定，MinWidth 700 与 MinHeight 360 保持不变；该默认值只在没有保存过窗口大小时生效，升级时不得恢复上游默认尺寸。"
+    },
+    {
+      "id": "task-formation-config.normal-task",
+      "title": "自定编队普通任务与预设注入",
+      "purpose": "让自定编队作为普通任务提供可复用的部队、刀装和马匹预设，不依赖上游特殊任务注册。设置页预设读写绑定 viewModel.Processor.InstanceConfiguration，与任务选项保存及重编号使用同一所属实例，不得改用 ConfigurationManager.CurrentInstance。",
+      "files": [
+        "assets/interface.json",
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Models/FormationPreset.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/FormationEditorViewModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/FormationEditorView.axaml",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationNameMatcher.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SwordNameMatcher.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ListOcrScan.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipStateMachine.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationEquipSelectAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationFindSwordAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FormationHorseSelectAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ActivityTaskResolver.cs",
+        "assets/resource/base/pipeline/FormationConfig.json"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "将入口保留为 interface.json 普通任务，在运行前按 FC_选择预设生成 FormationConfigAction 参数与 pipeline 覆盖；勾选多个预设时按列表顺序展开为多次编队任务，不恢复上游特殊任务列表注册。常驻作战和活动任务分别保存首次出阵前编队选项，自动活动在活动识别完成后按当前活动快照执行一次；新增活动选项只向旧快照补入默认关闭值。每个预设独立保存记录槽，旧配置缺少该字段时回退到目标部队编号。",
+      "verification": [
+        "任务列表出现自定编队普通任务且默认排在日课之前",
+        "任务设置可选择、新增、编辑、复制、粘贴和删除编队预设",
+        "编辑预设页使用编队方式下拉框，按自定成员、调用游戏记录和仅保存当前编队三种方式显示有效设置，部队记录槽始终显示，非自定成员时隐藏成员号位",
+        "编队方式与执行选项不使用卡片外框，编队方式、目标部队和记录槽沿用普通任务选项的 5*:6* 列布局与原生 ComboBox 设置，标签字体与“选择部队”等普通选项一致",
+        "成员号位使用单展开卡片，不显示“成员编成”标题，默认展开首个未选刀剑的位置；刀剑标签与下拉框同行，其余字段无标签并按两列三行排列，第二列依次为马匹、空位、宝物，未选刀剑时隐藏这五个字段",
+        "卡片折叠预览直接显示马匹值、宝物值与已配置刀装值，不显示“马匹、宝物、刀装”类别词；未选刀剑时提示“选择刀剑后配置装备”",
+        "展开号位只以主题色边框表示选中，标题与号位文字保持主题正文色，不得在选中态变为白色",
+        "不同实例保存同编号预设时，各设置面板只读取和写入所属实例，激活实例变化不改变保存目标",
+        "任务设置可勾选多个预设并按列表顺序依次编成",
+        "常驻作战和活动任务的首次出阵前编队选项分别保存，活动配置不会互相覆盖",
+        "自动选择活动时首次编队在活动识别完成后只执行一次，成功后才进入活动流程",
+        "运行时按所选预设配置目标部队与部队记录槽",
+        "编成后保存、仅使用记录和仅保存当前编队均使用选择的记录槽",
+        "仅使用部队记录时即使配置了刀剑也禁用普通编成选择与解散流程",
+        "旧预设缺少记录槽时沿用目标部队编号",
+        "一键日课不再提供预设部队选项且 pipeline 无残留入口",
+        "OCR 将铳识别为统时仍能命中铳兵刀装",
+        "OCR 漏识樋、笹、蛉、髭、麿、薙、杵或喰时仍可匹配对应刀名",
+        "一期一振的 OCR 结果漏识首个一字并返回期一振时仍可匹配",
+        "髭切与笹贯的缺字容错仅接受整条 OCR 文本分别为切或贯",
+        "OCR 省略童子切安纲 剥落名称中的空白时仍可匹配",
+        "马匹名去除数字后与目标全等才命中，祝一号/祝十号/祝十一号一字之差不得互相命中",
+        "OCR 漏识高楯黑的楯字、识别为高黑时仍可匹配"
+      ],
+      "first_sortie_formation": "常驻作战和活动任务分别提供首次出阵前编队选项，活动选项通过独立活动快照保存；自动选择活动在活动识别完成后按当前快照执行一次，预设全部成功后才进入活动流程，后续周回不重复执行；新增活动选项时只向旧活动快照补入默认关闭值，不复制当前活动的已选值。首次编队选项中的 FC_选择预设 即使作为 switch 下级选项，也必须使用 TaskOptionGenerator 的专用预设列表控件，不得显示原始 input 字段。",
+      "notes": "仅保留 FormationConfig.json 不足以恢复功能：必须同时保留普通任务入口、预设编辑页和 MaaProcessor 参数注入。预设多选以任务选项数据 preset_ids 保存，任务装配阶段按预设逐个展开，参数注入始终按单个预设生成，不能只处理第一个编号。一键日课不注册预设部队选项，也不得恢复 DT_PresetHub 一类入口；需要先编队时由用户启用默认排在日课之前的自定编队任务。“仅使用部队记录”时必须忽略预设成员与装备，禁用普通槽位选择和解散 node；开启卸装备时保留空队伍检查与卸装备流程，并直接转入使用记录。刀装名称匹配必须先做字形归一化再判断单字长度，并保留銃/铳、统/铳、槍/枪 的归一字形，否则单字刀装的 OCR 形近误识会扫到列表底部仍判定未找到。SwordNameMatcher 对已确认的 OCR 别名“期一振 → 一期一振”做完整等值匹配，不得扩展为通用丢字容错。马匹名称匹配使用 IsHorseMatch：字形归一并去除 OCR 文本中的数量标记（ASCII 字母数字、全角等 Unicode 数字与常见乘号星号）与名称连接符（各类中点，使汗血・新春与汗血新春等价）后要求与目标全等，不做包含判断与编辑距离容错，否则祝一号/祝十号/祝十一号、白毛/鹿毛/青毛、超光/超影这类一字之差的马匹名会互相命中并选中列表中最靠上的错误马匹；仅高楯黑允许 OCR 整字漏识楯字（该字只出现在这条马匹名中），不得把马匹改回 IsLegacyFuzzyMatch 一类编辑距离容错。刀剑列表扫描的 ListOcrScan.MinScore 不得高于 0.8（祢祢切丸 被识别成 称称切丸 时得分为 0.843），上滑后必须等连续两帧 OCR 结果一致再判定命中并只用该静止帧的坐标点击；ScrollUp 必须保持单次按下与抬手，竖直段后向右横移 200 像素收尾，避免抬手时带有竖直惯性；装备马匹与宝物时，确认列表打开后都必须通过同一 [1020,97,24,24] 全白标记检查，必要时点击切换到仅显示未装备状态；选择目标刀装、马匹或宝物后立即点击并 OCR 确定按钮；未找到确定时继续点击目标，找到后反复点击确定并即时检查，直到按钮消失，不等待或双击；重复点击接入卡死循环监控；FC_FindSword1~6 必须带选刀页识别（OCR 刀剑男士选择）并在 next 末尾自引用重试；FC_ConfirmFilterApply1~6 的 next 末尾各自保留 FC_ConfirmFilter1~6 回退，确认按钮不得设置 max_hit。刀名 OCR 命中后需在 x=18、命中框 y 处匹配锁定颜色 [212,173,31]，未命中按刀名未命中处理；通过后在按钮坐标 x=1191、命中框 y 处检查灰色 [190,190,190]，命中则向任务监控输出警告日志，并清空当前 node 的 next 结束本次编队 pipeline，后续已选预设继续执行。列表展开持续点击并立即 OCR 确认，不设尝试次数上限；确认展开后等待 500 毫秒再筛选或扫描；重复点击上报 TaskRecoveryMonitor 循环检测。刀装选择前在 [290,154,24,25]、[290,252,24,25]、[290,351,24,25] OCR“兵”判断三个槽位是否存在；马匹与宝物槽位始终视为存在。宝物名称扫描 ROI 为 [950,172,131,447]；右侧确定按钮 OCR 区域保持 ListOcrScan.ConfirmRoi 的 [1027,130,54,561]。装备空位复核触发重配时使用 Info 级日志并称为第 N 位刀剑男士，避免未分类 Warning 被工作记录收录。每位刀剑男士完成全部指定装备后统一等待 500 毫秒，只配置刀装时也只等待一次；不存在刀装槽位的提示使用 Info 级别。"
+    },
+    {
+      "id": "services.update-data-scheduling",
+      "title": "更新数据调度与持久化",
+      "purpose": "按用户设置的间隔执行更新数据任务，状态按任务（备注/显示名称，未写备注时按识别内容）持久化到实例配置。",
+      "files": [
+        "_src/MFAAvalonia/Services/UpdateDataPersistenceService.cs",
+        "_src/MFAAvalonia/Services/UpdateDataScheduleService.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs",
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "assets/resource/base/pipeline/UpdateData.json",
+        "assets/resource/base/custom/UpdateDataIntervalRecognition.cs",
+        "assets/resource/base/custom/UpdateDataMarkSuccessAction.cs",
+        "assets/interface.json"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "适配 2.16.1 的配置和实例生命周期；成功时间按调度键（备注/显示名称优先，未写备注时按识别内容）分别记录，调度键与触发间隔必须由 MaaProcessor 合成一次注入，不得改回两个选项各自覆盖同一个 node。",
+      "verification": [
+        "间隔未到时在入口跳过且不操作游戏",
+        "写了备注的仓库与刀帐两个更新数据任务可用不同间隔独立执行",
+        "未写备注时按识别内容区分",
+        "重新加载实例后状态保持",
+        "设置页显示当前调度键的上次成功时间"
+      ],
+      "notes": "旧版单键 UpdateData.LastSucceededAt 保留为默认识别范围的兼容读取来源；改名或改备注会另起一条记录；与任务队列统计共同验证。"
+    },
+    {
+      "id": "daily-task.per-game-day-completion",
+      "title": "一键日课游戏日完成台账",
+      "purpose": "记录登录奖励、暖心礼包、合成、刀解和锻刀在当前游戏日是否已实际完成；首次刀解与收刀腾位刀解共用当天刀解完成记录。",
+      "files": [
+        "assets/interface.json",
+        "assets/resource/base/pipeline/DailyTask.json",
+        "_src/MFAAvalonia/Helper/AppPaths.cs",
+        "_src/MFAAvalonia/Services/DailyTaskCompletionService.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/DailyTaskCompletionCheckAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/DailyTaskStepRecognition.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/DailyTaskCompletionMarkAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 debug/logs/daily-task-completion.log 的完成日期记录，以每日 5:00 计算游戏日；保留完成检查与写入自定义 action 的注册，在日课入口初始化本次运行的路由 anchor，并按日课项目的实际成功路径重放 pipeline 覆盖。",
+      "verification": [
+        "同一游戏日重复运行时跳过已完成项目",
+        "每日 5:00 后允许再次执行",
+        "日志文件可被重新读取并恢复完成状态",
+        "首次刀解至少一把，收刀腾位时按刀位缺口选择",
+        "当天已刀解但收刀缺位时仍按缺口刀解",
+        "当天锻刀已完成时仍收取已有完成刀剑且不新建锻刀",
+        "无合成素材时不写入合成完成记录",
+        "无合成素材时本次运行跳过合成且下次运行仍会重试",
+        "本次运行跳过的路由 anchor 在多实例并行时互不影响",
+        "刀解素材不足时不写入刀解完成记录",
+        "未完成 3 次锻刀时不写入锻刀完成记录",
+        "登录奖励和暖心礼包的已领取完成路径会写入记录"
+      ],
+      "notes": "日课任务与选项已重新注册；选项与子选项统一使用 DT_ 前缀，项目开关只覆盖对应 DT_Step<项目>.enabled，旧 D_ 前缀选项已删除。锻刀公式、刀解路径重接线、演练子选项、领取奖励子选项、邮件类别的覆盖，以及卡死等待时间与卡死重启中对应主枢纽的条目，随各自流程重写补齐。完成记录不是临时内存状态；由 DailyTaskCompletionService 持久化到 debug/logs/daily-task-completion.log。游戏日按本地时间每日 5:00 切换。首次刀解与收刀腾位刀解均调用同一写入 action；当天已完成仅跳过额外的首次刀解，收刀所需刀位不足时仍进入按缺口腾位的刀解路径。ForgeDisassembleSelectAction 必须在每页点击前读取已选数量，并只选择剩余所需数量，不能一次选择当前页全部许可刀剑。锻刀完成记录只阻止新建锻刀，收取完成刀剑结束后才检查是否允许开始新的锻刀。只有输出完成结果的实际成功路径才能调用写入 action，跳过、素材不足和锻刀未完成路径不得标记。本次运行跳过由 DailyTask 入口 node 初始化的六个路由 anchor 表示；跳过出口清空对应 anchor，DT_ProjectRouter 随后略过该项目。该状态不落盘、不影响设置页与完成台账；DailyTaskStepRecognition 只判断游戏日完成次数。"
+    },
+    {
+      "id": "work-records.name-dialog-registration",
+      "title": "工作记录命名对话框注册",
+      "purpose": "保存、另存和重命名工作记录时提供名称输入对话框。",
+      "files": [
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/MFAAvalonia/Views/UserControls/WorkRecordNameDialogView.axaml",
+        "_src/MFAAvalonia/ViewModels/UsersControls/WorkRecordNameDialogViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.cs"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留已有对话框实现，并在新的 ConfigureViews 链中显式注册 ViewModel 到视图的映射。",
+      "verification": [
+        "点击保存能弹出名称输入框",
+        "输入名称并确认后工作记录被保存",
+        "注册缺失时的回归检查会失败"
+      ],
+      "notes": "仅保留 ViewModel 和视图文件不足以工作；必须同时存在 AddView 注册。"
+    },
+    {
+      "id": "queue.resume-and-continue-on-error",
+      "title": "任务队列断点续跑与失败继续",
+      "purpose": "保留任务轮次统计、成功后的恢复索引、失败继续开关、用户停止语义和任务结束后操作边界。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Helper/ValueType/MFATask.cs",
+        "_src/MFAAvalonia/Helper/TaskEarlyCompletionRequest.cs",
+        "_src/MFAAvalonia/Helper/TaskIterationDecision.cs",
+        "_src/MFAAvalonia/Helper/TaskQueueContinuationPolicy.cs",
+        "_src/MFAAvalonia/Helper/MaaLogRotator.cs",
+        "_src/MFAAvalonia/Helper/LoopDetector.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/AddTaskDialogViewModel.cs",
+        "assets/resource/base/custom/CompleteCurrentTaskAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/SortieRepeatCountMigration.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Interruption.json"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "以 2.16.1 RunResult 和取消模型为基础重放，不复制旧队列主循环。",
+      "verification": [
+        "失败且关闭继续时停止",
+        "失败且开启继续时继续",
+        "用户停止不触发后续操作",
+        "失败队列也执行用户配置的任务结束后操作",
+        "恢复索引仅在成功后推进",
+        "异步任务队列完整结束后才进入停止流程",
+        "正常完成的任务不被记录为手动停止",
+        "MaaJob.Wait 返回非成功但 GetTaskDetail 确认成功时按成功结束",
+        "普通任务之间自动插入回本丸",
+        "最后一个任务后不插入回本丸",
+        "MFAA 特殊任务前不插入回本丸",
+        "任务添加界面与队列插入逻辑共用特殊任务 Entry 集合",
+        "任务失败时发送系统通知",
+        "合战场轮数取自任务级 repeat_count（repeatable 为 true），过去与异去共用，不再读取旧的下级选项",
+        "过去模式在回本丸路径上通过 S_RoundDone anchor 判定单圈结束，达标后停在本丸，异去保持自身单圈结束方式",
+        "有限重复任务每轮成功后在 GUI 日志输出任务完成与 X/Y 进度",
+        "提前结束请求只消费一次，且不计入当前轮",
+        "提前结束当前队列项后继续后续队列项",
+        "提前结束原因以 Warning 词表写入工作记录特殊情况",
+        "开启顶号后结束任务选项时，当前队列项结束后队列标记为 STOPPED，后续任务不再执行"
+      ],
+      "notes": "当前分支未提交改动属于该项快照的一部分。任务队列外层必须使用 Func<Task> 重载等待 ExecuteTasks 完整返回，不能将异步 lambda 绑定到 Action 重载。普通任务之间通过 GoHome 确保从本丸开始；MFAA 提供的特殊任务通过 Entry 标识识别，特殊任务前跳过 GoHome，不得恢复为无条件插入。任务失败时除保留界面内提示和外部通知外，必须调用 ToastNotification.Show 发送系统通知；同步 MFAAvalonia 19a8416 后，失败队列同样执行任务结束后操作，用户手动停止除外。合战场的轮数与其它任务一致，取自任务级 repeat_count，过去与异去共用；CreateNodeAndParam 直接使用 InterfaceItem.RepeatCount，不得恢复历史上读取过去/异去下级异去_重复次数或给过去写死三轮的定制逻辑。过去的单圈结束由 S_RoundDone anchor 判定：Sortie 入口清空 anchor，S_SortieSuccess 确认出阵后将其指向 S_CompleteRound，回本丸时优先解析，完成 node 清空 anchor 并以空 next 结束本轮。该判定必须走 next 正常分支，不得改用动作失败走 on_error，否则 MaaFW 的 SaveOnError 会按圈数往 debug/on_error 写截图；刷花链不参与轮次判定。有限重复的 MAAFW 任务在 MaaAction 成功后必须输出 TaskRoundComplete；无限重复和单次任务不输出。资源侧 CompleteCurrentTaskAction 只能请求当前队列项提前结束，不能调用全局 Stop、清空队列或取消令牌；请求按当前队列项隔离并在当前 MaaFW 流程返回后消费，当前轮不计数，后续队列项保持可执行。提前结束日志必须由 TaskQueueViewModel 透传 Warning 记录级别，按 [任务名] 任务结束 原因：原因 写入，供 WorkRecordBuilder 显示为特殊情况。 当 stop_queue=true 时，CompleteCurrentTaskAction 仍只发出当前队列项的一次性提前结束请求；MaaProcessor 在该项返回后将整个队列标记为 STOPPED 并沿现有停止流程清理队列余项；默认模式仍只结束当前队列项并保留后续项。全局选项“检测到顶号后结束任务”通过该参数启用此路径。"
+    },
+    {
+      "id": "live-view.pipelined-screencap-recovery",
+      "title": "实时画面截图恢复与自愈",
+      "purpose": "在截图执行器重建期间避免继续读取已替换的旧执行器，并保证卡死恢复后截图通道与界面连接状态都能自行恢复。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/Markdown.Avalonia.Html.Tests/TaskRecoveryMonitorTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.2-beta.1",
+      "migration_strategy": "保留截图失败达到恢复阈值、且主控制器仍在线时重建截图执行器后立即 return 的控制流；同时保留实时画面的三处自愈：在途截图任务超过 3 秒未返回时放弃并重建、超过 5 秒没有新帧时重建（10 秒冷却），但重建前必须排除连接建立后的 15 秒宽限期和卡死恢复期。定时刷新发现界面 IsConnected 为 false 时，仅在任务运行、卡死恢复结束且主任务控制器确认在线后调用 SetConnected(true)。",
+      "verification": [
+        "截图恢复后当前定时刷新轮次不再读取旧执行器",
+        "下一轮刷新可使用重建后的截图执行器",
+        "主控制器断连时仍按原有路径更新连接状态",
+        "卡死恢复后实时画面在数秒内自行恢复",
+        "截图超时导致界面连接状态为 false 后，主任务控制器恢复在线即可重新启用实时画面",
+        "卡死恢复期间及主任务控制器离线时不提前恢复界面连接状态",
+        "在途截图任务长时间未返回时输出重建警告并重建截图执行器",
+        "刚重连的 15 秒内不输出实时画面告警或重建截图通道"
+      ],
+      "notes": "同步 MFAAvalonia 8367707。该 return 只位于主控制器仍在线、刚调用 ResetLiveViewTasker 的恢复分支，不改变断连处理。实时画面在途截图任务卡住时既不成功也不失败，旧逻辑会一直按「仍在执行」复用，导致恢复后实时视图永久空白且没有任何日志，因此必须保留 3 秒未返回即重建截图执行器、5 秒无新帧即重建截图通道两道自愈；后者必须在连接宽限期与卡死恢复期结束后才可执行，避免刚重连便回收截图执行器。卡死恢复期间截图超时属于预期，改为输出信息行而不是橙色告警。截图超时还会将界面 IsConnected 置为 false；即使主任务控制器恢复并继续执行任务，定时刷新也会因连接状态未同步而一直跳过，必须按迁移策略恢复。"
+    },
+    {
+      "id": "gui-log.dispatch-order",
+      "title": "GUI 日志投递顺序",
+      "purpose": "让日志按调用顺序进入界面线程调度队列，避免轮次日志倒序显示。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Helper/DispatcherHelper.cs",
+        "_src/MFAAvalonia/Helper/ValueType/MFATask.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 AddLogByKey 与 AddMarkdown 的直接 PostOnMainThread 调用，删除上游升级带回来的外层 Task.Run。",
+      "verification": [
+        "有限重复任务每轮收尾按「任务完成 → 开始任务」顺序显示",
+        "日志面板不出现连续两条开始任务",
+        "相邻轮次日志仅相差数毫秒时文件日志仍按调用顺序落盘",
+        "AddMarkdown 与 AddLog、LogRestartEvent 的投递方式一致"
+      ],
+      "notes": "外层 Task.Run 会让每条日志独自经线程池投递，投递顺序不再受调用顺序保证，表现为「任务完成（上一轮）」与「开始任务（下一轮）」倒序显示。该定制在 2026-08-16 提交 7b30e339 修复（当时只改 AddLogByKey），2026-09-04 提交 b65c54ec 升级 MFAAvalonia v2.16.1 时被上游写法覆盖并复发，本次恢复并一并修复 AddMarkdown。日志创建、集合写入与裁剪仍全部在界面线程执行，不引入跨线程集合访问。"
+    },
+    {
+      "id": "focus.display-channels",
+      "title": "focus 显示渠道扩展",
+      "purpose": "让 pipeline 打点既能只写日志文件、不进实时面板，也能通过 special: 记录特殊情况并向已启用的外部通知渠道实时推送。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/FocusHandler.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 FocusHandler 的 special: 前缀识别、DispatchToChannels 的 file 与 external_notification 分支，以及 MaaProcessor.AddMarkdownToFile；上游若重构 focus 分发路径，按本条目把它们重新接回。",
+      "verification": [
+        "display: file 的打点只进实例日志文件，不进实时面板也不发布平台日志",
+        "display: log 仍同时写实时面板与文件",
+        "special: 前缀在实时展示前被剥离，文件里写成 [Record][Special]",
+        "external_notification 向已启用渠道发送带时间的实时通知",
+        "WorkRecordBuilder 按词头归属词条，未知词头落到当前记录"
+      ],
+      "notes": "FocusHandler 原本只认 log/toast/notification/dialog/modal 五个渠道；MATR 追加了 file（MaaProcessor.AddMarkdownToFile，只走 LoggerHelper.Info）与 external_notification（调用 ExternalNotificationHelper 发送带本地时分秒的实时通知）。special: 是 MATR 约定的内容前缀、不是 MaaFramework 字段：FocusHandler.TryExtractSpecialContent 在分发前剥离它，AddMarkdown 带 recordAsSpecial 落到 [Record][Special]，WorkRecordBuilder 再归入特殊情况。"
+    },
+    {
+      "id": "task.sync-expedition-reuse",
+      "title": "同步后勤复用后勤任务配置",
+      "purpose": "让出阵任务与一键日课复用「后勤」任务保存的远征队伍、修刀、内番与刷新间隔配置。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/ExpeditionOptionResolver.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionBatchState.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerRecognition.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/LogisticsRuntimeState.cs",
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Expedition.json",
+        "assets/resource/base/pipeline/DailyTask.json",
+        "assets/resource/base/custom/ExpeditionBatchRecognition.cs",
+        "assets/resource/base/custom/ExpeditionBatchAction.cs",
+        "assets/resource/base/custom/DispatchLogAction.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 CreateNodeAndParam 中的同步配置复用与实例配置重读兜底；升级后核对入口白名单仍包含 Sortie、Underground、LRentaisen、Hanapai、TacticalTraining、EdoCastle 与 DailyTask。",
+      "verification": [
+        "E_BatchScan 只读取一次队伍状况面板并按部队顺序生成待派队列",
+        "空闲识别继续使用包含“机”或“队员”的条件，休息队伍由同一实例的地图序号过滤",
+        "E_BatchOpenExpedition 保持现有本丸远征模板识别与点击",
+        "地图校验使用 only_rec 读取时代 [808,87,30,31] 与地域 [1022,87,30,31]",
+        "E_LogDispatch 成功后推进队列，E_BatchHasPending 决定继续派遣或返回本丸",
+        "合并时输出 [同步后勤] 诊断日志（任务、实例与五支部队的 Index）",
+        "修刀多选筛选条件递归合并到同一个 E_FindRepairableSword",
+        "内番开关随后勤任务同步",
+        "配置刷新间隔时注入 E_TimerStart 并指向各任务导航 node",
+        "出阵任务只在选中同步后勤时启用 E_CheckTimerExpired，活动选项保留各自的到期路由",
+        "一键日课同步后勤只执行一次，E_AllTeamsBusy 接入 DT_SyncLogisticsSkipCurrentRun"
+      ],
+      "notes": "2026-12-10 将远征五套重复检查、跳过、选图、派遣与日志链合并为批次扫描和单一派遣链。E_BatchScan 保留包含“机”或“队员”的现有空闲语义，通过 GetLogisticsTeamMapIndex 排除休息队伍；E_BatchOpenExpedition 继续保持现有 Pipeline 模板点击；ExpeditionBatchAction 直接点击目标时代与地域，ExpeditionBatchRecognition 使用 only_rec 校验两处单字；每队日志成功后推进队列，队列为空才回本丸重扫。日课不做倒计时，E_AllTeamsBusy 的 action 必须保持关闭队伍状态面板。历史休息部队误派回归统一由扫描阶段的实例配置过滤处理，[同步后勤] 诊断日志不得删除。"
+    },
+    {
+      "id": "task.sync-logistics-instance-source",
+      "title": "同步后勤按执行实例读取配置",
+      "purpose": "多实例下后勤选图、派遣打点与日志都取执行任务那个实例的配置，避免读到其它实例的后勤设置造成休息部队被误派。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ActionParamHelper.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionBatchState.cs",
+        "assets/resource/base/custom/ExpeditionBatchRecognition.cs",
+        "assets/resource/base/custom/ExpeditionBatchAction.cs",
+        "assets/resource/base/custom/DispatchLogAction.cs",
+        "assets/resource/base/custom/GuiLogAction.cs",
+        "assets/resource/base/custom/DamageLogAction.cs",
+        "assets/resource/base/custom/StopOnDamageAction.cs",
+        "assets/resource/base/custom/RepairStartLogAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerCheckAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/FatigueCheckAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SmartWaitAction.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "自定义动作与识别器用 context.Tasker 经 MaaProcessor.ResolveByTasker 定位所属处理器，再用 GetLogisticsTeamMapIndex 读取该实例的后勤部队设置；AddLog 走 ActionParamHelper.ResolveOwnerProcessor，取不到时才回退当前激活实例。",
+      "verification": [
+        "多实例下批次扫描、地图、成员名单与日志读取同一执行实例的后勤配置",
+        "E_LogDispatch 只推进所属实例的批次队列",
+        "派遣记录写入执行实例的日志与工作记录",
+        "GUI 日志与疲劳、计时等打点写入执行实例"
+      ],
+      "notes": "「当前激活实例」是界面选中项，不保证等于执行任务的实例；ExpeditionBatchRecognition、ExpeditionBatchAction、成员名单解析与 DispatchLogAction 都通过 context.Tasker 经 MaaProcessor.ResolveByTasker 定位所属处理器，再读取该实例的 LogisticsRuntimeState.Batch 和后勤配置。智能调度未识别到有效远征或内番完成时间时，ExpeditionTimerAction 与 SmartWaitAction 都等待 10 秒后复查；OCR 执行异常仍沿用配置间隔。"
+    },
+    {
+      "id": "task-items.materialized-cache-write",
+      "title": "TaskItems 写入实例配置前物化",
+      "purpose": "避免惰性 IEnumerable 进入实例配置缓存后 GetValue<List<T>> 返回空列表，使同步后勤丢失部队设置并把休息部队派出去。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/TaskQueueView.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Other/InstanceTabBarViewModel.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "所有 SetValue(ConfigurationKeys.TaskItems, ...Select(...)) 调用点必须 .ToList() 物化；上游升级后逐处核对，不能只依赖 MaaProcessor 的磁盘重读兜底。",
+      "verification": [
+        "任务列表保存、删除、改名与重置都写入 List",
+        "切换实例前保存任务列表写入 List",
+        "源码回归断言检查物化调用点"
+      ],
+      "notes": "2026-08-15 修复过的缓存污染问题在 2026-09-04 升级 v2.16.1 时被上游写法覆盖，只剩 MaaProcessor 的 ReloadFromDisk 兜底；本次按清单恢复四处物化。"
+    },
+    {
+      "id": "recovery.game-and-emulator-restart",
+      "title": "游戏与模拟器卡死恢复",
+      "purpose": "保留 MATR 对 MFAAvalonia 恢复动作和日课卡死路径的二次开发，兼容不同模拟器的应用启动方式。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/ClientPackageSettings.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/RestartGameAction.cs",
+        "_src/MFAAvalonia/Helper/EmulatorEnvironmentHelper.cs",
+        "_src/Markdown.Avalonia.Html.Tests/EmulatorEnvironmentHelperTests.cs",
+        "_src/Markdown.Avalonia.Html.Tests/WakeHomeInterruptionTests.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/MFAAvalonia/Helper/TaskRecoveryMonitor.cs",
+        "_src/MFAAvalonia/Helper/RestartRecoveryBudget.cs",
+        "_src/MFAAvalonia/Helper/LoopDetector.cs",
+        "_src/Markdown.Avalonia.Html.Tests/RestartRecoveryBudgetTests.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs",
+        "assets/interface.json",
+        "assets/resource/base/custom/GuiLogAction.cs",
+        "assets/resource/base/pipeline/Interruption.json",
+        "assets/resource/base/pipeline/DailyTask.json",
+        "assets/resource/base/pipeline/Sortie.json",
+        "assets/resource/base/pipeline/WakeHome.json"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留当前 ADB 配置读取、Activity 解析、模拟器重启结果判断和任务恢复分支；必须保留 TaskRecoveryMonitor 的回调与任务等待接入，避免重现 2.16.1 升级遗漏；开启 ADB 恢复且游戏路径有效时应允许启动模拟器。模拟器重启按类型分派，环境来源优先「启动设置（软件路径与启动参数）」，其次连接配置与端口反推；温和重启必须先观察旧 ADB 连接断开、再确认新连接就绪，未观察到断开即升级强制重启。无回调或任一游戏重启 ADB 命令超时时强制重启模拟器；游戏启动失败时停止队列，不能重连并继续中断任务。",
+      "verification": [
+        "官服固定使用 com.youzu.djlw",
+        "其它客户端读取手动包名",
+        "旧目标应用配置迁移为客户端类型",
+        "不依赖 monkey 命令启动游戏",
+        "能解析目标应用实际启动 Activity",
+        "模拟器重启失败与游戏启动失败分别记录",
+        "模拟器已恢复但游戏启动失败时停止队列，不继续中断任务",
+        "开启卡死重启后日课 hub 超时进入 DT_RestartGame（日课 node 的 timeout 已在 pipeline 内写死为 120000）「卡死等待时间」选项已于 2026-09-19 移除，应用层卡死判定固定为 180 秒。",
+        "连续自动恢复预算在当前队列项内跨 task_id 累计，允许三次，第四次停止任务队列",
+        "有效推进后连续自动恢复预算清零，新的队列项重新获得三次预算",
+        "log_auto_recovery=false 的业务重启不消耗连续自动恢复预算",
+        "服务器维护页面只识别服务器开始维护并停止队列，不识别 code:97，不触发游戏重启",
+        "无回调与重复点击均可独立触发恢复",
+        "智能等待、关闭开关及手动停止不触发恢复",
+        "只重启当前中断任务且保留已完成轮次",
+        "外部恢复不等待挂起执行器停止，恢复失败停止队列",
+        "未启动模拟器且仅开启 ADB 重启时使用有效游戏路径启动",
+        "恢复动作使用所属实例且 Windows 命令有平台隔离",
+        "避战检非命中时 GUI 与文件日志均记录 Warning 词条且不输出卡死重启",
+        "工作记录将避战检非显示为遭遇检非违使，重启游戏",
+        "重启游戏与重启模拟器分别输出分类词表，动作循环原因简化后仍保留触发细节",
+        "每种模拟器类型解析出对应的控制台入口与实例参数写法",
+        "启动设置填写软件路径与启动参数时优先于连接配置与自动探测",
+        "无响应形态直接强制重启并在 ADB 就绪后重连",
+        "温和重启仅在旧 ADB 连接断开且新连接就绪后报告成功",
+        "未识别模拟器类型时日志写明实际设备名",
+        "仅游戏卡死时先重启游戏且不触发模拟器重启",
+        "动作循环形态先重启游戏，任一 ADB 命令超时即升级强制重启模拟器"
+      ],
+      "notes": "客户端类型位于全局设置首位，官服使用预设包名，其它客户端在同页展开包名输入和获取说明。TaskLoader 必须将旧版卡死重启的目标应用迁移为新配置。RestartGameAction 优先使用 cmd package resolve-activity 与 am start -n；模拟器重启成功但游戏启动失败时不得直接让任务失败。卡死重启模式需为日课 hub 配置 DT_RestartGame 错误路径；日课的画面检测枢纽、业务枢纽与各阶段 Gate 已在 DailyTask.json 中写死 timeout 120000，该开关只切换 on_error 指向的恢复枢纽。所有恢复阶段通过 [重启游戏] 或 [重启模拟器] 同时写入 GUI 与文件日志；卡死原因中的动作循环卡死或画面冻结必须显示为动作循环并保留细节。过去模式避战检非必须在两个检非识别 node 命中后写入 [重启游戏] 遭遇检非，并以 log_auto_recovery=false 重启游戏；GuiLogAction 的 Warning 词条必须同时写入 GUI 与文件日志，工作记录显示为遭遇检非违使，重启游戏。「卡死等待时间」全局选项已于 2026-09-19 移除：各枢纽在 pipeline 中写死 timeout 120000，MaaProcessor 的静默阈值固定 180 秒，不再读取保存值。RestartRecoveryBudget 在当前队列项内跨 task_id 累计连续自动恢复，Pipeline 的失败重启与应用层卡死恢复共用三次预算，新 task_id、SetTasker 和重连不清零，有效推进或开始新队列项时清零。log_auto_recovery=false 的避战检非、速刷和唤醒重启不计入。公共 IsServerMaintenance 只识别服务器开始维护，命中后 stop_queue=true 停止任务队列，不绑定 code:97，也不执行游戏重启。模拟器重启的类型识别、实例序号规则、控制台与主程序候选集中在 EmulatorEnvironmentHelper：MuMu 用 mumu-cli 或 MuMuManager（MuMuManager 的 restart 子命令未验证，只能用于 launch），雷电用 ldconsole，夜神用 NoxConsole，逍遥用 memuc，蓝叠没有按实例控制的控制台、只做进程级重启并记录影响范围；实例序号按类型区分端口规则，emulator-5554 形式按控制台端口加一换算。环境来源优先级为启动设置、连接配置、自动探测，任一步解析失败都要回退下一来源，不能让重启链路空转。恢复力度按触发原因区分，判据由 TaskRecoveryMonitor.IsEmulatorUnresponsiveReason 提供：只有原因以「模拟器无响应」开头的应用层恢复才强制重启模拟器；动作循环形态沿用先重启游戏的原有行为，pipeline 的 *_RestartGame 路径也不携带强制标志。"
+    },
+    {
+      "id": "adb.mumu-emulator-extras-input",
+      "title": "MuMu 自动输入方式补全",
+      "purpose": "避免 MaaFramework 漏报 MuMu 专用输入时，连续手势退回到不支持拖动的 ADB Shell。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "仅在 ADB 输入方式为自动且设备名包含 MuMu 时，以按位或补充 EmulatorExtras；保留 MaaFramework 已发现的输入方式，不覆盖用户手动设置。",
+      "verification": [
+        "自动模式下 MuMu 输入掩码包含 EmulatorExtras",
+        "多页习合素材列表可连续上滑翻页",
+        "用户手动选择输入方式保持不变"
+      ],
+      "notes": "MaaFramework 可返回仅缺少 EmulatorExtras 位的 MuMu 输入掩码；不能仅在返回 Default 时补偿。"
+    },
+    {
+      "id": "adb.remember-last-device-on-empty",
+      "title": "记住上次 ADB 设备并在检测为空时兜底",
+      "purpose": "模拟器由 taptap 等外部方式稍后启动时，界面仍保留上次使用的 ADB 设备并自动重试连接；即使 MaaToolkit 未扫描到设备，也可使用已记住的 ADB 路径与序列号直接连接。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "在 UpdateDeviceList 空结果分支保留 TryRestoreLastDeviceOnEmpty 兜底与 StartDeviceWaitRetry 后台重试，并在刷新、重连、控制器切换和释放路径取消重试；扫描为空且开启自动连接时，使用已保存的 AdbPath 与 AdbSerial 直接调用控制器连接。",
+      "verification": [
+        "模拟器未启动时打开 MATR 仍显示上次使用的设备",
+        "已保存的 ADB 路径与序列号不被清空",
+        "模拟器启动后自动选中并按设置连接",
+        "MaaToolkit 扫描为空时可按已保存 ADB 地址直接连接",
+        "关闭「记住连接」后恢复上游空状态行为",
+        "关闭「连接失败时自动重新搜寻可用设备」后不启动后台等待",
+        "关闭「刷新设备列表后自动连接」后不自动直连",
+        "后台等待失败不重复弹出 Toast 或重启 ADB",
+        "手动刷新或重连后不再有后台重试"
+      ],
+      "notes": "空结果不能直接走 SetEmptyDeviceState，那会连带执行 ClearActiveAdbDeviceConfig 清掉已保存的 ADB 目标；后台直连只使用历史目标，不改变启动模拟器与重启 ADB 的既有设置语义。"
+    },
+    {
+      "id": "adb.screencap-emulator-extras-fallback",
+      "title": "MuMu 专用截图失败回退通用 ADB 截图",
+      "purpose": "MuMu 专用截图接口初始化、连接或运行时截图失败时，回退到 Default，避免 ADB 已连接却因截图方式不可用而无法运行任务。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaAdbConnectionFallback.cs",
+        "_src/Markdown.Avalonia.Html.Tests/MaaAdbConnectionFallbackTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "EmulatorExtras 初始化、连接或启动任务前的截图测试失败时，重建控制器并使用 Default；其它截图方式不触发回退。",
+      "verification": [
+        "MuMu 专用截图连接失败后使用 Default 重试",
+        "运行时截图失败后在任务启动前改用 Default 并重建执行器",
+        "其它截图方式不触发回退",
+        "回退过程输出明确 Warning 日志"
+      ],
+      "notes": "MuMu 6.6.4.0 的 ADB transport 可以返回 device，但 external_renderer_ipc.dll 的专用截图可能失败；MaaFramework 可能报告 No available screencap method，或在运行时返回 display_id=-1 和 Failed to capture display。"
+    },
+    {
+      "id": "runtime.resource-path-and-packaging",
+      "title": "资源路径兼容、桌面发布与 agent 移除",
+      "purpose": "保留大小写容错资源解析、MATR 图标、GUI 子系统、libloader 启动钩子和跨平台发布布局，同时不使用 Python agent。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MFAExtensions.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Helper/AppPaths.cs",
+        "_src/MFAAvalonia/Helper/VersionChecker.cs",
+        "_src/MFAAvalonia/Helper/PendingUpdateDeletionHelper.cs",
+        "_src/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj",
+        "tools/pack_all.ps1",
+        "tools/pack_win.ps1",
+        "tools/pack_mac.ps1"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "采用 2.16.1 项目文件和更新流程，只覆盖明确的资源根、发布和 agent 排除点。",
+      "verification": [
+        "完整测试包可加载资源",
+        "本地拖入完整程序包后可加载资源",
+        "设置中重新下载全量资源后可加载资源",
+        "增量更新的资源目录删除与创建路径正确",
+        "更新结束后仅回写 assets/interface.json，不在根目录创建 interface.json",
+        "不会创建或下载 agent",
+        "默认 interface 不会在根目录创建 resource/base/pipeline/sample.json",
+        "Windows 与 macOS 发布路径正确",
+        "Windows 发布目录包含 MATR.exe 和 MATR.dll",
+        "打包时 PublishDir 中的 MFAAvalonia.Core.dll 版本与包内文件哈希一致"
+      ],
+      "notes": "项目根目录内可做大小写容错，不能扩展为任意磁盘搜索。资源定义和资源目录固定从 assets/interface.json、assets/interface.jsonc、assets/resource 读取，否则会触发上游默认资源兜底。VersionChecker 必须同时识别包含 assets/interface.json 与 assets/resource 的完整程序包，以及根目录直接包含 interface.json 与 resource 的仅资源包；后者的资源文件、接口文件和增量变更路径必须映射到 assets 目录，更新结束时的版本元数据也必须回写 assets/interface.json。MaaProcessor.ProjectDir 必须是 interface 文件所在的 assets 目录；资源路径与 CheckInterface 默认路径统一使用 {PROJECT_DIR}/resource/base，最终解析为 assets/resource/base，不能在根目录创建 resource/base。Windows 发布包统一使用 runtimes/libs，运行时探测配置必须同步指向该目录；根级 libs 仅用于补充缺失依赖，不能覆盖 runtimes/libs 的本次发布产物。ADB 控制器的 MaaAgentBinary 路径优先使用 runtimes/libs/MaaAgentBinary，并兼容程序根目录与旧版 libs/MaaAgentBinary 布局。唤醒本丸的「游戏已运行时不重启」选项先检查 pidof，再用 ps -A 核验；两种方式都无法确认进程状态时跳过重启。桌面项目的 AssemblyName 与 OutputName 必须为 MATR；不能恢复上游 MFAAvalonia 输出名，否则 pack_win.ps1 会回退打包根目录残留的旧 MATR 产物。Windows 打包必须先发布，优先将本次发布目录显式传给 pack_win.ps1 -PublishDir；仅在同步开发区后制作测试包时才以开发区根目录为输入。打包前校验核心程序集固定路径和加载器探测目录，拒绝旧宿主配置。"
+    },
+    {
+      "id": "resource.sword-drop-recognition",
+      "title": "刀剑掉落记录、初掉落与极化归来识别",
+      "purpose": "保留 MATR 的刀剑掉落日志、播报与结果画面留档，并使用资源画面特征区分初掉落、极化归来与非掉落画面。",
+      "files": [
+        "assets/resource/base/custom/SwordDropLogAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SwordDropNotificationMatcher.cs",
+        "assets/resource/base/image/Common/极化归来.png",
+        "assets/resource/base/pipeline/Sortie.json",
+        "assets/resource/base/pipeline/Underground.json",
+        "assets/resource/base/pipeline/LRentaisen.json",
+        "assets/resource/base/pipeline/Hanapai.json",
+        "assets/resource/base/pipeline/TacticalTraining.json",
+        "assets/resource/base/pipeline/DailyTask.json"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留全部任务的 SwordDropLogAction 挂载、刀名校验与播报；初掉落只使用 [180,397,8,30] 区域的 RGB [195,13,24] ±1 全像素匹配，不恢复初掉落 OCR；极化归来使用 Common/极化归来.png 在 [60,368,121,100] 模板匹配，命中后只留档、不写掉落日志。",
+      "verification": [
+        "初掉落颜色区域全部命中时保存截图并继续识别刀名",
+        "颜色区域任一点超出容差时不判定为初掉落",
+        "极化归来模板命中时保存截图且不产出掉落记录与播报",
+        "极化归来判定排在纯色校验之前，截图不会因纯色校验被跳过",
+        "特化继续由动画 OCR 识别",
+        "SwordDropLogAction 动态编译并注册成功"
+      ],
+      "notes": "初掉落动画文字 OCR 不稳定，不能作为初掉落截图触发条件；极化归来的标志 OCR 读不到「极」，只能靠模板匹配；模板判定必须排在纯色校验之前，否则该画面会被当作非刀剑掉落画面跳过；所有坐标按 1280×720 基准执行。"
+    },
+    {
+      "id": "runtime.custom-action-loading-isolation",
+      "title": "自定义动作动态编译适配与资源隔离",
+      "purpose": "保证运行时动态编译的自定义动作能适配 MFAFramework 接口，并避免资源切换时混用不同版本的动作。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MFAExtensions.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CustomClassLoader.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 IMaaImageBuffer 截图转换适配；将自定义动作缓存和文件监听按资源目录隔离；注册时只扫描当前资源声明的 custom 目录并按绝对路径去重。",
+      "verification": [
+        "SwordDropLogAction 动态编译并注册成功",
+        "MixGreedySelectionAction 动态编译并注册成功",
+        "NewMixTargetSelectionAction 动态编译并注册成功",
+        "资源切换后不复用其他资源目录的动作缓存",
+        "不额外扫描安装目录旧资源"
+      ],
+      "notes": "MFAFramework 的 IMaaContext.GetImage() 返回 IMaaImageBuffer。若扩展方法只接受 MaaImageBuffer，动态编译失败后 MaaFramework 会在执行相关动作时报告 Action is null。资源路径混用会使旧脚本覆盖或补充当前资源动作，必须保持当前资源边界。"
+    },
+    {
+      "id": "resource.naiban-outfit-swordbook-link",
+      "title": "内番服与本丸刀帐联动",
+      "purpose": "将内番服识别结果同步至已保存的刀帐，并可按刀帐自动安排待刷取内番服的刀剑。",
+      "files": [
+        "assets/interface.json",
+        "assets/resource/base/pipeline/Expedition.json",
+        "assets/resource/base/custom/NaibanOutfitLogAction.cs",
+        "assets/resource/base/custom/NaibanOutfitSelectionAction.cs",
+        "assets/resource/base/custom/NaibanFilterClickAction.cs",
+        "assets/resource/base/custom/NaibanFindSwordAction.cs",
+        "_src/MFAAvalonia/Services/SwordBookNaibanOutfitService.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/NaibanOutfitSelectionContext.cs",
+        "_src/MFAAvalonia/Services/UpdateDataPersistenceService.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留已保存刀帐的读取与持久化边界；自动流程由入口开关覆盖 next，先移除既有安排再完成两位选刀，最后复用原开始内番流程。",
+      "verification": [
+        "识别内番服后同名已拥有条目中序号最大的记录拥有内番服",
+        "没有已拥有同名条目时最小序号记录同时登记拥有和内番服",
+        "关闭自动刷取时直接进入原开始内番流程",
+        "开启自动刷取时先确认今日内番表并移除既有安排",
+        "自动流程优先选择至多两把已拥有且缺少内番服的刀剑",
+        "目标不足或不可选时选择任意可用刀剑",
+        "自定义 action 可动态编译并注册"
+      ],
+      "notes": "自动选刀按同名已拥有条目的最大序号判断是否缺少内番服，与识别同步的同名选择规则一致。自动流程只在联动本丸刀帐开启时显示；入口覆盖不得让 E_NaibanVerifyTable 在移除和选刀之前点击开始。有显式得分过滤的刀名 OCR 统一使用 ListOcrScan.SwordNameMinScore = 0.7，覆盖内番目标及补位、自定编队选刀、远征补员、刀解和合成选材，兼容笹贯被识别成链贯时约 0.739 的得分；ScanAndClick 通过可选参数 minScore 接收刀名门槛。刀装、马匹、宝物、按钮和容量数字继续使用通用门槛 0.8；原本没有额外得分过滤的刀名识别保持原行为。资源动作必须与支持该参数及常量的应用核心配套加载。"
+    },
+    {
+      "id": "runtime.debug-log-maintenance",
+      "title": "磁盘日志轮转与自动清理",
+      "purpose": "避免 debug 目录因 MaaFramework 日志和错误截图持续累积而无限增长，同时保留近期排障证据。",
+      "files": [
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/MFAAvalonia/Helper/AppPaths.cs",
+        "_src/MFAAvalonia/Helper/MaaLogRotator.cs"
+      ],
+      "baseline_upstream": "2.13.0",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留启动清理、导出前清理、运行期切块和退出停止调用点；导出与启动复用同一套过期及容量规则，导出时关闭主日志轮转。",
+      "verification": [
+        "启动时轮转 maafw.log",
+        "清理超过三天的备份日志和截图",
+        "debug 超过 500MiB 时仅保留最新 10 个备份日志与 50 张 on_error PNG 截图",
+        "debug 恰好为 500MiB 时不触发数量限制",
+        "导出清理保留正在写入的主日志及其时间戳",
+        "日志超过 20MiB 时运行期切块",
+        "应用退出时停止日志轮询任务"
+      ],
+      "notes": "CleanupOldDebugLogs 使用跨平台 Path API；指定目录的重载供导出及隔离测试复用，导出须设置 rotateMainLog: false。MaaLogRotator 每 30 秒检查一次。不得只保留切块器而遗漏 App 启动调用，否则运行期切块不会生效。容量规则只按数量保留文件，不保证清理后低于 500MiB。"
+    },
+    {
+      "id": "runtime.log-export-package",
+      "title": "日志导出包含轮转与 GUI 日志",
+      "purpose": "保证用户反馈包能带上排查所需的全部日志，并让包内时间戳反映事件发生的真实时刻。",
+      "files": [
+        "_src/MFAAvalonia/Helper/FileLogExporter.cs",
+        "_src/MFAAvalonia/Helper/LogExportSelection.cs",
+        "_src/MFAAvalonia/Helper/AppPaths.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "确认保存位置后先在后台复用 AppPaths 的过期及容量清理，再收集文件；清理不轮转主日志。命名 Maa 日志包含清理后保留的轮转备份，GUI 日志同时收集 debug/logs 与历史根目录 logs，两个导出入口共用同一套选项，快照保留源文件时间戳。",
+      "verification": [
+        "导出包内同时存在 debug/maafw.log 与保留范围内的 debug/maafw.bak.*.log",
+        "确认保存位置后执行清理且早于收集文件，取消保存不触发清理",
+        "导出前清理包含超过 500MiB 的数量限制",
+        "勾选 GUI 日志时导出 debug/logs/log-*.log",
+        "导出对话框与关于页两个入口的产物集合一致",
+        "包内文件时间戳与源文件一致",
+        "图片分类与 vision 排除规则保持不变"
+      ],
+      "notes": "命名 Maa 日志按「以 maa 开头且以 .log 结尾」匹配，不得只认 maafw.log 而丢掉轮转文件；轮转日志往往正是崩溃或卡死现场的那一份。GUI 日志写在 AppPaths.LogsDirectory，历史布局还有根目录 logs，两处都要收集。选择规则集中在 LogExportSelection，FileLogExporter 只负责编排、计数与压缩分卷，不得再复制一份选择逻辑。"
+    },
+    {
+      "id": "external-notification.qmsg-v3",
+      "title": "QMsg 酱 v3 推送接口兼容",
+      "purpose": "确保外部通知中的 QMsg 配置可使用当前官方接口发送 QQ 私聊消息。",
+      "files": [
+        "_src/MFAAvalonia/Helper/ExternalNotificationHelper.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 /v3/send/{apiKey} 路径及 qq、msg 表单参数，不回退至旧版 /send/{apiKey}。",
+      "verification": [
+        "测试项目断言 QMsg 使用 /v3/send/{apiKey}",
+        "桌面项目构建成功",
+        "在设置页填写 QMsg Key 与接收 QQ 后可发送测试消息"
+      ],
+      "notes": "QMsg 官方 v3 文档要求使用 /v3/send/{key}。机器人 QQ 为可选项，官方 v3 推送只要求 qq 和 msg。"
+    },
+    {
+      "id": "privacy.telemetry-disabled",
+      "title": "禁用遥测与移除无效开关",
+      "purpose": "MATR 不采集、不保存且不发送任何遥测信息，避免误导用户开启无效选项。",
+      "files": [
+        "_src/MFAAvalonia/Helper/TelemetryService.cs",
+        "_src/MFAAvalonia/Helper/FileLogExporter.cs",
+        "_src/MFAAvalonia/Helper/ToastHelper.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/AboutUserControl.axaml"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留空实现兼容上游调用点，移除关于页面的帮助改进软件开关。",
+      "verification": [
+        "TelemetryService 所有入口均不采集、不保存且不发送数据",
+        "关于页面不包含 HelpImproveSoftware 绑定或说明",
+        "导出日志成功提示包含用户主动点击的问卷反馈入口"
+      ],
+      "notes": "不得恢复上游 Sentry 或任务遥测配置，除非 MATR 明确引入经用户同意的数据收集方案。问卷入口仅由用户主动点击后在浏览器打开，不属于遥测。"
+    },
+    {
+      "id": "timer.windows-scheduled-wakeup",
+      "title": "Windows 计划任务定时唤醒",
+      "purpose": "在 MATR 与模拟器都未运行时，由 Windows 计划任务到点启动当前安装目录的 MATR.exe，并执行该定时器选定的实例任务。",
+      "files": [
+        "_src/MFAAvalonia/AppRuntime.cs",
+        "_src/MFAAvalonia/Services/WindowsScheduledTaskDefinition.cs",
+        "_src/MFAAvalonia/Services/WindowsScheduledTaskPlanner.cs",
+        "_src/MFAAvalonia/Services/WindowsScheduledTaskClient.cs",
+        "_src/MFAAvalonia/Services/WindowsScheduledTaskSyncService.cs",
+        "_src/MFAAvalonia/Helper/PlatformTimerScheduler.cs",
+        "_src/MFAAvalonia/Helper/ValueType/TimerExternalStartMatch.cs",
+        "_src/MFAAvalonia/ViewModels/Other/TimerModel.cs",
+        "_src/MFAAvalonia/Views/Windows/RootView.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/TimerSettingsUserControlModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/TimerSettingsUserControl.axaml",
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/Markdown.Avalonia.Html.Tests/StartupLaunchTargetResolverTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 PlatformTimerScheduler.RescheduleAll 的平台接管点，以及定时器时间、重复规则、动作、实例与强制定时执行开关变化后的重新排程调用；升级上游定时器模型时重新接入同步服务，不把系统计划任务逻辑并入 TimerModel。新进程收到 --autostart --instance 时必须解析、加载并切换至指定实例后再启动；无法解析时中止，不得回退到当前实例。",
+      "verification": [
+        "定时时间、重复规则、实例或强制定时执行开关变化后同步系统计划任务",
+        "配置未变化时不重建计划任务",
+        "禁用、停止任务动作、未选重复日期或实例失效的定时器不创建计划任务并清理旧任务",
+        "关闭 MATR 不影响计划任务，只有禁用、删除定时器或改为停止任务时删除",
+        "退出程序前补跑尚未执行的同步并记录保留的计划任务数量",
+        "任务实例仍在运行时可再次触发（并行实例策略）",
+        "安装目录整体移动后清理旧位置留下的计划任务，旧路径仍存在时不清理",
+        "计划任务以当前登录用户身份运行、不要求管理员权限、补执行错过的计划且不限制运行时长",
+        "实例列表尚未加载时跳过同步，不误删计划任务",
+        "非 Windows 平台不创建计划任务",
+        "新进程冷启动按 --instance 切换至指定实例，未解析的实例不回退当前实例",
+        "计划任务转发启动与命令行冷启动都会回写应用内定时器触发标记，同一分钟不再重复触发同一个定时器",
+        "外部启动只覆盖同分钟、同实例、动作为开始任务且已启用的定时器，跨分钟或它实例的定时任务不受影响",
+        "测试断言任务名称、命令行参数、任务 XML、配置指纹、同步决策、残留清理决策与外部启动去重判定"
+      ],
+      "notes": "系统计划任务通过 schtasks.exe 与任务 XML 创建，统一放在 MATR 任务文件夹下，名称包含安装目录归属令牌，避免开发目录与运行目录互相覆盖。任务说明写入配置指纹，指纹包含任务模板、命令行、程序路径、工作目录与重复规则，但不包含开始边界日期，因此不会每天重建。计划任务独立于 MATR 进程状态：关闭程序不取消定时，设置界面与日志都要明确这一点。并行实例策略必须为 Parallel：IgnoreNew 会让长期运行的 MATR 任务实例阻塞后续每天的触发，实测再次触发返回 -2147020576 且不启动新进程。appsettings.json 记录上次同步的归属令牌与可执行文件路径，用于安装目录移动后的残留清理；目录被整体删除的情况无法自动清理，必须在更新公告中提示用户删除前先关闭定时开关。外部触发（计划任务转发与命令行 --autostart）必须经 TimerModel.MarkScheduledStartHandled 回写 LastTriggered：2026-09-13 15:30 实测缺少回写时，计划任务在 15:30:00 启动后应用内计时器在 15:30:51 又触发一次，配合强制定时执行把刚启动的任务停掉重启，唤醒本丸在同一分钟内重启了两次游戏。"
+    },
+    {
+      "id": "timer.instance-handoff",
+      "title": "定时触发的实例间任务交接",
+      "purpose": "让应用内定时器、Windows 计划任务转发和命令行自动启动统一协调同实例或同设备上正在运行的任务队列。",
+      "files": [
+        "_src/MFAAvalonia/Services/ScheduledTaskHandoffService.cs",
+        "_src/MFAAvalonia/ViewModels/Other/TimerModel.cs",
+        "_src/MFAAvalonia/Views/Windows/RootView.axaml.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Other/InstanceTabViewModel.cs",
+        "_src/MFAAvalonia/Assets/Localization/Strings.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.en-US.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.ja-JP.resx",
+        "_src/MFAAvalonia/AppRuntime.cs",
+        "_src/MFAAvalonia/Services/WindowsScheduledTaskSyncService.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "应用内定时触发与外部自动启动共用交接服务，并按目标实例与控制设备串行。A→A 始终协调；A→B 只在控制目标相同时协调。不开启强制时仅等待普通活动任务自然结束，最多 10 分钟；超时或遇到特殊任务时取消本次启动。强制等待期间持续识别新出现的冲突并按规则停止，直到处理器任务链和 MaaTasker 清理完成；强制且平滑时依据 MFATask.IsOrdinaryTask 等当前任务完成一圈，无等待上限；其它冲突队列立即停止。任务页与实例列表以处理器运行态更新，不以待执行队列数量单独判定。",
+      "verification": [
+        "桌面项目构建成功",
+        "普通任务分类读取现有 IsOrdinaryTask 元数据，不按显示名称硬编码",
+        "应用内定时触发与命令行自动启动采用同一套冲突规则",
+        "同设备上的并发定时触发串行交接",
+        "强制等待期间新出现的同设备冲突也会被停止",
+        "处理器与 MaaTasker 停止清理完成后才启动目标任务",
+        "A→A 在设备身份缺失或变化时仍识别为同实例",
+        "A→B 仅同设备协调，不同设备并行",
+        "未强制时普通任务最多等待 10 分钟，超时保留原队列并取消本次启动",
+        "平滑强制等待普通任务完成一圈且没有等待上限",
+        "特殊任务在平滑强制下立即停止",
+        "停止期间任务队列计数归零后页面和实例列表仍显示运行，直到处理器结束"
+      ],
+      "notes": "定时执行的持久化键与 --forceStart、--finish-current-round 参数保持兼容；UI 文案使用“强制定时执行”。设备标识按控制器现有目标信息比较，缺失标识只允许 A→A 的同实例规则生效；同设备交接锁覆盖等待与目标启动，强制模式持续停止新冲突。"
+    },
+    {
+      "id": "ui.about-tutorial-replay",
+      "title": "关于页使用教程重播",
+      "purpose": "让桌面端「关于我们 → 使用教程」真正重播现成的多步引导，而不是只弹一句桌面端不提供的提示。",
+      "files": [
+        "_src/MFAAvalonia/Views/UserControls/Settings/AboutUserControl.axaml.cs",
+        "_src/MFAAvalonia/Views/Mobile/RootViewContent.axaml.cs",
+        "_src/MFAAvalonia/Views/UserControls/TeachingTipOverlay.axaml.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "关于页按钮通过视觉树定位到共用根壳 RootViewContent 并调用其 TryStartTutorial()；首次自动播放条件（正常启动且 UI.HasCompletedFirstUseTutorial 为 false）保持不变，不得恢复成上游的纯提示占位。",
+      "verification": [
+        "关于页点击使用教程会从首页开始重播多步引导",
+        "首次启动仍按未完成标记自动播放一次",
+        "取不到根壳时记录警告并提示回到任务页重试"
+      ],
+      "notes": "上游 v2.16.1 的桌面 AboutUserControl 中 StartTutorial_Click 只弹「桌面版暂不提供移动端教程。」；教程本身在共享根壳（RootViewContent 的 TutorialOverlay，桌面由 RootView.axaml 承载）里实现，桌面同样可用。"
+    },
+    {
+      "id": "ui.about-clear-cache-scope",
+      "title": "关于页清理缓存范围",
+      "purpose": "登记关于页「清理缓存」的既定范围与「除正在写入的文件外全部删除」的语义，避免升级上游时被改成清理其它目录或保留日志。",
+      "files": [
+        "_src/MFAAvalonia/Views/UserControls/Settings/AboutUserControl.axaml.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 MATR 的清理范围（AppPaths.DataRoot/debug 与 AppPaths.LogsDirectory）与删除失败项被跳过的语义，不因日志承载工作记录与日课台账而缩小范围。",
+      "verification": [
+        "所有实例 Tasker 已释放后才开始清理",
+        "debug 下除被占用文件外的条目全部删除",
+        "正在写入的 debug/logs/log-*.log 删除失败时只跳过该项",
+        "被占用文件所在的目录保留并留待下次清理",
+        "清理后重建 debug 与 AppPaths.LogsDirectory 目录"
+      ],
+      "notes": "清理范围包含 debug/logs 下的日志、daily-task-completion.log、log_screencap 与 debug/on_error 截图；工作记录页历史与日课台账会一并清空，属于既定行为。2026-09-15 实测：Directory.Delete(path, true) 在目录内存在被占用文件时仍会删除其余条目，只保留被占用项与其所在目录，「占用文件导致同目录其它文件残留」不成立。"
+    },
+    {
+      "id": "ui.tutorial-highlight-targets",
+      "title": "教学引导高亮目标解析",
+      "purpose": "让教学引导的高亮框对准 MATR 当前的控件，而不是沿用上游的控件索引与写死像素补偿。",
+      "files": [
+        "_src/MFAAvalonia/Views/Mobile/RootViewContent.axaml.cs",
+        "_src/MFAAvalonia/Views/UserControls/TeachingTipOverlay.axaml.cs",
+        "_src/MFAAvalonia/Assets/Localization/Strings.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.zh-Hant.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.en-US.resx",
+        "_src/MFAAvalonia/Assets/Localization/Strings.ja-JP.resx"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "任务列表顶部按钮的教程步骤必须按 MATR 合并后的顺序取目标（0=全选/全不选、1=添加任务、2=重置、3=开始/停止）；需要同时高亮多个控件时用 TutorialStep.FindTargets 并取矩形并集，不得用 CutoutPadding 的写死像素补相邻按钮。",
+      "verification": [
+        "全选步骤只高亮合并后的全选/全不选按钮",
+        "添加/重置步骤高亮添加任务与重置两个按钮的并集",
+        "文案与合并后的单按钮一致（四个语言资源同步）",
+        "目标解析失败时清掉高亮而不是保留上一次的框",
+        "只露出一部分的目标会被 BringIntoView 滚入可视区",
+        "教学提示按步骤输出一次目标与坐标诊断日志"
+      ],
+      "notes": "上游教程按 5 个按钮布局写死：index 0 往右补 50 像素覆盖「全不选」、index 2 往右补 50 像素覆盖「重置」。MATR 把「全选/全不选」合并为一个按钮后索引整体左移，原来的补偿会圈到相邻按钮。诊断日志 [教学提示] 步骤#N 记录目标控件、目标矩形、高亮矩形与遮罩尺寸，用于核对高亮位置，确认稳定后可降级为 Debug。"
+    },
+    {
+      "id": "resource.sword-drop-notification-gui-log",
+      "title": "刀剑掉落播报同步实时日志",
+      "purpose": "命中刀剑掉落播报名单时，同时输出系统通知与执行实例的实时 GUI 日志，但不新增工作记录文件日志。",
+      "files": [
+        "assets/resource/base/custom/SwordDropLogAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SwordDropNotificationMatcher.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留原有刀剑掉落文件词条与工作记录解析格式；播报命中后复用通知文本写入执行任务所属实例的 GUI 面板，并关闭该次 AddLog 的文件日志写入。",
+      "verification": [
+        "命中播报名单时同时出现系统通知与 GUI 日志",
+        "未命中播报名单时不新增 GUI 播报日志",
+        "刀剑掉落文件词条格式与数量不变",
+        "多实例运行时 GUI 日志进入执行任务所属实例"
+      ],
+      "notes": "MaaProcessor.AddLog 的 writeToFileLog=false 只跳过文件日志，不跳过 GUI 面板集合与平台日志发布；不得改用普通 AddLog，否则会额外生成 [Record] 行并干扰 WorkRecordBuilder 的刀剑掉落统计。"
+    },
+    {
+      "id": "forge-calculator.aux-recognition-tasker",
+      "title": "限锻计算器识别屏幕使用独立执行器",
+      "purpose": "界面侧识别不再排队等待正在运行的流水线，避免点击「识别屏幕」时界面卡死。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/ForgeCalculatorViewModel.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 MaaProcessor 的独立识别执行器及其回收调用点，保留界面侧的异步执行与带超时轮询。",
+      "verification": [
+        "主 tasker 空闲时直接使用主 tasker 识别",
+        "流水线运行期间点击识别屏幕界面保持可响应",
+        "独立执行器创建失败时回退主 tasker 并给出提示",
+        "实例关闭与主连接切换后不残留设备连接"
+      ],
+      "notes": "主 tasker 正在跑流水线时，AppendRecognition 提交的识别要等整轮运行结束才被执行，界面直接等待就会 AppHang（2026-09-22 实测）。独立执行器与主 tasker 共享 Resource、自带控制器，只在主 tasker 运行或停止中时启用；不得改成无条件创建，否则每次识别都会新建一条设备连接。"
+    },
+    {
+      "id": "runtime.single-instance-pipe-access",
+      "title": "单实例命名管道权限拒绝处理",
+      "purpose": "避免既有实例以不同权限级别运行时，第二次启动被错误报告为程序启动失败。",
+      "files": [
+        "_src/MFAAvalonia/AppRuntime.cs",
+        "_src/Markdown.Avalonia.Html.Tests/AppRuntimeSingleInstanceTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 TryForwardLaunchCommand 对 UnauthorizedAccessException 的处理；发生权限拒绝时视为既有实例已接管，新进程直接退出。",
+      "verification": [
+        "启动一个既有实例后再次启动不会显示程序启动失败弹窗",
+        "回归测试断言权限拒绝分支存在"
+      ],
+      "notes": "命名管道可能因既有实例与新进程的权限级别不同而拒绝连接。该情况不是应用程序集或运行时缺失，不能继续落入启动总异常处理。"
+    },
+    {
+      "id": "warehouse.ocr-item-name-corrections",
+      "title": "仓库所持道具 OCR 名称修正",
+      "purpose": "将已知的物品名称 OCR 误识别还原为正式物品名，避免重复物品或错误名称写入仓库数据。",
+      "files": [
+        "_src/MFAAvalonia/Services/WarehouseScanDraftService.cs",
+        "_src/Markdown.Avalonia.Html.Tests/WarehouseScanDraftServiceTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 NormalizeOtherItemName 中套纸笔、狮子螺钾鞍与口团子的固定修正规则；实时扫描、历史草稿归一化和已保存名称匹配必须共用该入口。",
+      "verification": [
+        "套纸笔归一化为一套纸笔",
+        "狮子螺钾鞍归一化为狮子螺钿鞍",
+        "口团子归一化为一口团子",
+        "仓库物品名称定向测试通过"
+      ],
+      "notes": "不要只在仓库页面显示层替换名称，否则已保存草稿与重新扫描的名称无法统一，可能出现重复物品。"
+    },
+    {
+      "id": "ui.data-last-updated",
+      "title": "仓库与刀帐最后更新时间",
+      "purpose": "让用户可在仓库和刀帐页面确认各自正式数据的最后保存时间。",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "_src/MFAAvalonia/Services/DataLastUpdatedService.cs",
+        "_src/MFAAvalonia/Services/LastUpdatedTimeFormatter.cs",
+        "_src/MFAAvalonia/Services/UpdateDataPersistenceService.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WarehouseViewModel.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/SwordBookViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/WarehouseView.axaml",
+        "_src/MFAAvalonia/Views/Pages/SwordBookView.axaml",
+        "_src/Markdown.Avalonia.Html.Tests/LastUpdatedTimeFormatterTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留仓库与刀帐两个独立配置键、ISO 8601 持久化格式、手动保存和更新数据任务两个写入点，以及保存完成后的页面属性刷新。自动识别提示与最后更新时间必须经同一个文本绑定并使用 SukiLowText，不能拆成两个会独立换行的控件。仓库说明末尾保留句号，说明与最后更新时间直接相连，不使用额外分隔符。",
+      "verification": [
+        "首次打开页面显示最后更新：暂无",
+        "手动保存仓库后仅仓库时间更新",
+        "手动保存刀帐后仅刀帐时间更新",
+        "更新数据任务仅保存仓库或刀帐时更新对应时间",
+        "同时保存两类数据时两边均显示各自时间",
+        "最后更新时间格式化测试通过",
+        "桌面项目构建成功"
+      ],
+      "notes": "配置时间不属于更新数据任务的调度成功时间：前者反映正式数据写入时刻，后者用于决定任务是否到期。两个用途与键空间必须保持独立。"
+    },
+    {
+      "id": "storage.honmaru-data-directory",
+      "title": "本丸仓库与刀帐独立数据目录",
+      "purpose": "将默认配置中的仓库和刀帐数据迁入固定本丸数据目录，为后续隔离预留内部结构，同时不暴露多本丸界面。",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationManager.cs",
+        "_src/MFAAvalonia/Configuration/MFAConfiguration.cs",
+        "_src/MFAAvalonia/Services/HonmaruDataStore.cs",
+        "_src/Markdown.Avalonia.Html.Tests/HonmaruDataStoreTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "首次启动先备份完整 config.json，再原子写入 config/honmaru/default/warehouse.json 与 swordbook.json 并读回验证；manifest 写入成功后才移除四个旧字段。迁移完成后，默认配置的四个既有键透明转向独立数据文件。",
+      "verification": [
+        "旧 config.json 含四个字段时会备份并迁入两个 JSON 后清理旧字段",
+        "迁移失败时旧字段保持可读，后续启动可再次迁移",
+        "迁移完成后既有仓库、刀帐读写只更新本丸数据目录",
+        "本丸页面不出现名称、切换或管理入口",
+        "定向迁移测试和桌面项目构建成功"
+      ],
+      "notes": "工作记录不参与本次迁移，继续使用 config/saved_work_records.json。config/honmaru/default 是内部固定目录，不代表用户可管理的账号或本丸。"
+    },
+    {
+      "id": "ui.warehouse-chart-all-history",
+      "title": "仓库图表全部历史记录范围",
+      "purpose": "让用户取消全部预设时间范围后查看完整的核心资源变化历史。",
+      "files": [
+        "_src/MFAAvalonia/Services/WarehouseResourceHistoryFilter.cs",
+        "_src/MFAAvalonia/Services/WarehouseChartTimeAxis.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WarehouseViewModel.cs",
+        "_src/Markdown.Avalonia.Html.Tests/WarehouseComparisonChartTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 WarehouseChartRange.All：再次点击已选时间按钮时切换到该状态，筛选保留全部记录，图表横轴按完整记录的最早与最新时间生成。",
+      "verification": [
+        "首次打开仓库页面默认选中 7 天",
+        "再次点击已选时间按钮后三个按钮均未选中",
+        "无选中范围时 60 天前的记录仍显示",
+        "重新选择 24 小时、7 天或 30 天后恢复对应筛选",
+        "定向过滤测试通过",
+        "桌面项目构建成功"
+      ],
+      "notes": "All 仅是内部范围状态，界面不新增全部按钮；三个时间按钮均未选中即为全部记录。时间轴在全部范围不超过一天时显示时分，其它情况显示月日。"
+    },
+    {
+      "id": "naiban-report.ocr-work-record",
+      "title": "内番报告 OCR 结果与实时播报",
+      "purpose": "通过 OCR 与颜色识别内番结算，将四种结果写入工作记录、显示本地通知，并按独立开关实时推送外部通知。",
+      "files": [
+        "assets/resource/base/pipeline/Interruption.json",
+        "assets/resource/base/custom/NaibanReportLogAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/NaibanReportResultParser.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/NaibanReportColorDetector.cs",
+        "_src/MFAAvalonia/Models/WorkRecord.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/WorkRecordsViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/WorkRecordsView.axaml"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留三种内番分组、两行刀剑名与增长标记 ROI；保留内番结果独立列表，并在保存、合并和旧存档中初始化为空。金色区域必须避开数字且使用宽色域，允许数字、边框和抗锯齿造成部分遮挡。",
+      "verification": [
+        "四种状态解析测试通过",
+        "金色渐变与数字遮挡容错测试通过",
+        "工作记录解析、保存与合并测试通过",
+        "内番报告 pipeline 集成测试通过",
+        "桌面项目构建成功"
+      ],
+      "notes": "2026-12-10。日志数据只用于本丸数据页面，不参与内番报告 pipeline。重复命中同一报告时只关闭画面，不重复写日志、弹窗或实时推送。"
+    },
+    {
+      "id": "external-notification.run-summary",
+      "title": "外部通知结束报告与实例交接",
+      "purpose": "在任务正常完成时发送可选内容丰富的报告，并在实例切换时合并连续运行记录。",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "_src/MFAAvalonia/Services/ExternalNotificationRunSummary.cs",
+        "_src/MFAAvalonia/Services/ExternalNotificationReportFormatter.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/FocusHandler.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SwitchInstanceAction.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/ExternalNotificationSettingsUserControlModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExternalNotificationSettingsUserControl.axaml",
+        "assets/resource/base/custom/NaibanReportLogAction.cs",
+        "assets/resource/base/custom/SwordDropLogAction.cs",
+        "assets/resource/base/custom/ResourcePointLogAction.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留运行时内存摘要、固定结束摘要、五项默认关闭的拓展开关与实例交接会话；不得重新解析工作记录文件，也不得恢复旧的自定义成功或失败文案。",
+      "verification": [
+        "结束报告格式化器定向测试通过",
+        "刀剑掉落测试通过",
+        "桌面项目构建成功",
+        "正常完成时发送一条报告，停止或失败不发送部分成功报告",
+        "实例切换后由最后一个实例发送合并报告"
+      ],
+      "notes": "即时刀剑掉落的系统通知与 GUI 日志仍由全局刀剑掉落播报及名单控制；仅外部即时发送额外读取拓展开关。任务收获中的刀剑汇总不受即时播报名单影响。内番结果实时推送与结束报告中的后勤动态相互独立。"
+    },
+    {
+      "id": "ui.task-settings-subpage-navigation",
+      "title": "切换设置时自动关闭下级设置页",
+      "purpose": "在切换另一项任务设置或进入全局设置时关闭当前下级设置页，避免旧页面遮挡新设置。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/Pages/TaskQueueViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/TaskQueueView.axaml.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "保留 IsCommon 切换至全局设置时的关闭逻辑，并在 TaskQueueView.SetOption 打开另一项设置前关闭下级页。",
+      "verification": [
+        "切换到另一项任务设置后自动返回设置列表",
+        "进入全局设置后自动返回设置列表",
+        "用户确认测试通过"
+      ],
+      "notes": "下级设置页由 IsSubPageOpen 控制；只切换常规/全局面板可见性不会清除此状态，因此需在导航切换入口显式关闭。"
+    },
+    {
+      "id": "task-options.record-slot-decoupling",
+      "title": "任务部队与部队记录槽独立配置",
+      "purpose": "允许七类常驻任务分别选择操作部队和恢复编队使用的部队记录槽。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs",
+        "_src/Markdown.Avalonia.Html.Tests/TaskRecordSlotTests.cs",
+        "assets/interface.json",
+        "assets/resource/announcement/0-v0.15.6 更新公告.md"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "旧任务缺少新增的部队记录选项时，从同任务的选择部队索引继承记录槽；已有记录槽索引保持不变。记录选项位于部队选项之后，并只覆盖补充刀装、任务刷花恢复和白山修刀恢复使用的三个公共 node。",
+      "verification": [
+        "旧任务分别沿用部队一到部队五的记录槽",
+        "改选部队后已保存记录槽保持不变",
+        "七类任务的三十五组部队与记录槽组合互不干扰",
+        "独立刷花、长期远征和战术强化多记录流程保持原用途",
+        "记录槽定向测试九项通过",
+        "桌面项目构建成功"
+      ],
+      "notes": "不要从部队 case 中恢复记录槽点击目标，否则操作部队会再次与记录槽绑定。战术强化的出阵条件多记录流程与本选项用途不同，两者应继续并存。"
+    },
+    {
+      "id": "silhouette.client-extracted-library",
+      "title": "客户端剪影图库与共用截图尺寸归一化",
+      "purpose": "使用本机游戏安装包和热更新生成图库，替换第三方素材；统一独立工具和战术强化的图库路径与截图坐标。",
+      "files": [
+        "_src/MFAAvalonia/Services/SilhouetteService.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/SilhouetteViewModel.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/TacticalTargetSwordRecognition.cs",
+        "_src/MFAAvalonia/Models/SilhouetteTemplate.cs",
+        "tools/extract_silhouettes.py",
+        "assets/resource/base/image/silhouette",
+        "_src/Markdown.Avalonia.Html.Tests/TacticalTargetSwordTests.cs"
+      ],
+      "baseline_upstream": "2.16.1",
+      "last_verified_upstream": "2.16.1",
+      "migration_strategy": "两入口统一使用 SilhouetteService.TemplateDirectory；截图归一化集中在服务内部，任务端不再重复换算。图库只读取 base/image/silhouette，不回退旧路径。图鉴号精确映射现有名册名称，保留同刀不同形态编号，以兼容按刀名筛选。",
+      "verification": [
+        "剪影服务九项回归测试通过，包含客户端图库全部图片加载、真实日本号画面、目标保留与非目标刷新和双倍截图尺寸",
+        "桌面项目构建通过，使用 -p:UsedAvaloniaProducts= 避免 Avalonia 构建遥测写入受限目录",
+        "修正旧可信度与分支顺序断言后，剪影和战术目标测试37项全部通过；Windows x64 Release发布成功，开发区254个发布文件与核心程序集哈希一致，保留4个既有原生运行库。"
+      ],
+      "notes": "2026-11-14 提取321张、214个编号，其中安装包304张、热更新17张；保留动态阈值、黑白一致评分与现有任务可信度门槛。旧断言已按当前95%起始门槛、99%分界、严格分差及目标分支顺序修正。未执行游戏刷新或消耗道具。 后续按用户确认的活动规则移除85张极化素材，现保留236张、129个编号；提取工具跳过极化并清理旧次残留。 按用户进一步要求移除髭切、膝丸中间形态的5张素材，目前保留231张、124个编号；每把同名刀剑只保留最初普通形态编号。"
+    },
+    {
+      "id": "honmaru.extension-overview",
+      "title": "本丸扩展入口与数据总览前端",
+      "purpose": "在仓库之前按安装内容显示扩展标签，提供左侧同步区域和数据总览布局。",
+      "files": [
+        "_src/MFAAvalonia/ViewModels/Pages/HonmaruViewModel.cs",
+        "_src/MFAAvalonia/Views/Pages/HonmaruView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HonmaruView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Services/ExtensionContentService.cs"
+      ],
+      "notes": "仅 Windows 显示；只检测安装根目录 extension/ 直接包含的 .matrext 文件，扩展名不区分大小写，不递归子目录。空目录、其他文件和根目录的包不触发显示。重启生效。当前仅提供前端，不执行包内容。 左侧功能导航采用整行主题色高亮、文字强调和左侧短竖条，自定义单选模板移除圆圈。 总览移除重复页标题，账号三列、资源四加三布局；部队与工房自适应并排或上下排列。左侧导航可收起为图标栏，提供提示与展开按钮。 最新布局调整：部队摘要与内番工房固定上下排列，工房去除行图标，不再按窗口宽度并排。"
+    },
+    {
+      "id": "settings.extension-preferences",
+      "title": "扩展设置及入口统一隐藏",
+      "purpose": "仅存在扩展内容时插入设置分组，分别保存读取和仓库同步偏好。",
+      "files": [
+        "_src/MFAAvalonia/Services/ExtensionContentService.cs",
+        "_src/MFAAvalonia/Views/Pages/SettingsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExtensionSettingsUserControl.axaml",
+        "_src/MFAAvalonia/Views/UserControls/Settings/ExtensionSettingsUserControl.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/ExtensionSettingsViewModel.cs"
+      ],
+      "notes": "本丸标签与设置共用本次启动检测结果；仅检测 extension/ 目录下的 .matrext 文件。无包时不向设置目录插入扩展分组。设置分组命名为本丸数据；使用与现有设置一致的 GlassCard、左侧标题和右侧控件布局。仓库同步间隔以小时显示，最小0.5小时、按0.5小时递增，默认1小时，全局配置以秒保存；旧配置归整到0.5至24小时范围内的半小时间隔。游戏日志读取间隔以秒设置。",
+      "verification": [
+        "桌面项目构建通过，0错误",
+        "git diff --check通过"
+      ]
+    },
+    {
+      "id": "honmaru.overview-log-reader",
+      "title": "数据总览游戏日志读取",
+      "purpose": "将手动同步及自动读取接入当前实例ADB设备，展示日志确认的总览状态。",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewReader.cs",
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/Markdown.Avalonia.Html.Tests/GameOverviewLogParserTests.cs",
+        "_src/MFAAvalonia/Services/GameOverviewWorkStatus.cs",
+        "_src/MFAAvalonia/Services/GameOverviewDataStore.cs"
+      ],
+      "notes": "仅在扩展入口存在时运行；页面构造后启动自动读取调度。按当前ADB设备串行读取，首次按需申请 ADB root，自动读取开启时跨轮询及手动同步复用，关闭自动读取、切换设备或退出时恢复本服务申请的权限。自动读取关闭时，单次手动同步结束即恢复。扩展加载遇到缺少方法时记录方法签名。普通出阵成功即标记出阵中，前进响应更新点位，战斗明确结束、返回本丸或权威队伍状态变化时更新出阵状态；部队卡片按远征结束时间显示已归来，表体应用所持刀剑页相同的单元格区外边距修正，所有卡片均显示边框。 所持刀剑页启动时可恢复已保存快照，运行期间只在手动同步后刷新；切换账号或设备时清除旧列表。自动读取继续更新其他工作区。内存缓存原始字节，后续只传输新增部分；缩短、头部或边界指纹改变时重建；32MB上限。只接受HTTP200与业务status0；按账号重建字段，字段独立记录观察时间。加速符未映射，部队保留原始状态数字，工房仅显示记录与结束时间。读取器接口升级至v2，按当前实例全局选项中的客户端类型和其它客户端包名定位HttpRequestCollect，并在包名改变时重置增量缓存；包名按Android应用标识校验。仓库同步未接入。 最新补充：按 maamaru-engine 国服映射读取道具8及assist_item_id8的加速符余额，实测1040。工房与内番按UTC+8结束时间判定完成，各槽位独立绿色完成文字，运行中显示不带年份的结束时间，每秒刷新显示但不触发采集。空闲不显示完成。 扩展快照保存在config/honmaru/extension/<账号哈希>.json，仅按账号隔离，不兼容旧设备分层格式，保留字段观察时间和采集时间，以临时文件原子替换，不落盘原始日志或凭据。 最新展示调整：删除读取成功提示；部队状态显示待命、远征中、出阵中等中文，仅用于展示。远征地图使用/conquest.summary的连续field_id，1至20按每章4张转为几-几；成功派遣响应可关联对应请求补充地图，不能使用conquest子对象的粘性field_id。 槽位按数字升序横向排列，窄窗口允许换行；锻刀槽根据forge_slot_max或forge_slot补齐已开启工坊，修复槽根据repair_slot_max或repair_slot补齐已开启工坊；即使响应未包含槽位数组也按已读取容量生成空闲槽，未读取容量时显示暂无工坊信息。内番展示饲马、耕作、切磋两位成员，优先使用对应sword_id，再通过持有刀剑记录映射serial_id，空成员显示未指派。 延迟修复：/conquest/start、/conquest/complete和/conquest/cancel响应的summary同样更新地图；补齐/conquest/cancel的party状态更新，不再等待再次打开远征页。 最新样式：内番锻刀修刀各自使用浅底分区，工坊UniformGrid按槽位数量均分，不再固定宽度换行；成员分行，空切磋只显示一次未指派。部队状态字号16，格式为远征中，2-1，MM-dd HH:mm:ss。实测部队5读取field_id16显示4-4。 部队逐项添加较深主题色底及细边框卡片；字体层级统一为区块标题20、后勤标题18、具体内容14、辅助标签13。正文及辅助文字分别使用SukiText与SukiLowText，保留完成状态绿色。 部队及内番工房统一使用overview-inset边框样式；饲马耕作切磋与锻冶所工坊编号标签16号半粗，内容14号；锻刀槽位标签统一为锻冶所。 启动从账号快照文件中按CollectedAt选择最近一份并恢复展示，保留原同步时间与字段观察时间，标注上次保存的数据。每账号仍只覆盖保存一份最新快照，不累积历史，不递归读取旧设备目录。 保存部队原始状态及归来时间；每秒按UTC+8期限更新展示，原始状态仍为远征中且归来时间已到时显示绿色远征已归来，保留地图时间，不改写原始状态。 配色动态跟随主题：标题、资源数值与进行中状态使用SukiPrimaryColor；正文SukiText适度弱化、辅助文字SukiLowText，卡片沿用主题淡色与边框。完成绿在浅深色主题采用对应对比度，不固定蓝色。 降低主题色文字饱和度：标题使用中性色混入12%主题色，资源和进行中状态混入23%；浅深模式分别使用适当中性色，主题色改变后随界面计时刷新，不改变原有导航选中与完成绿色。 账号资料新增审神者与属国，直接读取/login/start的name和server_name，保留字段观察时间；宽窗口五列，窄窗口三列换行。 账号资料展示按最新要求只保留审神者、属国和审神者等级三列，不再显示本丸名称和近侍。 资源摘要第二排顺序为委托符、加速符、小判。 区块标题字号按最新要求由20减为19。 最新布局：内番、锻刀、修刀拆为三个独立区块卡片，移除内番与工房共用外层；区块标题统一18，部队名称、饲马耕作切磋和锻冶所工坊标签统一14。 字号对齐现有页面：区块标题16、正文和数值14、辅助说明12，移除账号资源等局部16至17号覆盖及未使用标题样式；动态生成工坊内容同样通过样式继承。 用户可见总览入口名称统一为状态总览。",
+      "verification": [
+        "桌面构建通过",
+        "解析测试4项通过",
+        "真实模拟器连续读取两次成功，17字段且账号一致，已恢复普通权限",
+        "解析及状态格式测试10项通过",
+        "真实模拟器两次读到加速符1,040",
+        "解析与状态测试13项通过，覆盖槽位排序、空闲工坊和内番成员映射"
+      ]
+    },
+    {
+      "id": "honmaru.extension-warehouse-sync",
+      "title": "扩展资源同步与状态总览折叠卡片",
+      "purpose": "手动及独立自动同步核心资源和客户端道具库存到仓库，按数据时间保护已有记录，并支持各卡片折叠。",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewWarehouseSync.cs",
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MFAAvalonia/Services/GameItemNames.cs",
+        "_src/MFAAvalonia/Services/HonmaruDataStore.cs",
+        "_src/MFAAvalonia/Services/UpdateDataPersistenceService.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/Markdown.Avalonia.Html.Tests/GameOverviewWarehouseSyncTests.cs"
+      ],
+      "notes": "仓库同步在既有本丸存储锁内校验并原子保存，同步七项核心资源及/home完整道具库存；消耗品按客户端类型1编号名称写入其他道具，加速符继续写入核心资源以避免重复。未覆盖道具保留，按字段观察时间过滤旧数据；核心资源变更合并为单个完整快照历史点，时间取快照中最新成功游戏响应的日志时间，而非字段最近观察时间、日志文件读取完成时间或点击同步时间。仓库更新时间与历史点使用同一快照时间。完全旧数据拒绝，部分旧字段跳过。相同快照指纹和相同余额不重复写入；手动仓库保存会清除扩展指纹。自动同步独立读取缓存，不要求自动读取开启，旧数据用Toast非阻塞提醒，相同自动拒绝去重；读取失败不伪装成功。状态总览六张卡片提供与工作记录相同的右侧上下箭头折叠，资源按钮留在标题栏。 六张卡片展开内容顶部使用与工作记录一致的主题边框色1像素标题分隔线，收起时隐藏；扩展页不显示仓库最后更新时间。",
+      "verification": [
+        "仓库同步定向测试5项通过",
+        "桌面构建通过"
+      ]
+    },
+    {
+      "id": "honmaru.navigation-heading-style",
+      "title": "功能导航与其他资源标题箭头统一",
+      "purpose": "统一两处可折叠侧栏的标题字体与线形箭头。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/WarehouseView.axaml",
+        "_src/MFAAvalonia/Views/Pages/WarehouseView.axaml.cs"
+      ],
+      "notes": "功能导航标题使用其他资源一致的15号半粗及#7B8798；其他资源箭头改用ChevronLeft Size20，收起时旋转180度，保持原折叠行为。 功能导航标题的折叠箭头位于标题栏最右侧。 功能导航按钮使用可拉伸内容模板，避免通用按钮内部横向 StackPanel 按内容宽度测量导致箭头紧贴文字；展开时箭头固定在侧栏标题最右侧，收起时仍可展开。"
+    },
+    {
+      "id": "honmaru.held-swords-table",
+      "title": "扩展所持刀剑表",
+      "purpose": "提供只读刀剑列表、可配置列、排序筛选与属性满值展示。",
+      "files": [
+        "_src/MFAAvalonia/Models/HeldSwordRow.cs",
+        "_src/MFAAvalonia/Services/HeldSwordTableData.cs",
+        "_src/MFAAvalonia/ViewModels/Pages/DataLookupModels.cs",
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MFAAvalonia/Views/Pages/HeldSwordsView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HeldSwordsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/TeamStatusView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "assets/resource/base/GameSwordCatalog.json",
+        "tools/extract_game_sword_catalog.py",
+        "_src/Markdown.Avalonia.Html.Tests/HeldSwordTests.cs",
+        "_src/Markdown.Avalonia.Html.Tests/SwordExpCurveTests.cs"
+      ],
+      "notes": "从成功响应中的完整刀剑池建立列表，其他响应只更新已有数据；账号隔离，最新快照持久化。默认等级降序；数值表头排序，保护/部队/刀种多选筛选，不勾选即全部，上锁包含喜爱。右键表头选择列，支持拖动列、调整宽度及配置保存，横向滚动条常驻。等级悬停显示升级和经验详情，双击整列切换累计经验；刀名悬停显示身份编号。未极化刀只要有足够修行累计经验，就在悬停中同时显示当前等级和扣除修行经验后的极化后等级；未实装极化形态时按普通形态刀种推导极后曲线；已极化刀直接显示按累计经验换算后的 199 上限等级，不再并列当前游戏等级；未达到 Lv.199 时显示距离下一级所需经验，达到上限后显示已达上限。单元格仍显示游戏当前等级，排序继续使用累计经验。仅生存和侦察显示小号斜体内番已提升/总量，已满属性标金色。静态资料由本机游戏配置提取，可重建，不含账号敏感字段。 最新排序约定：等级列无论显示等级还是累计经验，均仅按累计经验排序，不以等级优先；默认累计经验降序。 保护列最小宽度120，加载既有列宽时同样钳制，保证表头和筛选提示完整；上锁使用金色实心锁，喜爱使用金色实心星，无锁留空，悬停及无障碍名称保留中文状态。搜索框按最新要求保留。 表头列设置与筛选共用活动菜单引用，新开前显式关闭旧菜单；菜单关闭后释放引用，隐藏或卸载刀剑页时关闭弹层，防止连续点击堆叠。 保护列最新宽度改为82；同步压缩本表表头横向内边距和排序图标留白，避免为隐藏的排序图标空占宽度而加宽整列；旧版本120以内保护列宽自动收紧至82。",
+      "verification": [
+        "刀剑、解析与缓存定向测试29项通过",
+        "真实设备完整刀剑池260振",
+        "Windows Release发布通过"
+      ]
+    },
+    {
+      "id": "honmaru.package-workspaces",
+      "title": "独立程序集扩展工作区与更新保护",
+      "purpose": "每个.matrext独立决定入口、UI和呈现逻辑；更新保留用户管理的扩展。",
+      "files": [
+        "_src/MATR.ExtensionSdk/",
+        "_src/MATR.DefaultExtensions/",
+        "_src/MFAAvalonia/Services/ExtensionPackageLoader.cs",
+        "_src/MFAAvalonia/Services/ExtensionContentService.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Helper/UpdatePathProtection.cs",
+        "_src/MFAAvalonia/Helper/VersionChecker.cs",
+        "_src/MFAAvalonia/Helper/PendingUpdateDeletionHelper.cs",
+        "_src/MFAUpdater/Program.cs",
+        "tools/build_extensions.py",
+        "tools/pack_extension.py",
+        "tools/pack_all.ps1",
+        "tools/pack_win.ps1",
+        "tools/pack_mac.ps1"
+      ],
+      "notes": "用有效包清单动态生成导航；默认三包独立包含UI程序集与嵌入资源，宿主不引用默认扩展项目。公共SDK只提供状态JSON、配置资源路径、仓库写入及生命周期。扫描元数据不执行扩展，逐包隔离加载上下文；私有依赖优先，公共UI/SDK共享。创建、首次挂载、更新及Tick异常隔离。重启生效，不从缓存或启动逻辑恢复被删除包。更新全流程跳过安装根extension并拦截增量删除和待删清单，不覆盖或补回任何扩展。所持刀剑整页大卡片，数字列紧凑；表头覆盖通用主题模板去除无排序时占位；金色直接动态资源绑定；菜单监听IsChecked变化使模板复选框立即生效。",
+      "verification": [
+        "63项定向测试通过，覆盖包校验/移除/隔离加载/首次挂载与回调失败/真实AXAML和列设置/更新目录保护",
+        "Windows Release发布并覆盖根目录，主库摘要一致",
+        "macOS osx-arm64交叉发布成功，未实机验证",
+        "SDK独立示例编译打包成功，宿主发布依赖不包含默认UI程序集"
+      ]
+    },
+    {
+      "id": "honmaru.harvest-records",
+      "title": "日志收获记录扩展",
+      "purpose": "新增第四个默认扩展，按账号保存游戏日志明确给出的刀剑获取和资源奖励记录。",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MATR.DefaultExtensions/Workspaces.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml.cs",
+        "tools/build_extensions.py",
+        "_src/Markdown.Avalonia.Html.Tests/GameOverviewLogParserTests.cs"
+      ],
+      "notes": "成功响应中的明确奖励清单只要包含可解析的物品数量就生成记录；参考maamaru-engine校准映射，奖励类型4为小判、类型5编号1至5为基础资源、类型1编号8为加速符，其他物品保留类型和编号并标记未知。解析顶层reward/item/season_reward及result.reward；战斗奖励合计计入bonus和月卡加成。来源根据接口解析，无法判断时标记未知；资源余额快照不用于推断流水。记录按账号持久化并按事件标识去重。出阵奖励关联成功前进响应中的square_id及出阵请求地图。工具栏可切换刀剑/资源、按包含与排除词搜索、按时间筛选、查看当前筛选结果汇总及确认清除。当前刀剑静态目录没有稀有度字段，页面显示未知，不推测。",
+      "verification": [
+        "收获事件解析定向测试通过，覆盖失败战斗响应过滤、资源奖励、地图点位关联及余额不入账",
+        "MATR.DefaultExtensions项目构建通过"
+      ]
+    },
+    {
+      "id": "tasks.hyakki",
+      "title": "百鬼迎击任务集成",
+      "purpose": "为百鬼迎击接入任务独立换队长、同步后勤和工作记录映射。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsDecision.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsHelper.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs"
+      ]
+    },
+    {
+      "id": "tasks.hyakki-enhance",
+      "title": "百鬼强化任务集成",
+      "purpose": "为百鬼强化接入独立换队长、同步后勤与工作记录映射。",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsDecision.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/CaptainSettingsHelper.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Services/WorkRecordBuilder.cs"
+      ]
+    },
+    {
+      "id": "honmaru.overview-duty-progress",
+      "title": "状态总览时间与内番进度",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MATR.DefaultExtensions/Services/GameOverviewWorkStatus.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/DefaultOverviewView.axaml",
+        "_src/MATR.DefaultExtensions/Views/Pages/DefaultOverviewView.axaml.cs"
+      ],
+      "notes": "保留内番槽位唯一编号及快照复制；结束时间在前、剩余时长在后。内番分工作和刀剑独立展示紧凑属性进度，满值为绿色MAX。同步同时更新根目录核心DLL和独立扩展包。 内番剩余可提升量显示为还差N，已满为绿色MAX。 饲马展示防御和机动，耕作展示生存和侦察，切磋展示打击和冲力；全未安排时仅显示一次未指派。 最新布局隐藏未指派工作与空槽，已指派工作均分宽度；两项属性在成员卡片实际可用宽度达到260时同排，否则上下排列。 最新数值样式仅展示当前值/上限和满值绿色MAX，不显示还差N，工作标题左对齐。"
+    },
+    {
+      "id": "honmaru.team-equipped-mobility",
+      "title": "部队装备后机动与总览三列",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MATR.DefaultExtensions/Models/HeldSwordRow.cs",
+        "_src/MATR.DefaultExtensions/Services/HeldSwordTableData.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/TeamStatusView.axaml.cs",
+        "tools/extract_game_sword_catalog.py"
+      ],
+      "notes": "部队机动合计本体、刀装、马匹和已强化宝物，缺失加成时显示未读取；悬停展示分项。本体数据不改写。总览内番固定三列；完成的事项不显示结束时间。发布时同步核心DLL与独立扩展包。"
+    },
+    {
+      "id": "honmaru.activity-sortie-status",
+      "title": "活动出阵状态识别",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs"
+      ],
+      "notes": "识别eventsally的活动编号及部队，成功响应才标记出阵；活动上下文不被待命补丁或非活动结束的单场结算清除；返回本丸或is_event_finish完成后清除。eventforward更新点位。 真实活动关卡字段为event_field_id，请求解析兼容field_id并优先event_field_id，支持Data方括号表单末尾字段。测试使用真实请求格式。"
+    },
+    {
+      "id": "honmaru.team-expedition-countdown",
+      "title": "部队状况远征倒计时",
+      "files": [
+        "_src/MATR.DefaultExtensions/Views/Pages/TeamStatusView.axaml.cs"
+      ],
+      "notes": "远征结束时间下方逐秒显示剩余时长，仅更新文本；到期后重建归来状态并隐藏时间。 归来和剩余时间共用字号11、常规字重及灰色样式；卡片取消空地图行并收紧内边距、行距和最小高度；首次默认展示部队一成员。 远征完成文案统一为远征归来。"
+    },
+    {
+      "id": "honmaru.duty-result-columns",
+      "title": "内番结算双列及属性映射",
+      "files": [
+        "_src/MATR.DefaultExtensions/Views/Pages/DutyRecordsView.axaml.cs"
+      ],
+      "notes": "结算两列分别展示工作对应属性，以-和↑表示不变及增长，仅显示已提升/可提升总量；单项满值底色。客户端up_type为1机动2防御3侦察4生存5打击6冲力，汇总及搜索共用映射。已有记录直接重新渲染。 提升比例使用中文括号包围，如生存↑（3/23）。 最新增长项使用主题绿色及+实际增长量，如生存+1（3/23），替代箭头。"
+    },
+    {
+      "id": "honmaru.event-name-catalog",
+      "title": "全量活动与关卡名称对照",
+      "files": [
+        "tools/extract_game_event_catalog.py",
+        "_src/MATR.DefaultExtensions/Resources/GameEventCatalog.json",
+        "_src/MATR.DefaultExtensions/Services/GameEventNames.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/TeamStatusView.axaml.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/DefaultOverviewView.axaml.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "客户端静态表生成249活动和929关卡的嵌入式对照，保留来源哈希。展示时共用复合键转换，原始快照及历史记录保持编号，未知值保留编号；不推断未适配的活动机制。 卡片内容按按钮实际可用宽度约束，活动名居中自动换行，缩放后仍在边框内。 内容容器使用水平居中，修复模板横向容器拉伸时短内容偏左，选中与未选中卡片保持一致。"
+    },
+    {
+      "id": "honmaru.duty-growth-progress",
+      "title": "内番总览显示已提升值与可提升总量",
+      "files": [
+        "_src/MATR.DefaultExtensions/Views/Pages/DefaultOverviewView.axaml.cs"
+      ],
+      "notes": "静态刀剑表的属性_up为可提升总量，个体属性_up为剩余量，两者相减得到已提升值。数字与进度条使用同一成长比例，剩余为零保留绿色MAX，零总量显示0/0及满进度；缺失或异常数据不回退到面板数值。"
+    },
+    {
+      "id": "honmaru.item-name-catalog",
+      "title": "客户端物品名称库",
+      "files": [
+        "tools/extract_game_item_catalog.py",
+        "_src/MFAAvalonia/Services/GameItemNames.cs",
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "物品获取记录按客户端ItemConst及ItemData.getRewardName的类型分发，嵌入2541条类型与编号名称映射，覆盖消耗品、刀剑、装备、景趣、特殊语音、点击特效及资源，货币类型4/50分别为小判/甲州金。工具extract_game_item_catalog.py保留来源哈希；未知编号保留原文。旧未知物品按类型和ID重新展示名称，记录去重纳入类型以防跨类别碰撞。"
+    },
+    {
+      "id": "honmaru.harvest-kind-picker",
+      "title": "收获种类下拉选择及日期布局",
+      "files": [
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml.cs"
+      ],
+      "notes": "收获记录顶部刀剑、物品、内番合并为下拉选择，默认物品，选择后同步表格、搜索提示及内番内容；全部时间按钮移至第二行日期筛选最左侧。收获物任务测试的日志预期同步现有方括号后空格格式。 收获筛选区统一38逻辑像素高度，操作按钮统一100宽；移除类别下拉框模板外层额外内边距，使可见边框与搜索及日期输入框同高。 类别下拉框宽度同时统一为100，与操作按钮同为100×38逻辑像素。"
+    },
+    {
+      "id": "honmaru.forge-harvest",
+      "title": "锻刀获取及公式记录",
+      "files": [
+        "_src/MFAAvalonia/Services/GameOverviewLogParser.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml.cs",
+        "_src/MATR.DefaultExtensions/Views/Pages/HarvestRecordsView.axaml"
+      ],
+      "notes": "按用户最新要求，锻刀收获仅从成功领取、加速领取或即时完成响应中明确返回的刀剑ID及个体编号生成，按账号和个体编号去重，时间使用响应时间。停止履历导入与公式存储展示，旧履历导入记录在加载时过滤；本地已撤回98条履历导入并保留实际成功领取的宗三左文字。"
+    },
+    {
+      "id": "honmaru.training-status",
+      "title": "状态总览修行进度",
+      "purpose": "读取本丸当前外出修行的刀剑和结束时间，并在重启后从最近快照恢复显示。",
+      "files": [
+        "_src/MATR.GameLogReaderSdk/GameOverviewSnapshot.cs",
+        "_src/MATR.GameLogReader/Services/GameOverviewLogParser.cs",
+        "_src/MFAAvalonia/Views/Pages/DefaultOverviewView.axaml",
+        "_src/MFAAvalonia/Views/Pages/DefaultOverviewView.axaml.cs"
+      ],
+      "notes": "修行卡片位于部队摘要之后、内番之前。只读取/home当前响应中的evolution.back序号与结束时间，不依据历史送出记录；通过持有刀剑快照匹配名称。刀剑名称、结束时间和倒计时单行显示在标题行；空状态显示当前没有修行中的刀剑，字号与正文统一。运行中按结束时间每秒刷新倒计时，超过24小时显示为天数和时分秒。修行数据随本丸快照保存，应用重启后恢复上次读取状态。"
+    },
+    {
+      "id": "honmaru.harvest-date-time-filter",
+      "title": "收获记录日期与时间筛选",
+      "purpose": "为刀剑、物品和内番收获记录筛选补充精确的时分范围。",
+      "files": [
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/DutyRecordsView.axaml.cs"
+      ],
+      "notes": "起止范围显示单个日期时间筛选框；选择日期后自动打开对应的24小时制时间滚轮，应用后在同一框内显示日期和时分。再次打开筛选框的日期面板可重新选择时间，时间精确到分钟。未选时间时，开始日期从当日零时起、结束日期包含整日；清除日期时同时清除对应时间。物品、刀剑及内番筛选和数据汇总共用时间边界。"
+    },
+    {
+      "id": "task.allow-list-migration-and-daily-skip",
+      "title": "许可名单迁移与日课失败出口",
+      "files": [
+        "_src/MFAAvalonia/Services/SwordAllowListService.cs",
+        "_src/MFAAvalonia/Configuration/InstanceConfiguration.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessorManager.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/MixFindAllowedMaterialAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ForgeDisassembleSelectAction.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/AllowListUserControlModel.cs",
+        "assets/resource/base/pipeline/DailyTask.json"
+      ],
+      "notes": "旧全局或 default 文件名单先备份并原子复制到缺键实例，保留来源；按任务所属实例读取，空名单初始化为统一默认名单；失败时清空本轮刀解及锻刀路由，不写完成台账。实例保存失败传播异常并回滚 SetValue 内存值。"
+    },
+    {
+      "id": "logistics.instance-runtime-state",
+      "title": "后勤运行状态按实例隔离",
+      "files": [
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/LogisticsRuntimeState.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerRecognition.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimerAction.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionTimeTracker.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/ExpeditionReturnTracker.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SmartWaitTracker.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/SmartWaitAction.cs",
+        "assets/resource/base/custom/SwordDropLogAction.cs",
+        "assets/resource/base/custom/ResourcePointLogAction.cs",
+        "_src/Markdown.Avalonia.Html.Tests/LogisticsIsolationTests.cs"
+      ],
+      "notes": "运行开始、结束、取消及释放时替换实例状态；动作捕获引用，旧运行清理不影响新运行。恢复监控只读取自身等待窗口。计时状态严格按执行器定位，保留通用归属辅助方法。无 pipeline 或配置迁移；真实双实例游戏流程未验证。"
+    },
+    {
+      "id": "startup.native-library-paths",
+      "title": "发布原生库固定加载路径",
+      "files": [
+        "_src/MFAAvalonia.Desktop/CoreLibraryLayout.targets",
+        "tools/pack_win.ps1"
+      ],
+      "notes": "构建与发布时将 NetBeauty 搬迁的原生库恢复到清单声明的运行时目录，并为依赖清单 native 中实际存在的库写入 localPath，保留标准运行时目录并避免宿主仅搜索根目录。Windows 打包检查所有 native 路径与文件，并要求存在 SkiaSharp。保持启动检测顺序和重复库清理逻辑。"
+    },
+    {
+      "id": "activity-goal-pt.hyakki-manual-only",
+      "title": "百鬼迎击日期计划固定手动",
+      "files": [
+        "_src/MFAAvalonia/Helper/ActivityGoalPtSettings.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/Custom/GoalPtCheckRecognition.cs",
+        "_src/Markdown.Avalonia.Html.Tests/AutoGoalPtTests.cs",
+        "assets/interface.json"
+      ],
+      "notes": "百鬼迎击在难度选择页读取累计 PT，该画面不显示活动结束时间，因此单独任务和活动综合都不提供自动时间模式。HK_日期计划仅保留手动起止日期；历史 HK_时间设置 自动配置在加载时迁回手动日期，运行时也拒绝为百鬼迎击执行结束时间 OCR。其它活动的自动日期计划保持不变。"
+    },
+    {
+      "id": "task.multiselect-responsive-columns",
+      "title": "多选组自适应列数",
+      "files": [
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs"
+      ],
+      "notes": "仅单 case 复选项参与外层分列，多 case 组独占整行并拉伸；多选组靠左按控件实际自然宽度测量列宽，避免字数估算的额外留白；完整16项在300 DIP宽度下至少三列；使用布局内部宽度，不重复扣除外边距。宽度足够时同排显示多个选项，收窄时自动减少列数。"
+    },
+    {
+      "id": "task-options.inline-input-natural-width",
+      "title": "内联输入框与下拉框保持相同宽度布局",
+      "files": [
+        "_src/MFAAvalonia/Helper/TaskOptionGenerator.cs"
+      ],
+      "notes": "疲劳处理等 InlineLabel 文本输入框使用与普通下拉框相同的 5:6 比例列，在右侧控件列内显示并随面板调整宽度；保留远征专用布局及框内文本对齐方式。"
+    },
+    {
+      "id": "honmaru.harvest-history",
+      "title": "本丸收获历史随游戏快照保存",
+      "files": [
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/MFAAvalonia/Services/GameOverviewDataStore.cs",
+        "_src/MFAAvalonia/Services/HarvestHistoryStore.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/ExtensionOverviewView.PageState.cs",
+        "_src/MFAAvalonia/Views/Pages/HarvestRecordsView.axaml.cs",
+        "_src/MFAAvalonia/Views/Pages/DutyRecordsView.axaml.cs"
+      ],
+      "notes": "桌面启动时在读取器可用时初始化本丸单例。手动和自动采集按绑定本丸及账号合并物品、刀剑和内番历史，遵守各本丸的停用设置，页面仅展示历史及处理手动清除。"
+    },
+    {
+      "id": "performance.pipeline-timing",
+      "title": "桌面性能设置共享识别与操作时间",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "_src/MFAAvalonia/Configuration/PipelineTiming.cs",
+        "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/PerformanceUserControlModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/PerformanceUserControl.axaml"
+      ],
+      "notes": "从 assets/resource/base/default_pipeline.json 的 Default 读取默认时间，仅在全局配置保存用户修改的字段。各实例加载资源时对未显式指定时间的 node 应用覆盖，空闲执行器在配置变化后重新初始化。恢复默认清除覆盖，不改写资源包。"
+    },
+    {
+      "id": "performance.ocr-threads",
+      "title": "Windows x64 全局 CPU OCR 推理线程数",
+      "files": [
+        "_src/MFAAvalonia/Configuration/ConfigurationKeys.cs",
+        "_src/MFAAvalonia/Configuration/CpuOcrSettings.cs",
+        "_src/MFAAvalonia/App.axaml.cs",
+        "_src/MFAAvalonia/ViewModels/UsersControls/Settings/PerformanceUserControlModel.cs",
+        "_src/MFAAvalonia/Views/UserControls/Settings/PerformanceUserControl.axaml",
+        "tools/patches/MaaFramework-6.1.0-rc.1-cpu-ocr-no-spin.patch",
+        "tools/verify_release.py"
+      ],
+      "notes": "性能设置允许所有实例共用 1～8 个 CPU OCR 推理线程，默认 4。启动时设置进程环境变量 MATR_OCR_THREADS，Windows x64 原生补丁在检测和识别会话创建时读取，保留关闭自旋。变更后重启应用生效，GPU 和 macOS 不受影响。"
+    },
+    {
+      "id": "updater.asset-selection-download-integrity",
+      "title": "更新资产兼容性筛选与下载完整性校验",
+      "files": [
+        "_src/MFAAvalonia/Helper/VersionChecker.cs",
+        "_src/MFAAvalonia/Helper/GitHubAssetPriority.cs",
+        "_src/MFAAvalonia/Helper/DownloadStreamCopier.cs",
+        "_src/MFAAvalonia/Properties/AssemblyInfo.cs",
+        "_src/MFAAvalonia.Update.Tests/MFAAvalonia.Update.Tests.csproj",
+        "_src/MFAAvalonia.Update.Tests/GitHubAssetPriorityTests.cs",
+        "_src/MFAAvalonia.Update.Tests/DownloadStreamCopierTests.cs"
+      ],
+      "notes": "回移 MFAAvalonia #291、#299、e5239a7 与 357a230。按完整标签匹配系统、架构和宿主标签，错误平台、错误架构、校验文件、签名文件与错误安装包格式不得进入候选；MATR 标签优先于通用包，通用包优先于 MFAAvalonia 与 MXU。下载限制连续空闲时间并核对 Content-Length，零字节、截断与超时均视为失败，清理残包后重试。回归测试覆盖 Windows、macOS、Linux、安卓、资源包和流式复制超时。"
+    }
+  ]
+}

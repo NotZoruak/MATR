@@ -60,6 +60,8 @@ desktop.ini
 !/docs/images/*.png
 !/docs/CONTRIBUTING.md
 !/docs/分支流程.md
+!/docs/upstream-customizations.md
+!/docs/upstream-customizations.json
 
 # 本地参考仓库（仅供开发时查阅）
 /_reference/
