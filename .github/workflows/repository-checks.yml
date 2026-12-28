@@ -1,4 +1,4 @@
-name: repository-checks
+name: 检查 · 构建与回归测试
 
 on:
   pull_request:

@@ -1,4 +1,4 @@
-name: mirrorchyan_release_note
+name: 分发 · 同步 MirrorChyan 更新说明
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: labels
+name: 协作 · 仓库标签同步
 
 on:
   pull_request:

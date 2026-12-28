@@ -1,4 +1,4 @@
-name: issue-labels
+name: 协作 · Issue 自动分类
 
 on:
   issues:

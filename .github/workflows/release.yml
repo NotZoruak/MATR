@@ -1,4 +1,4 @@
-name: MATR 桌面与安卓发布草稿
+name: 发布 · 多平台构建与打包
 
 on:
   push:

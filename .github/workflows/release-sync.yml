@@ -1,4 +1,4 @@
-name: release-sync
+name: 发布 · 同步 main 到 develop
 
 on:
   push:

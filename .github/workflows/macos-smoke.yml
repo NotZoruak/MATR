@@ -1,4 +1,4 @@
-name: macOS 启动冒烟验证
+name: 检查 · macOS 启动验证
 
 on:
   workflow_dispatch:

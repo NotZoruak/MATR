@@ -1,4 +1,4 @@
-name: pull-request-labels
+name: 检查 · PR 分支、标题与标签
 
 on:
   pull_request:
