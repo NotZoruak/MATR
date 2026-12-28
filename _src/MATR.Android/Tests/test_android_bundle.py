@@ -443,7 +443,7 @@ def verify(apk, expected_version=None):
         "U_EndAfterReturnHome", "EC_TerminateRound", "EC_RoundComplete",
         "TT_CheckRoundComplete", "TT_VerifyNonTargetSilhouettePopup",
     }
-    assert len(options["安卓选择活动"]["cases"]) == 6
+    assert len(options["安卓选择活动"]["cases"]) == 7
     activity_sync = yes("A_同步后勤")["pipeline_override"]
     assert activity_sync["AC_SyncLogistics"]["next"] == ["MatrAndroidBattleExpeditionStart"]
     assert activity_sync["E_AllTeamsBusy"] == {
@@ -453,6 +453,7 @@ def verify(apk, expected_version=None):
     assert activity_sync["E_TimerStart"]["next"] == ["MatrAndroidBattleCloseExpedition"]
     assert activity_sync["E_CheckTimerExpired"]["enabled"] is True
     activity_prefixes = {
+        "沉眠于地下的千两箱": "U_",
         "海陆联队": "RB_",
         "秘宝之里": "HP_",
         "百鬼强化": "HE_",
@@ -470,15 +471,26 @@ def verify(apk, expected_version=None):
     assert flower["FB_IsSwordSelect"]["action"]["custom_action"] == "FlowerBrushSwordSelectionAction"
     assert options["安卓刷花次数"]["inputs"][0]["default"] == "1"
     desktop = json.loads((ROOT / "assets/interface.json").read_bytes())
+    activity_entries = {
+        case["pipeline_override"]["Activity"]["next"][0]
+        for case in desktop["option"]["选择活动"]["cases"] if case["name"] != "当前活动"
+    }
+    for task_list, entry in ((desktop["task"], "Activity"), (tasks, "MatrAndroidActivityEntry")):
+        assert [task["entry"] for task in task_list if task["name"] == "活动综合"] == [entry]
+        assert all(task["entry"] not in activity_entries for task in task_list), "活动只能在活动综合中选择"
     assert interface["version"] == (expected_version or desktop["version"])
     assert interface["mirrorchyan_rid"] == "MATR"
     assert interface["github"] == "https://github.com/NotZoruak/MATR"
     selection = options["安卓选择活动"]
+    assert selection["default_case"] == "沉眠于地下的千两箱"
+    underground = next(case for case in selection["cases"] if case["name"] == selection["default_case"])
+    assert underground["pipeline_override"]["Activity"]["next"] == ["Underground"]
     assert selection["label"] == "选择活动"
     expected = [case.get("label", case["name"]) for case in desktop["option"]["选择活动"]["cases"]
                 if case["name"] != "当前活动"]
     assert [case["label"] for case in selection["cases"]] == expected
     desktop_activity_case_names = {
+        "沉眠于地下的千两箱": "沉眠于地下的千两箱",
         "海陆联队": "联队战",
         "秘宝之里": "秘宝之里",
         "百鬼强化": "对大规模作战强化计划",
