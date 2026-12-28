@@ -24,7 +24,7 @@ jobs:
             echo "::error::请先按 docs/分支流程.md 配置发布同步 App，暂停打 tag"
             exit 1
           fi
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         id: app
         with:
           app-id: ${{ vars.SYNC_APP_ID }}
