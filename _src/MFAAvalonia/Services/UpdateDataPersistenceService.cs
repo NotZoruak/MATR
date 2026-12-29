@@ -63,6 +63,14 @@ public static class UpdateDataPersistenceService
         {
             DefaultValueHandling = DefaultValueHandling.Include,
         };
+        // 扫描可能漏掉未实装条目，也可能误识别其编号，均保留已保存的记录。
+        var locked = ConfigurationManager.Current.GetValue<List<string>>(ConfigurationKeys.SwordBookUnreleased, []);
+        if (locked.Count > 0)
+        {
+            var saved = ConfigurationManager.Current.GetValue<List<SwordBookPortraitState>>(ConfigurationKeys.SwordBookEntries, []);
+            states.RemoveAll(row => locked.Contains(row.Number));
+            states.AddRange(saved.Where(row => locked.Contains(row.Number)));
+        }
         var serializedStates = JArray.FromObject(
             states,
             Newtonsoft.Json.JsonSerializer.Create(serializerSettings));

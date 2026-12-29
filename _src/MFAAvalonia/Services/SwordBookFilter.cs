@@ -1,11 +1,13 @@
 namespace MFAAvalonia.Services;
 
-/// <summary>刀帐列的拥有状态筛选。</summary>
+/// <summary>刀帐列的筛选。</summary>
 public enum SwordBookFilter
 {
     All,
     Owned,
     Unowned,
+    Normal,
+    Kiwame,
 }
 
 /// <summary>刀帐拥有状态筛选匹配器。</summary>

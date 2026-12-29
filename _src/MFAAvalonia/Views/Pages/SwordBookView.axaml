@@ -20,6 +20,9 @@
         </DataTemplate>
     </UserControl.Resources>
     <UserControl.Styles>
+        <Style Selector="Grid.unreleased">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
         <Style Selector="TextBlock.filter-caption">
             <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
         </Style>
@@ -124,7 +127,12 @@
                         </Border>
                     </Border>
                 </Popup>
-                <TextBlock Grid.Column="2" Text="刀名" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <ComboBox Grid.Column="2" Classes="book-filter" Classes.active="{Binding FormFilter.IsColumnFiltered}" FontSize="12"
+                          HorizontalContentAlignment="Center"
+                          ItemsSource="{Binding FormFilterOptions}"
+                          SelectedItem="{Binding FormFilter}"
+                          ItemTemplate="{StaticResource FilterOptionTemplate}"
+                          SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
                 <ComboBox Grid.Column="3" Classes="book-filter" Classes.active="{Binding OwnedFilter.IsColumnFiltered}" FontSize="12"
                           HorizontalContentAlignment="Center"
                           ItemsSource="{Binding OwnedFilterOptions}"
@@ -162,15 +170,20 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="pages:SwordBookRowViewModel">
                         <cards:GlassCard IsAnimated="False" CornerRadius="8" Padding="18,10" Margin="0,0,0,6" HorizontalAlignment="Stretch">
-                            <Grid ColumnDefinitions="52,84,170,*,*,*,*,*" ColumnSpacing="2">
+                            <cards:GlassCard.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding ReleaseActionText}" Command="{Binding ToggleReleasedCommand}" />
+                                </ContextMenu>
+                            </cards:GlassCard.ContextMenu>
+                            <Grid Classes.unreleased="{Binding !Released}" ColumnDefinitions="52,84,170,*,*,*,*,*" ColumnSpacing="2">
                                 <TextBlock Text="{Binding Number}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Type}" VerticalAlignment="Center" FontWeight="Bold" />
                                 <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" />
-                                <CheckBox Grid.Column="3" IsChecked="{Binding Owned}" HorizontalAlignment="Center" />
-                                <CheckBox Grid.Column="4" IsChecked="{Binding Wounded}" HorizontalAlignment="Center" />
-                                <CheckBox Grid.Column="5" IsChecked="{Binding TrueSword}" HorizontalAlignment="Center" />
-                                <CheckBox Grid.Column="6" IsChecked="{Binding InnerCare}" HorizontalAlignment="Center" />
-                                <CheckBox Grid.Column="7" IsChecked="{Binding Casual}" HorizontalAlignment="Center" />
+                                <CheckBox IsEnabled="{Binding Released}" Grid.Column="3" IsChecked="{Binding Owned}" HorizontalAlignment="Center" />
+                                <CheckBox IsEnabled="{Binding Released}" Grid.Column="4" IsChecked="{Binding Wounded}" HorizontalAlignment="Center" />
+                                <CheckBox IsEnabled="{Binding Released}" Grid.Column="5" IsChecked="{Binding TrueSword}" HorizontalAlignment="Center" />
+                                <CheckBox IsEnabled="{Binding Released}" Grid.Column="6" IsChecked="{Binding InnerCare}" HorizontalAlignment="Center" />
+                                <CheckBox IsEnabled="{Binding Released}" Grid.Column="7" IsChecked="{Binding Casual}" HorizontalAlignment="Center" />
                             </Grid>
                         </cards:GlassCard>
                     </DataTemplate>

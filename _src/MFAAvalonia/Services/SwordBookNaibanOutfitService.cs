@@ -19,6 +19,7 @@ public static class SwordBookNaibanOutfitService
         if (!TryLoadCatalog(catalogPath, out var catalog))
             return [];
 
+        var unreleased = ConfigurationManager.Current.GetValue<List<string>>(ConfigurationKeys.SwordBookUnreleased, []);
         var states = ConfigurationManager.Current.GetValue<List<SwordBookPortraitState>>(
             ConfigurationKeys.SwordBookEntries,
             []);
@@ -27,7 +28,7 @@ public static class SwordBookNaibanOutfitService
 
         return (from catalogItem in catalog
                 join state in states on catalogItem.Number equals state.Number
-                where state.Owned
+                where state.Owned && !unreleased.Contains(state.Number)
                 group new { catalogItem, state } by catalogItem.Name into nameGroup
                 let selected = nameGroup
                     .OrderByDescending(item => ParseNumber(item.catalogItem.Number))
@@ -53,6 +54,7 @@ public static class SwordBookNaibanOutfitService
         if (names.Count == 0 || !TryLoadCatalog(catalogPath, out var catalog))
             return [];
 
+        var unreleased = ConfigurationManager.Current.GetValue<List<string>>(ConfigurationKeys.SwordBookUnreleased, []);
         var states = ConfigurationManager.Current.GetValue<List<SwordBookPortraitState>>(
             ConfigurationKeys.SwordBookEntries,
             []);
@@ -65,7 +67,7 @@ public static class SwordBookNaibanOutfitService
         {
             var candidates = (from catalogItem in catalog
                               join state in states on catalogItem.Number equals state.Number
-                              where catalogItem.Name == name
+                              where catalogItem.Name == name && !unreleased.Contains(state.Number)
                               orderby ParseNumber(catalogItem.Number) descending
                               select state).ToList();
             var target = candidates.FirstOrDefault(state => state.Owned)
