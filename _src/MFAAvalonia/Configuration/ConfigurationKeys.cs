@@ -41,6 +41,7 @@ public static class ConfigurationKeys
     public const string FormationPresets = "FormationPresets";
 
     /// <summary>刀帐立绘拥有状态。</summary>
+    public const string SwordBookUnreleased = "SwordBookUnreleased";
     public const string SwordBookEntries = "SwordBookEntries";
 
     /// <summary>仓库数据与核心资源历史。</summary>

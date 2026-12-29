@@ -169,11 +169,8 @@ public sealed class HonmaruDataStore
             if (!EnsureMigrated())
                 return;
             var existing = LoadJson(SwordBookPath, new SwordBookDocument());
-            WriteJsonAtomically(SwordBookPath, new SwordBookDocument
-            {
-                Entries = [.. entries.Select(CloneSwordBookEntry)],
-                LastUpdatedAt = existing.LastUpdatedAt,
-            });
+            existing.Entries = [.. entries.Select(CloneSwordBookEntry)];
+            WriteJsonAtomically(SwordBookPath, existing);
         }
     }
 
@@ -195,6 +192,25 @@ public sealed class HonmaruDataStore
             existing.LastUpdatedAt = value;
             WriteJsonAtomically(WarehousePath, existing);
         }
+    }
+
+    /// <summary>单独保存未实装编号，扫描和立绘同步只更新条目。</summary>
+    private void SaveUnreleasedNumbers(List<string> numbers)
+    {
+        lock (_syncRoot)
+        {
+            if (!EnsureMigrated())
+                return;
+            var document = LoadJson(SwordBookPath, new SwordBookDocument());
+            document.UnreleasedNumbers = [.. numbers];
+            WriteJsonAtomically(SwordBookPath, document);
+        }
+    }
+
+    private List<string> GetUnreleasedNumbers()
+    {
+        lock (_syncRoot)
+            return LoadJson(SwordBookPath, new SwordBookDocument()).UnreleasedNumbers ?? [];
     }
 
     /// <summary>读取刀帐最后更新时间。</summary>
@@ -224,6 +240,7 @@ public sealed class HonmaruDataStore
         {
             ConfigurationKeys.WarehouseData => GetWarehouseData(),
             ConfigurationKeys.WarehouseLastUpdatedAt => GetWarehouseLastUpdatedAt(),
+            ConfigurationKeys.SwordBookUnreleased => GetUnreleasedNumbers(),
             ConfigurationKeys.SwordBookEntries => GetSwordBookEntries(),
             ConfigurationKeys.SwordBookLastUpdatedAt => GetSwordBookLastUpdatedAt(),
             _ => null,
@@ -249,6 +266,9 @@ public sealed class HonmaruDataStore
                 return true;
             case ConfigurationKeys.WarehouseLastUpdatedAt when value is string warehouseUpdatedAt:
                 SaveWarehouseLastUpdatedAt(warehouseUpdatedAt);
+                return true;
+            case ConfigurationKeys.SwordBookUnreleased when value is List<string> numbers:
+                SaveUnreleasedNumbers(numbers);
                 return true;
             case ConfigurationKeys.SwordBookEntries:
                 try
@@ -402,6 +422,7 @@ public sealed class HonmaruDataStore
 
     private sealed class SwordBookDocument
     {
+        public List<string> UnreleasedNumbers { get; set; } = [];
         public List<SwordBookPortraitState> Entries { get; set; } = [];
         public string? LastUpdatedAt { get; set; }
     }
@@ -415,6 +436,7 @@ public static class HonmaruDataStoreService
 
     private static bool IsManagedKey(string key) => key is ConfigurationKeys.WarehouseData
         or ConfigurationKeys.WarehouseLastUpdatedAt
+        or ConfigurationKeys.SwordBookUnreleased
         or ConfigurationKeys.SwordBookEntries
         or ConfigurationKeys.SwordBookLastUpdatedAt;
 
