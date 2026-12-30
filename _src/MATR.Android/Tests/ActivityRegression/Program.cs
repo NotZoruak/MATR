@@ -134,7 +134,7 @@ internal static class ActivityRegression
 
     private static void CheckNativeDecode()
     {
-        var library = NativeLibrary.Load(Path.GetFullPath("runtimes/win-x64/native/MaaFramework.dll"));
+        var library = NativeLibrary.Load(Path.Combine(AppContext.BaseDirectory, "runtimes", "win-x64", "native", "MaaFramework.dll"));
         NativeLibrary.SetDllImportResolver(typeof(Program).Assembly, (name, assembly, path) =>
             name == "libMaaAgentServer.so" ? library : 0);
         using var source = new Real.SKBitmap(300, 300);
