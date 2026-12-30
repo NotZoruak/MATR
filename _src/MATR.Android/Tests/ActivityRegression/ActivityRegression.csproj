@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Agent/Agent.csproj" />
+    <PackageReference Include="Maa.Framework.Runtime.win-x64" Version="6.1.0-rc.1" PrivateAssets="all" />
     <PackageReference Include="SkiaSharp" Version="3.119.1" Aliases="desktop" />
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.1" />
   </ItemGroup>
