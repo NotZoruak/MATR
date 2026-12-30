@@ -2258,6 +2258,12 @@
   <data name="AndroidVirtualDisplayMode" xml:space="preserve"><value>背景模式 · 虛擬螢幕</value></data>
   <data name="AndroidCurrentScreenMode" xml:space="preserve"><value>前景模式 · 目前螢幕</value></data>
   <data name="CurrentScreen" xml:space="preserve"><value>目前螢幕</value></data>
+  <data name="FinishAfterCurrentRound" xml:space="preserve">
+    <value>本圈後結束</value>
+  </data>
+  <data name="FinishAfterCurrentRoundRequested" xml:space="preserve">
+    <value>將在本圈結束後停止任務佇列</value>
+  </data>
 </root>
 
 

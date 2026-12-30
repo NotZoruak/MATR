@@ -573,6 +573,17 @@ public partial class TaskQueueView : UserControl
         }
     }
 
+    private void FinishAfterCurrentRound(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: DragItemViewModel item } menuItem
+            && DataContext is TaskQueueViewModel vm
+            && vm.Processor.RequestFinishAfterCurrentRound(item))
+        {
+            menuItem.IsEnabled = false;
+            vm.AddLogByKey(LangKeys.FinishAfterCurrentRoundRequested);
+        }
+    }
+
     private void TaskMenu_OnOpening(object? sender, CancelEventArgs e)
     {
         if (sender is not ContextMenu menu)
@@ -581,8 +592,8 @@ public partial class TaskQueueView : UserControl
         // ContextMenu 作为 StaticResource 会复用，DataContext 可能滞后。
         // 从 PlacementTarget 向上找真实的 DragItemViewModel。
         var currentItem = _lastTaskMenuItem
-                          ?? ResolveTaskItemFromPlacementTarget(menu.PlacementTarget)
-                          ?? menu.DataContext as DragItemViewModel;
+                          ?? ResolveTaskItemFromPlacementTarget(menu.PlacementTarget);
+        _lastTaskMenuItem = null;
         menu.DataContext = currentItem;
         ApplyTaskMenuEnabledStates(menu, currentItem);
     }
@@ -630,24 +641,34 @@ public partial class TaskQueueView : UserControl
         _lastTaskMenuItem = control.DataContext as DragItemViewModel;
     }
 
-    private static void ApplyTaskMenuEnabledStates(ContextMenu menu, DragItemViewModel? currentItem)
+    private void ApplyTaskMenuEnabledStates(ContextMenu menu, DragItemViewModel? currentItem)
     {
         var isResourceOptionItem = currentItem?.IsResourceOptionItem == true;
         var canRunNow = !isResourceOptionItem && Instances.RootViewModel.Idle;
         var canEdit = !isResourceOptionItem;
 
-        // 仅统计 MenuItem（不包含 Separator），顺序固定：
-        // 0 单独运行, 1 运行当前及后续勾选, 2 复制, 3 粘贴, 4 备注, 5 删除
-        var items = menu.Items?.OfType<MenuItem>().ToList();
-        if (items is not { Count: >= 6 })
-            return;
-
-        items[0].IsEnabled = canRunNow;
-        items[1].IsEnabled = canRunNow;
-        items[2].IsEnabled = canEdit;
-        items[3].IsEnabled = canEdit;
-        items[4].IsEnabled = canEdit;
-        items[5].IsEnabled = canEdit;
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            switch (item.Name)
+            {
+                case "TaskMenuRunSingle":
+                case "TaskMenuRunCheckedFromCurrent":
+                    item.IsEnabled = canRunNow;
+                    break;
+                case "TaskMenuFinishAfterCurrentRound":
+                    item.IsVisible = MaaProcessor.SupportsFinishAfterCurrentRound(currentItem);
+                    item.IsEnabled = item.IsVisible && currentItem != null
+                        && DataContext is TaskQueueViewModel vm
+                        && vm.Processor.CanFinishAfterCurrentRound(currentItem);
+                    break;
+                case "TaskMenuCopy":
+                case "TaskMenuPaste":
+                case "TaskMenuRemark":
+                case "TaskMenuDelete":
+                    item.IsEnabled = canEdit;
+                    break;
+            }
+        }
     }
 
     #endregion

@@ -47,6 +47,15 @@ public partial class MFATask : ObservableObject
     public bool ContinueOnError { get; set; }
     public bool IsOrdinaryTask { get; set; }
     public TaskEarlyCompletionRequest EarlyCompletionRequest { get; } = new();
+    private int _finishAfterCurrentRoundRequested;
+
+    public bool IsFinishAfterCurrentRoundRequested =>
+        Volatile.Read(ref _finishAfterCurrentRoundRequested) != 0;
+
+    public int? StopQueueAfterRoundCount { get; private set; }
+
+    public bool RequestFinishAfterCurrentRound() =>
+        Interlocked.CompareExchange(ref _finishAfterCurrentRoundRequested, 1, 0) == 0;
 
     /// <summary>
     /// 请求跳过当前队列项尚未执行的重复次数。
@@ -96,6 +105,7 @@ public partial class MFATask : ObservableObject
                     OwnerViewModel?.AddLogByKey(LangKeys.TaskStart, (Avalonia.Media.IBrush?)null, true, true, LanguageHelper.GetLocalizedString(Name));
                     OwnerViewModel?.SetCurrentTaskName(LanguageHelper.GetLocalizedString(Name));
                 }
+                var roundSucceeded = true;
                 if (MaaAction != null)
                 {
                     LastFailedNode = null;
@@ -103,6 +113,8 @@ public partial class MFATask : ObservableObject
                     token.ThrowIfCancellationRequested();
                     if (jobStatus != MaaJobStatus.Succeeded)
                     {
+                        roundSucceeded = false;
+                        Interlocked.Exchange(ref _finishAfterCurrentRoundRequested, 0);
                         hasFailed = true;
                         failureMessage = LastFailedNode is { Length: > 0 } node
                             ? $"框架返回 {jobStatus}，最近失败的 node 为 {node}"
@@ -147,6 +159,12 @@ public partial class MFATask : ObservableObject
                         LanguageHelper.GetLocalizedString(Name),
                         (i + 1).ToString(),
                         infinite ? "∞" : Count.ToString());
+                }
+
+                if (roundSucceeded && IsFinishAfterCurrentRoundRequested)
+                {
+                    StopQueueAfterRoundCount = i + 1;
+                    break;
                 }
             }
             if (hasFailed)
