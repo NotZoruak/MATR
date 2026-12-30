@@ -18,6 +18,7 @@ internal static class NaibanReportRegression
         CheckStopping(parameters);
         CheckDedupAndSessionIsolation(parameters);
         CheckNaibanOutfitActions();
+        CheckDropExclusions();
         Console.WriteLine("内番报告回归通过：四种状态、OCR缺失、参数与截图校验、停止保护、点击失败、去重和会话隔离。");
         Console.WriteLine("内番服回归通过：无优先目标不筛选、跳过不可用行、记录与缺失状态。");
     }
@@ -164,6 +165,46 @@ internal static class NaibanReportRegression
         failure.ClickFailure = new InvalidOperationException("模拟输入失败");
         Check(!action.Run(failure, new RunArgs(parameters), new RunResults()), "输入失败应返回失败");
         Check(emitted == 4, "同一次回调只产生一条聚合结果");
+    }
+
+    private static void CheckDropExclusions()
+    {
+        using var context = new FakeContext();
+        using var image = context.GetImage()!;
+        var calls = new List<MaaNode>();
+        context.DropRecognition = node =>
+        {
+            calls.Add(node);
+            return node.Recognition == "TemplateMatch" ? new MaaRecognitionDetail("{}") : null;
+        };
+        Check(Program.IsNonDropDialogue(context, image), "极化归来不应计为掉落");
+        var template = calls.Single();
+        Check(template.Template == "templates/Common/drop/极化归来.png" && template.GreenMask &&
+            template.Threshold == 0.9 && template.Roi.SequenceEqual([60, 368, 121, 100]),
+            "极化归来模板参数应与桌面一致");
+
+        foreach (var pixels in new[] { 1728, 1727, 0 })
+        {
+            context.DropRecognition = node =>
+            {
+                if (node.Recognition == "TemplateMatch") return null;
+                Check(node.Recognition == "ColorMatch" && node.Roi.SequenceEqual([53, 257, 54, 32]) &&
+                    node.Lower!.SequenceEqual([245, 241, 227]) && node.Upper!.SequenceEqual([251, 247, 233]),
+                    "内番背景校验范围应与桌面一致");
+                return pixels >= node.Count ? new MaaRecognitionDetail("{}") : null;
+            };
+            Check(Program.IsNonDropDialogue(context, image) == (pixels == 1728),
+                "仅背景全部像素命中时才排除内番对话");
+        }
+
+        context.DropRecognition = _ => null;
+        foreach (var marker in new[] { "特", "特 化" })
+        {
+            context.SetMarker([131, 354, 136, 126], marker);
+            Check(Program.IsNonDropDialogue(context, image), "特化动画不应计为掉落");
+        }
+        context.SetMarker([131, 354, 136, 126], "初");
+        Check(!Program.IsNonDropDialogue(context, image), "初次掉落应继续识别刀名");
     }
 
     private static void CheckNaibanOutfitActions()
@@ -331,9 +372,12 @@ internal sealed unsafe class FakeContext : IMaaContext, IDisposable
     public string GetText(int x, int y, int width, int height, MaaImageBuffer image) =>
         _ocr.TryGetValue((x, y, width, height), out var text) ? text ?? string.Empty : string.Empty;
 
+    public Func<MaaNode, MaaRecognitionDetail?>? DropRecognition { get; set; }
+
     public MaaRecognitionDetail? RunRecognition(MaaNode node, MaaImageBuffer image)
     {
         ThrowIfStopping();
+        if (DropRecognition != null) return DropRecognition(node);
         if (node.Recognition == "TemplateMatch")
             return PageVisible ? new MaaRecognitionDetail("{}") : null;
         if (node.Recognition == "ColorMatch")
