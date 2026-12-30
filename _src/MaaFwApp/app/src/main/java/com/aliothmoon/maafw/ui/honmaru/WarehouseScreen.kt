@@ -151,20 +151,23 @@ private fun TrendCard(
     mask: Int = 1, onToggle: ((Int) -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    var selected by remember(history) { mutableIntStateOf(history.lastIndex) }
+    var anchor by remember(history, mask) { mutableIntStateOf(-1) }
+    var endpoint by remember(history, mask) { mutableIntStateOf(-1) }
     val visible = names.indices.filter { mask and (1 shl it) != 0 }
     val values = remember(history, mask, names) {
         history.flatMap { point -> visible.mapNotNull { point.values[names[it]] } }
     }
+    val selectable = remember(history, mask, names) {
+        history.indices.filter { index -> visible.any { names[it] in history[index].values } }
+    }
+    val selected = when {
+        endpoint >= 0 -> listOf(minOf(anchor, endpoint), maxOf(anchor, endpoint))
+        anchor >= 0 -> listOf(anchor)
+        else -> selectable.takeLast(1)
+    }
     MaaCardSurface(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold)
-                history.getOrNull(selected)?.let {
-                    Text(it.displayTime(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                }
-            }
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (values.isEmpty()) {
                 Text("此时段暂无记录", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             } else {
@@ -175,8 +178,9 @@ private fun TrendCard(
                 val positions = remember(history) {
                     history.map { if (span == 0L) 0.5f else (it.recordedAt.toEpochMilli() - first).toFloat() / span }
                 }
-                val text = visible.joinToString("，") {
-                    names[it] + history[selected].values[names[it]].amount()
+                val text = selected.joinToString("；") { index ->
+                    val point = history[index]
+                    point.displayTime() + visible.joinToString("，") { names[it] + point.values[names[it]].amount() }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val height = if (history.size == 1) 72.dp else if (onToggle != null) 154.dp else 108.dp
@@ -190,18 +194,32 @@ private fun TrendCard(
                     }
                     Canvas(Modifier.weight(1f).height(height).padding(horizontal = 10.dp, vertical = 8.dp)
                         .semantics { contentDescription = "$title，$text" }
-                        .pointerInput(positions) {
+                        .pointerInput(history, selectable) {
                             detectTapGestures { tap ->
-                                selected = positions.indices.minBy { abs(positions[it] * size.width - tap.x) }
+                                val hit = selectable.minBy { abs(positions[it] * size.width - tap.x) }
+                                if (anchor < 0 || endpoint >= 0) {
+                                    anchor = hit
+                                    endpoint = -1
+                                } else if (hit != anchor) {
+                                    endpoint = hit
+                                }
                             }
                         }) {
                         repeat(5) { row ->
                             val y = size.height * row / 4f
                             drawLine(scheme.outlineVariant, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
                         }
-                        val x = positions[selected] * size.width
-                        if (history.size > 1) drawLine(scheme.onSurface.copy(alpha = 0.25f),
-                            Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                        if (selected.size == 2) {
+                            val left = positions[selected.first()] * size.width
+                            val right = positions[selected.last()] * size.width
+                            drawRect(scheme.primary.copy(alpha = 0.07f), Offset(left, 0f),
+                                androidx.compose.ui.geometry.Size(right - left, size.height))
+                        }
+                        if (history.size > 1) selected.forEach { index ->
+                            val x = positions[index] * size.width
+                            drawLine(scheme.onSurface.copy(alpha = 0.35f),
+                                Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                        }
                         visible.forEach { line ->
                             var previous: Offset? = null
                             history.forEachIndexed { index, point ->
@@ -212,7 +230,7 @@ private fun TrendCard(
                                     val ratio = if (high == low) 0.5f else (high - value).toFloat() / (high - low)
                                     val pos = Offset(positions[index] * size.width, ratio * size.height)
                                     previous?.let { drawLine(colors[line], it, pos, 2.dp.toPx(), StrokeCap.Round) }
-                                    if (index == selected) {
+                                    if (index in selected) {
                                         // 满仓时多个点可能完全重叠，用同心圆保留各材料的颜色。
                                         val inner = visible.count { it > line && point.values[names[it]] == value }
                                         drawCircle(colors[line], (3 + 2 * inner).dp.toPx(), pos)
@@ -244,9 +262,10 @@ private fun TrendCard(
                     color = scheme.onSurfaceVariant)
             }
             if (history.isNotEmpty()) {
-                if (onToggle == null) {
-                    Text(history[selected].values[title].amount(), style = MaterialTheme.typography.titleMedium)
-                } else {
+                if (selected.isNotEmpty()) {
+                    TrendDetails(selected.map { history[it] }, visible, names, colors)
+                }
+                if (onToggle != null) {
                     names.indices.chunked(2).forEach { group ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             group.forEach { i ->
@@ -259,13 +278,68 @@ private fun TrendCard(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Box(Modifier.size(8.dp).background(if (active) colors[i] else scheme.outline, CircleShape))
                                     Text(names[i], style = MaterialTheme.typography.labelMedium)
-                                    Text(if (active) history[selected].values[names[i]].amount() else "隐藏",
-                                        Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                                    if (!active) Text("隐藏", style = MaterialTheme.typography.labelSmall,
+                                        color = scheme.onSurfaceVariant)
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+private fun intervalText(duration: Duration): String {
+    val days = duration.toDays()
+    val prefix = if (days > 0) "${days}天" else ""
+    return "$prefix${duration.toHours() % 24}小时${duration.toMinutes() % 60}分钟"
+}
+
+private fun changeText(start: Int?, end: Int?, duration: Duration): String {
+    if (start == null || end == null) return "变化 —   平均速率 —"
+    val delta = end.toLong() - start
+    val change = if (delta == 0L) "0" else String.format(Locale.US, "%+,d", delta)
+    val daily = duration.toDays() >= 1
+    val seconds = duration.seconds + duration.nano / 1e9
+    val rate = if (seconds <= 0) "无法计算" else {
+        val average = delta * (if (daily) 86400.0 else 3600.0) / seconds
+        val number = if (abs(average) < 0.005) "0.00" else String.format(Locale.US, "%+.2f", average)
+        number + if (daily) "/天" else "/小时"
+    }
+    return "变化 $change   平均速率 $rate"
+}
+
+@Composable
+private fun TrendDetails(
+    points: List<WarehouseSnapshotUi>, visible: List<Int>, names: List<String>, colors: List<Color>,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val duration = if (points.size == 2) Duration.between(points.first().recordedAt, points.last().recordedAt) else null
+    val format = remember {
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
+    }
+    Column(Modifier.fillMaxWidth().background(scheme.primary.copy(alpha = 0.05f), RoundedCornerShape(10.dp))
+        .padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (duration != null) {
+            Text("相隔 ${intervalText(duration)}", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+        }
+        visible.forEachIndexed { row, line ->
+            val name = names[line]
+            if (row > 0) HorizontalDivider(color = scheme.outlineVariant)
+            if (names.size > 1) Text(name, color = colors[line], style = MaterialTheme.typography.labelLarge)
+            points.forEach { point ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(format.format(point.recordedAt), Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    Text(point.values[name].amount(), style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (duration != null) {
+                Text(changeText(points.first().values[name], points.last().values[name], duration),
+                    style = MaterialTheme.typography.bodySmall)
             }
         }
     }
