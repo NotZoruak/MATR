@@ -42,12 +42,8 @@ public partial class ConnectSettingsUserControlModel : ViewModelBase
             Win32ControlScreenCapType = config.GetValue(ConfigurationKeys.Win32ControlScreenCapType,
                 Win32ScreencapMethods.FramePool, Win32ScreencapMethods.None,
                 new UniversalEnumConverter<Win32ScreencapMethods>());
-            Win32ControlMouseType = config.GetValue(ConfigurationKeys.Win32ControlMouseType,
-                Win32InputMethod.SendMessage, Win32InputMethod.None,
-                new UniversalEnumConverter<Win32InputMethod>());
-            Win32ControlKeyboardType = config.GetValue(ConfigurationKeys.Win32ControlKeyboardType,
-                Win32InputMethod.SendMessage, Win32InputMethod.None,
-                new UniversalEnumConverter<Win32InputMethod>());
+            Win32ControlMouseType = Win32InputCompatibility.Read(config, keyboard: false);
+            Win32ControlKeyboardType = Win32InputCompatibility.Read(config, keyboard: true);
             MacOSControlScreenCapType = config.GetValue(ConfigurationKeys.MacOSControlScreenCapType,
                 MacOSScreencapMethod.ScreenCaptureKit, default(MacOSScreencapMethod), new UniversalEnumConverter<MacOSScreencapMethod>());
             MacOSControlInputType = config.GetValue(ConfigurationKeys.MacOSControlInputType,
@@ -157,7 +153,7 @@ public partial class ConnectSettingsUserControlModel : ViewModelBase
     ];
     public static ObservableCollection<Win32InputMethod> Win32ControlInputTypes =>
     [
-        Win32InputMethod.SendMessage, Win32InputMethod.Seize, Win32InputMethod.PostMessage, Win32InputMethod.LegacyEvent, Win32InputMethod.PostThreadMessage, Win32InputMethod.SendMessageWithCursorPos,
+        Win32InputMethod.SendMessage, Win32InputMethod.Seize, Win32InputMethod.PostMessage, Win32InputMethod.LegacyEvent, Win32InputMethod.SendMessageWithCursorPos,
         Win32InputMethod.PostMessageWithCursorPos, Win32InputMethod.SendMessageWithWindowPos,
         Win32InputMethod.PostMessageWithWindowPos
     ];
@@ -182,9 +178,9 @@ public partial class ConnectSettingsUserControlModel : ViewModelBase
     [ObservableProperty] private Win32ScreencapMethods _win32ControlScreenCapType =
         ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.Win32ControlScreenCapType, Win32ScreencapMethods.FramePool, Win32ScreencapMethods.None, new UniversalEnumConverter<Win32ScreencapMethods>());
     [ObservableProperty] private Win32InputMethod _win32ControlMouseType =
-        ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.Win32ControlMouseType, Win32InputMethod.SendMessage, Win32InputMethod.None, new UniversalEnumConverter<Win32InputMethod>());
+        Win32InputCompatibility.Read(ConfigurationManager.CurrentInstance, keyboard: false);
     [ObservableProperty] private Win32InputMethod _win32ControlKeyboardType =
-        ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.Win32ControlKeyboardType, Win32InputMethod.SendMessage, Win32InputMethod.None, new UniversalEnumConverter<Win32InputMethod>());
+        Win32InputCompatibility.Read(ConfigurationManager.CurrentInstance, keyboard: true);
     [ObservableProperty] private MacOSScreencapMethod _macOSControlScreenCapType =
         ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.MacOSControlScreenCapType, MacOSScreencapMethod.ScreenCaptureKit, default(MacOSScreencapMethod), new UniversalEnumConverter<MacOSScreencapMethod>());
     [ObservableProperty] private MacOSInputMethod _macOSControlInputType =

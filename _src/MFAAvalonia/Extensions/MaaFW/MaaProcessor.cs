@@ -3477,18 +3477,10 @@ public class MaaProcessor
     }
 
     private Win32InputMethod ConfigureWin32MouseInputTypes()
-    {
-        return InstanceConfiguration.GetValue(ConfigurationKeys.Win32ControlMouseType,
-            Win32InputMethod.SendMessage, Win32InputMethod.None,
-            new UniversalEnumConverter<Win32InputMethod>());
-    }
+        => Win32InputCompatibility.Read(InstanceConfiguration, keyboard: false);
 
     private Win32InputMethod ConfigureWin32KeyboardInputTypes()
-    {
-        return InstanceConfiguration.GetValue(ConfigurationKeys.Win32ControlKeyboardType,
-            Win32InputMethod.SendMessage, Win32InputMethod.None,
-            new UniversalEnumConverter<Win32InputMethod>());
-    }
+        => Win32InputCompatibility.Read(InstanceConfiguration, keyboard: true);
     private bool FirstTask = true;
     public const string NEW_SEPARATOR = "<|||>";
     public const string OLD_SEPARATOR = ":";
