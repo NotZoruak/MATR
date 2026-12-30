@@ -4034,6 +4034,25 @@ public class MaaProcessor
         return activeTask?.RequestEarlyCompletion(reason) == true;
     }
 
+    public static bool SupportsFinishAfterCurrentRound(DragItemViewModel? item) =>
+        item is { IsResourceOptionItem: false, InterfaceItem.Entry: "Sortie" or "Activity" };
+
+    public bool CanFinishAfterCurrentRound(DragItemViewModel item) =>
+        GetTaskForFinishAfterCurrentRound(item) is { IsFinishAfterCurrentRoundRequested: false };
+
+    public bool RequestFinishAfterCurrentRound(DragItemViewModel item) =>
+        GetTaskForFinishAfterCurrentRound(item)?.RequestFinishAfterCurrentRound() == true;
+
+    private MFATask? GetTaskForFinishAfterCurrentRound(DragItemViewModel item)
+    {
+        var activeTask = Volatile.Read(ref _activeQueueTask);
+        return activeTask is { IsOrdinaryTask: true }
+            && ReferenceEquals(activeTask.SourceItem, item)
+            && SupportsFinishAfterCurrentRound(item)
+            ? activeTask
+            : null;
+    }
+
     public bool RequestStopAfterCurrentOrdinaryTask(Action action)
     {
         var activeTask = Volatile.Read(ref _activeQueueTask);
@@ -4178,7 +4197,8 @@ public class MaaProcessor
             if (result.Status == MFATask.MFATaskStatus.SUCCEEDED && task.SourceItem != null)
             {
                 var taskName = task.SourceItem.Name ?? task.Name ?? "未知任务";
-                _externalNotificationRunSummary?.RecordTask(taskName, configuredRepeatCount, DateTime.Now - taskStartedAt);
+                _externalNotificationRunSummary?.RecordTask(
+                    taskName, task.StopQueueAfterRoundCount ?? configuredRepeatCount, DateTime.Now - taskStartedAt);
             }
             else if (result.Status == MFATask.MFATaskStatus.FAILED)
             {
@@ -4189,6 +4209,12 @@ public class MaaProcessor
                     DateTime.Now - taskStartedAt,
                     result.ErrorMessage ?? task.SourceItem?.RunErrorMessage);
             }
+            if (task.StopQueueAfterRoundCount.HasValue)
+            {
+                Status = MFATask.MFATaskStatus.STOPPED;
+                return new TaskQueueResult(false);
+            }
+
             if (result.Status == MFATask.MFATaskStatus.FAILED)
             {
                 completedWithFailures = true;

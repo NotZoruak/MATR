@@ -48,6 +48,11 @@
                     <avalonia1:FluentIcon Icon="ArrowRight" IconSize="Size16" IconVariant="Regular" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem x:Name="TaskMenuFinishAfterCurrentRound"
+                      Click="FinishAfterCurrentRound"
+                      IsVisible="False"
+                      IsEnabled="False"
+                      Header="{markup:I18n {x:Static helper:LangKeys.FinishAfterCurrentRound}}" />
             <Separator />
             <MenuItem x:Name="TaskMenuCopy"
                       Click="CopyTask"
