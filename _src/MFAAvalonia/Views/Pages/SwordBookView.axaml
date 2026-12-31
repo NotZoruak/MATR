@@ -23,8 +23,20 @@
         <Style Selector="Grid.unreleased">
             <Setter Property="Opacity" Value="0.5" />
         </Style>
+        <Style Selector="ComboBox.book-filter">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource SukiText}" />
+        </Style>
+        <Style Selector="ComboBox.book-filter.active">
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource SukiPrimaryColor}" />
+        </Style>
         <Style Selector="TextBlock.filter-caption">
             <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
+        </Style>
+        <Style Selector="ComboBox.book-filter.active /template/ TextBlock#PlaceholderTextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.filter-caption.active">
             <Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}" />
@@ -33,23 +45,6 @@
         <!-- ComboBox 的可见边框画在模板内部的 GlassCard 上，只设置控件自身的 BorderBrush 不会反映到界面 -->
         <Style Selector="ComboBox.book-filter.active /template/ suki|GlassCard#border">
             <Setter Property="BorderBrush" Value="{DynamicResource SukiPrimaryColor}" />
-        </Style>
-        <Style Selector="ToggleButton.book-filter.active">
-            <Setter Property="BorderBrush" Value="{DynamicResource SukiPrimaryColor}" />
-        </Style>
-        <!-- 刀种筛选的展开状态与是否已选条件无关，展开时保持按钮本身的外观，避免整块变成主题色填充 -->
-        <Style Selector="ToggleButton.book-filter:checked">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource SukiText}" />
-        </Style>
-        <Style Selector="ToggleButton.book-filter:pointerover:checked">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Path.filter-arrow">
-            <Setter Property="Fill" Value="{DynamicResource SukiText}" />
-        </Style>
-        <Style Selector="Path.filter-arrow.active">
-            <Setter Property="Fill" Value="{DynamicResource SukiPrimaryColor}" />
         </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
@@ -73,18 +68,19 @@
         <cards:GlassCard IsAnimated="False" Grid.Row="1" CornerRadius="10" Padding="18,12" Margin="0,0,18,0">
             <Grid ColumnDefinitions="52,84,170,*,*,*,*,*" ColumnSpacing="2">
                 <TextBlock Text="序号" VerticalAlignment="Center" FontWeight="SemiBold" />
-                <ToggleButton x:Name="TypeFilterToggle" Grid.Column="1" Classes="book-filter" Classes.active="{Binding HasTypeFilter}"
-                              MinHeight="35" Margin="-10,0,0,0" Padding="10,4" FontSize="12" BorderThickness="1"
-                              HorizontalAlignment="Left" VerticalAlignment="Center"
-                              HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                <ToggleButton x:Name="TypeFilterToggle" Grid.Column="1" HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center" AutomationProperties.Name="刀种"
                               IsChecked="{Binding IsTypeFilterOpen, Mode=TwoWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="刀种" Classes="filter-caption" Classes.active="{Binding HasTypeFilter}"
-                                   VerticalAlignment="Center" />
-                        <Path Classes="filter-arrow" Classes.active="{Binding HasTypeFilter}"
-                              Width="8" Height="4" VerticalAlignment="Center" Stretch="Uniform"
-                              Data="F1 M 301.14,-189.041L 311.57,-189.041L 306.355,-182.942L 301.14,-189.041 Z" />
-                    </StackPanel>
+                    <ToggleButton.Template>
+                        <ControlTemplate>
+                            <!-- 下拉框仅复用主题外观，点击和键盘操作由多选按钮处理。 -->
+                            <Border Background="Transparent">
+                                <ComboBox Classes="book-filter" Classes.active="{Binding HasTypeFilter}"
+                                          IsHitTestVisible="False" Focusable="False" MinWidth="0"
+                                          PlaceholderText="刀种" />
+                            </Border>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
                 </ToggleButton>
                 <Popup Grid.Column="1"
                        InheritsTransform="True"
@@ -127,38 +123,32 @@
                         </Border>
                     </Border>
                 </Popup>
-                <ComboBox Grid.Column="2" Classes="book-filter" Classes.active="{Binding FormFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="2" Classes="book-filter" Classes.active="{Binding FormFilter.IsColumnFiltered}"
                           ItemsSource="{Binding FormFilterOptions}"
                           SelectedItem="{Binding FormFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
-                <ComboBox Grid.Column="3" Classes="book-filter" Classes.active="{Binding OwnedFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="3" Classes="book-filter" Classes.active="{Binding OwnedFilter.IsColumnFiltered}"
                           ItemsSource="{Binding OwnedFilterOptions}"
                           SelectedItem="{Binding OwnedFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
-                <ComboBox Grid.Column="4" Classes="book-filter" Classes.active="{Binding WoundedFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="4" Classes="book-filter" Classes.active="{Binding WoundedFilter.IsColumnFiltered}"
                           ItemsSource="{Binding WoundedFilterOptions}"
                           SelectedItem="{Binding WoundedFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
-                <ComboBox Grid.Column="5" Classes="book-filter" Classes.active="{Binding TrueSwordFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="5" Classes="book-filter" Classes.active="{Binding TrueSwordFilter.IsColumnFiltered}"
                           ItemsSource="{Binding TrueSwordFilterOptions}"
                           SelectedItem="{Binding TrueSwordFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
-                <ComboBox Grid.Column="6" Classes="book-filter" Classes.active="{Binding InnerCareFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="6" Classes="book-filter" Classes.active="{Binding InnerCareFilter.IsColumnFiltered}"
                           ItemsSource="{Binding InnerCareFilterOptions}"
                           SelectedItem="{Binding InnerCareFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
                           SelectionBoxItemTemplate="{StaticResource FilterColumnTemplate}" />
-                <ComboBox Grid.Column="7" Classes="book-filter" Classes.active="{Binding CasualFilter.IsColumnFiltered}" FontSize="12"
-                          HorizontalContentAlignment="Center"
+                <ComboBox Grid.Column="7" Classes="book-filter" Classes.active="{Binding CasualFilter.IsColumnFiltered}"
                           ItemsSource="{Binding CasualFilterOptions}"
                           SelectedItem="{Binding CasualFilter}"
                           ItemTemplate="{StaticResource FilterOptionTemplate}"
