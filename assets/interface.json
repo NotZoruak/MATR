@@ -1,10 +1,10 @@
 {
   "name": "MATR",
-  "version": "v1.1.1-beta.4",
+  "version": "v1.1.1-beta.5",
   "mirrorchyan_rid": "MATR",
   "mirrorchyan_multiplatform": true,
   "icon": "resource/logo/MATR.ico",
-  "custom_title": "MATR v1.1.1-beta.4 | 狐狐小助手",
+  "custom_title": "MATR v1.1.1-beta.5 | 狐狐小助手",
   "Github": "https://github.com/NotZoruak/MATR",
   "controller": [
     {
@@ -5045,7 +5045,7 @@
       "name": "S_王点前撤退",
       "label": "不进王点",
       "type": "checkbox",
-      "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
+      "description": "一图不生效，7-4仅支持长线。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "cases": [
         {
           "name": "Yes",
@@ -10495,7 +10495,7 @@
       "name": "HV_不进王点",
       "label": "不进王点",
       "type": "checkbox",
-      "description": "一图不生效。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
+      "description": "一图不生效，7-4仅支持长线。使用该功能时请保证模拟器分辨率为 1280*720，240DPI。",
       "default_case": [],
       "cases": [
         {

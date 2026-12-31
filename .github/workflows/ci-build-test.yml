@@ -19,6 +19,7 @@ jobs:
   workflows:
     outputs:
       systems: ${{ steps.scope.outputs.systems }}
+      android: ${{ steps.scope.outputs.android }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,12 +30,17 @@ jobs:
         id: scope
         run: |
           systems='["windows-latest","macos-latest"]'
+          android=true
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" == develop ]]; then
             paths=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
-            if ! grep -qEv '^(docs/|assets/|[.]github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE[.]md$|labels[.]json$|workflows/(automation-label-sync|ci-pr-policy|automation-issue-labels|ci-resources|ci-build-test|release-sync)[.]yml$)|[^/]+[.]md$)' <<< "$paths"; then
+            if ! grep -qEv '^(_src/(MATR[.]Android|MFAAvalonia[.]Android|MaaFwApp)/|docs/|assets/|[.]github/(ISSUE_TEMPLATE/|PULL_REQUEST_TEMPLATE[.]md$|labels[.]json$|workflows/(automation-label-sync|ci-pr-policy|automation-issue-labels|ci-resources|ci-build-test|release-sync)[.]yml$)|[^/]+[.]md$)' <<< "$paths"; then
               systems='["windows-latest"]'
             fi
+            if ! grep -qE '^(_src/|assets/|[.]github/workflows/ci-build-test[.]yml$)' <<< "$paths"; then
+              android=false
+            fi
           fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
           echo "systems=$systems" >> "$GITHUB_OUTPUT"
       - name: 检查工作流语法和表达式
         uses: docker://rhysd/actionlint:1.7.7
@@ -75,6 +81,14 @@ jobs:
       - run: dotnet build _src/MFAAvalonia.Desktop
       - if: runner.os == 'Windows'
         run: dotnet test _src/MFAAvalonia.Update.Tests
+      - name: 运行安卓 Agent 回归测试
+        if: runner.os == 'Windows' && needs.workflows.outputs.android == 'true'
+        shell: pwsh
+        run: |
+          foreach ($suite in 'Activity', 'ExpeditionBatch', 'Fatigue', 'NaibanReport', 'NewMixExecution') {
+            dotnet run --project "_src/MATR.Android/Tests/${suite}Regression"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
   passed:
     name: CI Passed
     if: always()

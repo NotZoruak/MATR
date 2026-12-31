@@ -30,6 +30,11 @@ public partial class SwordBookViewModel : ViewModelBase
     public ObservableCollection<SwordBookRowViewModel> Entries { get; } = [];
     public ObservableCollection<SwordBookRowViewModel> VisibleEntries { get; } = [];
     public ObservableCollection<SwordBookTypeFilterOption> TypeFilterOptions { get; } = [];
+    public IReadOnlyList<SwordBookFilterOption> FormFilterOptions { get; } = [
+        new(SwordBookFilter.All, "全部", "刀名"),
+        new(SwordBookFilter.Normal, "普", "刀名"),
+        new(SwordBookFilter.Kiwame, "极", "刀名"),
+    ];
     public IReadOnlyList<SwordBookFilterOption> OwnedFilterOptions { get; } = CreateFilterOptions("已拥有");
     public IReadOnlyList<SwordBookFilterOption> WoundedFilterOptions { get; } = CreateFilterOptions("中伤");
     public IReadOnlyList<SwordBookFilterOption> TrueSwordFilterOptions { get; } = CreateFilterOptions("真剑");
@@ -45,6 +50,7 @@ public partial class SwordBookViewModel : ViewModelBase
     [ObservableProperty] private bool _isRecognizing;
     [ObservableProperty] private bool _isTypeFilterOpen;
     [ObservableProperty] private bool _hasTypeFilter;
+    [ObservableProperty] private SwordBookFilterOption _formFilter;
     [ObservableProperty] private SwordBookFilterOption _ownedFilter;
     [ObservableProperty] private SwordBookFilterOption _woundedFilter;
     [ObservableProperty] private SwordBookFilterOption _trueSwordFilter;
@@ -56,6 +62,7 @@ public partial class SwordBookViewModel : ViewModelBase
 
     public SwordBookViewModel()
     {
+        _formFilter = FormFilterOptions[0];
         _ownedFilter = OwnedFilterOptions[0];
         _woundedFilter = WoundedFilterOptions[0];
         _trueSwordFilter = TrueSwordFilterOptions[0];
@@ -73,6 +80,16 @@ public partial class SwordBookViewModel : ViewModelBase
     {
         using var scope = HonmaruProfileService.PushScope(_displayHonmaruId);
         _completedDrafts.Remove(_displayHonmaruId);
+        if (Entries.Any(row => row.Released != row.SavedReleased))
+        {
+            ConfigurationManager.Current.SetValue(ConfigurationKeys.SwordBookUnreleased,
+                Entries.Where(row => !row.Released).Select(row => row.Number).ToList());
+            if (!Entries.Any(HasPortraitChanges))
+            {
+                ReloadDisplayedData();
+                return;
+            }
+        }
         var values = Entries.ToDictionary(row => row.Number, ToEntry, StringComparer.Ordinal);
         _savedEntries.Clear();
         foreach (var pair in values)
@@ -91,7 +108,10 @@ public partial class SwordBookViewModel : ViewModelBase
     {
         foreach (var row in Entries)
             if (_savedEntries.TryGetValue(row.Number, out var entry))
+            {
+                row.Released = row.SavedReleased;
                 row.Apply(entry);
+            }
         NotifySavedStateChanged();
     }
 
@@ -188,7 +208,7 @@ public partial class SwordBookViewModel : ViewModelBase
     {
         var result = await SukiMessageBox.ShowDialog(new SukiMessageBoxHost
         {
-            Content = "确定要清空刀帐中的所有勾选状态吗？",
+            Content = "确定要清空刀帐中的拥有和立绘勾选状态吗？实装状态将保留。",
             ActionButtonsPreset = SukiMessageBoxButtons.YesNo,
             IconPreset = SukiMessageBoxIcons.Warning,
         }, new SukiMessageBoxOptions
@@ -200,7 +220,8 @@ public partial class SwordBookViewModel : ViewModelBase
             return;
 
         foreach (var row in Entries)
-            row.ClearChecks();
+            if (row.Released)
+                row.ClearChecks();
         NotifySavedStateChanged();
     }
 
@@ -221,6 +242,7 @@ public partial class SwordBookViewModel : ViewModelBase
     }
 
     partial void OnIsRecognizingChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
+    partial void OnFormFilterChanged(SwordBookFilterOption value) => ApplyFilters();
     partial void OnOwnedFilterChanged(SwordBookFilterOption value) => ApplyFilters();
     partial void OnWoundedFilterChanged(SwordBookFilterOption value) => ApplyFilters();
     partial void OnTrueSwordFilterChanged(SwordBookFilterOption value) => ApplyFilters();
@@ -256,12 +278,13 @@ public partial class SwordBookViewModel : ViewModelBase
             .ToDictionary(group => group.Key, group => group.Last().Number, StringComparer.Ordinal);
         foreach (var item in catalog)
         {
-            var displayName = duplicateNames.TryGetValue(item.Name, out var lastNumber) && lastNumber == item.Number
+            var isKiwame = duplicateNames.TryGetValue(item.Name, out var lastNumber) && lastNumber == item.Number;
+            var displayName = isKiwame
                 ? $"{item.Name}·极"
                 : item.Name;
-            Entries.Add(new SwordBookRowViewModel(item.Number, item.Type, displayName, OnRowChanged));
+            Entries.Add(new SwordBookRowViewModel(item.Number, item.Type, displayName, isKiwame, OnRowChanged));
         }
-        // 刀种筛选项按固定顺序排列，数量同样是全量统计。
+        // 刀种筛选项按固定顺序排列，数量由筛选刷新时统一统计。
         var types = Entries.Select(row => row.Type)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(type =>
@@ -270,17 +293,19 @@ public partial class SwordBookViewModel : ViewModelBase
                 return index < 0 ? int.MaxValue : index;
             });
         foreach (var type in types)
-            TypeFilterOptions.Add(new SwordBookTypeFilterOption(type, Entries.Count(row => row.Type == type), ApplyFilters));
+            TypeFilterOptions.Add(new SwordBookTypeFilterOption(type, ApplyFilters));
         ApplyFilters();
     }
 
     private void LoadSavedState()
     {
         var saved = ConfigurationManager.Current.GetValue<List<SwordBookPortraitState>>(ConfigurationKeys.SwordBookEntries, []);
+        var unreleased = ConfigurationManager.Current.GetValue<List<string>>(ConfigurationKeys.SwordBookUnreleased, []);
         var savedByNumber = saved.ToDictionary(item => item.Number, StringComparer.Ordinal);
         _savedEntries.Clear();
         foreach (var row in Entries)
         {
+            row.Released = !unreleased.Contains(row.Number);
             if (savedByNumber.TryGetValue(row.Number, out var state))
             {
                 row.Apply(state);
@@ -342,7 +367,7 @@ public partial class SwordBookViewModel : ViewModelBase
         var draft = JsonConvert.DeserializeObject<List<SwordBookPortraitState>>(File.ReadAllText(draftPath)) ?? [];
         var draftByNumber = draft.ToDictionary(item => item.Number, StringComparer.Ordinal);
         foreach (var row in Entries)
-            if (draftByNumber.TryGetValue(row.Number, out var state))
+            if (row.Released && draftByNumber.TryGetValue(row.Number, out var state))
                 row.Apply(state);
         NotifySavedStateChanged();
     }
@@ -357,11 +382,18 @@ public partial class SwordBookViewModel : ViewModelBase
     {
         UpdateFilterCounts();
         UpdateColumnActiveStates();
+        bool? form = FilterOf(FormFilter) switch
+        {
+            SwordBookFilter.Normal => false,
+            SwordBookFilter.Kiwame => true,
+            _ => null,
+        };
         var types = SelectedTypes();
         HasTypeFilter = types is not null && types.Count < TypeFilterOptions.Count;
         VisibleEntries.Clear();
         foreach (var row in Entries)
             if ((types is null || types.Contains(row.Type))
+                && (form is null || row.IsKiwame == form)
                 && SwordBookFilterMatcher.Matches(row.Owned, FilterOf(OwnedFilter))
                 && SwordBookFilterMatcher.Matches(row.Wounded, FilterOf(WoundedFilter))
                 && SwordBookFilterMatcher.Matches(row.TrueSword, FilterOf(TrueSwordFilter))
@@ -380,25 +412,29 @@ public partial class SwordBookViewModel : ViewModelBase
         return types;
     }
 
-    /// <summary>刷新五个筛选下拉的数量：按全量统计，不随其它列的筛选变化。</summary>
+    /// <summary>刷新各列筛选下拉的数量：仅统计已实装条目，不随其它列的筛选变化。</summary>
     private void UpdateFilterCounts()
     {
-        var total = Entries.Count;
-        UpdateColumnCounts(OwnedFilterOptions, total, Entries.Count(row => row.Owned));
-        UpdateColumnCounts(WoundedFilterOptions, total, Entries.Count(row => row.Wounded));
-        UpdateColumnCounts(TrueSwordFilterOptions, total, Entries.Count(row => row.TrueSword));
-        UpdateColumnCounts(InnerCareFilterOptions, total, Entries.Count(row => row.InnerCare));
-        UpdateColumnCounts(CasualFilterOptions, total, Entries.Count(row => row.Casual));
+        var released = Entries.Where(row => row.Released).ToList();
+        foreach (var option in TypeFilterOptions)
+            option.Count = released.Count(row => row.Type == option.Type);
+        var total = released.Count;
+        UpdateColumnCounts(FormFilterOptions, total, released.Count(row => row.IsKiwame));
+        UpdateColumnCounts(OwnedFilterOptions, total, released.Count(row => row.Owned));
+        UpdateColumnCounts(WoundedFilterOptions, total, released.Count(row => row.Wounded));
+        UpdateColumnCounts(TrueSwordFilterOptions, total, released.Count(row => row.TrueSword));
+        UpdateColumnCounts(InnerCareFilterOptions, total, released.Count(row => row.InnerCare));
+        UpdateColumnCounts(CasualFilterOptions, total, released.Count(row => row.Casual));
     }
 
-    /// <summary>写入单列三个下拉项的数量：全部、已拥有、未拥有。</summary>
-    private static void UpdateColumnCounts(IReadOnlyList<SwordBookFilterOption> options, int total, int owned)
+    /// <summary>写入单列三个下拉项的数量。</summary>
+    private static void UpdateColumnCounts(IReadOnlyList<SwordBookFilterOption> options, int total, int positiveCount)
     {
         foreach (var option in options)
             option.Count = option.Filter switch
             {
-                SwordBookFilter.Owned => owned,
-                SwordBookFilter.Unowned => total - owned,
+                SwordBookFilter.Owned or SwordBookFilter.Kiwame => positiveCount,
+                SwordBookFilter.Unowned or SwordBookFilter.Normal => total - positiveCount,
                 _ => total,
             };
     }
@@ -414,6 +450,7 @@ public partial class SwordBookViewModel : ViewModelBase
     /// <summary>标记各列是否处于筛选状态，用于高亮列名。</summary>
     private void UpdateColumnActiveStates()
     {
+        MarkColumn(FormFilterOptions, FormFilter);
         MarkColumn(OwnedFilterOptions, OwnedFilter);
         MarkColumn(WoundedFilterOptions, WoundedFilter);
         MarkColumn(TrueSwordFilterOptions, TrueSwordFilter);
@@ -439,6 +476,9 @@ public partial class SwordBookViewModel : ViewModelBase
         RevertCommand.NotifyCanExecuteChanged();
     }
     private static bool HasChanged(SwordBookRowViewModel row) =>
+        row.Released != row.SavedReleased || HasPortraitChanges(row);
+
+    private static bool HasPortraitChanges(SwordBookRowViewModel row) =>
         row.Owned != row.SavedOwned || row.Wounded != row.SavedWounded || row.TrueSword != row.SavedTrueSword ||
         row.InnerCare != row.SavedInnerCare || row.Casual != row.SavedCasual;
 
@@ -457,18 +497,30 @@ public partial class SwordBookViewModel : ViewModelBase
 public sealed partial class SwordBookRowViewModel : ObservableObject
 {
     private readonly Action _changed;
-    public SwordBookRowViewModel(string number, string type, string name, Action changed)
+    public SwordBookRowViewModel(string number, string type, string name, bool isKiwame, Action changed)
     {
+        IsKiwame = isKiwame;
         Number = number; Type = type; Name = name; _changed = changed;
     }
+    public bool IsKiwame { get; }
     public string Number { get; }
     public string Type { get; }
     public string Name { get; }
+    public bool SavedReleased { get; private set; } = true;
     public bool SavedWounded { get; private set; }
     public bool SavedOwned { get; private set; }
     public bool SavedTrueSword { get; private set; }
     public bool SavedInnerCare { get; private set; }
     public bool SavedCasual { get; private set; }
+    public string ReleaseActionText => Released ? "设为未实装" : "设为已实装";
+
+    [RelayCommand]
+    private void ToggleReleased() => Released = !Released;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReleaseActionText))]
+    private bool _released = true;
+    partial void OnReleasedChanged(bool value) => _changed();
     [ObservableProperty] private bool _wounded;
     [ObservableProperty] private bool _owned;
     [ObservableProperty] private bool _trueSword;
@@ -491,6 +543,7 @@ public sealed partial class SwordBookRowViewModel : ObservableObject
     }
     public void MarkSaved()
     {
+        SavedReleased = Released;
         SavedOwned = Owned; SavedWounded = Wounded; SavedTrueSword = TrueSword; SavedInnerCare = InnerCare; SavedCasual = Casual;
     }
 
@@ -500,7 +553,7 @@ public sealed partial class SwordBookRowViewModel : ObservableObject
     }
 }
 
-/// <summary>刀帐筛选下拉项，携带该选项在整本刀帐中的统计数量。</summary>
+/// <summary>刀帐筛选下拉项，携带该选项在已实装条目中的统计数量。</summary>
 public sealed partial class SwordBookFilterOption : ObservableObject
 {
     public SwordBookFilterOption(SwordBookFilter filter, string label, string columnName)
@@ -513,19 +566,19 @@ public sealed partial class SwordBookFilterOption : ObservableObject
     /// <summary>该选项对应的筛选状态。</summary>
     public SwordBookFilter Filter { get; }
 
-    /// <summary>选项名称：全部、已拥有或未拥有。</summary>
+    /// <summary>选项名称。</summary>
     public string Label { get; }
 
-    /// <summary>该下拉所属的列名，收起时显示：已拥有、中伤、真剑、内番或轻装。</summary>
+    /// <summary>该下拉所属的列名，收起时显示。</summary>
     public string ColumnName { get; }
 
-    /// <summary>该选项在整本刀帐中的数量。</summary>
+    /// <summary>该选项在已实装条目中的数量。</summary>
     [ObservableProperty] private int _count;
 
     /// <summary>数量的显示文本。</summary>
     public string CountText => Count.ToString();
 
-    /// <summary>所属列是否已应用「已拥有」或「未拥有」筛选，用于高亮列名。</summary>
+    /// <summary>所属列是否已应用筛选，用于高亮列名。</summary>
     [ObservableProperty] private bool _isColumnFiltered;
 
     partial void OnCountChanged(int value) => OnPropertyChanged(nameof(CountText));
@@ -536,18 +589,19 @@ public sealed partial class SwordBookTypeFilterOption : ObservableObject
 {
     private readonly Action _changed;
 
-    public SwordBookTypeFilterOption(string type, int count, Action changed)
+    public SwordBookTypeFilterOption(string type, Action changed)
     {
         Type = type;
-        Count = count;
         _changed = changed;
     }
 
     /// <summary>刀种名称。</summary>
     public string Type { get; }
 
-    /// <summary>该刀种在整本刀帐中的数量。</summary>
-    public int Count { get; }
+    /// <summary>该刀种在已实装条目中的数量。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CountText))]
+    private int _count;
 
     /// <summary>数量的显示文本。</summary>
     public string CountText => Count.ToString();

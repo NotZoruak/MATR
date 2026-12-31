@@ -3,10 +3,19 @@
 import shutil
 import unittest
 
+from format_release_notes import format_notes
 from generate_release_notes import previous_tag, run
 
 
 class ReleaseNotesTests(unittest.TestCase):
+    def test_release_section_titles(self):
+        body = "### 新增\n### 修复\n### 优化\n### 依赖更新\n## New Contributors\n### 文档"
+        notes = format_notes(body, "v1.1.1", "v1.1.0", "https://mirrorchyan.com")
+        self.assertEqual([line for line in notes.splitlines() if line.startswith("#")], [
+            "### v1.1.1", "#### 新增", "#### 修复", "#### 优化", "#### 依赖更新",
+            "#### New Contributors", "### 文档",
+        ])
+
     def test_stable_skips_all_betas(self):
         tags = ["v1.0.0", "v1.0.1", "v1.1.0-beta.10", "v1.1.0", "v2.0.0"]
         self.assertEqual(previous_tag("v1.1.0", tags), "v1.0.1")

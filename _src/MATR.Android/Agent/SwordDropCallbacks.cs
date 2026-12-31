@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using MaaFramework.Binding;
 using MFAAvalonia.Extensions.MaaFW.Custom;
 
 internal static unsafe partial class Program
@@ -50,6 +51,34 @@ internal static unsafe partial class Program
         }
     }
 
+    internal static bool IsNonDropDialogue(IMaaContext context, MaaImageBuffer image)
+    {
+        // 极化归来和内番完成对话也会命中掉落色条，沿用桌面端的排除条件。
+        if (context.RunRecognition(new MaaNode
+            {
+                Recognition = "TemplateMatch",
+                Template = "templates/Common/drop/极化归来.png",
+                Roi = [60, 368, 121, 100],
+                Threshold = 0.9,
+                GreenMask = true
+            }, image) != null)
+            return true;
+
+        // 内番背景的所有像素都必须落在 RGB [248, 244, 230] 的 ±3 范围内。
+        if (context.RunRecognition(new MaaNode
+        {
+            Recognition = "ColorMatch",
+            Roi = [53, 257, 54, 32],
+            Lower = [245, 241, 227],
+            Upper = [251, 247, 233],
+            Count = 54 * 32
+        }, image) != null) return true;
+
+        // 特化动画标记通常只能识别出「特」，在读取刀名之前排除。
+        return SwordDropNotificationMatcher.GetAnimationKind(context.GetText(131, 354, 136, 126, image))
+            == SwordDropAnimationKind.Specialization;
+    }
+
     private static void ReportSelectedDrop(nint context, AndroidMixContext binding, JsonElement roi)
     {
         var buffer = MaaStringBufferCreate();
@@ -63,15 +92,12 @@ internal static unsafe partial class Program
                 settings.TryGetProperty("sword_drop_notification", out var active) &&
                 active.ValueKind == JsonValueKind.True;
             using var image = binding.GetImage();
-            if (image == null) return;
+            if (image == null || IsNonDropDialogue(binding, image)) return;
             var text = binding.GetText(roi[0].GetInt32(), roi[1].GetInt32(),
                 roi[2].GetInt32(), roi[3].GetInt32(), image);
             if (!SwordNameResolver.TryResolve(text, DropCatalog.Value, out var sword)) return;
             var announce = enabled && settings.TryGetProperty($"drop_sword:{sword}", out var selected) &&
                 selected.ValueKind == JsonValueKind.True;
-            // 沿用桌面掉落识别的动画标记区域，排除特化动画。
-            if (SwordDropNotificationMatcher.GetAnimationKind(binding.GetText(131, 354, 136, 126, image))
-                == SwordDropAnimationKind.Specialization) return;
             // 未选中播报的刀剑只写会话日志，供日报和月报统计。
             LogisticsGuiLog(context, SwordDropNotificationMatcher.FormatMessage(DropCatalog.Value[sword], sword),
                 fileOnly: !announce);

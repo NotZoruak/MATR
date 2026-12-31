@@ -2270,6 +2270,12 @@ Update using this archive?</value>
   <data name="AndroidVirtualDisplayMode" xml:space="preserve"><value>Background · Virtual display</value></data>
   <data name="AndroidCurrentScreenMode" xml:space="preserve"><value>Foreground · Current screen</value></data>
   <data name="CurrentScreen" xml:space="preserve"><value>Current screen</value></data>
+  <data name="FinishAfterCurrentRound" xml:space="preserve">
+    <value>Finish after this run</value>
+  </data>
+  <data name="FinishAfterCurrentRoundRequested" xml:space="preserve">
+    <value>The task queue will stop after this run</value>
+  </data>
 </root>
 
 

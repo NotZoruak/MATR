@@ -3477,18 +3477,10 @@ public class MaaProcessor
     }
 
     private Win32InputMethod ConfigureWin32MouseInputTypes()
-    {
-        return InstanceConfiguration.GetValue(ConfigurationKeys.Win32ControlMouseType,
-            Win32InputMethod.SendMessage, Win32InputMethod.None,
-            new UniversalEnumConverter<Win32InputMethod>());
-    }
+        => Win32InputCompatibility.Read(InstanceConfiguration, keyboard: false);
 
     private Win32InputMethod ConfigureWin32KeyboardInputTypes()
-    {
-        return InstanceConfiguration.GetValue(ConfigurationKeys.Win32ControlKeyboardType,
-            Win32InputMethod.SendMessage, Win32InputMethod.None,
-            new UniversalEnumConverter<Win32InputMethod>());
-    }
+        => Win32InputCompatibility.Read(InstanceConfiguration, keyboard: true);
     private bool FirstTask = true;
     public const string NEW_SEPARATOR = "<|||>";
     public const string OLD_SEPARATOR = ":";
@@ -4042,6 +4034,25 @@ public class MaaProcessor
         return activeTask?.RequestEarlyCompletion(reason) == true;
     }
 
+    public static bool SupportsFinishAfterCurrentRound(DragItemViewModel? item) =>
+        item is { IsResourceOptionItem: false, InterfaceItem.Entry: "Sortie" or "Activity" };
+
+    public bool CanFinishAfterCurrentRound(DragItemViewModel item) =>
+        GetTaskForFinishAfterCurrentRound(item) is { IsFinishAfterCurrentRoundRequested: false };
+
+    public bool RequestFinishAfterCurrentRound(DragItemViewModel item) =>
+        GetTaskForFinishAfterCurrentRound(item)?.RequestFinishAfterCurrentRound() == true;
+
+    private MFATask? GetTaskForFinishAfterCurrentRound(DragItemViewModel item)
+    {
+        var activeTask = Volatile.Read(ref _activeQueueTask);
+        return activeTask is { IsOrdinaryTask: true }
+            && ReferenceEquals(activeTask.SourceItem, item)
+            && SupportsFinishAfterCurrentRound(item)
+            ? activeTask
+            : null;
+    }
+
     public bool RequestStopAfterCurrentOrdinaryTask(Action action)
     {
         var activeTask = Volatile.Read(ref _activeQueueTask);
@@ -4186,7 +4197,8 @@ public class MaaProcessor
             if (result.Status == MFATask.MFATaskStatus.SUCCEEDED && task.SourceItem != null)
             {
                 var taskName = task.SourceItem.Name ?? task.Name ?? "未知任务";
-                _externalNotificationRunSummary?.RecordTask(taskName, configuredRepeatCount, DateTime.Now - taskStartedAt);
+                _externalNotificationRunSummary?.RecordTask(
+                    taskName, task.StopQueueAfterRoundCount ?? configuredRepeatCount, DateTime.Now - taskStartedAt);
             }
             else if (result.Status == MFATask.MFATaskStatus.FAILED)
             {
@@ -4197,6 +4209,12 @@ public class MaaProcessor
                     DateTime.Now - taskStartedAt,
                     result.ErrorMessage ?? task.SourceItem?.RunErrorMessage);
             }
+            if (task.StopQueueAfterRoundCount.HasValue)
+            {
+                Status = MFATask.MFATaskStatus.STOPPED;
+                return new TaskQueueResult(false);
+            }
+
             if (result.Status == MFATask.MFATaskStatus.FAILED)
             {
                 completedWithFailures = true;

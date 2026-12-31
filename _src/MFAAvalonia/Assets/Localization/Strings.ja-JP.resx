@@ -2265,4 +2265,10 @@
   <data name="AndroidVirtualDisplayMode" xml:space="preserve"><value>バックグラウンド · 仮想ディスプレイ</value></data>
   <data name="AndroidCurrentScreenMode" xml:space="preserve"><value>フォアグラウンド · 現在の画面</value></data>
   <data name="CurrentScreen" xml:space="preserve"><value>現在の画面</value></data>
+  <data name="FinishAfterCurrentRound" xml:space="preserve">
+    <value>今回の周回で終了</value>
+  </data>
+  <data name="FinishAfterCurrentRoundRequested" xml:space="preserve">
+    <value>今回の周回が終わるとタスクキューを停止します</value>
+  </data>
 </root>

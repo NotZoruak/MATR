@@ -459,7 +459,7 @@
   },
   "THR_DissolveExtraMembersHub": {
     "next": [
-      "THR_DissolveExtraMembersCheck",
+      "[JumpBack]THR_DissolveExtraMembersCheck",
       "THR_ClickConfigureSlot2"
     ],
     "on_error": [
@@ -476,10 +476,7 @@
         "threshold": [0.97]
       }
     },
-    "action": {"type": "Click"},
-    "next": [
-      "THR_DissolveExtraMembersHub"
-    ]
+    "action": {"type": "Click"}
   },
   "THR_IsHakusanFatigueAbove35": {
     "recognition": {
@@ -758,6 +755,7 @@
   },
   "THR_LogHakusanFatigueInsufficient": {
     "next": [
+      "[JumpBack]THR_DissolveExtraMembersCheck",
       "TF_EnterFromTeamSelect"
     ],
     "focus": {

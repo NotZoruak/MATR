@@ -16,7 +16,7 @@ concurrency:
 jobs:
   mirrorchyan:
     if: ${{ github.repository_owner == 'NotZoruak' }}
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - id: uploading
