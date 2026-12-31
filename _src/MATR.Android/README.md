@@ -31,7 +31,7 @@
 
 各运行配置共用任务设置。许可名单与掉落播报按刀种独立多选，名单从共享名册生成。掉落播报默认不勾选任何刀剑，选中后通过 MaaFramework 的界面日志显示。
 
-「任务设置 → 运行设置」允许自定义 `pre_delay`、`post_delay` 与 `rate_limit`，范围均为 0 至 60000 毫秒，默认值为 100、100、500。设置保存在应用配置中，重启 App 时会在 MaaFramework 加载资源前写入解包目录的 `resource/base/default_pipeline.json`；运行中保存不会立即生效。node 自己显式声明的字段仍保持最高优先级。
+「任务设置 → 运行设置」折叠时隐藏参数摘要，展开后允许自定义 `pre_delay`、`post_delay` 与 `rate_limit`，范围均为 0 至 60000 毫秒，默认值为 100、100、500。设置保存在应用配置中，重启 App 时会在 MaaFramework 加载资源前写入解包目录的 `resource/base/default_pipeline.json`；运行中保存不会立即生效。node 自己显式声明的字段仍保持最高优先级。
 
 ## 品牌图标
 
