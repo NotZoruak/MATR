@@ -8,6 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aliothmoon.maafw.constant.AppPaths
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -40,6 +43,31 @@ class WarehouseViewModel : ViewModel() {
     fun refresh() {
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.value = readWarehouse()
+        }
+    }
+
+    fun deleteSnapshot(recordedAt: Instant) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val file = File(AppPaths.ROOT, "matr-progress/warehouse.json")
+            runCatching {
+                val root = Json.parseToJsonElement(file.readText()).jsonObject.toMutableMap()
+                val history = root["resource_history"]?.jsonArray.orEmpty()
+                    .filterNot { snapshot ->
+                        snapshot.jsonObject["recorded_at"]?.jsonPrimitive?.content == recordedAt.toString()
+                    }
+                val updated = kotlinx.serialization.json.buildJsonObject {
+                    root.forEach { (key, value) ->
+                        if (key == "resource_history") put(key, kotlinx.serialization.json.buildJsonArray {
+                            history.forEach(::add)
+                        }) else put(key, value)
+                    }
+                }
+                val temporary = File(file.parentFile, "${file.name}.tmp")
+                FileOutputStream(temporary).use { it.write(updated.toString().toByteArray(Charsets.UTF_8)) }
+                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE)
+                _uiState.value = readWarehouse()
+            }
         }
     }
 
