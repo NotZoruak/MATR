@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,6 +57,7 @@ internal fun WarehouseScreen(viewModel: WarehouseViewModel, modifier: Modifier =
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var period by rememberSaveable { mutableIntStateOf(3) }
     var mask by rememberSaveable { mutableIntStateOf(15) }
+    var pendingDelete by remember { mutableStateOf<WarehouseSnapshotUi?>(null) }
     val palette = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) darkLines else lightLines
     val history = remember(state.history, period) {
         val end = state.history.firstOrNull()?.recordedAt
@@ -95,7 +97,7 @@ internal fun WarehouseScreen(viewModel: WarehouseViewModel, modifier: Modifier =
                 HonmaruSegments(periods, period, Modifier.fillMaxWidth(), compact = true) { period = it }
             }
             item {
-                TrendCard("资源趋势", history, materials, palette, mask) { index ->
+                TrendCard("资源趋势", history, materials, palette, mask, onDelete = { pendingDelete = it }) { index ->
                     val next = mask xor (1 shl index)
                     if (next != 0) mask = next
                 }
@@ -108,6 +110,20 @@ internal fun WarehouseScreen(viewModel: WarehouseViewModel, modifier: Modifier =
                 }
             }
         }
+    }
+    pendingDelete?.let { point ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("删除此记录点？") },
+            text = { Text("确定删除 ${point.displayTime()} 的仓库记录吗？此操作无法撤销。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSnapshot(point.recordedAt)
+                    pendingDelete = null
+                }) { Text("删除") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("取消") } },
+        )
     }
 }
 
@@ -148,7 +164,7 @@ private fun ResourceGrid(names: List<String>, state: WarehouseUiState) {
 @Composable
 private fun TrendCard(
     title: String, history: List<WarehouseSnapshotUi>, names: List<String>, colors: List<Color>,
-    mask: Int = 1, onToggle: ((Int) -> Unit)? = null,
+    mask: Int = 1, onDelete: ((WarehouseSnapshotUi) -> Unit)? = null, onToggle: ((Int) -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     var anchor by remember(history, mask) { mutableIntStateOf(-1) }
@@ -263,7 +279,7 @@ private fun TrendCard(
             }
             if (history.isNotEmpty()) {
                 if (selected.isNotEmpty()) {
-                    TrendDetails(selected.map { history[it] }, visible, names, colors)
+                    TrendDetails(selected.map { history[it] }, visible, names, colors, onDelete)
                 }
                 if (onToggle != null) {
                     names.indices.chunked(2).forEach { group ->
@@ -313,6 +329,7 @@ private fun changeText(start: Int?, end: Int?, duration: Duration): String {
 @Composable
 private fun TrendDetails(
     points: List<WarehouseSnapshotUi>, visible: List<Int>, names: List<String>, colors: List<Color>,
+    onDelete: ((WarehouseSnapshotUi) -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val duration = if (points.size == 2) Duration.between(points.first().recordedAt, points.last().recordedAt) else null
@@ -335,6 +352,11 @@ private fun TrendDetails(
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     Text(point.values[name].amount(), style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold)
+                    if (onDelete != null) {
+                        IconButton(onClick = { onDelete(point) }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Outlined.Delete, "删除此记录点", tint = scheme.error)
+                        }
+                    }
                 }
             }
             if (duration != null) {

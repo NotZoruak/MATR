@@ -23,6 +23,15 @@
     {"id": "android.edo-state", "title": "安卓江户路线状态", "files": ["_src/MFAAvalonia/Extensions/MaaFW/Custom/EdoActionSelectAction.cs", "_src/MATR.Android/Agent/Agent.csproj"], "notes": "MATR_ANDROID_AGENT 编译条件下在 Agent 会话中保存江户路线状态，桌面保留原有配置文件读写。"},
     {"id": "activity.display-order", "title": "自动选择活动与独立配置", "files": ["_src/MFAAvalonia/Helper/TaskOptionGenerator.cs", "_src/MFAAvalonia/Extensions/MaaFW/ActivityTaskResolver.cs", "assets/interface.json", "_src/MFAAvalonia/Extensions/MaaFW/TaskLoader.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaInterface.cs", "_src/MFAAvalonia/Extensions/MaaFW/MaaProcessor.cs"], "notes": "自动选择活动开关与编辑对象分离。当前活动的八项配置保留在顶层，其余配置按活动入口保存在任务项内。旧版当前活动迁移为自动模式，指定活动保留手动模式。切换界面和自动运行快照共用配置切换逻辑，保留活动显示顺序及联队战别名。支持目标 PT 的活动将「达到目标PT后跳过任务」及其齿轮紧接在「选择活动」下方，其余设置在同一面板按下拉框、开关、复选框的顺序平铺，组内保持原顺序，复选框共用底部自适应网格。仅移除选择活动的外层缩进和边框，保留各项自己的齿轮、内联设置和原存储结构。「自动选择活动」的编辑提示仅在开关旁的问号中显示。活动综合的秘宝之里固定勾选自动行军，旧配置在拆分后单独修正。战术强化训练允许编辑并保存该选项，不改变实际出阵。活动综合将「首次出阵前执行自定编队」固定在「选择部队」正上方，切换活动时保持该顺序，不改变配置存储。"},
     {
+      "id": "android.warehouse-history-delete",
+      "title": "安卓仓库记录点删除",
+      "files": [
+        "_src/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/ui/honmaru/WarehouseScreen.kt",
+        "_src/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/ui/honmaru/WarehouseViewModel.kt"
+      ],
+      "notes": "安卓本丸仓库图表在选中记录点的时间和数值行末尾提供删除按钮，按记录时间戳移除 warehouse.json 中的资源快照，并通过临时文件原子替换写回。"
+    },
+    {
       "id": "publish.native-root-duplicates",
       "title": "发布时清理原生库根目录重复副本",
       "files": [
