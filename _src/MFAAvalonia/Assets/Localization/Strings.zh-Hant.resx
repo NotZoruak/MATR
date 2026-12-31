@@ -2259,7 +2259,7 @@
   <data name="AndroidCurrentScreenMode" xml:space="preserve"><value>前景模式 · 目前螢幕</value></data>
   <data name="CurrentScreen" xml:space="preserve"><value>目前螢幕</value></data>
   <data name="FinishAfterCurrentRound" xml:space="preserve">
-    <value>本圈後結束</value>
+    <value>本圈完成後結束任務</value>
   </data>
   <data name="FinishAfterCurrentRoundRequested" xml:space="preserve">
     <value>將在本圈結束後停止任務佇列</value>

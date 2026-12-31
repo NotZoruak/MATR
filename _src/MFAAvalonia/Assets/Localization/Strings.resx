@@ -2281,7 +2281,7 @@
   <data name="AndroidCurrentScreenMode" xml:space="preserve"><value>前台模式 · 当前屏</value></data>
   <data name="CurrentScreen" xml:space="preserve"><value>当前屏幕</value></data>
   <data name="FinishAfterCurrentRound" xml:space="preserve">
-    <value>本圈后结束</value>
+    <value>本圈完成后结束任务</value>
   </data>
   <data name="FinishAfterCurrentRoundRequested" xml:space="preserve">
     <value>将在本圈结束后停止任务队列</value>
