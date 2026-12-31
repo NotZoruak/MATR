@@ -29,7 +29,7 @@
         "_src/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/ui/honmaru/WarehouseScreen.kt",
         "_src/MaaFwApp/app/src/main/java/com/aliothmoon/maafw/ui/honmaru/WarehouseViewModel.kt"
       ],
-      "notes": "安卓本丸仓库图表在选中记录点的时间和数值行末尾提供删除按钮，按记录时间戳移除 warehouse.json 中的资源快照，并通过临时文件原子替换写回。"
+      "notes": "安卓本丸仓库图表支持七种资源独立删除历史点。按原始位置、记录时间和数值核对后只移除选中资源，快照为空时才移除该快照，保留当前库存。四种资材仅在每组首行显示彩色名称，第二行时间与首行对齐。委托符、加速符和小判仅在图表标题显示名称，双点按资源分组显示变化量与平均速率。"
     },
     {
       "id": "publish.native-root-duplicates",
