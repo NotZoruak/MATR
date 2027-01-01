@@ -28,6 +28,19 @@ class ActivityResourcesTests(unittest.TestCase):
         for path in (ROOT / 'assets/resource/base/pipeline').glob('*.json'):
             cls.nodes.update(json.loads(path.read_text(encoding='utf-8')))
 
+    def test_drag_failure_returns_to_team_check(self):
+        """换位失败由空操作接住，回跳后再识别，不能直接重复拖拽。"""
+        for name in ('SP_DragCaptain', 'E_FlowerIsTeamSelectAfterRecord'):
+            self.assertEqual([312, 107, 636, 604], self.nodes[name]['post_wait_freezes']['target'])
+        self.assertEqual(['SP_ReturnToTeamCheck'], self.nodes['SP_DragCaptain']['on_error'])
+        self.assertEqual({'desc'}, set(self.nodes['SP_ReturnToTeamCheck']))
+        callers = [node['next'] for node in self.nodes.values()
+                   if any(item.endswith('SP_DragCaptain') for item in node.get('next', []) if isinstance(item, str))]
+        self.assertTrue(callers)
+        for route in callers:
+            self.assertIn('[JumpBack]SP_DragCaptain', route)
+        self.assertEqual(['E_FlowerBattleHub'], self.nodes['E_FlowerIsTeamSelectAfterRecord']['on_error'])
+
     def effective(self, entry, selections):
         """按界面协议合并所选分支，未选活动的保存值不得生效。"""
         task = next(task for task in self.interface['task'] if task['entry'] == entry)

@@ -953,11 +953,14 @@
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [301, 169, 115, 50]
+      "target": [312, 107, 636, 604]
     },
     "next": [
       "E_FlowerCheckCaptain",
       "E_FlowerDissolve"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
     ]
   },
   "E_TimerStart": {
