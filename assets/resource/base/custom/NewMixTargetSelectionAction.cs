@@ -284,7 +284,7 @@ public sealed class NewMixTargetSelectionAction : IMaaCustomAction
             OnlyRec = true,
             Roi = new List<int>(roi),
         };
-        var detail = context.RunRecognition(node, image);
+        using var detail = context.RunRecognition(node, image);
         var query = string.IsNullOrWhiteSpace(detail?.Detail)
             ? null
             : Newtonsoft.Json.JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);

@@ -62,7 +62,7 @@ public static class FatigueRecognitionHelper
     /// <summary>读取单个疲劳区域中的 OCR 文本。</summary>
     public static string? ReadFatigueText<T>(T context, int[] roi, IMaaImageBuffer image) where T : IMaaContext
     {
-        var detail = context.RunRecognition(CreateFatigueOcrNode(roi), image);
+        using var detail = context.RunRecognition(CreateFatigueOcrNode(roi), image);
         if (string.IsNullOrWhiteSpace(detail?.Detail))
             return null;
 

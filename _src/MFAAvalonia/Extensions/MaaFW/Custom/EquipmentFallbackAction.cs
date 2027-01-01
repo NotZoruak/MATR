@@ -34,7 +34,7 @@ public sealed class EquipmentFallbackAction : IMaaCustomAction
                 Roi = new List<int>(EquipmentListRoi),
                 Threshold = new List<double> { 0.9 },
             };
-            var detail = context.RunRecognition(task, image);
+            using var detail = context.RunRecognition(task, image);
             var query = detail?.Detail == null
                 ? null
                 : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);

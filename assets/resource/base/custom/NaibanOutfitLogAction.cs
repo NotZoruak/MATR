@@ -126,7 +126,7 @@ public class NaibanOutfitLogAction : IMaaCustomAction
             Recognition = "OCR",
             Roi = roi,
         };
-        var detail = context.RunRecognition(node, image);
+        using var detail = context.RunRecognition(node, image);
         if (detail?.Detail == null)
             return string.Empty;
 

@@ -97,21 +97,15 @@ public partial class SilhouetteViewModel : ViewModelBase
             }
 
             // 获取截图 → SKBitmap
-            var imageBuffer = new MaaImageBuffer();
+            using var imageBuffer = new MaaImageBuffer();
             if (!controller.GetCachedImage(imageBuffer))
             {
                 ToastHelper.Error("剪影识别", "获取截图数据失败。");
                 return;
             }
 
-            SKBitmap? skBitmap = null;
-            if (imageBuffer.TryGetEncodedData(out Stream encodedStream))
-            {
-                encodedStream.Seek(0, SeekOrigin.Begin);
-                skBitmap = SKBitmap.Decode(encodedStream);
-                await encodedStream.DisposeAsync();
-            }
-
+            using var encodedStream = imageBuffer.TryGetEncodedData(out Stream stream) ? stream : null;
+            using var skBitmap = encodedStream == null ? null : SKBitmap.Decode(encodedStream);
             if (skBitmap == null)
             {
                 ToastHelper.Error("剪影识别", "解码截图失败。");
@@ -120,7 +114,6 @@ public partial class SilhouetteViewModel : ViewModelBase
 
             StatusMessage = "正在识别...";
             var results = await Task.Run(() => _service.Recognize(skBitmap));
-            skBitmap.Dispose();
 
             Results = new ObservableCollection<RecognitionResult>(results);
 

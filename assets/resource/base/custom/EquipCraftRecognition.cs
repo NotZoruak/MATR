@@ -271,7 +271,7 @@ public sealed class EquipCraftRecognition : IMaaCustomRecognition
             OnlyRec = true,
             Roi = new List<int>(roi)
         };
-        var detail = context.RunRecognition(node, image);
+        using var detail = context.RunRecognition(node, image);
         if (string.IsNullOrWhiteSpace(detail?.Detail))
             return null;
 

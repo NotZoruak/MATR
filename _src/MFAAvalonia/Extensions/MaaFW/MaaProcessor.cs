@@ -2339,17 +2339,12 @@ public class MaaProcessor
                         global::Avalonia.Rect? drawRect = null;
                         try
                         {
-                            //使用 using 确保资源正确释放
                             using var rect = new MaaRectBuffer();
-                            var imageBuffer = new MaaImageBuffer();
-                            using var imageListBuffer = new MaaImageListBuffer();
-                            tasker.GetRecognitionDetail(recoId, out string node,
-                                out var algorithm,
-                                out var hit,
-                                rect,
-                                out var detailJson,
-                                imageBuffer, imageListBuffer);
-                            var bitmap = imageBuffer.ToBitmap();
+                            using var imageBuffer = new MaaImageBuffer();
+                            // 预览自行绘制命中框，只读取原图和矩形。
+                            var found = tasker.GetRecognitionDetail(recoId, out _, out _, out var hit,
+                                rect, out _, imageBuffer, null);
+                            var bitmap = found ? imageBuffer.ToBitmap() : null;
                             if (bitmap != null)
                             {
                                 if (hit)
@@ -2480,69 +2475,49 @@ public class MaaProcessor
             _focusHandler ??= new FocusHandler(AutoInitDictionary, ViewModel!);
             _focusHandler.UpdateDictionary(AutoInitDictionary);
 
-            // 获取当前截图用于新协议 {image} 占位符替换
-            // 优先通过 GetRecognitionDetail 获取识别结果图片，失败后 fallback 到 GetCachedImage
-            MaaImageBuffer? focusImageBuffer = null;
-            if (tasker != null)
-            {
-                try
-                {
-                    // 先尝试通过 reco_id 获取识别结果图片
-                    var recoIdToken = jObject["reco_id"];
-                    if (recoIdToken != null)
-                    {
-                        var recoId = Convert.ToInt64(recoIdToken.ToString());
-                        if (recoId > 0)
-                        {
-                            try
-                            {
-                                focusImageBuffer = new MaaImageBuffer();
-                                using var imageListBuffer = new MaaImageListBuffer();
-                                using var rect = new MaaRectBuffer();
-                                var recoSuccess = tasker.GetRecognitionDetail(recoId, out _, out _, out _, rect, out _, focusImageBuffer, imageListBuffer);
-                                if (!recoSuccess || focusImageBuffer.IsInvalid || focusImageBuffer.IsEmpty)
-                                {
-                                    focusImageBuffer.Dispose();
-                                    focusImageBuffer = null;
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                LoggerHelper.Warning($"处理回调焦点识别详情时发生错误：{ex.Message}");
-                                focusImageBuffer?.Dispose();
-                                focusImageBuffer = null;
-                            }
-                        }
-                    }
-
-                    // fallback: 如果识别结果图片获取失败，使用 GetCachedImage
-                    if (focusImageBuffer == null)
-                    {
-                        focusImageBuffer = new MaaImageBuffer();
-                        if (!tasker.GetCachedImage(focusImageBuffer))
-                        {
-                            focusImageBuffer.Dispose();
-                            focusImageBuffer = null;
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LoggerHelper.Warning($"处理回调焦点图像时发生错误：{ex.Message}");
-                    focusImageBuffer?.Dispose();
-                    focusImageBuffer = null;
-                }
-            }
-
+            // 普通文字日志不取图。同一条消息的多个图片占位符共用这一帧。
+            var image = new Lazy<MaaImageBuffer?>(() => ReadFocusImage(tasker, jObject));
             try
             {
-                _focusHandler.DisplayFocus(jObject, args.Message, args.Details, focusImageBuffer);
+                _focusHandler.DisplayFocusLazy(jObject, args.Message, args.Details, () => image.Value);
             }
             finally
             {
-                focusImageBuffer?.Dispose();
+                if (image.IsValueCreated)
+                    image.Value?.Dispose();
             }
         }
+    }
+
+    private static MaaImageBuffer? ReadFocusImage(MaaTasker? tasker, JObject details)
+    {
+        if (tasker == null) return null;
+        var image = new MaaImageBuffer();
+        try
+        {
+            if (long.TryParse(details["reco_id"]?.ToString(), out var id) && id > 0)
+            {
+                try
+                {
+                    // 这里只需要原图，不复制命中框和绘制图列表。
+                    if (tasker.GetRecognitionDetail(id, out _, out _, out _, null, out _, image, null)
+                        && !image.IsInvalid && !image.IsEmpty)
+                        return image;
+                }
+                catch (Exception ex)
+                {
+                    LoggerHelper.Warning($"读取焦点识别图片失败：{ex.Message}");
+                }
+            }
+            if (tasker.GetCachedImage(image))
+                return image;
+        }
+        catch (Exception ex)
+        {
+            LoggerHelper.Warning($"读取焦点截图失败：{ex.Message}");
+        }
+        image.Dispose();
+        return null;
     }
 
     private void HandleInitializationError(Exception e,
@@ -5637,8 +5612,7 @@ public class MaaProcessor
                             {
                                 LoggerHelper.Warning(
                                     $"MaaFramework 任务状态不一致：Wait 返回 {completionStatus}，任务详情确认成功，按成功处理。任务={task}，taskId={job.Id}");
-                                _restartRecoveryBudget.Reset();
-                                return MaaJobStatus.Succeeded;
+                                completionStatus = MaaJobStatus.Succeeded;
                             }
                         }
                         catch (Exception ex)
@@ -5648,6 +5622,9 @@ public class MaaProcessor
                         }
                     }
 
+                    // 完成回调和最终状态复核都要读取历史详情，只能在两者结束后清理。
+                    if (!token.IsCancellationRequested && ReferenceEquals(maa, MaaTasker))
+                        maa.ClearCompletedTaskCache(job);
                     if (completionStatus == MaaJobStatus.Succeeded)
                         _restartRecoveryBudget.Reset();
 
