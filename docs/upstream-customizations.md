@@ -1083,6 +1083,8 @@ TaskOptionGenerator.AppendGearIcon 将连续、无独立说明且无下级选项
 
 ### 多实例 ADB 服务隔离与恢复状态确认（2026-12-06）
 
+同一处理器的 Pipeline 与监控在消耗恢复次数前互斥。恢复期间跳过截图探测，结束后重置监控并丢弃过期探测。Windows 上 MuMu 按实例关闭超时且 ADB 仍不可用时，只有关闭前后实例编号、本机 ADB 地址、PID 一致，且启动时间和同一安装目录的 MuMuNxDevice.exe 路径核实后，才结束该单一进程。仍须确认控制台报告退出才重新启动。
+
 依据 MaaFW 5.16.0 源码提交 11ea6b57fdd50322a462a3d39d77f110a8326335 的 Connection::parse、UnitBase::parse_command，所有控制器通过 command.KillServer 将共享服务重启改为目标设备断连；USB 使用目标 reconnect。保留既有 extras 与其他命令。应用连接回退同样避免重启其他实例使用的服务。offline 恢复先清除目标传输连接再 connect，并验证 shell；无回调先检查连接，避免误判整机卡死。模拟器 restart 命令成功提交后，ADB 未恢复不再触发 shutdown；保留模拟器并明确报告 ADB 失败。就绪窗口90秒，目标进程退出观察45秒，记录 MuMu info 的退出码、输出与未知状态并兼容 BOM。此条替代12月5日关于共享 kill-server 尚未处理的当前状态说明。
 
 源码依据：source/MaaAdbControlUnit/General/Connection.cpp、Base/UnitBase.cpp、Manager/AdbControlUnitMgr.cpp。新增 offline、配置覆盖保留及异常状态回归验证。尚需双模拟器实机验证，未操作测试运行区。

@@ -1426,7 +1426,8 @@ public class MaaProcessor
     private readonly TaskRecoveryMonitor _recoveryMonitor = new();
     private readonly RestartRecoveryBudget _restartRecoveryBudget = new(RestartRecoveryBudget.DefaultLimit);
     private readonly Stopwatch _recoveryClock = Stopwatch.StartNew();
-    public bool IsGameRecoveryRunning { get; internal set; }
+    internal GameRecoveryGate RecoveryGate { get; } = new();
+    public bool IsGameRecoveryRunning => RecoveryGate.IsRunning;
     private readonly SemaphoreSlim _connectionGate = new(1, 1);
     private bool _suppressConnectionAttemptErrorToast;
     public bool IsConnecting => _isConnecting != 0;
@@ -5587,6 +5588,8 @@ public class MaaProcessor
         while (true)
         {
             token.ThrowIfCancellationRequested();
+            IDisposable? recoveryLease = null;
+            var observedVersion = RecoveryGate.Version;
             _recoveryMonitor.Start(_recoveryClock.Elapsed);
             try
             {
@@ -5600,6 +5603,14 @@ public class MaaProcessor
                     await Task.WhenAny(completion, Task.Delay(TimeSpan.FromSeconds(5), token));
                     token.ThrowIfCancellationRequested();
                     if (completion.IsCompleted) break;
+                    // 重启期间截图失败是预期行为。恢复结束后丢弃旧计数，不影响普通弹窗等待的检测。
+                    var version = RecoveryGate.Version;
+                    if (IsGameRecoveryRunning) continue;
+                    if (version != observedVersion)
+                    {
+                        _recoveryMonitor.Start(_recoveryClock.Elapsed);
+                        observedVersion = version;
+                    }
                     ProbeScreenshotHealth();
                     var option = Interface?.GlobalSelectOptions?.FirstOrDefault(o => o.Name == "卡死重启");
                     // 卡死等待时间固定 180 秒，不再提供自定义选项
@@ -5608,8 +5619,11 @@ public class MaaProcessor
                         (option?.SelectedCases?.Contains("Yes") == true || option?.Index == 0) && ViewModel?.CurrentController == MaaControllerTypes.Adb
                         && !PlatformControllerFactory.CanInitializeWithoutDevice
                         && !TaskQueueContinuationPolicy.SpecialActionNames.Contains(task),
-                        _isWaitingForModal || LogisticsState.Wait.IsInWaitWindow() || IsGameRecoveryRunning);
-                    if (reason != null) break;
+                        _isWaitingForModal || LogisticsState.Wait.IsInWaitWindow());
+                    if (reason == null) continue;
+                    recoveryLease = RecoveryGate.TryEnter(version);
+                    if (recoveryLease != null) break;
+                    reason = null;
                 }
                 if (reason == null)
                 {
@@ -5738,6 +5752,7 @@ public class MaaProcessor
             finally
             {
                 _recoveryMonitor.Stop();
+                recoveryLease?.Dispose();
             }
         }
     }

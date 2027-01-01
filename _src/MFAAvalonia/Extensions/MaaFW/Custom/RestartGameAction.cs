@@ -322,6 +322,9 @@ public class RestartGameAction : IMaaCustomAction
             LoggerHelper.Error($"[RestartGameAction] {_emulatorRecoveryFailure}");
             return false;
         }
+        // 关闭前绑定目标进程，超时后不得结束新拉起的实例。
+        var beforeShutdown = DateTime.UtcNow;
+        QueryMuMuProcessState(out var originalPid);
         RunConsoleCommand(BuildMuMuArguments("shutdown"), 15000);
         var deadline = Environment.TickCount64 + MuMuCloseWindowMs;
         var stopped = false;
@@ -335,6 +338,8 @@ public class RestartGameAction : IMaaCustomAction
             }
             WaitForRecovery(500);
         }
+        if (!stopped && originalPid.HasValue && OperatingSystem.IsWindows())
+            stopped = TryStopMuMuDevice(originalPid.Value, beforeShutdown);
         if (!stopped)
         {
             _emulatorRecoveryFailure = $"未确认 MuMu 实例 {InstanceText} 已退出，停止恢复；不结束其他实例进程";
@@ -364,13 +369,67 @@ public class RestartGameAction : IMaaCustomAction
         catch (InvalidOperationException) { return null; }
     }
 
-    private bool? QueryMuMuProcessState()
+    // 只接受控制台明确绑定到本机目标设备的运行中进程。
+    internal static int? GetMuMuDevicePid(string json, int index, string? serial)
     {
+        if (index < 0 || ParseMuMuProcessState(json) != true) return null;
+        using var document = JsonDocument.Parse(json.Trim().TrimStart('\uFEFF'));
+        var root = document.RootElement;
+        if (!root.TryGetProperty("index", out var id) || id.ToString() != index.ToString(CultureInfo.InvariantCulture)
+            || !root.TryGetProperty("adb_host_ip", out var host) || host.ToString() != "127.0.0.1"
+            || !root.TryGetProperty("adb_port", out var port) || port.ValueKind != JsonValueKind.Number
+            || !port.TryGetInt32(out var number) || number is < 1 or > 65535 || serial != $"127.0.0.1:{number}"
+            || !root.TryGetProperty("pid", out var pid) || pid.ValueKind != JsonValueKind.Number
+            || !pid.TryGetInt32(out var value) || value <= 0) return null;
+        return value;
+    }
+
+    private bool TryStopMuMuDevice(int pid, DateTime beforeShutdown)
+    {
+        try
+        {
+            if (_emulatorConsoleExe == null || IsAdbReady(AdbReadyAttemptTimeoutMs)) return false;
+            using var device = Process.GetProcessById(pid);
+            // 持有句柄直到复核及退出完成，避免 PID 被重用。只允许同一安装目录的设备进程。
+            _ = device.Handle;
+            var path = device.MainModule?.FileName;
+            var root = Directory.GetParent(_emulatorConsoleExe)?.Parent?.FullName;
+            if (path == null || root == null || device.StartTime.ToUniversalTime() >= beforeShutdown
+                || !Path.GetFileName(path).Equals(EmulatorEnvironmentHelper.MuMuDeviceProcessName + ".exe", StringComparison.OrdinalIgnoreCase)
+                || !path.StartsWith(Path.Combine(root, "nx_device") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                return false;
+            var state = QueryMuMuProcessState(out var currentPid);
+            if (state == false) return true;
+            if (currentPid != pid || device.HasExited) return false;
+            _recoveryToken.ThrowIfCancellationRequested();
+            LoggerHelper.Warning($"[RestartGameAction] 控制台关闭超时，仅结束已核实的 MuMu 实例 {InstanceText} 设备进程 {pid}");
+            device.Kill(entireProcessTree: false);
+            if (!device.WaitForExit(KillProcessWaitMs)) return false;
+            var deadline = Environment.TickCount64 + KillProcessWaitMs;
+            while (Environment.TickCount64 < deadline)
+            {
+                if (QueryMuMuProcessState() == false) return true;
+                WaitForRecovery(500);
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException or IOException)
+        {
+            LoggerHelper.Warning($"[RestartGameAction] 无法确认或关闭 MuMu 设备进程 {pid}：{ex.Message}");
+        }
+        return false;
+    }
+
+    private bool? QueryMuMuProcessState() => QueryMuMuProcessState(out _);
+
+    private bool? QueryMuMuProcessState(out int? pid)
+    {
+        pid = null;
         if (_emulatorConsoleExe == null || _instanceIndex == null) return null;
         _recoveryToken.ThrowIfCancellationRequested();
         var result = RunHiddenProcess(_emulatorConsoleExe,
             $"info {(_mumuConsoleUsesVmIndexFlag ? "--vmindex" : "-v")} {_instanceIndex}", 3000);
         var state = !result.TimedOut && result.ExitCode == 0 ? ParseMuMuProcessState(result.StandardOutput) : null;
+        if (state == true) pid = GetMuMuDevicePid(result.StandardOutput, _instanceIndex.Value, _adbSerial);
         LoggerHelper.Info($"[RestartGameAction] MuMu 实例 {InstanceText} 状态查询：运行={state?.ToString() ?? "未知"}，超时={result.TimedOut}，退出码={result.ExitCode}，输出={result.StandardOutput}，错误={result.StandardError}");
         return state;
     }
@@ -817,84 +876,75 @@ public class RestartGameAction : IMaaCustomAction
     /// 从当前处理器收集模拟器环境，优先重启游戏；仅在游戏重启失败时重启模拟器后重试。
     /// 供 pipeline node 与 MATR 层卡死循环检测恢复复用。
     /// emulatorUnresponsive 为 true 表示模拟器已判定无响应（Maa 回调静默超时），
-    /// 此时先强制重启模拟器再启动游戏，避免在挂起的实例上白等 ADB 超时。
+    /// 先尝试恢复 ADB，仍离线时再强制重启模拟器。调用方须持有当前实例的恢复权限。
     /// skipIfRunning 为 true 时，检测到游戏进程已运行则跳过重启。
     /// </summary>
-    public static void RestartAndReloadGame(bool logAutoRecovery = true, MaaProcessor? processor = null,
+    internal static void RestartAndReloadGame(bool logAutoRecovery, MaaProcessor processor,
         CancellationToken token = default, bool emulatorUnresponsive = false, bool skipIfRunning = false)
     {
         token.ThrowIfCancellationRequested();
-        processor ??= MaaProcessorManager.Instance.Current;
-        if (!token.CanBeCanceled && processor?.CancellationTokenSource != null)
+        if (!token.CanBeCanceled && processor.CancellationTokenSource != null)
             token = processor.CancellationTokenSource.Token;
         token.ThrowIfCancellationRequested();
-        if (processor != null) processor.IsGameRecoveryRunning = true;
-        try
+        if (logAutoRecovery)
+            processor.LogRestartEvent("重启游戏", "检测到游戏疑似卡死", true);
+        var action = new RestartGameAction { _recoveryToken = token };
+        action.EnsureEmulatorEnvironment(processor);
+
+        var package = GetPackageName();
+
+        if (skipIfRunning && !emulatorUnresponsive && action.IsGameRunning(package))
         {
-            if (logAutoRecovery)
-                processor?.LogRestartEvent("重启游戏", "检测到游戏疑似卡死", true);
-            var action = new RestartGameAction { _recoveryToken = token };
-            action.EnsureEmulatorEnvironment(processor);
+            LoggerHelper.Info("[RestartGameAction] 游戏已运行，根据设置跳过重启");
+            return;
+        }
 
-            var package = GetPackageName();
+        // 无回调也可能只是传输连接失效，先检查并恢复目标设备的 ADB。
+        var adbRecovered = action.IsAdbReady(AdbReadyAttemptTimeoutMs)
+            || action.WaitForAdbReady(AdbReadyAttemptsPerRound, AdbReadyAttemptTimeoutMs, AdbReadyIntervalMs);
+        emulatorUnresponsive = emulatorUnresponsive && !adbRecovered;
 
-            if (skipIfRunning && !emulatorUnresponsive && action.IsGameRunning(package))
+        if (emulatorUnresponsive)
+        {
+            processor.LogRestartEvent("重启模拟器", "模拟器无响应，强制重启模拟器", true);
+            if (!action.RestartEmulator(force: true))
             {
-                LoggerHelper.Info("[RestartGameAction] 游戏已运行，根据设置跳过重启");
-                return;
-            }
-
-            // 无回调也可能只是传输连接失效，先检查并恢复目标设备的 ADB。
-            var adbRecovered = action.IsAdbReady(AdbReadyAttemptTimeoutMs)
-                || action.WaitForAdbReady(AdbReadyAttemptsPerRound, AdbReadyAttemptTimeoutMs, AdbReadyIntervalMs);
-            emulatorUnresponsive = emulatorUnresponsive && !adbRecovered;
-
-            if (emulatorUnresponsive)
-            {
-                processor?.LogRestartEvent("重启模拟器", "模拟器无响应，强制重启模拟器", true);
-                if (!action.RestartEmulator(force: true))
-                {
-                    processor?.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
-                    throw new InvalidOperationException(action._emulatorRecoveryFailure);
-                }
-
-                if (action.TryRestartGame(package, out _))
-                    processor?.LogRestartEvent("重启游戏", "模拟器重启完成，游戏已重新启动", false);
-                else
-                {
-                    processor?.LogRestartEvent("重启游戏", "模拟器已恢复，但游戏启动失败，停止任务", true);
-                    throw new InvalidOperationException("模拟器恢复后无法启动游戏");
-                }
-                return;
-            }
-
-            if (action.TryRestartGame(package, out var gameRestartAdbTimedOut))
-            {
-                processor?.LogRestartEvent("重启游戏", "游戏重启完成", false);
-                return;
-            }
-
-            var forceRestart = ShouldForceEmulatorRestart(emulatorUnresponsive, gameRestartAdbTimedOut);
-            processor?.LogRestartEvent("重启模拟器",
-                forceRestart ? "游戏重启期间 ADB 超时，强制重启模拟器" : "游戏重启失败，重启模拟器", true);
-            if (!action.RestartEmulator(force: forceRestart))
-            {
-                processor?.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
+                processor.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
                 throw new InvalidOperationException(action._emulatorRecoveryFailure);
             }
 
-            if (!action.TryRestartGame(package, out _))
+            if (action.TryRestartGame(package, out _))
+                processor.LogRestartEvent("重启游戏", "模拟器重启完成，游戏已重新启动", false);
+            else
             {
-                processor?.LogRestartEvent("重启游戏", "模拟器已恢复，但游戏启动失败，停止任务", true);
+                processor.LogRestartEvent("重启游戏", "模拟器已恢复，但游戏启动失败，停止任务", true);
                 throw new InvalidOperationException("模拟器恢复后无法启动游戏");
             }
+            return;
+        }
 
-            processor?.LogRestartEvent("重启游戏", "游戏重启完成", false);
-        }
-        finally
+        if (action.TryRestartGame(package, out var gameRestartAdbTimedOut))
         {
-            if (processor != null) processor.IsGameRecoveryRunning = false;
+            processor.LogRestartEvent("重启游戏", "游戏重启完成", false);
+            return;
         }
+
+        var forceRestart = ShouldForceEmulatorRestart(emulatorUnresponsive, gameRestartAdbTimedOut);
+        processor.LogRestartEvent("重启模拟器",
+            forceRestart ? "游戏重启期间 ADB 超时，强制重启模拟器" : "游戏重启失败，重启模拟器", true);
+        if (!action.RestartEmulator(force: forceRestart))
+        {
+            processor.LogRestartEvent("重启模拟器", action._emulatorRecoveryFailure, true);
+            throw new InvalidOperationException(action._emulatorRecoveryFailure);
+        }
+
+        if (!action.TryRestartGame(package, out _))
+        {
+            processor.LogRestartEvent("重启游戏", "模拟器已恢复，但游戏启动失败，停止任务", true);
+            throw new InvalidOperationException("模拟器恢复后无法启动游戏");
+        }
+
+        processor.LogRestartEvent("重启游戏", "游戏重启完成", false);
     }
 
     public bool Run<T>(T context, in RunArgs args, in RunResults results) where T : IMaaContext
@@ -907,8 +957,17 @@ public class RestartGameAction : IMaaCustomAction
             var skipIfRunning = (bool?)parameters["skip_if_running"] ?? false;
             if (skipIfRunning)
                 LoggerHelper.Info("[RestartGameAction] 已启用游戏运行检测");
-            var processor = _owner ?? ActionParamHelper.ResolveOwnerProcessor(context);
-            if (logAutoRecovery && processor != null)
+            var processor = _owner ?? ActionParamHelper.ResolveOwnerProcessor(context)
+                ?? MaaProcessorManager.Instance.Current;
+            if (processor == null) return false;
+            using var lease = processor.RecoveryGate.TryEnter(processor.RecoveryGate.Version);
+            if (lease == null)
+            {
+                LoggerHelper.Info("[RestartGameAction] 当前实例正在恢复，跳过重复请求");
+                return false;
+            }
+            ActionParamHelper.ThrowIfStopping(context);
+            if (logAutoRecovery)
             {
                 if (!processor.TryConsumeRestartRecoveryBudget(out var recoveryAttempt))
                 {
