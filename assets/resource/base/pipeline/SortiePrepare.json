@@ -142,7 +142,7 @@
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [301, 169, 115, 50]
+      "target": [312, 107, 636, 604]
     },
     "on_error": [
       "SP_ReturnToTeamCheck"

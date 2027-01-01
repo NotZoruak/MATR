@@ -30,6 +30,8 @@ class ActivityResourcesTests(unittest.TestCase):
 
     def test_drag_failure_returns_to_team_check(self):
         """换位失败由空操作接住，回跳后再识别，不能直接重复拖拽。"""
+        for name in ('SP_DragCaptain', 'E_FlowerIsTeamSelectAfterRecord'):
+            self.assertEqual([312, 107, 636, 604], self.nodes[name]['post_wait_freezes']['target'])
         self.assertEqual(['SP_ReturnToTeamCheck'], self.nodes['SP_DragCaptain']['on_error'])
         self.assertEqual({'desc'}, set(self.nodes['SP_ReturnToTeamCheck']))
         callers = [node['next'] for node in self.nodes.values()
