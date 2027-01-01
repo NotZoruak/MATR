@@ -547,8 +547,7 @@ public partial class HarvestRecordsView : UserControl
     {
         if (entry.Kind != "sword" || entry.SwordId == null) return GameItemNames.DisplayName(entry.Name);
         var definition = SwordCatalog["swords"]?[entry.SwordId] as JObject;
-        var name = definition?["name"]?.ToString() ?? entry.Name;
-        return definition?["symbol"]?.ToString() == "2" ? name + "·极" : name;
+        return HeldSwordTableData.DisplayName(definition, entry.SwordId, entry.Name);
     }
 
     private static string SwordType(GameOverviewHarvestEntry entry)

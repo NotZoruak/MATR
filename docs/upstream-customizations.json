@@ -2099,7 +2099,7 @@
         "_src/MATR.DefaultExtensions/Views/Pages/TeamStatusView.axaml.cs",
         "tools/extract_game_sword_catalog.py"
       ],
-      "notes": "部队机动合计本体、刀装、马匹和已强化宝物，缺失加成时显示未读取；悬停展示分项。本体数据不改写。总览内番固定三列；完成的事项不显示结束时间。发布时同步核心DLL与独立扩展包。"
+      "notes": "本丸数据、持有刀剑、总览、内番与收获记录共用 HeldSwordTableData.DisplayName。游戏资料缺名时按刀帐编号补名，181、183、185、187、191、193、195、197 标记为极，不推算缺失属性。部队机动合计本体、刀装、马匹和已强化宝物，缺失加成时显示未读取；悬停展示分项。本体数据不改写。总览内番固定三列；完成的事项不显示结束时间。发布时同步核心DLL与独立扩展包。"
     },
     {
       "id": "honmaru.activity-sortie-status",
