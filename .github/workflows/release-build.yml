@@ -89,6 +89,7 @@ jobs:
         run: ./tools/pack_all.ps1 -Version $env:GITHUB_REF_NAME
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: 3
           name: desktop-win-x64
           path: dist/MATR-${{ needs.meta.outputs.version }}-win-x64.zip
           if-no-files-found: error
@@ -96,6 +97,7 @@ jobs:
           overwrite: true
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: 3
           name: desktop-macos-arm64
           path: dist/MATR-${{ needs.meta.outputs.version }}-macos-arm64.zip
           if-no-files-found: error
@@ -203,6 +205,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Android 包内容校验失败。' }
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: 3
           name: android-arm64
           path: dist/MATR-${{ needs.meta.outputs.version }}-android-arm64.apk
           if-no-files-found: error
