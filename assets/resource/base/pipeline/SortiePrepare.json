@@ -143,8 +143,12 @@
     "post_wait_freezes": {
       "time": 200,
       "target": [301, 169, 115, 50]
-    }
+    },
+    "on_error": [
+      "SP_ReturnToTeamCheck"
+    ]
   },
+  "SP_ReturnToTeamCheck": {"desc": "结束本次换位，沿 JumpBack 返回选队流程重新识别"},
   "SP_FatigueCheck": {
     "enabled": false,
     "recognition": {

@@ -958,6 +958,9 @@
     "next": [
       "E_FlowerCheckCaptain",
       "E_FlowerDissolve"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
     ]
   },
   "E_TimerStart": {
