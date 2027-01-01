@@ -489,7 +489,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
             Roi = new List<int>(roi),
         };
         using var detail = context.RunRecognition(taskModel, image);
-        return detail.IsHit();
+        return detail?.IsHit() == true;
     }
 
     /// <summary>计算区域中心并点击</summary>

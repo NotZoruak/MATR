@@ -265,7 +265,7 @@ public class NaibanReportLogAction : IMaaCustomAction
         if (threshold is double configuredThreshold)
             node.Threshold = new List<double> { configuredThreshold };
         using var detail = context.RunRecognition(node, image);
-        return detail.IsHit();
+        return detail?.IsHit() == true;
     }
 
     /// <summary>
