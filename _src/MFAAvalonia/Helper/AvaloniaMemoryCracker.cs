@@ -186,6 +186,8 @@ public class AvaloniaMemoryCracker : IDisposable
             $"GC负载={snapshot.MemoryLoadPercentage}% " +
             $"负载量={ToMb(snapshot.MemoryLoadBytes):F1}MB " +
             $"负载阈值={ToMb(snapshot.HighMemoryLoadThresholdBytes):F1}MB " +
+            $"GC已提交={ToMb(snapshot.CommittedBytes):F1}MB " +
+            (snapshot.HandleCount is { } count ? $"句柄={count} " : string.Empty) +
             $"固定对象={snapshot.PinnedObjectsCount} " +
             $"{snapshot.GcCounters.Format()}");
     }
@@ -240,6 +242,8 @@ public class AvaloniaMemoryCracker : IDisposable
             MemoryLoadBytes: gcMemoryInfo.MemoryLoadBytes,
             HighMemoryLoadThresholdBytes: gcMemoryInfo.HighMemoryLoadThresholdBytes,
             MemoryLoadPercentage: memoryLoadPercentage,
+            CommittedBytes: gcMemoryInfo.TotalCommittedBytes,
+            HandleCount: OperatingSystem.IsWindows() ? process.HandleCount : null,
             PinnedObjectsCount: gcMemoryInfo.PinnedObjectsCount,
             GcCounters: CaptureGcCounters());
     }
@@ -465,6 +469,8 @@ public class AvaloniaMemoryCracker : IDisposable
         long MemoryLoadBytes,
         long HighMemoryLoadThresholdBytes,
         int MemoryLoadPercentage,
+        long CommittedBytes,
+        int? HandleCount,
         long PinnedObjectsCount,
         GcCounters GcCounters);
 }

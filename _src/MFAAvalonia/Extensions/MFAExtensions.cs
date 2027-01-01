@@ -519,17 +519,21 @@ public static class MFAExtensions
 
         try
         {
-
-            encodedDataStream.Seek(0, SeekOrigin.Begin);
-            return new Bitmap(encodedDataStream);
-
+            using (encodedDataStream)
+            {
+                encodedDataStream.Seek(0, SeekOrigin.Begin);
+                return new Bitmap(encodedDataStream);
+            }
         }
         catch (Exception ex)
         {
             LoggerHelper.Error($"Bitmap 创建失败: {ex.Message}");
-            // 确保异常情况下也释放 Stream
-            encodedDataStream?.Dispose();
             return null;
+        }
+        finally
+        {
+            // 编码流借用原生图像内存，解码结束前不能回收其所有者。
+            GC.KeepAlive(buffer);
         }
     }
     // public static System.Drawing.Bitmap? ToDrawingBitmap(this Bitmap? bitmap)

@@ -123,7 +123,7 @@ public class RepairStartLogAction : IMaaCustomAction
             OnlyRec = onlyRec,
             Roi = roi,
         };
-        var detail = context.RunRecognition(node, image);
+        using var detail = context.RunRecognition(node, image);
         var query = detail?.Detail == null
             ? null
             : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);

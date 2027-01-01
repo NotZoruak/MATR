@@ -43,7 +43,7 @@ public sealed class GoalPtCheckRecognition : IMaaCustomRecognition
                 // 未知活动布局使用整张基准截图，只筛选完整时间戳，不猜测各活动的坐标。
                 var endRoi = param["end_time_roi"] is JArray { Count: 4 } endArray
                     ? endArray.ToObject<int[]>()! : new[] { 0, 0, 1280, 720 };
-                var detail = context.RunRecognition(new MaaNode
+                using var detail = context.RunRecognition(new MaaNode
                 {
                     Name = "GoalPtEndTimeOCR", Recognition = "OCR",
                     Roi = endRoi.ToList(), Expected = [ActivityGoalPtSettings.EndTimePattern],

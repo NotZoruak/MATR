@@ -201,7 +201,7 @@ public class ResourcePointLogAction : IMaaCustomAction
                 OnlyRec = true,
                 Roi = rois[index]
             };
-            var detail = context.RunRecognition(taskModel, image);
+            using var detail = context.RunRecognition(taskModel, image);
             var query = string.IsNullOrWhiteSpace(detail?.Detail) ? null
                 : JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
             var text = ReadOcrText(query);
@@ -213,7 +213,7 @@ public class ResourcePointLogAction : IMaaCustomAction
         if (expected != null && !ContainsExpected(combinedText, expected))
         {
             // 在同一张截图上核对既有资源点标志，避免 OCR 短暂空读被当成弹窗消失。
-            var marker = context.RunRecognition(new MaaNode
+            using var marker = context.RunRecognition(new MaaNode
             {
                 Name = "ResourcePointVisible",
                 Recognition = "TemplateMatch",

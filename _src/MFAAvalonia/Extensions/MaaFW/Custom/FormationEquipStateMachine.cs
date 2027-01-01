@@ -258,7 +258,7 @@ public class FormationEquipStateMachine : IMaaCustomAction
 #endif
             GreenMask = true,
         };
-        var detail = context.RunRecognition(taskModel, image);
+        using var detail = context.RunRecognition(taskModel, image);
         return detail?.IsHit() == true;
     }
 
@@ -488,7 +488,8 @@ public class FormationEquipStateMachine : IMaaCustomAction
             OnlyRec = true,
             Roi = new List<int>(roi),
         };
-        return context.RunRecognition(taskModel, image)?.IsHit() == true;
+        using var detail = context.RunRecognition(taskModel, image);
+        return detail?.IsHit() == true;
     }
 
     /// <summary>计算区域中心并点击</summary>

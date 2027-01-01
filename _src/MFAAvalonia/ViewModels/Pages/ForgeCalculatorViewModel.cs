@@ -276,7 +276,7 @@ public partial class ForgeCalculatorViewModel : ViewModelBase
                     : $"识别超时（{label}），请确认游戏位于锻刀资源投入页面后重试。", null);
             }
 
-            var detailObj = job.QueryRecognitionDetail();
+            using var detailObj = job.QueryRecognitionDetail();
             if (detailObj == null || string.IsNullOrWhiteSpace(detailObj.Detail))
             {
                 LoggerHelper.Info($"[ForgeCalculator] OCR {key} 无结果");
