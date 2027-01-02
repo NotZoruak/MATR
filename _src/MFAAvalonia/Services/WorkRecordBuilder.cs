@@ -19,7 +19,11 @@ public static class WorkRecordBuilder
     private static readonly Regex CurrentActivityRegex = new(
         @"\[当前活动识别\]\s+任务=\[([^\]]+)\]\s+实际活动=\[([^\]]+)\]", RegexOptions.Compiled);
 
-    // 任务轮次开始（Monitor 行）：开始任务：地下城——真正的任务执行起点
+    // 只读取实例标记后紧邻的本丸标识，旧日志没有该字段。
+    private static readonly Regex HonmaruRegex = new(
+        @"\[inst=[^\]]+\]\[honmaru=([^\]]+)\]", RegexOptions.Compiled);
+
+    // 以监控日志中的任务开始时间作为真正的任务执行起点。
     private static readonly Regex StartTaskRegex = new(
         @"开始任务[：:]\s*(.+?)\s*$", RegexOptions.Compiled);
 
@@ -184,7 +188,9 @@ public static class WorkRecordBuilder
             if (start.Success)
             {
                 var name = start.Groups[1].Value;
-                if (current != null && current.TaskName != name)
+                var owner = HonmaruRegex.Match(entry.Content);
+                var honmaruId = owner.Success ? owner.Groups[1].Value : null;
+                if (current != null && (current.TaskName != name || current.HonmaruId != honmaruId))
                 {
                     // 任务切换：上一条收尾
                     if (current.EndTime == default)
@@ -221,6 +227,7 @@ public static class WorkRecordBuilder
                     {
                         TaskName = name,
                         ConfigName = configName,
+                        HonmaruId = honmaruId,
                         Entry = entryName,
                         RunStartTime = entry.Timestamp.Value,
                         StartTime = entry.Timestamp.Value,
@@ -312,6 +319,7 @@ public static class WorkRecordBuilder
         {
             var matchingByEntry = records.LastOrDefault(record =>
                 record.HasStarted
+                && record.HonmaruId == current.HonmaruId
                 && taskEntries.Contains(record.Entry, StringComparer.Ordinal)
                 && !record.IsClosedByStopStatus
                 && !record.IsClosedByDailyBoundary);
@@ -352,6 +360,7 @@ public static class WorkRecordBuilder
         {
             TaskName = record.TaskName,
             ConfigName = record.ConfigName,
+            HonmaruId = record.HonmaruId,
             Entry = record.Entry,
             RunStartTime = record.RunStartTime ?? record.StartTime,
             StartTime = time,

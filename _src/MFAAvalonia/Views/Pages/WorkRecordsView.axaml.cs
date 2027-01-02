@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
+using MFAAvalonia.Services;
 using Avalonia.Controls.Shapes;
 using MFAAvalonia.ViewModels.Pages;
 using MFAAvalonia.Models;
@@ -22,7 +24,26 @@ public partial class WorkRecordsView : UserControl
 
     public WorkRecordsView() : this(App.Services.GetRequiredService<WorkRecordsViewModel>())
     {
-        Loaded += (_, _) => ViewModel.RefreshCommand.Execute(null);
+        Loaded += (_, _) =>
+        {
+            HonmaruProfileService.SelectedChanged += RefreshHonmaru;
+            HonmaruProfileService.ProfilesChanged += RefreshHonmaru;
+            ViewModel.RefreshCommand.Execute(null);
+        };
+        Unloaded += (_, _) =>
+        {
+            HonmaruProfileService.SelectedChanged -= RefreshHonmaru;
+            HonmaruProfileService.ProfilesChanged -= RefreshHonmaru;
+        };
+    }
+
+    private void RefreshHonmaru()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IsLoaded)
+                ViewModel.RefreshCommand.Execute(null);
+        });
     }
 
     internal WorkRecordsView(WorkRecordsViewModel model)

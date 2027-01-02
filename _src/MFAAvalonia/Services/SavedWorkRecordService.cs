@@ -65,6 +65,7 @@ public static class SavedWorkRecordService
         var result = new SavedWorkRecord
         {
             DisplayName = displayName,
+            HonmaruId = records.First().HonmaruId,
             TaskName = taskName,
             Entry = records.First().Entry,
             ConfigName = configNames.Count == 1 ? configNames[0] : "",

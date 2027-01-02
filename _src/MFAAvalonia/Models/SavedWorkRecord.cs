@@ -14,6 +14,9 @@ public sealed class SavedWorkRecord
     public string Entry { get; set; } = "";
     public string ConfigName { get; set; } = "";
 
+    /// <summary>运行时的本丸标识。旧记录缺失时按实例绑定解析。</summary>
+    public string? HonmaruId { get; set; }
+
     /// <summary>当前页签显示名称，仅用于界面显示，不写入保存文件。</summary>
     [JsonIgnore]
     public string DisplayConfigName { get; set; } = "";
@@ -59,6 +62,7 @@ public sealed class SavedWorkRecord
             TaskName = source.TaskName,
             Entry = source.Entry,
             ConfigName = source.ConfigName,
+            HonmaruId = source.HonmaruId,
             DisplayConfigName = source.DisplayConfigName,
             StartDate = source.StartTime.Date,
             EndDate = source.EndTime.Date,
@@ -93,6 +97,7 @@ public sealed class SavedWorkRecord
             TaskName = TaskName,
             Entry = Entry,
             ConfigName = ConfigName,
+            HonmaruId = HonmaruId,
             DisplayConfigName = DisplayConfigName,
             StartTime = Segments.Count > 0 ? Segments.Min(segment => segment.StartTime) : StartDate,
             EndTime = Segments.Count > 0 ? Segments.Max(segment => segment.EndTime) : EndDate,
