@@ -217,6 +217,7 @@
       "target": [530, 6, 224, 45]
     },
     "next": [
+      "[JumpBack]IsLoadingFlower",
       "FB_IsTeamSelectAfterSwordSelection",
       "FB_DetectWhereAmI"
     ],
@@ -235,6 +236,7 @@
       }
     },
     "next": [
+      "[JumpBack]IsLoadingFlower",
       "FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered",
       "FB_ClickSortieNow",
       "FB_DetectWhereAmI"
@@ -632,6 +634,15 @@
     ]
   },
   "FB_ClickCaptainSlot": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [556, 0, 170, 55],
+        "template": "templates/Common/troops/部队选择.png",
+        "green_mask": false,
+        "threshold": [0.95]
+      }
+    },
     "action": {
       "type": "Click",
       "param": {
@@ -643,6 +654,12 @@
       "target": [1024, 140, 30, 50]
     },
     "next": [
+      "FB_IsSwordSelect",
+      "[JumpBack]IsLoadingFlower",
+      "[JumpBack]IsFatigueRecoveryPage",
+      "[JumpBack]IsNetworkRequestTimeout",
+      "[JumpBack]IsConnectionInterrupted",
+      "FB_ClickCaptainSlot",
       "FB_DetectWhereAmI"
     ]
   },

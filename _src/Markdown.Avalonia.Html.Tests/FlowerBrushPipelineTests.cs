@@ -10,16 +10,31 @@ namespace Markdown.Avalonia.Html.Tests;
 public class FlowerBrushPipelineTests
 {
     [Fact]
+    public void 点击队长后优先识别选刀并仅在部队页继续点击()
+    {
+        var pipeline = JsonNode.Parse(File.ReadAllText(FindRepositoryFile("assets", "resource", "base", "pipeline", "FlowerBrush.json")))!.AsObject();
+        var click = pipeline["FB_ClickCaptainSlot"]!;
+        var next = click["next"]!.AsArray().Select(item => item!.GetValue<string>()).ToArray();
+        Assert.Equal("FB_IsSwordSelect", next[0]);
+        Assert.Equal("[JumpBack]IsLoadingFlower", next[1]);
+        Assert.Equal("FB_ClickCaptainSlot", next[^2]);
+        Assert.Equal("FB_DetectWhereAmI", next[^1]);
+        Assert.True(JsonNode.DeepEquals(pipeline["FB_IsTeamSelect"]!["recognition"], click["recognition"]));
+        Assert.Null(click["max_hit"]);
+    }
+
+    [Fact]
     public void 选刀后应先确认返回部队选择页面()
     {
         var pipeline = JsonNode.Parse(File.ReadAllText(FindRepositoryFile("assets", "resource", "base", "pipeline", "FlowerBrush.json")))!.AsObject();
         var next = pipeline["FB_IsSwordSelect"]!["next"]!.AsArray();
 
-        Assert.Equal("FB_IsTeamSelectAfterSwordSelection", next[0]!.GetValue<string>());
+        Assert.Equal("[JumpBack]IsLoadingFlower", next[0]!.GetValue<string>());
+        Assert.Equal("FB_IsTeamSelectAfterSwordSelection", next[1]!.GetValue<string>());
         Assert.Equal("TemplateMatch", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["type"]!.GetValue<string>());
         Assert.Equal("templates/Common/troops/部队选择.png", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["template"]!.GetValue<string>());
         Assert.Equal(new[] { 556, 0, 170, 55 }, pipeline["FB_IsTeamSelectAfterSwordSelection"]!["recognition"]!["param"]!["roi"]!.AsArray().Select(item => item!.GetValue<int>()));
-        Assert.Equal("FB_ClickSortieNow", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["next"]![1]!.GetValue<string>());
+        Assert.Equal("FB_ClickSortieNow", pipeline["FB_IsTeamSelectAfterSwordSelection"]!["next"]![2]!.GetValue<string>());
         Assert.Equal("未找到可选的上锁刀剑", pipeline["FB_CompleteCurrentTaskAfterNoLockedSword"]!["action"]!["custom_action_param"]!["reason"]!.GetValue<string>());
     }
 
@@ -48,7 +63,8 @@ public class FlowerBrushPipelineTests
         var recognition = completionNode["recognition"]!;
         var allOf = recognition["param"]!["all_of"]!.AsArray();
 
-        Assert.Equal("FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered", selectionNext[0]!.GetValue<string>());
+        Assert.Equal("[JumpBack]IsLoadingFlower", selectionNext[0]!.GetValue<string>());
+        Assert.Equal("FB_CompleteCurrentTaskAfterAllEligibleSwordsRecovered", selectionNext[1]!.GetValue<string>());
         Assert.Equal("And", recognition["type"]!.GetValue<string>());
         Assert.Equal(2, allOf.Count);
         Assert.Equal("FB_IsTeamSelectAfterSwordSelection", allOf[0]!.GetValue<string>());
