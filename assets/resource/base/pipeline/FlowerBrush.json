@@ -659,7 +659,9 @@
       "[JumpBack]IsFatigueRecoveryPage",
       "[JumpBack]IsNetworkRequestTimeout",
       "[JumpBack]IsConnectionInterrupted",
-      "FB_ClickCaptainSlot",
+      "FB_ClickCaptainSlot"
+    ],
+    "on_error": [
       "FB_DetectWhereAmI"
     ]
   },
