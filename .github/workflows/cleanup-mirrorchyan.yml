@@ -1,0 +1,29 @@
+name: 清理 · Mirror酱临时产物
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    if: github.repository == 'NotZoruak/MATR'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const cutoff = Date.now() - 72 * 60 * 60 * 1000
+            const { owner, repo } = context.repo
+            // 先完成分页，避免删除时改变后续分页结果。
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner, repo, per_page: 100
+            })
+            for (const artifact of artifacts) {
+              if (artifact.expired || !artifact.name.startsWith('MirrorChyan-MATR-')) continue
+              if (!(Date.parse(artifact.created_at) <= cutoff)) continue
+              core.info('清理临时产物 ' + artifact.name)
+              await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id })
+            }

@@ -44,6 +44,28 @@ public static class MaaExtensions
         return hitBox is null or { X: 0, Y: 0, Width: 0, Height: 0 };
     }
 
+    /// <summary>清理已完成的整轮任务，不清除其他提交或停止流程仍需查询的记录。</summary>
+    internal static void ClearCompletedTaskCache(this MaaTasker tasker, MaaTaskJob completed)
+    {
+        try
+        {
+            if (tasker.IsInvalid || tasker.IsRunning || tasker.IsStopping ||
+                !ReferenceEquals(tasker.LastJob, completed))
+                return;
+
+            if (!tasker.ClearCache())
+                LoggerHelper.Warning($"清理 MaaFW 历史记录失败，任务编号={completed.Id}");
+        }
+        catch (ObjectDisposedException)
+        {
+            // 断开时执行器已释放，其缓存也已销毁。
+        }
+        catch (Exception ex)
+        {
+            LoggerHelper.Warning($"清理 MaaFW 历史记录异常，任务编号={completed.Id}，原因={ex.Message}");
+        }
+    }
+
     public static MaaTaskJob AppendTask(this IMaaTasker maaTasker, MaaNode task)
     {
         return maaTasker.AppendTask(task.Name, task.ToString());
@@ -220,16 +242,24 @@ public static class MaaExtensions
     {
         maaContext.Screencap();
         var imageBuffer = new MaaImageBuffer();
-        if (!maaContext.GetCachedImage(imageBuffer))
+        try
         {
-            // 如果获取图像失败，释放 buffer避免内存泄漏
-            imageBuffer.Dispose();
-            return null;
+            if (maaContext.GetCachedImage(imageBuffer))
+                return imageBuffer;
         }
-        return imageBuffer;
+        catch
+        {
+            imageBuffer.Dispose();
+            throw;
+        }
+        imageBuffer.Dispose();
+        return null;
     }
 
-    public static IMaaImageBuffer GetImage(this IMaaContext maaContext, ref IMaaImageBuffer buffer)
+    public static IMaaImageBuffer? GetImage(this IMaaContext maaContext, ref IMaaImageBuffer buffer)
+        => maaContext.GetImage(buffer);
+
+    public static IMaaImageBuffer? GetImage(this IMaaContext maaContext, IMaaImageBuffer buffer)
     {
         maaContext.Screencap();
         if (!maaContext.GetCachedImage(buffer))
@@ -264,7 +294,8 @@ public static class MaaExtensions
         });
         if (job.WaitFor(MaaJobStatus.Succeeded) == null)
             return false;
-        return job.QueryRecognitionDetail().IsHit();
+        using var detail = job.QueryRecognitionDetail();
+        return detail.IsHit();
     }
 
     public static bool OCR(this IMaaTasker maaTasker, string text, int x = 0, int y = 0, int w = 0, int h = 0)
@@ -283,7 +314,8 @@ public static class MaaExtensions
         });
         if (job.WaitFor(MaaJobStatus.Succeeded) == null)
             return false;
-        return job.QueryRecognitionDetail().IsHit();
+        using var detail = job.QueryRecognitionDetail();
+        return detail.IsHit();
     }
 
     public static bool TemplateMatch(this IMaaContext maaContext,
@@ -433,7 +465,7 @@ public static class MaaExtensions
                 h
             },
         };
-        var detail = maaContext.RunRecognition(taskModel, imageBuffer);
+        using var detail = maaContext.RunRecognition(taskModel, imageBuffer);
 
         if (detail != null)
         {

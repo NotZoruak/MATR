@@ -78,7 +78,13 @@ namespace MaaFramework.Binding
         public List<int> Roi { get; init; } = [];
         public List<string> Expected { get; init; } = [];
     }
-    public sealed record MaaRecognitionDetail(string Detail) { public bool IsHit() => true; }
+    public sealed record MaaRecognitionDetail(string Detail) : IDisposable
+    {
+        public bool IsHit() => true;
+
+        // 与桌面共享动作的 using 兼容。安卓端返回前已释放原生缓冲区，这里仅保留托管字符串。
+        public void Dispose() { }
+    }
     public interface IMaaContext
     {
         object Tasker => this;

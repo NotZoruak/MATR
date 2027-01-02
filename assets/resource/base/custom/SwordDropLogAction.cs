@@ -125,7 +125,7 @@ public class SwordDropLogAction : IMaaCustomAction
             Threshold = new List<double> { KiwameReturnThreshold },
             GreenMask = true,
         };
-        var detail = context.RunRecognition(taskModel, image);
+        using var detail = context.RunRecognition(taskModel, image);
         if (detail?.Detail == null)
             return false;
 
@@ -492,7 +492,7 @@ public class SwordDropLogAction : IMaaCustomAction
             Recognition = "OCR",
             Roi = roi,
         };
-        var detail = context.RunRecognition(taskModel, image);
+        using var detail = context.RunRecognition(taskModel, image);
         if (detail?.Detail == null)
             return string.Empty;
 

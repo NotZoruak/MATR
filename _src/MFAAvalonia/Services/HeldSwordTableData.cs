@@ -15,6 +15,21 @@ public static class HeldSwordTableData
         ["1"] = "御守", ["2"] = "御守·极", ["3155"] = "御守·桃"
     };
 
+    private static readonly Dictionary<string, string> SwordBookNames =
+        JArray.Parse(CatalogResources.Read("GameSwordBookCatalog.json")).OfType<JObject>()
+            .ToDictionary(item => item["number"]!.ToString(), item => item["name"]!.ToString());
+
+    // 刀帐中髭切、膝丸等有多个同名形态，不能按重名或编号奇偶判断极化。
+    internal static string DisplayName(JObject? definition, string id, string fallback)
+    {
+        if (definition?["name"]?.ToString() is { Length: > 0 } name)
+            return definition["symbol"]?.ToString() == "2" ? name + "·极" : name;
+
+        if (!SwordBookNames.TryGetValue(id, out var bookName)) return fallback;
+        return id is "181" or "183" or "185" or "187" or "191" or "193" or "195" or "197"
+            ? bookName + "·极" : bookName;
+    }
+
     public static List<HeldSwordRow> Build(GameOverviewSnapshot snapshot, JObject catalog)
     {
         if (!snapshot.HasFullSwordPool) return [];
@@ -102,8 +117,8 @@ public static class HeldSwordTableData
             // 宝物响应已包含强化后的属性，不能再次叠加强化表。
             long? treasureMobility = treasureId == null ? 0 : long.TryParse(snapshot.EquipmentKinds.GetValueOrDefault("mobile:artifact:" + treasureId), out var artifactMobile) ? artifactMobile : null;
             var equippedMobility = baseMobility + troopMobility + horseMobility + treasureMobility;
-            var nameText = definition?["name"]?.ToString() ?? "刀剑 ID：" + raw["sword_id"];
-            if (definition?["symbol"]?.ToString() == "2") nameText += "·极";
+            var swordId = raw["sword_id"]?.ToString() ?? "";
+            var nameText = DisplayName(definition, swordId, "刀剑 ID：" + swordId);
             return new HeldSwordRow
             {
                 Serial = pair.Key, Data = raw, Definition = definition, Name = nameText,

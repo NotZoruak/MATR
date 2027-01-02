@@ -21,6 +21,7 @@ namespace MFAAvalonia.ViewModels.Pages;
 /// <summary>工作记录页：解析日志并展示运行记录</summary>
 public partial class WorkRecordsViewModel : ViewModelBase
 {
+    private WorkRecordScope? _scope;
     private string SavedRecordsPath => Path.Combine(AppPaths.ConfigDirectory, "saved_work_records.json");
     private string ReportSnapshotsPath => Path.Combine(AppPaths.ConfigDirectory, "work_report_snapshots.json");
 
@@ -185,8 +186,6 @@ public partial class WorkRecordsViewModel : ViewModelBase
     {
         try
         {
-            if (IsEditingResourceGains)
-                CancelResourceGainEdit();
             var entries = new List<LogEntry>();
             var dir = AppPaths.LogsDirectory;
             if (Directory.Exists(dir))
@@ -195,22 +194,34 @@ public partial class WorkRecordsViewModel : ViewModelBase
                     entries.AddRange(LogParser.ParseFile(file));
             }
 
-            var records = WorkRecordBuilder.Build(entries);
-            RefreshReportSnapshots(records, ReportSnapshotsPath);
-            // 时间倒序
-            var orderedRecords = records.OrderByDescending(r => r.StartTime).ToList();
-            ApplyConfigDisplayNames(orderedRecords);
-            Records = new ObservableCollection<WorkRecord>(orderedRecords);
-            var savedRecords = SavedWorkRecordStore.Load(SavedRecordsPath);
-            ApplyConfigDisplayNames(savedRecords);
-            SavedRecords = new ObservableCollection<SavedWorkRecord>(savedRecords);
-            SetSelectedLogRecords([]);
+            var scope = new WorkRecordScope(HonmaruProfileService.SelectedId, HonmaruProfileService.GetBoundHonmaruId);
+            LoadScope(scope, WorkRecordBuilder.Build(entries), ReportSnapshotsPath, SavedRecordsPath);
         }
         catch (Exception ex)
         {
-            // 解析失败不影响页面可用性：记录错误并保留现有列表
+            // 切换失败时不可继续展示或编辑上一个本丸的数据。
+            _reportSnapshots = [];
+            Records = [];
+            SavedRecords = [];
+            SetSelectedLogRecords([]);
             LoggerHelper.Error($"工作记录刷新失败：{ex.Message}");
         }
+    }
+
+    internal void LoadScope(WorkRecordScope scope, List<WorkRecord> records, string snapshotPath, string archivePath)
+    {
+        SetSelectedLogRecords([]);
+        _scope = scope;
+        // 所有本丸共同更新历史快照，避免未打开页面的本丸在日志清理后丢失日报。
+        RefreshReportSnapshots(records, snapshotPath);
+        var runs = records.Where(scope.Includes).OrderByDescending(r => r.StartTime).ToList();
+        var archives = scope.Partition(SavedWorkRecordStore.Load(archivePath))
+            .Where(record => record.HonmaruId == scope.Id).ToList();
+        ApplyConfigDisplayNames(runs);
+        ApplyConfigDisplayNames(archives);
+        Records = new ObservableCollection<WorkRecord>(runs);
+        SavedRecords = new ObservableCollection<SavedWorkRecord>(archives);
+        SetSelectedLogRecords([]);
     }
 
     /// <summary>根据实例 ID 动态取得当前页签名称。</summary>
@@ -489,13 +500,14 @@ public partial class WorkRecordsViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanDeleteSavedRecords))]
     private async Task DeleteSaved()
     {
+        var original = SavedRecords;
         var result = await SukiMessageBox.ShowDialog(new SukiMessageBoxHost
         {
             Content = $"确定要删除选中的 {SelectedSavedRecords.Count} 条已保存记录吗？",
             ActionButtonsPreset = SukiMessageBoxButtons.YesNo,
             IconPreset = SukiMessageBoxIcons.Warning,
         }, new SukiMessageBoxOptions { Title = "删除保存记录" });
-        if (result is not SukiMessageBoxResult.Yes)
+        if (result is not SukiMessageBoxResult.Yes || original != SavedRecords)
             return;
 
         foreach (var record in SelectedSavedRecords.ToList())
@@ -508,13 +520,14 @@ public partial class WorkRecordsViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(HasSavedRecords))]
     private async Task ClearSaved()
     {
+        var original = SavedRecords;
         var result = await SukiMessageBox.ShowDialog(new SukiMessageBoxHost
         {
-            Content = "确定要清空全部已保存记录吗？此操作不可撤销。",
+            Content = "确定要清空当前本丸的全部已保存记录吗？此操作不可撤销。",
             ActionButtonsPreset = SukiMessageBoxButtons.YesNo,
             IconPreset = SukiMessageBoxIcons.Warning,
         }, new SukiMessageBoxOptions { Title = "清空保存记录" });
-        if (result is not SukiMessageBoxResult.Yes)
+        if (result is not SukiMessageBoxResult.Yes || original != SavedRecords)
             return;
 
         SavedRecords.Clear();
@@ -523,7 +536,11 @@ public partial class WorkRecordsViewModel : ViewModelBase
         SetSelectedSavedRecords([]);
     }
 
-    private void PersistSavedRecords() => SavedWorkRecordStore.Save(SavedRecordsPath, SavedRecords);
+    private void PersistSavedRecords()
+    {
+        if (_scope != null)
+            SavedWorkRecordStore.SaveScope(SavedRecordsPath, _scope, SavedRecords);
+    }
 
     private void NotifySavedStateChanged()
     {
@@ -538,10 +555,15 @@ public partial class WorkRecordsViewModel : ViewModelBase
         string initialName = "",
         string prompt = "请输入保存记录名称")
     {
+        var original = SavedRecords;
         Instances.DialogManager.CreateDialog()
             .WithTitle(title)
             .WithViewModel(dialog => new WorkRecordNameDialogViewModel(
-                dialog, onConfirmed, initialName, prompt))
+                dialog, name =>
+                {
+                    if (original == SavedRecords)
+                        onConfirmed(name);
+                }, initialName, prompt))
             .TryShow();
     }
 

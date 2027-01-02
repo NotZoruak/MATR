@@ -168,8 +168,7 @@ public partial class DutyRecordsView : UserControl
     private static Row BuildRow(GameOverviewDutyRecord record)
     {
         var sword = SwordCatalog["swords"]?[record.SwordId] as JObject;
-        var name = sword?["name"]?.ToString() ?? "刀剑 ID：" + record.SwordId;
-        if (sword?["symbol"]?.ToString() == "2") name += "·极";
+        var name = HeldSwordTableData.DisplayName(sword, record.SwordId ?? "", "刀剑 ID：" + record.SwordId);
         var attributes = record.DutyType switch
         {
             "饲马" => new[] { ("def", "防御"), ("mobile", "机动") },

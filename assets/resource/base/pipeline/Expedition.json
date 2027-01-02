@@ -953,11 +953,14 @@
     },
     "post_wait_freezes": {
       "time": 200,
-      "target": [301, 169, 115, 50]
+      "target": [312, 107, 636, 604]
     },
     "next": [
       "E_FlowerCheckCaptain",
       "E_FlowerDissolve"
+    ],
+    "on_error": [
+      "E_FlowerBattleHub"
     ]
   },
   "E_TimerStart": {
@@ -1065,7 +1068,8 @@
       "type": "OCR",
       "param": {
         "roi": [1055, 96, 26, 22],
-        "expected": "一"
+        "expected": "一",
+        "only_rec": true
       }
     },
     "action": {
@@ -1099,7 +1103,8 @@
       "type": "OCR",
       "param": {
         "roi": [831, 80, 26, 26],
-        "expected": ["一", "l", "1"]
+        "expected": ["一", "l", "1"],
+        "only_rec": true
       }
     },
     "next": [

@@ -121,12 +121,14 @@ public sealed class ExpeditionBatchRecognition : IMaaCustomRecognition
         if (image == null)
             return false;
 
-        var eraHit = context.RunRecognition(
+        using var eraHitDetail = context.RunRecognition(
             ExpeditionBatchState.CreateEraOcrNode(target),
-            image)?.IsHit() == true;
-        var regionHit = context.RunRecognition(
+            image);
+        var eraHit = eraHitDetail?.IsHit() == true;
+        using var regionHitDetail = context.RunRecognition(
             ExpeditionBatchState.CreateRegionOcrNode(target),
-            image)?.IsHit() == true;
+            image);
+        var regionHit = regionHitDetail?.IsHit() == true;
 
         LoggerHelper.Info(
             $"[远征批次] 部队{team}目标地图{FormatMap(mapIndex)}，" +
@@ -147,9 +149,10 @@ public sealed class ExpeditionBatchRecognition : IMaaCustomRecognition
         if (image == null)
             return false;
 
-        var selected = context.RunRecognition(
+        using var selectedDetail = context.RunRecognition(
             ExpeditionBatchState.CreateSelectedTeamNode(team),
-            image)?.IsHit() == true;
+            image);
+        var selected = selectedDetail?.IsHit() == true;
         LoggerHelper.Info($"[远征批次] 部队{team}按钮{(selected ? "已确认" : "尚未确认")}");
         return selected;
     }

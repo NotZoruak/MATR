@@ -1442,7 +1442,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["一", "l", "1"]
+                  "expected": ["一", "l", "1"],
+                  "only_rec": true
                 }
               }
             }
@@ -1496,7 +1497,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["二"]
+                  "expected": ["二"],
+                  "only_rec": true
                 }
               }
             }
@@ -1553,7 +1555,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["三"]
+                  "expected": ["三"],
+                  "only_rec": true
                 }
               }
             }
@@ -1608,7 +1611,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["四"]
+                  "expected": ["四"],
+                  "only_rec": true
                 }
               }
             }
@@ -1663,7 +1667,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["五", "h"]
+                  "expected": ["五", "h"],
+                  "only_rec": true
                 }
               }
             }
@@ -1718,7 +1723,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["六"]
+                  "expected": ["六"],
+                  "only_rec": true
                 }
               }
             }
@@ -1773,7 +1779,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["七"]
+                  "expected": ["七"],
+                  "only_rec": true
                 }
               }
             }
@@ -1826,7 +1833,8 @@
                 "type": "OCR",
                 "param": {
                   "roi": [831, 80, 26, 26],
-                  "expected": ["八"]
+                  "expected": ["八"],
+                  "only_rec": true
                 }
               }
             }
@@ -5188,7 +5196,8 @@
             "S_VerifyEra": {
               "recognition": {
                 "param": {
-                  "roi": [836, 80, 27, 26]
+                  "roi": [836, 80, 27, 26],
+                  "only_rec": true
                 }
               }
             },

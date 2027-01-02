@@ -170,8 +170,7 @@ public partial class DefaultOverviewView : UserControl
                 var swordData = serial != null && snapshot.HeldSwords.TryGetValue(serial, out var raw) ? raw : null;
                 var definition = SwordCatalog["swords"]?[swordId] as JObject;
                 var member = new StackPanel { Spacing = 8 };
-                var name = definition?["name"]?.ToString() ?? "刀剑 ID：" + swordId;
-                if (definition?["symbol"]?.ToString() == "2") name += "·极";
+                var name = HeldSwordTableData.DisplayName(definition, swordId ?? "", "刀剑 ID：" + swordId);
                 var nameText = new TextBlock { Text = name, FontWeight = Avalonia.Media.FontWeight.SemiBold, Classes = { "overview-detail" } };
                 member.Children.Add(nameText);
                 var stats = new Avalonia.Controls.Primitives.UniformGrid { Columns = 1 };
@@ -339,8 +338,7 @@ public partial class DefaultOverviewView : UserControl
                 ? swordData["sword_id"]?.ToString()
                 : null;
             var definition = swordId == null ? null : SwordCatalog["swords"]?[swordId] as JObject;
-            var name = definition?["name"]?.ToString() ?? "未知刀剑";
-            if (definition?["symbol"]?.ToString() == "2") name += "·极";
+            var name = HeldSwordTableData.DisplayName(definition, swordId ?? "", "未知刀剑");
 
             var schedule = GameOverviewWorkStatus.FormatSchedule(entry.FinishedAt, _now);
             if (schedule.Completed)
@@ -357,11 +355,10 @@ public partial class DefaultOverviewView : UserControl
         ToolTip.SetTip(ValueTrainingSummary, summaries.Length > 1 ? string.Join(Environment.NewLine, summaries) : null);
     }
 
-    private static readonly JArray SwordBook = JArray.Parse(CatalogResources.Read("GameSwordBookCatalog.json"));
     private static string SecretaryName(string fallback)
     {
         var id = fallback.Replace("刀剑 ID：", "", StringComparison.Ordinal);
-        return SwordBook.OfType<JObject>().FirstOrDefault(x => x["number"]?.ToString() == id)?["name"]?.ToString() ?? fallback;
+        return HeldSwordTableData.DisplayName(SwordCatalog["swords"]?[id] as JObject, id, fallback);
     }
     private void UpdateContentLayout(object? sender, SizeChangedEventArgs e)
     {

@@ -1,11 +1,48 @@
 using System.Collections.Generic;
 using MFAAvalonia.Extensions.MaaFW.Custom;
+using MFAAvalonia.Helper;
 using Xunit;
 
 namespace Markdown.Avalonia.Html.Tests;
 
 public class EmulatorRecoveryTests
 {
+    [Fact]
+    public void 同一实例恢复期间拒绝重复请求且不阻塞其他实例()
+    {
+        var gate = new GameRecoveryGate();
+        var other = new GameRecoveryGate();
+        var snapshot = gate.Version;
+        using (var pipeline = gate.TryEnter(snapshot))
+        {
+            Assert.NotNull(pipeline);
+            Assert.True(gate.IsRunning);
+            Assert.Null(gate.TryEnter(snapshot));
+            Assert.Null(gate.TryEnter(gate.Version));
+            using var independent = other.TryEnter(other.Version);
+            Assert.NotNull(independent);
+        }
+        Assert.False(gate.IsRunning);
+        Assert.Null(gate.TryEnter(snapshot));
+        using var monitor = gate.TryEnter(gate.Version);
+        Assert.NotNull(monitor);
+    }
+
+    [Theory]
+    [InlineData("0", "127.0.0.1:16384", 29352, true, 29352)]
+    [InlineData("1", "127.0.0.1:16384", 29352, true, null)]
+    [InlineData("0", "127.0.0.1:16416", 29352, true, null)]
+    [InlineData("0", "127.0.0.1:16384", 0, true, null)]
+    [InlineData("0", "127.0.0.1:16384", 29352, false, null)]
+    public void 仅允许核对成功的目标实例进程(string index, string serial, int pid, bool started, int? expected)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            index, pid, error_code = 0, adb_host_ip = "127.0.0.1", adb_port = 16384, is_process_started = started
+        });
+        Assert.Equal(expected, RestartGameAction.GetMuMuDevicePid(json, 0, serial));
+    }
+
     [Fact]
     public void 网络设备失联后应先重连再检查响应()
     {

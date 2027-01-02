@@ -92,7 +92,8 @@ public partial class WorkRecordsViewModel
         if (updates.Count > 0)
             WorkReportSnapshotStore.Upsert(path, updates);
 
-        _reportSnapshots = WorkReportSnapshotStore.Load(path);
+        var snapshots = WorkReportSnapshotStore.Load(path);
+        _reportSnapshots = _scope?.FilterSnapshots(snapshots) ?? snapshots;
         ActiveDates = _byDay.Select(g => g.Key)
             .Concat(_reportSnapshots.Select(snapshot => snapshot.GameDay))
             .ToHashSet();

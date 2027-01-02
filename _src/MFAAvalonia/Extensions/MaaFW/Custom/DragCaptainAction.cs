@@ -49,12 +49,7 @@ public class DragCaptainAction : IMaaCustomAction
             var sortByFatigue = bool.TryParse(actionParam["sort_by_fatigue"]?.ToString(), out var enabled) && enabled;
 
             if (sortByFatigue)
-            {
-                var sorted = SortTeamByFatigue(context, skipPositions);
-                if (!sorted)
-                    StopAfterSortFailure(context);
-                return sorted;
-            }
+                return SortTeamByFatigue(context, skipPositions);
 
             using var image = context.GetImage();
             if (image == null)
@@ -87,16 +82,8 @@ public class DragCaptainAction : IMaaCustomAction
         catch (Exception e)
         {
             LoggerHelper.Error($"[DragCaptain] 错误: {e.Message}");
-            StopAfterSortFailure(context);
             return false;
         }
-    }
-
-    private static void StopAfterSortFailure(IMaaContext context)
-    {
-        // 仅返回失败会沿 pipeline 的错误分支再次进入重排；异步请求停止，避免阻塞动作回调。
-        ActionParamHelper.ResolveOwnerProcessor(context)?.Stop(MFAAvalonia.Helper.ValueType.MFATask.MFATaskStatus.STOPPED);
-        context.Tasker.Stop();
     }
 
     private static bool SortTeamByFatigue<T>(T context, HashSet<int> skipPositions) where T : IMaaContext
@@ -143,7 +130,7 @@ public class DragCaptainAction : IMaaCustomAction
             LoggerHelper.Info($"[DragCaptain] 疲劳升序重排结果未确认，第{attempt + 1}次实际=[{(verifiedValues == null ? "无法识别" : string.Join(",", verifiedValues))}]");
             if (!SortRetryPolicy.ShouldRetry(attempt))
             {
-                LoggerHelper.Info("[DragCaptain] 疲劳升序重排重试后仍未确认，停止继续出阵");
+                LoggerHelper.Info("[DragCaptain] 疲劳升序重排重试后仍未确认，交由选队流程重新识别");
                 return false;
             }
 
@@ -315,8 +302,8 @@ public class DragCaptainAction : IMaaCustomAction
         // 抬手只代表输入完成，交换动画结束前不能开始下一次长按。
         using var box = new MaaRectBuffer();
         if (!context.WaitFreezes(400, box,
-                "{\"target\":[70,125,850,560],\"threshold\":0.99,\"timeout\":5000}"))
-            throw new InvalidOperationException("拖拽后队伍画面未稳定，停止后续交换");
+                "{\"target\":[312,107,636,604],\"threshold\":0.99,\"timeout\":20000}"))
+            throw new InvalidOperationException("拖拽后队伍画面未稳定，交由选队流程重新识别");
         ActionParamHelper.ThrowIfStopping(context);
     }
 

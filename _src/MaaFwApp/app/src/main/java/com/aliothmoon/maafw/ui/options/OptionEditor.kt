@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -456,9 +455,6 @@ private fun CollapsibleRuntimeInputEditor(
     onSetOption: (String, OptionValue) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val summary = option.inputs.joinToString(" · ") { field ->
-        "${field.label.substringBefore('（')}=${field.value}"
-    }
     Column(modifier = Modifier.fillMaxWidth()) {
         MaaLabeledControlRow(
             label = option.label,
@@ -468,22 +464,7 @@ private fun CollapsibleRuntimeInputEditor(
                 .padding(vertical = MaaDesignTokens.Spacing.sm),
             labelStyle = optionLabelStyle(option.depth),
             leading = { MaaPiIcon(option.icon, optionIconSize(option.depth), null) },
-            trailing = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MaaDesignTokens.Spacing.sm),
-                ) {
-                    Text(
-                        text = summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 240.dp),
-                    )
-                    MaaExpandChevron(expanded)
-                }
-            },
+            trailing = { MaaExpandChevron(expanded) },
         )
         AnimatedVisibility(
             visible = expanded,

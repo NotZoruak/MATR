@@ -234,7 +234,7 @@ public class NaibanReportLogAction : IMaaCustomAction
             OnlyRec = true,
             Roi = roi,
         };
-        var detail = context.RunRecognition(node, image);
+        using var detail = context.RunRecognition(node, image);
         if (detail?.Detail == null)
             return string.Empty;
 
@@ -264,7 +264,8 @@ public class NaibanReportLogAction : IMaaCustomAction
         };
         if (threshold is double configuredThreshold)
             node.Threshold = new List<double> { configuredThreshold };
-        return context.RunRecognition(node, image)?.IsHit() == true;
+        using var detail = context.RunRecognition(node, image);
+        return detail?.IsHit() == true;
     }
 
     /// <summary>

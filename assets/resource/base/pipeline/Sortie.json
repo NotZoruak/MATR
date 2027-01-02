@@ -540,7 +540,8 @@
       "type": "OCR",
       "param": {
         "roi": [831, 80, 26, 26],
-        "expected": ["一"]
+        "expected": ["一"],
+        "only_rec": true
       }
     },
     "next": [

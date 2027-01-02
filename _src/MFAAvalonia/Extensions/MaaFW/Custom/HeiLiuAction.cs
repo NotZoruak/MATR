@@ -1,4 +1,4 @@
-﻿using MaaFramework.Binding;
+using MaaFramework.Binding;
 using MaaFramework.Binding.Buffers;
 using MaaFramework.Binding.Custom;
 using MFAAvalonia.Helper;
@@ -58,8 +58,8 @@ public class HeiLiuAction : IMaaCustomAction
 
     protected bool Execute(IMaaContext context, RunArgs args)
     {
-        IMaaImageBuffer image = new MaaImageBuffer();
-        context.GetImage(ref image);
+        using IMaaImageBuffer image = new MaaImageBuffer();
+        context.GetImage(image);
         if ((long)image.Width * 9 != (long)image.Height * 16)
         {
             AddLogByColor(
@@ -73,11 +73,11 @@ public class HeiLiuAction : IMaaCustomAction
         //进入
         while (shouldContinue)
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             var combatCount = 0;
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("Roguelike@ExitThenAbandon.png", image, out detail, 0.75, 0, 0, 130, 60) && detail?.HitBox != null)
                 {
                     Leave(context, args);
@@ -104,7 +104,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(1000);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("特勤.png", image, out detail, 0.9, 142, 192, 1107, 389) && detail?.HitBox != null)
                 {
                     return true;
@@ -127,7 +127,7 @@ public class HeiLiuAction : IMaaCustomAction
             })).Until(context);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("特勤.png", image, out detail, 0.9, 142, 192, 1107, 389) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -140,7 +140,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(500);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("特勤.png", image, out detail, 0.9, 142, 192, 1107, 389) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -158,7 +158,7 @@ public class HeiLiuAction : IMaaCustomAction
             int cz = 0;
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("稳扎稳打.png", image, out detail, 0.9, 294, 160, 330, 456) && detail?.HitBox != null)
                 {
                     Thread.Sleep(200);
@@ -219,7 +219,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(1000);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("稳扎稳打.png", image, out detail, 0.9, 294, 160, 330, 456) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -237,7 +237,7 @@ public class HeiLiuAction : IMaaCustomAction
             {
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("招募.png", image, out detail, 0.9, 222, 374, 261, 256) && detail?.HitBox != null)
                     {
                         Thread.Sleep(200);
@@ -249,7 +249,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(1000);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("招募.png", image, out detail, 0.9, 222, 374, 261, 256) && detail?.HitBox != null)
                     {
                         Thread.Sleep(600);
@@ -269,7 +269,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(500);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("一技能.png", image, out detail, 0.9, 0, 359, 144, 141) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -285,7 +285,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(200);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("确认招募.png", image, out detail, 0.9, 1036, 623, 242, 97) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -296,7 +296,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(100);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("确认招募.png", image, out detail, 0.9, 1036, 623, 242, 97) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -307,7 +307,7 @@ public class HeiLiuAction : IMaaCustomAction
                 })).Until(context);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("Roguelike@ExitThenAbandon.png", image, out detail, 0.9, 0, 0, 78, 66) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -322,7 +322,7 @@ public class HeiLiuAction : IMaaCustomAction
             {
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("招募.png", image, out detail, 0.9, 188, 471, 1030, 158) && detail?.HitBox != null)
                     {
                         Thread.Sleep(200);
@@ -334,7 +334,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(1000);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("招募.png", image, out detail, 0.9, 188, 471, 1030, 158) && detail?.HitBox != null)
                     {
                         Thread.Sleep(600);
@@ -352,7 +352,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(1000);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("放弃招募.png", image, out detail, 0.9, 817, 600, 260, 120) && detail?.HitBox != null)
                     {
 
@@ -371,7 +371,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(1000);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("沉沦于树海.png", image, out detail, 0.9, 1030, 223, 250, 352) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -394,7 +394,7 @@ public class HeiLiuAction : IMaaCustomAction
             // })).Until(context, maxCount: 50, errorAction: () => context.Click(1103, 528));
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("rougelikeInfo.png", image, out detail, 0.9, 73, 0, 105, 98) && detail?.HitBox != null)
                 {
                     Thread.Sleep(100);
@@ -405,7 +405,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(200);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("行动力.png", image, out detail, 0.9, 1149, 71, 118, 116) && detail?.HitBox != null)
                 {
                     Thread.Sleep(100);
@@ -417,7 +417,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(500);
             ((Func<bool>)(() =>
             {
-                context.GetImage(ref image);
+                context.GetImage(image);
                 if (context.TemplateMatch("结构性原理1.png", image, out detail, 0.9, 845, 155, 435, 565) && detail?.HitBox != null)
                 {
                     Thread.Sleep(100);
@@ -485,7 +485,7 @@ public class HeiLiuAction : IMaaCustomAction
 
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("诡意行商.png", image, out detail, 0.8, 194, 81, 898, 552) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -502,7 +502,7 @@ public class HeiLiuAction : IMaaCustomAction
 
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("诡意行商.png", image, out detail, 0.8, 194, 81, 898, 552) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -521,7 +521,7 @@ public class HeiLiuAction : IMaaCustomAction
                 Thread.Sleep(1000);
                 ((Func<bool>)(() =>
                 {
-                    context.GetImage(ref image);
+                    context.GetImage(image);
                     if (context.TemplateMatch("出发前往.png", image, out detail, 0.8, 913, 460, 367, 180) && detail?.HitBox != null)
                     {
                         Thread.Sleep(100);
@@ -535,7 +535,7 @@ public class HeiLiuAction : IMaaCustomAction
                 var hasSeed = false;
                 ((Func<bool>)(() =>
                {
-                   var image = context.GetImage();
+                   using var image = context.GetImage();
                    if (context.TemplateMatch("Roguelike@StageTraderInvestSystem.png", image, out detail, 0.75, 400, 172, 230, 150))
                    {
                        IsTrade = true;
@@ -660,7 +660,7 @@ public class HeiLiuAction : IMaaCustomAction
         RecognitionDetail detail;
         var enter1 = () =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("Roguelike@StageTraderInvestSystem.png", image, out detail, 0.75, 400, 172, 230, 150))
             {
                 context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -672,7 +672,7 @@ public class HeiLiuAction : IMaaCustomAction
         Thread.Sleep(300);
         var enter2 = () =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
 
             if (context.TemplateMatch("Roguelike@StageTraderInvestSystem.png", image, out detail, 0.75, 400, 172, 230, 150))
             {
@@ -688,7 +688,7 @@ public class HeiLiuAction : IMaaCustomAction
         };
         enter2.Until(context, 200);
         Thread.Sleep(600);
-        var imageBuffer = context.GetImage();
+        using var imageBuffer = context.GetImage();
 
         var text = context.GetText(543, 334, 191, 65, imageBuffer);
         var before = text.ToInt();
@@ -698,7 +698,7 @@ public class HeiLiuAction : IMaaCustomAction
         var error = 0;
         var saving = () =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("Roguelike@StageTraderInvestSystemEnter.png", image, out detail, 0.9, 460, 273, 420, 200))
             {
                 context.ClickWithProgress(640, 360);
@@ -786,7 +786,7 @@ public class HeiLiuAction : IMaaCustomAction
                 //     context.OverrideNext(args.NodeName, ["启动检测"]);
                 // });
                 Thread.Sleep(500);
-                context.GetImage(ref imageBuffer);
+                context.GetImage(imageBuffer);
 
                 var text1 = context.GetText(632, 197, 78, 54, imageBuffer);
                 after = text1.ToInt();
@@ -794,7 +794,7 @@ public class HeiLiuAction : IMaaCustomAction
                 break;
             case 2:
                 Thread.Sleep(500);
-                context.GetImage(ref imageBuffer);
+                context.GetImage(imageBuffer);
 
                 var text2 = context.GetText(543, 334, 191, 65, imageBuffer);
                 after = text2.ToInt();
@@ -813,7 +813,7 @@ public class HeiLiuAction : IMaaCustomAction
 
     public void GetSomething(IMaaContext context)
     {
-        IMaaImageBuffer image = new MaaImageBuffer();
+        using IMaaImageBuffer image = new MaaImageBuffer();
         Thread.Sleep(1000);
         for (int i = 0; i < 3; i++)
         {
@@ -822,7 +822,7 @@ public class HeiLiuAction : IMaaCustomAction
         }
         var xh = () =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("相会.png", image, out _, 0.8, 286, 15, 552, 517))
             {
                 Thread.Sleep(1000);
@@ -841,7 +841,7 @@ public class HeiLiuAction : IMaaCustomAction
         SelectOne(context, 1, 3);
         var leaving = () =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("rougelikeInfo.png", image, out _, 0.8, 53, 1, 178, 64))
             {
                 return true;
@@ -854,11 +854,11 @@ public class HeiLiuAction : IMaaCustomAction
     public void SeedShop(IMaaContext context)
     {
         Thread.Sleep(500);
-        var image = context.GetImage();
+        using var image = context.GetImage();
         RecognitionDetail detail;
         var leaving = () =>
 {
-    context.GetImage(ref image);
+    context.GetImage(image);
     if (context.TemplateMatch("离开苗圃.png", image, out detail, 0.8, 998, 480, 282, 134))
     {
         return true;
@@ -869,7 +869,7 @@ public class HeiLiuAction : IMaaCustomAction
         leaving.Until(context);
         var confirmleaving = () =>
 {
-    context.GetImage(ref image);
+    context.GetImage(image);
     if (context.TemplateMatch("确认离开苗圃.png", image, out detail, 0.8, 998, 480, 282, 134))
     {
         return true;
@@ -888,13 +888,13 @@ public class HeiLiuAction : IMaaCustomAction
             context.ClickWithProgress(624, 355);
             Thread.Sleep(150);
         }
-        var image = context.GetImage();
+        using var image = context.GetImage();
         RecognitionDetail detail;
         int ix = -1;
         int count = 0;
         var entering = () =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("思乡心切.png", image, out detail, 0.8, 36, 56, 909, 582)) //336, 65, 452, 417
             {
                 ix = 0;
@@ -954,7 +954,7 @@ public class HeiLiuAction : IMaaCustomAction
         HandleAllMeeting(context, ix);
         var leaving = () =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("rougelikeInfo.png", image, out detail, 0.8, 53, 1, 178, 64))
             {
                 return true;
@@ -997,11 +997,11 @@ public class HeiLiuAction : IMaaCustomAction
     }
     public void Combat(IMaaContext context, string NodeName)
     {
-        IMaaImageBuffer image = new MaaImageBuffer();
+        using IMaaImageBuffer image = new MaaImageBuffer();
         RecognitionDetail detail;
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("进入作战.png", image, out detail, 0.9, 973, 421, 307, 256) && detail?.HitBox != null)
             {
                 Thread.Sleep(800);
@@ -1012,7 +1012,7 @@ public class HeiLiuAction : IMaaCustomAction
         })).Until(context);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("开始作战.png", image, out detail, 0.9, 894, 571, 386, 149) && detail?.HitBox != null)
             {
                 Thread.Sleep(800);
@@ -1023,7 +1023,7 @@ public class HeiLiuAction : IMaaCustomAction
         })).Until(context);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("确认放弃.png", image, out detail, 0.9, 594, 410, 533, 168) && detail?.HitBox != null)
             {
                 Thread.Sleep(800);
@@ -1036,7 +1036,7 @@ public class HeiLiuAction : IMaaCustomAction
         Thread.Sleep(9000);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("局内设置.png", image, out detail, 0.9, 0, 0, 169, 162) && detail?.HitBox != null)
             {
                 Thread.Sleep(1000);
@@ -1047,7 +1047,7 @@ public class HeiLiuAction : IMaaCustomAction
         })).Until(context, maxCount: 300, sleepMilliseconds: 500);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("局内设置.png", image, out detail, 0.9, 0, 0, 169, 162) && detail?.HitBox != null)
             {
                 context.ClickWithProgress(detail.HitBox.X + 30, detail.HitBox.Y + 30);
@@ -1062,7 +1062,7 @@ public class HeiLiuAction : IMaaCustomAction
         })).Until(context, maxCount: 300, sleepMilliseconds: 500);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("局内放弃行动.png", image, out detail, 0.9, 633, 214, 249, 271) && detail?.HitBox != null)
             {
                 Thread.Sleep(800);
@@ -1079,7 +1079,7 @@ public class HeiLiuAction : IMaaCustomAction
 
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("一败涂地.png", image, out detail, 0.9, 418, 47, 450, 401) && detail?.HitBox != null)
             {
                 Thread.Sleep(800);
@@ -1092,7 +1092,7 @@ public class HeiLiuAction : IMaaCustomAction
         Thread.Sleep(5000);
         ((Func<bool>)(() =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("rougelikeInfo.png", image, out detail, 0.8, 53, 1, 178, 64))
             {
                 return true;
@@ -1120,11 +1120,11 @@ public class HeiLiuAction : IMaaCustomAction
         var clickY = topMargin + (targetOptionIndex - 1) * (optionHeight + verticalSpacing) + optionHeight / 2d;
 
         var clickX = 1100;
-        IMaaImageBuffer image = new MaaImageBuffer();
+        using IMaaImageBuffer image = new MaaImageBuffer();
         Thread.Sleep(500);
         var select = () =>
         {
-            context.GetImage(ref image);
+            context.GetImage(image);
             if (context.TemplateMatch("确认这么做.png", image, out var detail, 0.8, 1032, 0, 247, 720) && detail?.HitBox != null)
             {
                 context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -1216,7 +1216,7 @@ public class HeiLiuAction : IMaaCustomAction
             {
                 ((Func<bool>)(() =>
                 {
-                    var image = context.GetImage();
+                    using var image = context.GetImage();
                     if (context.TemplateMatch("Roguelike@ExitThenAbandon.png", image, out var detail, 0.75, 0, 0, 130, 60) && detail?.HitBox != null)
                     {
                         context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -1228,7 +1228,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(400);
             ((Func<bool>)(() =>
             {
-                var image = context.GetImage();
+                using var image = context.GetImage();
                 if (context.TemplateMatch("Roguelike@ExitThenAbandon.png", image, out var detail, 0.75, 0, 0, 130, 60) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X, detail.HitBox.Y);
@@ -1243,7 +1243,7 @@ public class HeiLiuAction : IMaaCustomAction
             Thread.Sleep(400);
             ((Func<bool>)(() =>
             {
-                var image = context.GetImage();
+                using var image = context.GetImage();
                 if (context.TemplateMatch("放弃本次探索.png", image, out var detail, 0.75, 1002, 184, 274, 250) && detail?.HitBox != null)
                 {
                     context.ClickWithProgress(detail.HitBox.X + 50, detail.HitBox.Y + 50);
@@ -1259,7 +1259,7 @@ public class HeiLiuAction : IMaaCustomAction
         }
         ((Func<bool>)(() =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("开始探索.png", image, out var detail, 0.75, 1006, 470, 264, 250) && detail?.HitBox != null)
             {
                 Thread.Sleep(1400);
@@ -1271,7 +1271,7 @@ public class HeiLiuAction : IMaaCustomAction
         Thread.Sleep(1400);
         ((Func<bool>)(() =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("开始探索.png", image, out var detail, 0.75, 1006, 470, 264, 250) && detail?.HitBox != null)
             {
                 return true;
@@ -1282,7 +1282,7 @@ public class HeiLiuAction : IMaaCustomAction
         Thread.Sleep(1400);
         ((Func<bool>)(() =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("开始探索.png", image, out var detail, 0.75, 1006, 470, 264, 250) && detail?.HitBox != null)
             {
                 return true;
@@ -1297,7 +1297,7 @@ public class HeiLiuAction : IMaaCustomAction
     {
         ((Func<bool>)(() =>
         {
-            var image = context.GetImage();
+            using var image = context.GetImage();
             if (context.TemplateMatch("Roguelike@ExitThenAbandon.png", image, out var detail, 0.75, 0, 0, 130, 60) && detail?.HitBox != null)
             {
                 Leave(context, args);

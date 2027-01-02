@@ -55,7 +55,7 @@ public static class ListOcrScan
             Recognition = "OCR",
             Roi = new List<int>(roi),
         };
-        var detail = context.RunRecognition(taskModel, image);
+        using var detail = context.RunRecognition(taskModel, image);
         if (detail?.Detail == null)
             return null;
         return JsonConvert.DeserializeObject<MaaExtensions.RecognitionQuery>(detail.Detail);
