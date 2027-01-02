@@ -20,7 +20,8 @@ public static class LoggerHelper
         string? Operation,
         string? InstanceId,
         string? InstanceName,
-        string? ConfigName);
+        string? ConfigName,
+        string? HonmaruId);
 
     private sealed class LogContextScope(LogContextFrame? previous) : IDisposable
     {
@@ -72,7 +73,8 @@ public static class LoggerHelper
         string? operation = null,
         string? instanceId = null,
         string? instanceName = null,
-        string? configName = null)
+        string? configName = null,
+        string? honmaruId = null)
     {
         var previous = CurrentContext.Value;
         var merged = new LogContextFrame(
@@ -80,7 +82,8 @@ public static class LoggerHelper
             string.IsNullOrWhiteSpace(operation) ? previous?.Operation : operation,
             string.IsNullOrWhiteSpace(instanceId) ? previous?.InstanceId : instanceId,
             string.IsNullOrWhiteSpace(instanceName) ? previous?.InstanceName : instanceName,
-            string.IsNullOrWhiteSpace(configName) ? previous?.ConfigName : configName);
+            string.IsNullOrWhiteSpace(configName) ? previous?.ConfigName : configName,
+            honmaruId ?? (instanceId == null || previous?.InstanceId == instanceId ? previous?.HonmaruId : null));
 
         CurrentContext.Value = merged;
         return new LogContextScope(previous);
@@ -227,6 +230,8 @@ public static class LoggerHelper
         var instanceToken = BuildInstanceToken(context);
         if (!string.IsNullOrWhiteSpace(instanceToken))
             parts.Add($"inst={instanceToken}");
+        if (!string.IsNullOrWhiteSpace(context?.HonmaruId))
+            parts.Add($"honmaru={context.Value.HonmaruId}");
 
         if (!string.IsNullOrWhiteSpace(context?.Source))
             parts.Add($"src={context.Value.Source}");

@@ -32,7 +32,6 @@ public partial class HonmaruView : UserControl
         RefreshProfiles();
         HonmaruProfileService.ProfilesChanged += () => Dispatcher.UIThread.Post(RefreshProfiles);
         HonmaruProfileService.SelectedChanged += () => Dispatcher.UIThread.Post(RefreshProfiles);
-        PageTabs.SelectionChanged += (_, _) => Header.Controls.IsEnabled = PageTabs.SelectedIndex != 2 && !_switching;
 
     }
 
@@ -89,7 +88,7 @@ public partial class HonmaruView : UserControl
         finally
         {
             _switching = false;
-            Header.Controls.IsEnabled = PageTabs.SelectedIndex != 2;
+            Header.Controls.IsEnabled = true;
             RefreshProfiles();
         }
     }

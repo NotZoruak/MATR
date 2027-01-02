@@ -11,6 +11,9 @@ public sealed class SavedWorkRecordSegment
     /// <summary>任务 pipeline 入口，用于兼容不同任务备注。</summary>
     public string Entry { get; set; } = "";
     public string ConfigName { get; set; } = "";
+
+    /// <summary>运行时的本丸标识。旧记录缺失时按实例绑定解析。</summary>
+    public string? HonmaruId { get; set; }
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
 
@@ -44,6 +47,7 @@ public sealed class SavedWorkRecordSegment
             TaskName = source.TaskName,
             Entry = source.Entry,
             ConfigName = source.ConfigName,
+            HonmaruId = source.HonmaruId,
             RunStartTime = source.RunStartTime,
             StartTime = source.StartTime,
             EndTime = source.EndTime,
@@ -77,6 +81,7 @@ public sealed class SavedWorkRecordSegment
             TaskName = TaskName,
             Entry = Entry,
             ConfigName = ConfigName,
+            HonmaruId = HonmaruId,
             RunStartTime = RunStartTime,
             StartTime = StartTime,
             EndTime = EndTime,

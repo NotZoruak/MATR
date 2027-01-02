@@ -142,15 +142,16 @@ public class MaaProcessor
 
     private IDisposable BeginInstanceLogScope(string operation, string source = "Runtime")
     {
+        var honmaruId = Volatile.Read(ref _runHonmaruId)
+            ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId);
         var logScope = LoggerHelper.PushContext(
             source: source,
             operation: operation,
             instanceId: InstanceId,
-            instanceName: MaaProcessorManager.Instance.GetInstanceName(InstanceId));
+            instanceName: MaaProcessorManager.Instance.GetInstanceName(InstanceId),
+            honmaruId: honmaruId);
         try
         {
-            var honmaruId = Volatile.Read(ref _runHonmaruId)
-                ?? HonmaruProfileService.GetBoundHonmaruId(InstanceId);
             return new InstanceContextScope(logScope, HonmaruProfileService.PushScope(honmaruId));
         }
         catch

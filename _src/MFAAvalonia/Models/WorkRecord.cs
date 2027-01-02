@@ -13,6 +13,9 @@ public sealed class WorkRecord
     /// <summary>配置来源（来自日志 cfg= 块）</summary>
     public string ConfigName { get; set; } = "";
 
+    /// <summary>运行时的本丸标识。旧记录缺失时按实例绑定解析。</summary>
+    public string? HonmaruId { get; set; }
+
     /// <summary>当前页签显示名称，仅用于界面显示，不参与保存和合并。</summary>
     [JsonIgnore]
     public string DisplayConfigName { get; set; } = "";

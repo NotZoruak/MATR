@@ -30,12 +30,26 @@ public static class SavedWorkRecordStore
         }
     }
 
+    /// <summary>只替换当前本丸的归档。读取失败时禁止用局部列表覆盖全部历史。</summary>
+    public static void SaveScope(string path, WorkRecordScope scope, IReadOnlyCollection<SavedWorkRecord> records)
+    {
+        var existing = File.Exists(path)
+            ? JsonSerializer.Deserialize<List<SavedWorkRecord>>(File.ReadAllText(path), JsonOptions)
+                ?? throw new InvalidDataException("保存记录为空。")
+            : new List<SavedWorkRecord>();
+        var others = scope.Partition(existing).Where(record => record.HonmaruId != scope.Id);
+        foreach (var record in records)
+            record.HonmaruId = scope.Id;
+        Save(path, others.Concat(records));
+    }
+
     public static void Save(string path, IEnumerable<SavedWorkRecord> records)
     {
         var directory = Path.GetDirectoryName(path);
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
         var json = JsonSerializer.Serialize(records.ToList(), JsonOptions);
-        File.WriteAllText(path, json);
+        File.WriteAllText(path + ".tmp", json);
+        File.Move(path + ".tmp", path, true);
     }
 }
