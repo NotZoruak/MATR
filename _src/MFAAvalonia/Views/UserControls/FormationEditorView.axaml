@@ -25,6 +25,10 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
+        <!-- 让刀名搜索框与主窗口共用输入法坐标系。 -->
+        <Style Selector="ComboBox.fe-sword /template/ Popup#PART_Popup">
+            <Setter Property="ShouldUseOverlayLayer" Value="True" />
+        </Style>
         <Style Selector="ComboBox.fe-slot-choice">
             <Setter Property="Margin" Value="0,2,0,2" />
             <Setter Property="MinWidth" Value="0" />
@@ -277,7 +281,7 @@
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                             <ComboBox
                                                 Grid.Column="0"
-                                                Classes="LimitWidth fe-slot-choice"
+                                                Classes="LimitWidth fe-slot-choice fe-sword"
                                                 PlaceholderText="刀剑名"
                                                 AutomationProperties.Name="刀剑名"
                                                 extensions:ComboBoxExtensions.CanSearch="True"

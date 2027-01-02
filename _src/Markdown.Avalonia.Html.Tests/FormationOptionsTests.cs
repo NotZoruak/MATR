@@ -4,6 +4,8 @@ using MFAAvalonia.Models;
 using MFAAvalonia.Views.UserControls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using System;
@@ -104,6 +106,8 @@ public class FormationOptionsTests
 
                 var sword = FindChoice("刀剑名");
                 CheckText(sword, "刀剑名");
+                var popup = sword.GetTemplateChildren().OfType<Popup>().Single(p => p.Name == "PART_Popup");
+                Assert.True(popup.ShouldUseOverlayLayer);
                 sword.ItemsSource = new[] { "厚藤四郎" };
                 sword.SelectedIndex = 0;
                 CheckText(sword, "厚藤四郎");
