@@ -231,7 +231,8 @@
       "type": "OCR",
       "param": {
         "roi": [831, 80, 26, 26],
-        "expected": ["一", "l", "1"]
+        "expected": ["一", "l", "1"],
+        "only_rec": true
       }
     },
     "next": [
